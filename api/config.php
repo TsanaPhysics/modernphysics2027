@@ -209,6 +209,15 @@ function ensure_schema($pdo) {
             `issued_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )");
 
+        // 4B. Instructor Exam Scores Table (Midterm 25, Final 30, Conduct 10)
+        $pdo->exec("CREATE TABLE IF NOT EXISTS `{$p}exam_scores` (
+            `student_id` TEXT PRIMARY KEY,
+            `midterm` REAL DEFAULT 0,
+            `final` REAL DEFAULT 0,
+            `conduct` REAL DEFAULT 10,
+            `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )");
+
         // 5. Student Summary View
         $pdo->exec("CREATE VIEW IF NOT EXISTS `vw_{$p}student_summary` AS
             SELECT 
@@ -289,6 +298,14 @@ function ensure_schema($pdo) {
             `skills_json` TEXT,
             `issued_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
             INDEX (`learner_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS `{$p}exam_scores` (
+            `student_id` VARCHAR(30) NOT NULL PRIMARY KEY,
+            `midterm` DECIMAL(5,2) DEFAULT 0,
+            `final` DECIMAL(5,2) DEFAULT 0,
+            `conduct` DECIMAL(5,2) DEFAULT 10,
+            `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
         $pdo->exec("CREATE OR REPLACE VIEW `vw_{$p}student_summary` AS

@@ -142,6 +142,28 @@
       "actions": [{ "label": "ทำแบบทดสอบ ↗", "url": "assessment/quizzes.html", "style": "purple" }]
     },
     {
+      "id": "prepost-test",
+      "category": "assessment",
+      "tag": "PRE-TEST & POST-TEST • HAKE'S GAIN",
+      "tagClass": "tag-lab",
+      "accent": "cyan",
+      "title": "📈 แบบทดสอบก่อนเรียน–หลังเรียน (Pre/Post-Test 15 ข้อ)",
+      "desc": "วัดมโนทัศน์ฟิสิกส์ยุคใหม่ก่อนและหลังเรียนครบทั้ง 10 ปฏิบัติการ คำนวณค่าพัฒนาการ Normalized Learning Gain (Hake's g) และนำคะแนนร่วมประเมินผลตาม มคอ.3",
+      "meta": "Pre/Post • Hake's ⟨g⟩ • วิจัย CAR",
+      "actions": [{ "label": "ทำแบบทดสอบ Pre/Post ↗", "url": "assessment/prepost.html", "style": "primary" }]
+    },
+    {
+      "id": "instructor-admin",
+      "category": "assessment",
+      "tag": "INSTRUCTOR BACK-OFFICE CMS",
+      "tagClass": "tag-ar",
+      "accent": "purple",
+      "title": "🔐 ระบบหลังบ้านอาจารย์ (เพิ่ม/แก้ไข/ลบ & ตรวจร่วมกับ AI)",
+      "desc": "ศูนย์ควบคุมสำหรับผู้สอน: เพิ่ม/แก้ไข/ลบรายชื่อ นศ., กรอกคะแนนกลางภาค-ปลายภาค, ตรวจรายงานร่วมกับ AI (Human-in-the-Loop), ดูค่า Hake's g และ Export CSV",
+      "meta": "เฉพาะอาจารย์ผู้สอน • ล็อกรหัสผ่าน",
+      "actions": [{ "label": "เข้าสู่ระบบหลังบ้าน ↗", "url": "assessment/admin.html", "style": "purple" }]
+    },
+    {
       "id": "gradebook",
       "category": "assessment",
       "tag": "TQF OBE & AI REPORT",

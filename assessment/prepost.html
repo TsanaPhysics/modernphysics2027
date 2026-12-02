@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pre-Test &amp; Post-Test (Hake's Gain) | Modern Physics 2027</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../core/css/theme.css">
+    <style>
+        .pp-wrap { max-width: 980px; margin: 1.5rem auto 4rem; padding: 0 1.25rem; }
+        .pp-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.25rem; }
+        .pp-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; margin-bottom: 1rem; }
+        .pp-field label { display: block; font-size: 0.84rem; color: var(--text-muted); margin-bottom: 5px; }
+        .pp-field input, .pp-field select { width: 100%; padding: 9px 12px; border-radius: 8px; background: rgba(7,11,20,0.75); border: 1px solid var(--border-subtle); color: var(--text-primary); font-family: var(--font-ui); font-size: 0.92rem; }
+        [data-theme="light"] .pp-field input, [data-theme="light"] .pp-field select { background: #fff; }
+        .mode-pill-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .mode-pill { flex: 1; min-width: 220px; padding: 12px 16px; border-radius: 10px; border: 1.5px solid var(--border-subtle); background: var(--bg-control); color: var(--text-secondary); cursor: pointer; text-align: left; font-family: var(--font-ui); transition: all 0.2s; }
+        .mode-pill.active-pre { border-color: #38bdf8; background: rgba(56,189,248,0.14); color: #38bdf8; }
+        .mode-pill.active-post { border-color: #34d399; background: rgba(16,185,129,0.14); color: #34d399; }
+        .q-item { padding: 1.1rem 1.2rem; border-radius: 10px; border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.02); margin-bottom: 0.9rem; }
+        .q-title { font-weight: 600; font-size: 0.96rem; margin-bottom: 0.65rem; line-height: 1.55; }
+        .q-opt { display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 4px; border: 1px solid transparent; }
+        .q-opt:hover { background: rgba(56,189,248,0.08); border-color: rgba(56,189,248,0.25); }
+        .result-banner { display: none; padding: 1.4rem; border-radius: 12px; background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.45); margin-top: 1.25rem; }
+        .gain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.9rem; margin-top: 1rem; }
+        .gain-box { padding: 0.9rem; border-radius: 10px; background: rgba(7,11,20,0.6); border: 1px solid var(--border-subtle); text-align: center; }
+        .gain-val { font-family: var(--font-mono); font-size: 1.55rem; font-weight: 700; color: var(--accent-cyan); }
+    </style>
+</head>
+<body>
+    <header class="lab-header">
+        <div class="lab-breadcrumb">
+            <a href="../index.html">⚛️ MODERN PHYSICS 2027</a>
+            <span class="separator">/</span>
+            <span class="current">PRE-TEST &amp; POST-TEST (HAKE'S GAIN)</span>
+        </div>
+        <div class="header-tools">
+            <a href="worksheets.html" class="btn-tool">📋 ใบงาน 10 แล็บ</a>
+            <a href="gradebook.html" class="btn-tool">📊 แดชบอร์ดเกรด</a>
+            <button class="btn-tool" onclick="LabShell.toggleTheme()">🌓 โหมด</button>
+        </div>
+    </header>
+
+    <main class="pp-wrap">
+        <h1 style="font-family:var(--font-heading); font-size:1.75rem; margin-bottom:0.35rem;">📝 แบบทดสอบวัดมโนทัศน์ก่อนเรียนและหลังเรียน (Pre-Test &amp; Post-Test)</h1>
+        <p style="color:var(--text-muted); margin-bottom:1.25rem;">
+            จำนวน 15 ข้อ ครอบคลุมครบทั้ง 10 ปฏิบัติการเสมือนจริง • คะแนนจะถูกนำไปรวมในการประเมินผลตาม มคอ.3 และคำนวณค่าพัฒนาการเรียนรู้ Normalized Learning Gain ($g$)
+        </p>
+
+        <section class="pp-card">
+            <div class="mode-pill-row">
+                <button type="button" class="mode-pill active-pre" id="btnModePre" onclick="setTestMode('pretest')">
+                    <div style="font-weight:700; font-size:1rem;">📘 แบบทดสอบก่อนเรียน (Pre-Test)</div>
+                    <div style="font-size:0.8rem; opacity:0.8;">ทำก่อนเริ่มเรียนปฏิบัติการเสมือนจริงเพื่อวัดความรู้พื้นฐาน</div>
+                </button>
+                <button type="button" class="mode-pill" id="btnModePost" onclick="setTestMode('posttest')">
+                    <div style="font-weight:700; font-size:1rem;">🎓 แบบทดสอบหลังเรียน (Post-Test)</div>
+                    <div style="font-size:0.8rem; opacity:0.8;">ทำหลังเรียนครบ 10 ปฏิบัติการเพื่อวัดพัฒนาการและคำนวณค่า Hake's g</div>
+                </button>
+            </div>
+
+            <div class="pp-row">
+                <div class="pp-field">
+                    <label>เลือกรายชื่อนักศึกษา (20 คน)</label>
+                    <select id="ppRoster" onchange="pickRoster(this.value)">
+                        <option value="">-- เลือกชื่อนักศึกษา (หรือกรอกรหัสผู้เรียนทั่วไป) --</option>
+                    </select>
+                </div>
+                <div class="pp-field">
+                    <label>รหัสนักศึกษา / ผู้เรียนทั่วไป</label>
+                    <input type="text" id="ppSid" placeholder="เช่น 6614611001 หรือ PUB-XXXXXX">
+                </div>
+                <div class="pp-field">
+                    <label>ชื่อ-นามสกุล</label>
+                    <input type="text" id="ppName" placeholder="ชื่อ-นามสกุล">
+                </div>
+            </div>
+        </section>
+
+        <section class="pp-card" id="questionsContainer"></section>
+
+        <div style="display:flex; justify-content:center; gap:1rem;">
+            <button type="button" id="submitPrePostBtn" class="btn-tool primary" style="padding:12px 32px; font-size:1rem;" onclick="submitPrePost()">🚀 ส่งคำตอบและบันทึกคะแนนเข้าฐานข้อมูล</button>
+        </div>
+
+        <section class="result-banner" id="resultBanner">
+            <h3 style="margin:0; font-family:var(--font-heading); color:#34d399; font-size:1.3rem;" id="resHeading">✅ บันทึกคะแนนสำเร็จ!</h3>
+            <p id="resSub" style="margin:0.35rem 0 0; color:var(--text-secondary);"></p>
+            <div class="gain-grid">
+                <div class="gain-box"><div style="font-size:0.78rem; color:var(--text-muted);">คะแนนครั้งนี้</div><div class="gain-val" id="resScore">--</div></div>
+                <div class="gain-box"><div style="font-size:0.78rem; color:var(--text-muted);">Pre-Test</div><div class="gain-val" id="resPre" style="color:#38bdf8;">–</div></div>
+                <div class="gain-box"><div style="font-size:0.78rem; color:var(--text-muted);">Post-Test</div><div class="gain-val" id="resPost" style="color:#34d399;">–</div></div>
+                <div class="gain-box"><div style="font-size:0.78rem; color:var(--text-muted);">Hake's Gain (g)</div><div class="gain-val" id="resGain" style="color:#fbbf24;">–</div></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="../core/engine/sound-fx.js"></script>
+    <script src="../core/js/lab-shell.js"></script>
+    <script>
+        LabShell.init({ title: 'Pre-Test & Post-Test' });
+
+        let testMode = 'pretest';
+        let ROSTER = [];
+
+        const QUESTIONS = [
+            { q: '1. [สัมพัทธภาพ] ผลการทดลองไมเคิลสัน-มอร์เลย์ที่ตรวจไม่พบการเลื่อนของริ้วแทรกสอดสรุปได้ว่าอย่างไร?', opts: ['อีเทอร์เคลื่อนที่ตามโลกด้วยความเร็วสูง', 'อัตราเร็วแสงในสุญญากาศมีค่าคงที่เท่ากันในทุกกรอบเฉื่อย', 'แสงต้องการตัวกลางในการเคลื่อนที่', 'ความยาวคลื่นแสงขึ้นกับทิศทางการหมุนของโลก'], ans: 1 },
+            { q: '2. [สัมพัทธภาพ] ยานอวกาศเคลื่อนที่ด้วยความเร็ว $v = 0.8c$ ค่าแฟกเตอร์ลอเรนตซ์ $\\gamma$ มีค่าเท่าใด?', opts: ['1.25', '1.67', '2.00', '2.50'], ans: 1 },
+            { q: '3. [วัตถุดำ] ตามกฎการกระจัดของวีน ($\\lambda_{\\max} T = 2.898 \\times 10^{-3}\\text{ m}\\cdot\\text{K}$) เมื่อเพิ่มอุณหภูมิวัตถุดำเป็น 2 เท่า ค่า $\\lambda_{\\max}$ จะเป็นอย่างไร?', opts: ['เพิ่มขึ้น 2 เท่า', 'ลดลงเหลือครึ่งหนึ่ง', 'เพิ่มขึ้น 4 เท่า', 'คงเดิม'], ans: 1 },
+            { q: '4. [วัตถุดำ] พลังค์แก้ปัญหาหายนะอัลตราไวโอเลต (UV Catastrophe) ได้ด้วยสมมติฐานใด?', opts: ['พลังงานแผ่รังสีมีความต่อเนื่องทุกระดับ', 'พลังงานของออสซิลเลเตอร์ถูกควอนไทซ์เป็น $E_n = nhf$', 'ความเร็วแสงลดลงที่ความถี่สูง', 'อุณหภูมิไม่มีผลต่อความเข้มรังสี'], ans: 1 },
+            { q: '5. [โฟโตอิเล็กทริก] หากเพิ่มความเข้มแสงโดยคงความถี่ $f > f_0$ ไว้เท่าเดิม ข้อใดถูกต้อง?', opts: ['พลังงานจลน์สูงสุด $K_{\\max}$ เพิ่มขึ้น', 'ศักย์หยุดยั้ง $V_s$ เพิ่มขึ้น', 'จำนวนโฟโตอิเล็กตรอนต่อวินาทีเพิ่มขึ้น แต่ $K_{\\max}$ คงเดิม', 'ฟังก์ชันงานของโลหะลดลง'], ans: 2 },
+            { q: '6. [โฟโตอิเล็กทริก] ความชันของกราฟระหว่างศักย์หยุดยั้ง $V_s$ กับความถี่แสง $f$ มีค่าเท่ากับปริมาณใด?', opts: ['$h$', '$h/e$', '$e/h$', '$\\Phi/e$'], ans: 1 },
+            { q: '7. [คอมพ์ตัน] ในการกระเจิงคอมพ์ตัน มุมกระเจิง $\\theta$ ใดที่ทำให้การเลื่อนความยาวคลื่น $\\Delta\\lambda$ มีค่ามากที่สุด?', opts: ['$0^\\circ$', '$45^\\circ$', '$90^\\circ$', '$180^\\circ$'], ans: 3 },
+            { q: '8. [เดอบรอยล์] อิเล็กตรอนถูกเร่งด้วยความต่างศักย์ $V = 100\\text{ V}$ ความยาวคลื่นเดอบรอยล์มีค่าประมาณเท่าใด ($\\lambda \\approx 1.226/\\sqrt{V}\\text{ nm}$)?', opts: ['0.012 nm', '0.123 nm', '1.226 nm', '12.26 nm'], ans: 1 },
+            { q: '9. [สเปกตรัม] เส้นสเปกตรัมไฮโดรเจนในช่วงแสงที่ตามองเห็นได้ (เช่น $H_\\alpha, H_\\beta$) จัดอยู่ในอนุกรมใด?', opts: ['Lyman ($n_f=1$)', 'Balmer ($n_f=2$)', 'Paschen ($n_f=3$)', 'Brackett ($n_f=4$)'], ans: 1 },
+            { q: '10. [สเปกตรัม] เมื่ออิเล็กตรอนในอะตอมไฮโดรเจนเปลี่ยนชั้นจาก $n=3 \\to n=2$ จะเกิดปรากฏการณ์ใด?', opts: ['ดูดกลืนโฟตอนแสงสีแดง', 'เปล่งโฟตอนแสงสีแดง $H_\\alpha$ ($\\approx 656\\text{ nm}$)', 'เปล่งโฟตอนรังสีเอกซ์', 'อะตอมแตกตัวเป็นไอออน'], ans: 1 },
+            { q: '11. [ควอนตัม] สำหรับอนุภาคในบ่อศักย์ลึกอนันต์ 1 มิติ อัตราส่วนพลังงาน $E_2 / E_1$ มีค่าเท่าใด?', opts: ['2', '3', '4', '8'], ans: 2 },
+            { q: '12. [ควอนตัม] เมื่อความกว้างกำแพงศักย์ $L$ เพิ่มขึ้น สัมประสิทธิ์การทะลุผ่านกำแพงศักย์ $T$ จะเปลี่ยนแปลงอย่างไร?', opts: ['ลดลงแบบเอกซ์โพเนนเชียล', 'เพิ่มขึ้นเชิงเส้น', 'คงที่เสมอ', 'ลดลงเชิงเส้น'], ans: 0 },
+            { q: '13. [อะตอม & ซีมาน] ปรากฏการณ์ซีมาน (Zeeman Effect) คือปรากฏการณ์ใด?', opts: ['การแยกเส้นสเปกตรัมเมื่ออะตอมอยู่ในสนามแม่เหล็กภายนอก', 'การเกิดโฟโตอิเล็กตรอนเมื่อฉายแสง', 'การหดสั้นของความยาวเมื่อเคลื่อนที่เร็ว', 'การสลายตัวของนิวเคลียส'], ans: 0 },
+            { q: '14. [LED & ของแข็ง] หลอด LED สีใดต่อไปนี้มีช่องว่างแถบพลังงาน ($E_g$) และแรงดันเริ่มเปล่งแสง ($V_{\\text{on}}$) สูงที่สุด?', opts: ['LED สีแดง (630 nm)', 'LED สีเหลือง (590 nm)', 'LED สีเขียว (525 nm)', 'LED สีน้ำเงิน (465 nm)'], ans: 3 },
+            { q: '15. [นิวเคลียร์ & ควาร์ก] โปรตอน 1 ตัวประกอบด้วยควาร์กชนิดใดและมีประจุไฟฟ้ารวมเท่าใด?', opts: ['$uud$, $+1e$', '$udd$, $0$', '$uuu$, $+2e$', '$ddd$, $-1e$'], ans: 0 }
+        ];
+
+        function setTestMode(mode) {
+            testMode = mode;
+            document.getElementById('btnModePre').className = 'mode-pill' + (mode === 'pretest' ? ' active-pre' : '');
+            document.getElementById('btnModePost').className = 'mode-pill' + (mode === 'posttest' ? ' active-post' : '');
+        }
+
+        function renderQuestions() {
+            const box = document.getElementById('questionsContainer');
+            box.innerHTML = QUESTIONS.map((item, idx) => `
+                <div class="q-item">
+                    <div class="q-title">${item.q}</div>
+                    ${item.opts.map((opt, oi) => `
+                        <label class="q-opt">
+                            <input type="radio" name="q_${idx}" value="${oi}">
+                            <span>${['ก.', 'ข.', 'ค.', 'ง.'][oi]} ${opt}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            `).join('');
+            if (window.LabShell && LabShell.renderMath) LabShell.renderMath(box);
+        }
+
+        function pickRoster(sid) {
+            const s = ROSTER.find(x => x.student_id === sid);
+            if (s) {
+                document.getElementById('ppSid').value = s.student_id;
+                document.getElementById('ppName').value = s.full_name;
+                localStorage.setItem('mp2027_student_id', s.student_id);
+            }
+        }
+
+        fetch('../api/submit.php?action=roster')
+            .then(r => r.ok ? r.json() : null)
+            .then(res => {
+                if (!res || !res.success) return;
+                ROSTER = res.students || [];
+                const saved = localStorage.getItem('mp2027_student_id') || '';
+                const sel = document.getElementById('ppRoster');
+                sel.innerHTML = '<option value="">-- เลือกชื่อนักศึกษา (20 คน) --</option>' +
+                    ROSTER.map((s, i) => `<option value="${s.student_id}" ${s.student_id === saved ? 'selected' : ''}>${i + 1}. ${s.student_id} — ${s.full_name}</option>`).join('');
+                if (saved) pickRoster(saved);
+            }).catch(() => {});
+
+        async function submitPrePost() {
+            const sid = document.getElementById('ppSid').value.trim();
+            const name = document.getElementById('ppName').value.trim();
+            if (!sid || !name) return alert('กรุณาเลือกหรือกรอกรหัสนักศึกษาและชื่อ-นามสกุล');
+
+            let correct = 0;
+            const answers = [];
+            for (let i = 0; i < QUESTIONS.length; i++) {
+                const sel = document.querySelector(`input[name="q_${i}"]:checked`);
+                if (!sel) return alert(`กรุณาตอบคำถามให้ครบทุกข้อ (ยังไม่ได้ตอบข้อที่ ${i + 1})`);
+                const val = parseInt(sel.value, 10);
+                answers.push(val);
+                if (val === QUESTIONS[i].ans) correct++;
+            }
+
+            const btn = document.getElementById('submitPrePostBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ กำลังบันทึกคะแนน...';
+
+            try {
+                const res = await fetch('../api/submit.php?action=submit_prepost', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        student_id: sid,
+                        full_name: name,
+                        test_type: testMode,
+                        quiz_id: testMode + '_4012920',
+                        title: testMode === 'pretest' ? 'แบบทดสอบก่อนเรียน (Pre-Test 15 ข้อ)' : 'แบบทดสอบหลังเรียน (Post-Test 15 ข้อ)',
+                        score: correct,
+                        total: QUESTIONS.length,
+                        payload: { answers }
+                    })
+                });
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error || 'บันทึกไม่สำเร็จ');
+
+                document.getElementById('resultBanner').style.display = 'block';
+                document.getElementById('resHeading').textContent = `✅ บันทึก${testMode === 'pretest' ? 'แบบทดสอบก่อนเรียน (Pre-Test)' : 'แบบทดสอบหลังเรียน (Post-Test)'} สำเร็จ!`;
+                document.getElementById('resSub').textContent = `${name} (${sid}) — บันทึกคะแนนลงฐานข้อมูลเพื่อนำไปคำนวณเกรดและพัฒนาการเรียนรู้เรียบร้อยแล้ว`;
+                document.getElementById('resScore').textContent = `${correct}/${QUESTIONS.length} (${data.percentage}%)`;
+                document.getElementById('resPre').textContent = data.pretest_pct !== null ? `${data.pretest_pct}%` : '–';
+                document.getElementById('resPost').textContent = data.posttest_pct !== null ? `${data.posttest_pct}%` : '–';
+                if (data.hake_g !== null) {
+                    const lvl = data.hake_g >= 0.7 ? 'สูง (High)' : (data.hake_g >= 0.3 ? 'ปานกลาง (Medium)' : 'ต่ำ (Low)');
+                    document.getElementById('resGain').textContent = `${data.hake_g} (${lvl})`;
+                } else {
+                    document.getElementById('resGain').textContent = 'รอทำครบ Pre+Post';
+                }
+                if (window.QuantumAudio && QuantumAudio.playSuccess) QuantumAudio.playSuccess();
+                document.getElementById('resultBanner').scrollIntoView({ behavior: 'smooth' });
+            } catch (err) {
+                alert('เกิดข้อผิดพลาด: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🚀 ส่งคำตอบและบันทึกคะแนนเข้าฐานข้อมูล';
+            }
+        }
+
+        renderQuestions();
+    </script>
+</body>
+</html>

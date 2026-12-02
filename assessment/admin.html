@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor Back-Office CMS | Modern Physics 2027</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@500;600&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../core/css/theme.css">
+    <style>
+        .adm-wrap { max-width: 1380px; margin: 1.5rem auto 4rem; padding: 0 1.25rem; }
+        .login-box { max-width: 440px; margin: 4rem auto; padding: 2rem; border-radius: var(--radius-lg); background: var(--bg-card); border: 1px solid var(--border-glow); text-align: center; }
+        .adm-tabs { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.25rem; }
+        .adm-tab { padding: 9px 18px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-control); color: var(--text-secondary); cursor: pointer; font-family: var(--font-ui); font-weight: 600; }
+        .adm-tab.active { background: rgba(56,189,248,0.18); border-color: var(--accent-cyan); color: var(--accent-cyan); }
+        .adm-panel { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.25rem; overflow-x: auto; }
+        .adm-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+        .adm-table th, .adm-table td { border-bottom: 1px solid var(--border-subtle); padding: 0.55rem 0.65rem; text-align: left; vertical-align: middle; }
+        .adm-table th { background: rgba(56,189,248,0.08); font-weight: 600; white-space: nowrap; }
+        .inp { padding: 6px 9px; border-radius: 6px; background: rgba(7,11,20,0.75); border: 1px solid var(--border-subtle); color: var(--text-primary); font-family: var(--font-ui); font-size: 0.85rem; }
+        .inp-num { width: 72px; font-family: var(--font-mono); text-align: center; }
+        .btn-danger { background: rgba(244,63,94,0.18); border: 1px solid rgba(244,63,94,0.45); color: #fb7185; }
+        .btn-ok { background: rgba(16,185,129,0.2); border: 1px solid rgba(16,185,129,0.5); color: #34d399; }
+        .sub-detail-modal { position: fixed; inset: 0; background: rgba(4,7,15,0.85); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 1.25rem; z-index: 9999; }
+        .sub-detail-modal.open { display: flex; }
+        .sub-modal-box { width: 100%; max-width: 780px; max-height: 88vh; overflow-y: auto; background: var(--bg-surface); border: 1px solid var(--border-glow); border-radius: 14px; padding: 1.5rem; }
+    </style>
+</head>
+<body>
+    <header class="lab-header">
+        <div class="lab-breadcrumb">
+            <a href="../index.html">⚛️ MODERN PHYSICS 2027</a>
+            <span class="separator">/</span>
+            <span class="current">INSTRUCTOR ADMIN BACK-OFFICE</span>
+        </div>
+        <div class="header-tools">
+            <a href="gradebook.html" class="btn-tool">📊 Gradebook</a>
+            <a href="prepost.html" class="btn-tool">📝 Pre/Post</a>
+            <a href="certificate.html" class="btn-tool">🏅 เกียรติบัตร</a>
+            <button class="btn-tool" id="logoutBtn" style="display:none;" onclick="logoutAdmin()">🔒 ออกจากระบบ</button>
+        </div>
+    </header>
+
+    <main class="adm-wrap">
+        <!-- LOGIN SCREEN -->
+        <section class="login-box" id="loginScreen">
+            <div style="font-size:2.4rem; margin-bottom:0.5rem;">🔐</div>
+            <h1 style="font-family:var(--font-heading); font-size:1.5rem; margin-bottom:0.4rem;">ระบบหลังบ้านอาจารย์ผู้สอน</h1>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:1.25rem;">จัดการรายชื่อนักศึกษา คะแนนสอบ ตรวจรายงานร่วมกับ AI และบริหารใบเกียรติบัตร</p>
+            <input type="password" id="adminPassInput" class="inp" style="width:100%; padding:10px 14px; margin-bottom:1rem;" placeholder="กรอกรหัสผ่านผู้สอน..." onkeydown="if(event.key==='Enter') loginAdmin()">
+            <button class="btn-tool primary" style="width:100%; justify-content:center; padding:10px;" onclick="loginAdmin()">เข้าสู่ระบบหลังบ้าน ↗</button>
+            <div id="loginErr" style="color:#fb7185; font-size:0.84rem; margin-top:0.75rem;"></div>
+        </section>
+
+        <!-- ADMIN DASHBOARD -->
+        <section id="adminApp" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+                <div>
+                    <h1 style="font-family:var(--font-heading); font-size:1.65rem; margin:0;">⚙️ ระบบหลังบ้านผู้สอน (Human-in-the-Loop AI CMS)</h1>
+                    <div id="dbDriverBadge" style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;"></div>
+                </div>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <button class="btn-tool" onclick="loadOverview()">🔄 รีเฟรชข้อมูล</button>
+                    <button class="btn-tool btn-ok" onclick="exportResearchCSV()">📥 Export CSV (Pre/Post + คะแนน)</button>
+                </div>
+            </div>
+
+            <div class="adm-tabs">
+                <button class="adm-tab active" id="tabStudents" onclick="showTab('Students')">👩‍🎓 จัดการนักศึกษา &amp; คะแนนสอบ</button>
+                <button class="adm-tab" id="tabSubmissions" onclick="showTab('Submissions')">🤖 ตรวจใบงาน &amp; ปรับแก้ผล AI</button>
+                <button class="adm-tab" id="tabPrePost" onclick="showTab('PrePost')">📈 สรุป Pre/Post &amp; Hake's g</button>
+                <button class="adm-tab" id="tabCerts" onclick="showTab('Certs')">🏅 จัดการใบเกียรติบัตร</button>
+            </div>
+
+            <!-- TAB 1: STUDENTS & EXAM SCORES -->
+            <div id="viewStudents" class="adm-panel">
+                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:1rem; padding-bottom:1rem; border-bottom:1px solid var(--border-subtle);">
+                    <strong style="color:var(--accent-cyan);">➕ เพิ่มนักศึกษาใหม่:</strong>
+                    <input id="newSid" class="inp" placeholder="รหัสนักศึกษา เช่น 6614611030" style="width:190px;">
+                    <input id="newName" class="inp" placeholder="ชื่อ-นามสกุล" style="width:240px;">
+                    <select id="newSec" class="inp"><option value="Sec.1">Sec.1 (ในชั้นเรียน)</option><option value="PUBLIC">PUBLIC (ผู้เรียนทั่วไป)</option></select>
+                    <button class="btn-tool primary" onclick="addStudent()">บันทึกนักศึกษา</button>
+                </div>
+                <table class="adm-table">
+                    <thead>
+                        <tr><th>รหัส</th><th>ชื่อ-นามสกุล</th><th>กลุ่ม</th><th>กลางภาค (25)</th><th>ปลายภาค (30)</th><th>จริยธรรม (10)</th><th>จัดการ</th></tr>
+                    </thead>
+                    <tbody id="studentsBody"></tbody>
+                </table>
+            </div>
+
+            <!-- TAB 2: SUBMISSIONS & HUMAN-IN-THE-LOOP AI GRADING -->
+            <div id="viewSubmissions" class="adm-panel" style="display:none;">
+                <table class="adm-table">
+                    <thead>
+                        <tr><th>#</th><th>ผู้เรียน</th><th>ประเภท / ปฏิบัติการ</th><th>คะแนน AI</th><th>คะแนนอาจารย์</th><th>สถานะ</th><th>วันที่ส่ง</th><th>จัดการ</th></tr>
+                    </thead>
+                    <tbody id="submissionsBody"></tbody>
+                </table>
+            </div>
+
+            <!-- TAB 3: PRE-TEST VS POST-TEST (HAKE'S GAIN) -->
+            <div id="viewPrePost" class="adm-panel" style="display:none;">
+                <div id="classGainSummary" style="margin-bottom:1rem; padding:0.9rem 1.1rem; border-radius:10px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.35); font-size:0.9rem;"></div>
+                <table class="adm-table">
+                    <thead>
+                        <tr><th>รหัส</th><th>ชื่อ-นามสกุล</th><th>Pre-Test (%)</th><th>Post-Test (%)</th><th>ผลต่าง (Δ)</th><th>Hake's g</th><th>ระดับพัฒนาการ</th></tr>
+                    </thead>
+                    <tbody id="prePostBody"></tbody>
+                </table>
+            </div>
+
+            <!-- TAB 4: CERTIFICATES -->
+            <div id="viewCerts" class="adm-panel" style="display:none;">
+                <table class="adm-table">
+                    <thead>
+                        <tr><th>รหัสเกียรติบัตร</th><th>ผู้ได้รับ (TH / EN)</th><th>ประเภท</th><th>เฉลี่ย</th><th>ระดับ</th><th>วันที่ออก</th><th>จัดการ</th></tr>
+                    </thead>
+                    <tbody id="certsBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- SUBMISSION INSPECTION & HUMAN-IN-THE-LOOP GRADING MODAL -->
+    <div class="sub-detail-modal" id="subModal" onclick="if(event.target===this) closeSubModal()">
+        <div class="sub-modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid var(--border-subtle); padding-bottom:0.6rem;">
+                <h3 id="modalSubTitle" style="margin:0; font-family:var(--font-heading); color:var(--accent-cyan);">ตรวจรายงานปฏิบัติการ</h3>
+                <button class="btn-tool" onclick="closeSubModal()">✕ ปิด</button>
+            </div>
+            <div id="modalSubContent" style="font-size:0.88rem; line-height:1.6; margin-bottom:1rem;"></div>
+            <div style="padding:1rem; border-radius:10px; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.35);">
+                <div style="font-weight:700; color:#34d399; margin-bottom:0.6rem;">👨‍🏫 การประเมินและปรับแก้โดยอาจารย์ (Human-in-the-Loop)</div>
+                <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center; margin-bottom:0.75rem;">
+                    <label>คะแนนอาจารย์ (0–100): <input type="number" id="mTeacherScore" class="inp inp-num" min="0" max="100" step="0.5"></label>
+                    <label>สถานะ:
+                        <select id="mStatus" class="inp">
+                            <option value="graded">graded (ตรวจแล้ว)</option>
+                            <option value="resubmit">resubmit (ส่งกลับให้แก้ไข)</option>
+                            <option value="submitted">submitted (รอตรวจ)</option>
+                        </select>
+                    </label>
+                    <button class="btn-tool" onclick="regradeWithAI()">🤖 ให้ AI ตรวจวิเคราะห์ใหม่</button>
+                </div>
+                <textarea id="mTeacherFeedback" class="inp" style="width:100%; min-height:85px; margin-bottom:0.75rem;" placeholder="เพิ่มความเห็น / ข้อเสนอแนะของอาจารย์เพิ่มเติมจาก AI..."></textarea>
+                <div style="display:flex; gap:0.6rem;">
+                    <button class="btn-tool primary" onclick="saveTeacherGrade()">💾 บันทึกคะแนนและ Feedback อาจารย์</button>
+                    <button class="btn-tool btn-danger" onclick="deleteCurrentSubmission()">🗑️ ลบรายการนี้</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ADMIN_KEY = sessionStorage.getItem('mp2027_admin_key') || '';
+        let DATA = { students: [], submissions: [], certificates: [] };
+        let activeSubId = null;
+
+        async function apiCall(action, body = null) {
+            const opts = { headers: { 'X-Admin-Key': ADMIN_KEY } };
+            if (body !== null) {
+                opts.method = 'POST';
+                opts.headers['Content-Type'] = 'application/json';
+                opts.body = JSON.stringify(body);
+            }
+            const res = await fetch(`../api/admin.php?action=${encodeURIComponent(action)}`, opts);
+            return await res.json();
+        }
+
+        async function loginAdmin() {
+            const pw = document.getElementById('adminPassInput').value.trim();
+            if (!pw) return;
+            const res = await fetch('../api/admin.php?action=login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: pw })
+            });
+            const data = await res.json();
+            if (!data.success) {
+                document.getElementById('loginErr').textContent = '❌ ' + (data.error || 'รหัสผ่านไม่ถูกต้อง');
+                return;
+            }
+            ADMIN_KEY = pw;
+            sessionStorage.setItem('mp2027_admin_key', pw);
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('adminApp').style.display = 'block';
+            document.getElementById('logoutBtn').style.display = 'inline-flex';
+            loadOverview();
+        }
+
+        function logoutAdmin() {
+            sessionStorage.removeItem('mp2027_admin_key');
+            location.reload();
+        }
+
+        function showTab(name) {
+            ['Students', 'Submissions', 'PrePost', 'Certs'].forEach(t => {
+                document.getElementById('view' + t).style.display = (t === name) ? 'block' : 'none';
+                document.getElementById('tab' + t).classList.toggle('active', t === name);
+            });
+        }
+
+        async function loadOverview() {
+            const res = await apiCall('overview');
+            if (!res.success) return alert(res.error || 'โหลดข้อมูลไม่สำเร็จ');
+            DATA = res;
+            document.getElementById('dbDriverBadge').textContent = `Database Driver: ${res.driver.toUpperCase()} • นักศึกษา ${res.students.length} คน • ส่งงาน ${res.submissions.length} รายการ • เกียรติบัตร ${res.certificates.length} ใบ`;
+            renderStudents();
+            renderSubmissions();
+            renderPrePost();
+            renderCerts();
+        }
+
+        function renderStudents() {
+            document.getElementById('studentsBody').innerHTML = DATA.students.map(s => `
+                <tr>
+                    <td style="font-family:var(--font-mono); font-weight:600;">${s.student_id}</td>
+                    <td><input class="inp" id="nm_${s.student_id}" value="${s.full_name}" style="width:210px;"></td>
+                    <td><span class="progress-pill">${s.section}</span></td>
+                    <td><input type="number" step="0.5" min="0" max="25" class="inp inp-num" id="mid_${s.student_id}" value="${s.midterm}"></td>
+                    <td><input type="number" step="0.5" min="0" max="30" class="inp inp-num" id="fin_${s.student_id}" value="${s.final}"></td>
+                    <td><input type="number" step="0.5" min="0" max="10" class="inp inp-num" id="cnd_${s.student_id}" value="${s.conduct}"></td>
+                    <td style="white-space:nowrap;">
+                        <button class="btn-tool btn-ok" onclick="saveStudent('${s.student_id}','${s.section}')">💾 บันทึก</button>
+                        <button class="btn-tool btn-danger" onclick="deleteStudent('${s.student_id}')">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function addStudent() {
+            const sid = document.getElementById('newSid').value.trim();
+            const name = document.getElementById('newName').value.trim();
+            const sec = document.getElementById('newSec').value;
+            if (!sid || !name) return alert('กรุณากรอกรหัสและชื่อนักศึกษา');
+            const res = await apiCall('save_student', { student_id: sid, full_name: name, section: sec, midterm: 0, final: 0, conduct: 10 });
+            alert(res.message || res.error);
+            if (res.success) { document.getElementById('newSid').value = ''; document.getElementById('newName').value = ''; loadOverview(); }
+        }
+
+        async function saveStudent(sid, sec) {
+            const res = await apiCall('save_student', {
+                student_id: sid,
+                full_name: document.getElementById('nm_' + sid).value.trim(),
+                section: sec,
+                midterm: parseFloat(document.getElementById('mid_' + sid).value || 0),
+                final: parseFloat(document.getElementById('fin_' + sid).value || 0),
+                conduct: parseFloat(document.getElementById('cnd_' + sid).value || 10)
+            });
+            alert(res.message || res.error);
+        }
+
+        async function deleteStudent(sid) {
+            if (!confirm(`ยืนยันการลบนักศึกษารหัส ${sid} และประวัติการส่งงานทั้งหมด?`)) return;
+            const res = await apiCall('delete_student', { student_id: sid });
+            alert(res.message || res.error);
+            loadOverview();
+        }
+
+        function renderSubmissions() {
+            document.getElementById('submissionsBody').innerHTML = DATA.submissions.map(sub => `
+                <tr>
+                    <td style="font-family:var(--font-mono);">#${sub.id}</td>
+                    <td><strong>${sub.full_name || sub.student_id}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${sub.student_id}</div></td>
+                    <td><span class="progress-pill">${sub.assignment_type}</span> ${sub.title}</td>
+                    <td style="font-family:var(--font-mono); color:#38bdf8;">${Number(sub.ai_score || 0).toFixed(1)}</td>
+                    <td style="font-family:var(--font-mono); color:#34d399; font-weight:700;">${sub.teacher_score !== null ? Number(sub.teacher_score).toFixed(1) : '–'}</td>
+                    <td><span class="progress-pill">${sub.status}</span></td>
+                    <td style="font-size:0.78rem; color:var(--text-muted);">${sub.submitted_at || ''}</td>
+                    <td><button class="btn-tool primary" onclick="openSubModal(${sub.id})">🔍 ตรวจ / แก้ไข</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function openSubModal(id) {
+            const sub = DATA.submissions.find(x => Number(x.id) === Number(id));
+            if (!sub) return;
+            activeSubId = sub.id;
+            let payload = {};
+            try { payload = JSON.parse(sub.payload_json || '{}'); } catch {}
+
+            document.getElementById('modalSubTitle').textContent = `#${sub.id} — ${sub.full_name || sub.student_id} (${sub.title})`;
+            const postHtml = Array.isArray(payload.post_lab_answers)
+                ? payload.post_lab_answers.map((qa, i) => `<div style="margin-top:4px;"><strong>Q${i+1}:</strong> ${qa.question}<br><span style="color:#bae6fd;">→ ${qa.answer || '(ไม่ได้ตอบ)'}</span></div>`).join('')
+                : '';
+
+            document.getElementById('modalSubContent').innerHTML = `
+                <div style="margin-bottom:8px;"><strong>📊 ผลวิเคราะห์ตาราง:</strong> ${payload.analysis || '–'}</div>
+                ${payload.conclusion ? `<div style="margin-bottom:8px;"><strong>📌 สรุปผล:</strong> ${payload.conclusion}</div>` : ''}
+                ${payload.discussion ? `<div style="margin-bottom:8px;"><strong>🔬 วิเคราะห์/อภิปราย:</strong> ${payload.discussion}</div>` : ''}
+                ${postHtml ? `<div style="margin-bottom:8px;"><strong>❓ คำถามท้ายการทดลอง:</strong>${postHtml}</div>` : ''}
+                ${payload.attachment_name ? `<div style="margin-bottom:8px; color:#fbbf24;"><strong>📎 ไฟล์แนบ:</strong> ${payload.attachment_name} (บันทึกใน data/uploads/${payload.attachment_saved || ''})</div>` : ''}
+                <div style="padding:0.8rem; border-radius:8px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); white-space:pre-line;">
+                    <strong>🤖 AI Feedback (${sub.ai_model || 'AI'} • ${sub.ai_score}/100):</strong>\n${sub.ai_feedback || '–'}
+                </div>
+            `;
+            document.getElementById('mTeacherScore').value = sub.teacher_score !== null ? sub.teacher_score : sub.ai_score;
+            document.getElementById('mStatus').value = sub.status || 'graded';
+            document.getElementById('mTeacherFeedback').value = sub.teacher_feedback || '';
+            document.getElementById('subModal').classList.add('open');
+        }
+
+        function closeSubModal() { document.getElementById('subModal').classList.remove('open'); }
+
+        async function saveTeacherGrade() {
+            const res = await apiCall('grade_submission', {
+                submission_id: activeSubId,
+                teacher_score: document.getElementById('mTeacherScore').value,
+                teacher_feedback: document.getElementById('mTeacherFeedback').value,
+                status: document.getElementById('mStatus').value
+            });
+            alert(res.message || res.error);
+            if (res.success) { closeSubModal(); loadOverview(); }
+        }
+
+        async function regradeWithAI() {
+            const res = await apiCall('grade_submission', { submission_id: activeSubId, regrade_ai: true });
+            alert(res.message || res.error);
+            if (res.success) { await loadOverview(); openSubModal(activeSubId); }
+        }
+
+        async function deleteCurrentSubmission() {
+            if (!confirm(`ยืนยันการลบรายการส่งงาน #${activeSubId}?`)) return;
+            const res = await apiCall('delete_submission', { submission_id: activeSubId });
+            alert(res.message || res.error);
+            if (res.success) { closeSubModal(); loadOverview(); }
+        }
+
+        function renderPrePost() {
+            const enrolled = DATA.students.filter(s => s.section !== 'PUBLIC');
+            const pres = enrolled.map(s => s.pretest).filter(v => v !== null);
+            const posts = enrolled.map(s => s.posttest).filter(v => v !== null);
+            const avgPre = pres.length ? (pres.reduce((a, b) => a + b, 0) / pres.length) : null;
+            const avgPost = posts.length ? (posts.reduce((a, b) => a + b, 0) / posts.length) : null;
+            const classG = (avgPre !== null && avgPost !== null && avgPre < 100) ? ((avgPost - avgPre) / (100 - avgPre)) : null;
+
+            document.getElementById('classGainSummary').innerHTML = `
+                <strong>📈 ภาพรวม Pre-Test vs Post-Test (นักศึกษาในชั้นเรียน ${enrolled.length} คน):</strong>
+                เฉลี่ยก่อนเรียน: <strong style="color:#38bdf8;">${avgPre !== null ? avgPre.toFixed(1) + '%' : '–'}</strong> |
+                เฉลี่ยหลังเรียน: <strong style="color:#34d399;">${avgPost !== null ? avgPost.toFixed(1) + '%' : '–'}</strong> |
+                Class Normalized Gain ⟨g⟩: <strong style="color:#fbbf24;">${classG !== null ? classG.toFixed(3) : 'รอข้อมูลครบ'}</strong>
+            `;
+
+            document.getElementById('prePostBody').innerHTML = enrolled.map(s => {
+                const diff = (s.pretest !== null && s.posttest !== null) ? (s.posttest - s.pretest).toFixed(1) : '–';
+                const lvl = s.hake_g === null ? '–' : (s.hake_g >= 0.7 ? '🟢 สูง (High)' : (s.hake_g >= 0.3 ? '🟡 ปานกลาง (Medium)' : '🔴 ต่ำ (Low)'));
+                return `<tr>
+                    <td style="font-family:var(--font-mono);">${s.student_id}</td>
+                    <td>${s.full_name}</td>
+                    <td style="font-family:var(--font-mono);">${s.pretest !== null ? s.pretest + '%' : '–'}</td>
+                    <td style="font-family:var(--font-mono);">${s.posttest !== null ? s.posttest + '%' : '–'}</td>
+                    <td style="font-family:var(--font-mono);">${diff}</td>
+                    <td style="font-family:var(--font-mono); color:#fbbf24; font-weight:700;">${s.hake_g !== null ? s.hake_g : '–'}</td>
+                    <td>${lvl}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderCerts() {
+            document.getElementById('certsBody').innerHTML = DATA.certificates.map(c => `
+                <tr>
+                    <td style="font-family:var(--font-mono);"><a href="certificate.html?verify=${encodeURIComponent(c.cert_code)}" target="_blank" style="color:#38bdf8;">${c.cert_code} ↗</a></td>
+                    <td>${c.full_name_th}<div style="font-size:0.78rem;color:var(--text-muted);">${c.full_name_en || ''}</div></td>
+                    <td><span class="progress-pill">${c.learner_type}</span></td>
+                    <td style="font-family:var(--font-mono);">${c.avg_score}%</td>
+                    <td>${c.distinction}</td>
+                    <td style="font-size:0.78rem;color:var(--text-muted);">${c.issued_at}</td>
+                    <td><button class="btn-tool btn-danger" onclick="deleteCert('${c.cert_code}')">เพิกถอน</button></td>
+                </tr>
+            `).join('');
+        }
+
+        async function deleteCert(code) {
+            if (!confirm(`ยืนยันการเพิกถอนใบเกียรติบัตร ${code}?`)) return;
+            const res = await apiCall('delete_certificate', { cert_code: code });
+            alert(res.message || res.error);
+            loadOverview();
+        }
+
+        function exportResearchCSV() {
+            const headers = ['student_id', 'full_name', 'section', 'pretest_pct', 'posttest_pct', 'hake_g', 'midterm_25', 'final_30', 'conduct_10'];
+            const rows = [headers.join(',')].concat(DATA.students.map(s => [
+                s.student_id, `"${s.full_name}"`, s.section,
+                s.pretest ?? '', s.posttest ?? '', s.hake_g ?? '',
+                s.midterm, s.final, s.conduct
+            ].join(',')));
+            const blob = new Blob(["\uFEFF" + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'modernphysics2027_research_prepost_scores.csv';
+            a.click();
+        }
+
+        if (ADMIN_KEY) {
+            document.getElementById('adminPassInput').value = ADMIN_KEY;
+            loginAdmin();
+        }
+    </script>
+</body>
+</html>

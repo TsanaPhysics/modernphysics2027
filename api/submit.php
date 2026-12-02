@@ -154,15 +154,18 @@ try {
             break;
 
         // ==============================================================
-        // 2. SUBMIT QUIZ / TEST
+        // 2. SUBMIT QUIZ / PRE-TEST / POST-TEST
         // ==============================================================
         case 'submit_quiz':
+        case 'submit_prepost':
             $studentId = isset($postData['student_id']) ? trim($postData['student_id']) : '';
             $fullName = isset($postData['full_name']) ? trim($postData['full_name']) : '';
-            $quizId = isset($postData['quiz_id']) ? trim($postData['quiz_id']) : 'quiz_ch01';
-            $title = isset($postData['title']) ? trim($postData['title']) : "แบบทดสอบย่อย {$quizId}";
+            $testType = isset($postData['test_type']) ? strtolower(trim($postData['test_type'])) : 'quiz';
+            if (!in_array($testType, ['quiz', 'pretest', 'posttest'], true)) $testType = 'quiz';
+            $quizId = isset($postData['quiz_id']) ? trim($postData['quiz_id']) : ($testType === 'quiz' ? 'quiz_ch01' : $testType . '_4012920');
+            $title = isset($postData['title']) ? trim($postData['title']) : ($testType === 'pretest' ? 'แบบทดสอบก่อนเรียน (Pre-Test)' : ($testType === 'posttest' ? 'แบบทดสอบหลังเรียน (Post-Test)' : "แบบทดสอบย่อย {$quizId}"));
             $score = isset($postData['score']) ? (float)$postData['score'] : 0.0;
-            $total = isset($postData['total']) ? (float)$postData['total'] : 10.0;
+            $total = isset($postData['total']) ? (float)$postData['total'] : 15.0;
             $payload = isset($postData['payload']) ? $postData['payload'] : [];
 
             if (empty($studentId) || empty($fullName)) {
@@ -175,29 +178,45 @@ try {
             // Normalized to 100%
             $normScore = $total > 0 ? round(($score / $total) * 100, 1) : 0;
             $rubricJson = json_encode([
+                'test_type' => $testType,
                 'raw_score' => $score,
                 'total_points' => $total,
                 'pct' => $normScore,
                 'clo' => ['CLO1' => $normScore, 'CLO2' => $normScore]
             ], JSON_UNESCAPED_UNICODE);
 
-            $feedback = "บันทึกผลการทดสอบย่อย {$score}/{$total} คะแนน (" . ($normScore >= 80 ? "ระดับดีเยี่ยม" : ($normScore >= 60 ? "ผ่านเกณฑ์" : "ควรทบทวนเนื้อหาเพิ่มเติม")) . ")";
+            $feedback = "บันทึกผล {$title} {$score}/{$total} คะแนน ({$normScore}%)";
             $now = date('Y-m-d H:i:s');
 
             $stmt = $pdo->prepare("INSERT INTO `{$p}submissions` 
                 (`student_id`, `assignment_type`, `module_id`, `title`, `auto_score`, `ai_score`, `ai_rubric_json`, `ai_feedback`, `ai_model`, `ai_graded_at`, `payload_json`, `status`, `submitted_at`)
-                VALUES (?, 'quiz', ?, ?, ?, ?, ?, ?, 'quiz-auto-engine', ?, ?, 'graded', ?)");
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'quiz-auto-engine', ?, ?, 'graded', ?)");
             $stmt->execute([
-                $studentId, $quizId, $title, $normScore, $normScore,
+                $studentId, $testType, $quizId, $title, $normScore, $normScore,
                 $rubricJson, $feedback, $now, json_encode($payload, JSON_UNESCAPED_UNICODE), $now
             ]);
 
+            // Compute Hake's Normalized Gain if both Pre and Post exist
+            $preRow = $pdo->prepare("SELECT MAX(ai_score) as s FROM `{$p}submissions` WHERE `student_id` = ? AND `assignment_type` = 'pretest'");
+            $preRow->execute([$studentId]);
+            $prePct = $preRow->fetch();
+            $postRow = $pdo->prepare("SELECT MAX(ai_score) as s FROM `{$p}submissions` WHERE `student_id` = ? AND `assignment_type` = 'posttest'");
+            $postRow->execute([$studentId]);
+            $postPct = $postRow->fetch();
+            $preVal = ($prePct && $prePct['s'] !== null) ? round((float)$prePct['s'], 1) : null;
+            $postVal = ($postPct && $postPct['s'] !== null) ? round((float)$postPct['s'], 1) : null;
+            $hakeG = ($preVal !== null && $postVal !== null && $preVal < 100) ? round(($postVal - $preVal) / (100 - $preVal), 3) : null;
+
             json_out([
                 'success' => true,
-                'message' => 'บันทึกคะแนนแบบทดสอบสำเร็จ',
+                'message' => "บันทึกคะแนน {$title} สำเร็จ",
+                'test_type' => $testType,
                 'score' => $score,
                 'total' => $total,
                 'percentage' => $normScore,
+                'pretest_pct' => $preVal,
+                'posttest_pct' => $postVal,
+                'hake_g' => $hakeG,
                 'feedback' => $feedback
             ]);
             break;
@@ -268,15 +287,39 @@ try {
 
             foreach ($students as $s) {
                 $sid = $s['student_id'];
-                $sSub = $pdo->prepare("SELECT AVG(ai_score) as avg_lab, COUNT(*) as c FROM `{$p}submissions` WHERE `student_id` = ? AND `assignment_type` = 'worksheet'");
+                // Prefer teacher_score when instructor overrode AI score
+                $sSub = $pdo->prepare("SELECT AVG(COALESCE(teacher_score, ai_score)) as avg_lab, COUNT(*) as c FROM `{$p}submissions` WHERE `student_id` = ? AND `assignment_type` = 'worksheet'");
                 $sSub->execute([$sid]);
                 $labData = $sSub->fetch();
 
-                $qSub = $pdo->prepare("SELECT AVG(ai_score) as avg_quiz, COUNT(*) as c FROM `{$p}submissions` WHERE `student_id` = ? AND `assignment_type` = 'quiz'");
+                $qSub = $pdo->prepare("SELECT AVG(COALESCE(teacher_score, ai_score)) as avg_quiz, COUNT(*) as c FROM `{$p}submissions` WHERE `student_id` = ? AND `assignment_type` IN ('quiz','pretest','posttest')");
                 $qSub->execute([$sid]);
                 $quizData = $qSub->fetch();
 
-                $def = ['mid' => 0.0, 'fin' => 0.0, 'quiz' => 0.0, 'lab' => 0.0, 'cond' => 10.0];
+                $preSub = $pdo->prepare("SELECT MAX(ai_score) as s FROM `{$p}submissions` WHERE `student_id` = ? AND `assignment_type` = 'pretest'");
+                $preSub->execute([$sid]);
+                $preRow = $preSub->fetch();
+                $prePct = ($preRow && $preRow['s'] !== null) ? round((float)$preRow['s'], 1) : null;
+
+                $postSub = $pdo->prepare("SELECT MAX(ai_score) as s FROM `{$p}submissions` WHERE `student_id` = ? AND `assignment_type` = 'posttest'");
+                $postSub->execute([$sid]);
+                $postRow = $postSub->fetch();
+                $postPct = ($postRow && $postRow['s'] !== null) ? round((float)$postRow['s'], 1) : null;
+
+                $hakeG = ($prePct !== null && $postPct !== null && $prePct < 100) ? round(($postPct - $prePct) / (100 - $prePct), 3) : null;
+
+                // Instructor-entered Midterm (25), Final (30), Conduct (10)
+                $exStmt = $pdo->prepare("SELECT `midterm`, `final`, `conduct` FROM `{$p}exam_scores` WHERE `student_id` = ?");
+                $exStmt->execute([$sid]);
+                $exRow = $exStmt->fetch();
+
+                $def = [
+                    'mid'  => $exRow ? round((float)$exRow['midterm'], 1) : 0.0,
+                    'fin'  => $exRow ? round((float)$exRow['final'], 1) : 0.0,
+                    'quiz' => 0.0,
+                    'lab'  => 0.0,
+                    'cond' => $exRow ? round((float)$exRow['conduct'], 1) : 10.0
+                ];
                 if ($labData && (int)$labData['c'] > 0) {
                     $def['lab'] = round(((float)$labData['avg_lab'] / 100) * 20, 1);
                 }
@@ -293,6 +336,9 @@ try {
                     'student_id' => $sid,
                     'full_name' => $s['full_name'],
                     'section' => $s['section'],
+                    'pretest' => $prePct,
+                    'posttest' => $postPct,
+                    'hake_g' => $hakeG,
                     'midterm' => $def['mid'],
                     'final' => $def['fin'],
                     'quiz' => $def['quiz'],
