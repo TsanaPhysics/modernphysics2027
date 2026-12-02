@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifiable Digital Certificate | Modern Physics 2027 — RBRU</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;600&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../core/css/theme.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        .cert-page { max-width: 1180px; margin: 1.5rem auto 4rem; padding: 0 1.25rem; }
+        .mode-tabs { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.25rem; }
+        .mode-tab {
+            padding: 9px 18px; border-radius: var(--radius-sm); cursor: pointer;
+            background: var(--bg-control); border: 1px solid var(--border-subtle);
+            color: var(--text-secondary); font-family: var(--font-ui); font-size: 0.92rem; font-weight: 600;
+        }
+        .mode-tab.active {
+            background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(168,85,247,0.2));
+            border-color: var(--accent-cyan); color: var(--accent-cyan);
+        }
+        .panel-box {
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.5rem;
+        }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        .field label { display: block; font-size: 0.84rem; color: var(--text-muted); margin-bottom: 5px; }
+        .field input, .field select {
+            width: 100%; padding: 9px 12px; border-radius: 8px;
+            background: rgba(7, 11, 20, 0.75); border: 1px solid var(--border-subtle);
+            color: var(--text-primary); font-family: var(--font-ui); font-size: 0.92rem;
+        }
+        [data-theme="light"] .field input, [data-theme="light"] .field select { background: #ffffff; }
+        .checklist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.65rem; margin: 1rem 0; }
+        .chk-item {
+            padding: 0.65rem 0.85rem; border-radius: 8px; font-size: 0.84rem;
+            border: 1px solid var(--border-subtle); background: var(--bg-control);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .chk-item.done { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.12); color: #34d399; }
+
+        /* Verified Banner */
+        .verified-banner {
+            padding: 1rem 1.25rem; border-radius: 12px; margin-bottom: 1.25rem;
+            background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.5);
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;
+        }
+
+        /* ==============================================================
+           INTERNATIONAL BILINGUAL A4 LANDSCAPE CERTIFICATE FRAME
+           ============================================================== */
+        .cert-stage { display: none; margin-top: 1.5rem; }
+        .cert-stage.visible { display: block; }
+        .cert-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 1rem; }
+
+        .cert-sheet {
+            width: 100%;
+            max-width: 1060px;
+            aspect-ratio: 297 / 210;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #071226 0%, #0b1933 55%, #071022 100%);
+            color: #f8fafc;
+            border-radius: 12px;
+            padding: 22px;
+            position: relative;
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+            overflow: hidden;
+        }
+        .cert-inner-border {
+            width: 100%; height: 100%;
+            border: 2.5px solid #d4af37;
+            outline: 1px solid rgba(212, 175, 55, 0.45);
+            outline-offset: -9px;
+            padding: 28px 42px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            background:
+                radial-gradient(circle at 12% 14%, rgba(56,189,248,0.12), transparent 40%),
+                radial-gradient(circle at 88% 86%, rgba(212,175,55,0.14), transparent 42%);
+        }
+        .cert-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid rgba(212,175,55,0.35); padding-bottom: 12px; }
+        .cert-org-th { font-size: 1.05rem; font-weight: 700; color: #f8fafc; }
+        .cert-org-en { font-size: 0.8rem; letter-spacing: 0.08em; color: #d4af37; text-transform: uppercase; font-weight: 600; }
+        .cert-badge-seal {
+            padding: 6px 14px; border-radius: 999px; border: 1.5px solid #d4af37;
+            background: rgba(212,175,55,0.14); color: #fde68a;
+            font-family: var(--font-heading); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em;
+        }
+        .cert-body { text-align: center; padding: 8px 0; }
+        .cert-title-en {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 2.7rem; font-weight: 700; letter-spacing: 0.05em;
+            color: #fde68a; line-height: 1.05;
+        }
+        .cert-title-th { font-size: 1.12rem; color: #cbd5e1; margin-top: 4px; letter-spacing: 0.03em; }
+        .cert-present { font-size: 0.85rem; color: #94a3b8; margin-top: 12px; text-transform: uppercase; letter-spacing: 0.14em; }
+        .cert-name-th { font-size: 2.1rem; font-weight: 700; color: #ffffff; margin-top: 6px; line-height: 1.2; }
+        .cert-name-en {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.45rem; font-style: italic; color: #38bdf8; margin-top: 2px;
+        }
+        .cert-desc {
+            max-width: 780px; margin: 10px auto 0; font-size: 0.88rem; color: #cbd5e1; line-height: 1.55;
+        }
+        .cert-skills {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px;
+        }
+        .cert-skill-chip {
+            font-size: 0.7rem; padding: 3px 9px; border-radius: 999px;
+            border: 1px solid rgba(56,189,248,0.35); background: rgba(56,189,248,0.1); color: #bae6fd;
+        }
+        .cert-footer {
+            display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 1rem;
+            border-top: 1px solid rgba(212,175,55,0.3); padding-top: 12px;
+        }
+        .sig-block { text-align: center; }
+        .sig-script {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic; font-size: 1.55rem; color: #fde68a; line-height: 1;
+        }
+        .sig-line { width: 210px; height: 1px; background: rgba(212,175,55,0.6); margin: 4px auto 5px; }
+        .sig-name { font-size: 0.82rem; font-weight: 700; color: #ffffff; }
+        .sig-role { font-size: 0.72rem; color: #94a3b8; }
+        .qr-block { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
+        .qr-box { background: #ffffff; padding: 5px; border-radius: 6px; line-height: 0; }
+        .qr-meta { text-align: right; font-family: var(--font-mono); font-size: 0.68rem; color: #94a3b8; line-height: 1.45; }
+
+        @media print {
+            @page { size: A4 landscape; margin: 0; }
+            body { background: #071226 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .lab-header, .no-print, #aiCopilotContainer { display: none !important; }
+            .cert-page { margin: 0; padding: 0; max-width: none; }
+            .cert-sheet { max-width: none; width: 297mm; height: 210mm; border-radius: 0; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+    <header class="lab-header no-print">
+        <div class="lab-breadcrumb">
+            <a href="../index.html">⚛️ MODERN PHYSICS 2027</a>
+            <span class="separator">/</span>
+            <span class="current">VERIFIABLE DIGITAL CERTIFICATE</span>
+        </div>
+        <div class="header-tools">
+            <a href="worksheets.html" class="btn-tool">📋 ใบงานปฏิบัติการ</a>
+            <a href="gradebook.html" class="btn-tool">📊 แดชบอร์ดเกรด</a>
+            <button class="cmd-k-trigger" onclick="openCommandPalette()"><span>🔍 ค้นหา</span><span class="kbd-badge">⌘K</span></button>
+            <button class="btn-tool" onclick="LabShell.toggleTheme()">🌓 โหมด</button>
+        </div>
+    </header>
+
+    <main class="cert-page">
+        <div class="no-print">
+            <h1 style="font-family: var(--font-heading); font-size: 1.85rem; margin-bottom: 0.35rem;">🏅 ระบบใบเกียรติบัตรดิจิทัลมาตรฐานสากล (Verifiable Micro-Credential)</h1>
+            <p style="color: var(--text-muted); margin-bottom: 1.25rem;">
+                รองรับทั้งนักศึกษาลงทะเบียนในรายวิชา 4012920 และผู้เรียนบุคคลทั่วไป (Open Learner) • ตรวจสอบย้อนกลับได้จริงด้วยรหัสเฉพาะและ QR Code
+            </p>
+
+            <div class="mode-tabs">
+                <button class="mode-tab active" id="tabEarn" onclick="switchTab('earn')">🎓 ตรวจสอบสิทธิ์ & รับเกียรติบัตร</button>
+                <button class="mode-tab" id="tabPublic" onclick="switchTab('public')">🌐 ลงทะเบียนผู้เรียนบุคคลทั่วไป (Public)</button>
+                <button class="mode-tab" id="tabVerify" onclick="switchTab('verify')">🔍 ตรวจสอบรหัสเกียรติบัตร (Verify)</button>
+            </div>
+
+            <!-- TAB 1: CHECK ELIGIBILITY & ISSUE -->
+            <section class="panel-box" id="panelEarn">
+                <div class="form-row">
+                    <div class="field">
+                        <label>เลือกจากรายชื่อนักศึกษา (20 คน) หรือกรอกรหัสผู้เรียนทั่วไป</label>
+                        <select id="enrolledSelect" onchange="onSelectEnrolled(this.value)">
+                            <option value="">-- เลือกนักศึกษาในรายวิชา 4012920-62 Sec.1 --</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>รหัสนักศึกษา / รหัสผู้เรียนทั่วไป (เช่น 6614611001 หรือ PUB-XXXXXX)</label>
+                        <input type="text" id="checkLearnerId" placeholder="กรอกรหัสเพื่อตรวจสอบความคืบหน้า">
+                    </div>
+                    <div class="field" style="display:flex; align-items:flex-end;">
+                        <button class="btn-tool primary" style="width:100%; justify-content:center; padding:10px;" onclick="checkEligibility()">🔍 ตรวจสอบสิทธิ์รับเกียรติบัตร</button>
+                    </div>
+                </div>
+
+                <div id="progressResult" style="display:none; margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border-subtle);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+                        <div>
+                            <div id="progLearnerTitle" style="font-weight:700; font-size:1.05rem;"></div>
+                            <div id="progSummaryText" style="font-size:0.86rem; color:var(--text-muted);"></div>
+                        </div>
+                        <span id="progStatusPill" class="progress-pill"></span>
+                    </div>
+                    <div class="checklist-grid" id="labChecklist"></div>
+
+                    <div id="issueFormBox" style="display:none; margin-top:1rem; padding:1rem; border-radius:10px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.4);">
+                        <div style="font-weight:700; color:#34d399; margin-bottom:0.75rem;">🎉 ยินดีด้วย! คุณผ่านเกณฑ์มาตรฐานสากลครบถ้วนแล้ว กรอกชื่อภาษาอังกฤษเพื่อออกใบเกียรติบัตรสองภาษา:</div>
+                        <div class="form-row">
+                            <div class="field">
+                                <label>ชื่อ-นามสกุล (ภาษาไทย)</label>
+                                <input type="text" id="issueNameTh">
+                            </div>
+                            <div class="field">
+                                <label>Full Name (English — สำหรับมาตรฐานสากล & LinkedIn)</label>
+                                <input type="text" id="issueNameEn" placeholder="e.g. Miss Kanokwan Phungcham">
+                            </div>
+                            <div class="field" style="display:flex; align-items:flex-end;">
+                                <button class="btn-tool primary" style="width:100%; justify-content:center; padding:10px; background:linear-gradient(135deg,#10b981,#059669); color:#04120c;" onclick="issueCertificate()">🏅 ออกใบเกียรติบัตรดิจิทัล</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: PUBLIC LEARNER REGISTRATION -->
+            <section class="panel-box" id="panelPublic" style="display:none;">
+                <h3 style="margin:0 0 0.4rem; font-family:var(--font-heading); color:var(--accent-cyan);">🌐 ลงทะเบียนผู้เรียนบุคคลทั่วไป (Open Virtual Lab Learner)</h3>
+                <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1rem;">
+                    สำหรับครูมัธยม นักเรียน หรือบุคคลภายนอกที่ต้องการเรียนรู้ปฏิบัติการเสมือนจริงและรับใบเกียรติบัตรฟรี (ข้อมูลแยกออกจากระบบตัดเกรดนักศึกษาในชั้นเรียน)
+                </p>
+                <div class="form-row">
+                    <div class="field">
+                        <label>ชื่อ-นามสกุล (ภาษาไทย)</label>
+                        <input type="text" id="pubName" placeholder="เช่น นายสมชาย ใจดี">
+                    </div>
+                    <div class="field">
+                        <label>อีเมล (ไม่บังคับ)</label>
+                        <input type="email" id="pubEmail" placeholder="name@example.com">
+                    </div>
+                    <div class="field" style="display:flex; align-items:flex-end;">
+                        <button class="btn-tool primary" style="width:100%; justify-content:center; padding:10px;" onclick="registerPublicLearner()">✨ สร้างรหัสผู้เรียนอิสระ</button>
+                    </div>
+                </div>
+                <div id="pubResultBox" style="display:none; margin-top:0.75rem; padding:1rem; border-radius:10px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.4);"></div>
+            </section>
+
+            <!-- TAB 3: PUBLIC VERIFY -->
+            <section class="panel-box" id="panelVerify" style="display:none;">
+                <h3 style="margin:0 0 0.4rem; font-family:var(--font-heading); color:#34d399;">🔍 ตรวจสอบความถูกต้องของใบเกียรติบัตร (Public Verification)</h3>
+                <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1rem;">
+                    กรอกรหัสอ้างอิงบนใบเกียรติบัตร (เช่น <code>RBRU-MP2027-XXXX-XXXX</code>) เพื่อยืนยันความถูกต้องกับฐานข้อมูลมหาวิทยาลัยราชภัฏรำไพพรรณี
+                </p>
+                <div class="form-row">
+                    <div class="field" style="grid-column: span 2;">
+                        <label>รหัสใบเกียรติบัตร (Certificate ID)</label>
+                        <input type="text" id="verifyCodeInput" placeholder="RBRU-MP2027-XXXX-XXXX" style="font-family:var(--font-mono); text-transform:uppercase;">
+                    </div>
+                    <div class="field" style="display:flex; align-items:flex-end;">
+                        <button class="btn-tool primary" style="width:100%; justify-content:center; padding:10px;" onclick="verifyCertificate()">✅ ตรวจสอบความถูกต้อง</button>
+                    </div>
+                </div>
+                <div id="verifyErrorBox" style="display:none; color:#fb7185; font-size:0.9rem; margin-top:0.5rem;"></div>
+            </section>
+        </div>
+
+        <!-- CERTIFICATE PREVIEW & VERIFIED STAGE -->
+        <section class="cert-stage" id="certStage">
+            <div class="verified-banner no-print" id="verifiedBanner" style="display:none;">
+                <div>
+                    <div style="font-weight:700; color:#34d399; font-size:1rem;">✅ VERIFIED CREDENTIAL — ใบเกียรติบัตรถูกต้องตรงกับฐานข้อมูล มรภ.รำไพพรรณี</div>
+                    <div id="verifiedMetaLine" style="font-size:0.84rem; color:var(--text-secondary);"></div>
+                </div>
+                <span id="verifiedCodePill" class="progress-pill" style="color:#34d399; border-color:rgba(16,185,129,0.5);"></span>
+            </div>
+
+            <div class="cert-actions no-print">
+                <button class="btn-tool primary" onclick="window.print()">🖨️ บันทึกเป็น PDF / พิมพ์ (A4 แนวนอน)</button>
+                <button class="btn-tool" onclick="copyVerifyLink()">🔗 คัดลอกลิงก์ตรวจสอบ (Verify URL)</button>
+                <a id="linkedinShareBtn" href="#" target="_blank" rel="noopener" class="btn-tool" style="background:rgba(10,102,194,0.22); border-color:rgba(10,102,194,0.6); color:#60a5fa;">💼 Add to LinkedIn Profile ↗</a>
+            </div>
+
+            <div class="cert-sheet" id="certificateSheet">
+                <div class="cert-inner-border">
+                    <div class="cert-header">
+                        <div>
+                            <div class="cert-org-th">สาขาวิชาฟิสิกส์ คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี</div>
+                            <div class="cert-org-en">Department of Physics • Rambhai Barni Rajabhat University, Thailand</div>
+                        </div>
+                        <div class="cert-badge-seal" id="certDistinctionBadge">WITH DISTINCTION</div>
+                    </div>
+
+                    <div class="cert-body">
+                        <div class="cert-title-en">Certificate of Achievement</div>
+                        <div class="cert-title-th">เกียรติบัตรรับรองผลสัมฤทธิ์ปฏิบัติการฟิสิกส์ยุคใหม่เสมือนจริง 3 มิติ</div>
+                        <div class="cert-present">This is to certify that / ขอมอบเกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า</div>
+                        <div class="cert-name-th" id="certNameTh">—</div>
+                        <div class="cert-name-en" id="certNameEn"></div>
+                        <p class="cert-desc">
+                            has successfully completed <strong>30 Hours of Interactive 3D / AR / XR Virtual Laboratory Practice</strong> in
+                            <strong>Modern Physics (Course 4012920)</strong> with an AI-verified multi-rubric achievement score of
+                            <strong id="certScoreText" style="color:#fde68a;">--%</strong>
+                            (<span id="certLabsText">6</span> Virtual Laboratories Completed).
+                        </p>
+                        <div class="cert-skills" id="certSkillsList"></div>
+                    </div>
+
+                    <div class="cert-footer">
+                        <div class="sig-block">
+                            <div class="sig-script">Chewa Thassana</div>
+                            <div class="sig-line"></div>
+                            <div class="sig-name">ผศ.ดร.ชีวะ ทัศนา (Asst. Prof. Dr. Chewa Thassana)</div>
+                            <div class="sig-role">Course Director &amp; Principal Investigator, RBRU Physics</div>
+                        </div>
+                        <div style="text-align:center; font-size:0.74rem; color:#94a3b8;">
+                            <div>Issued on / ออกให้ ณ วันที่</div>
+                            <div id="certIssuedDate" style="font-family:var(--font-mono); color:#fde68a; font-weight:600; margin-top:2px;">—</div>
+                        </div>
+                        <div class="qr-block">
+                            <div class="qr-meta">
+                                <div style="color:#38bdf8; font-weight:700;">VERIFIABLE CREDENTIAL</div>
+                                <div id="certCodeText">RBRU-MP2027-XXXX</div>
+                                <div>Scan QR to verify online</div>
+                            </div>
+                            <div class="qr-box" id="certQrCode"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="../core/engine/sound-fx.js"></script>
+    <script src="../core/js/lab-shell.js"></script>
+    <script src="../core/js/command-palette.js"></script>
+    <script>
+        LabShell.init({ title: 'Verifiable Digital Certificate' });
+
+        const CANONICAL_LABS = [
+            { key: 'relativity', label: 'กิจกรรม ก: สัมพัทธภาพพิเศษ' },
+            { key: 'photoelectric', label: 'Lab 1: โฟโตอิเล็กทริก' },
+            { key: 'diffraction', label: 'Lab 2: เลี้ยวเบนอิเล็กตรอน' },
+            { key: 'hydrogen_spectra', label: 'Lab 3: สเปกตรัมไฮโดรเจน' },
+            { key: 'quantum_tunneling', label: 'Lab 4: บ่อศักย์ & ทะลุผ่าน' },
+            { key: 'zeeman', label: 'กิจกรรม ข: ออร์บิทัล & ซีมาน' },
+            { key: 'led_bandgap', label: 'Lab 5: LED & Band Gap' },
+            { key: 'radioactivity', label: 'Lab 6: กัมมันตภาพรังสี' }
+        ];
+
+        let currentCert = null;
+
+        function switchTab(tab) {
+            ['earn', 'public', 'verify'].forEach(t => {
+                document.getElementById('panel' + t.charAt(0).toUpperCase() + t.slice(1)).style.display = (t === tab) ? 'block' : 'none';
+                document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+            });
+        }
+
+        function loadEnrolledDropdown() {
+            fetch('../api/submit.php?action=roster')
+                .then(r => r.ok ? r.json() : null)
+                .then(res => {
+                    if (!res || !res.success) return;
+                    const sel = document.getElementById('enrolledSelect');
+                    sel.innerHTML = '<option value="">-- เลือกนักศึกษาในรายวิชา 4012920-62 Sec.1 (20 คน) --</option>' +
+                        res.students.map((s, i) => `<option value="${s.student_id}">${i + 1}. ${s.student_id} — ${s.full_name}</option>`).join('');
+                }).catch(() => {});
+        }
+
+        function onSelectEnrolled(sid) {
+            if (!sid) return;
+            document.getElementById('checkLearnerId').value = sid;
+            checkEligibility();
+        }
+
+        async function checkEligibility() {
+            const lid = document.getElementById('checkLearnerId').value.trim();
+            if (!lid) return alert('กรุณากรอกรหัสนักศึกษาหรือรหัสผู้เรียน');
+
+            const res = await fetch(`../api/certificate.php?action=check&learner_id=${encodeURIComponent(lid)}`);
+            const data = await res.json();
+            if (!data.success) return alert(data.error || 'เกิดข้อผิดพลาด');
+
+            const p = data.progress;
+            document.getElementById('progressResult').style.display = 'block';
+            document.getElementById('progLearnerTitle').textContent = p.full_name ? `${p.full_name} (${p.learner_id})` : `รหัสผู้เรียน: ${p.learner_id}`;
+            document.getElementById('progSummaryText').textContent =
+                `ผ่านปฏิบัติการแล้ว ${p.labs_completed}/${p.labs_required} ปฏิบัติการ (ขั้นต่ำ) • คะแนนเฉลี่ย ${p.avg_score}% (เกณฑ์ >= ${p.min_avg_required}%)`;
+
+            const pill = document.getElementById('progStatusPill');
+            pill.textContent = p.eligible ? `✅ ผ่านเกณฑ์ (${p.distinction})` : `⏳ ยังไม่ครบเกณฑ์`;
+            pill.style.color = p.eligible ? '#34d399' : '#fbbf24';
+
+            const doneSet = new Set(p.completed_modules || []);
+            document.getElementById('labChecklist').innerHTML = CANONICAL_LABS.map(l => {
+                const isDone = doneSet.has(l.key);
+                const sc = p.lab_scores && p.lab_scores[l.key] !== undefined ? `${p.lab_scores[l.key]}%` : 'ยังไม่ส่ง';
+                return `<div class="chk-item ${isDone ? 'done' : ''}"><span>${isDone ? '✅' : '⬜'} ${l.label}</span><span style="font-family:var(--font-mono);font-size:0.78rem;">${sc}</span></div>`;
+            }).join('');
+
+            const issueBox = document.getElementById('issueFormBox');
+            if (p.eligible) {
+                issueBox.style.display = 'block';
+                document.getElementById('issueNameTh').value = p.full_name || '';
+                if (p.certificate && p.certificate.full_name_en) {
+                    document.getElementById('issueNameEn').value = p.certificate.full_name_en;
+                }
+                if (p.certificate) renderCertificate(p.certificate, false);
+            } else {
+                issueBox.style.display = 'none';
+                document.getElementById('certStage').classList.remove('visible');
+            }
+        }
+
+        async function registerPublicLearner() {
+            const fullName = document.getElementById('pubName').value.trim();
+            const email = document.getElementById('pubEmail').value.trim();
+            if (!fullName) return alert('กรุณากรอกชื่อ-นามสกุล');
+
+            const res = await fetch('../api/certificate.php?action=register_public', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ full_name: fullName, email })
+            });
+            const data = await res.json();
+            if (!data.success) return alert(data.error || 'ลงทะเบียนไม่สำเร็จ');
+
+            localStorage.setItem('mp2027_student_id', data.learner_id);
+            const box = document.getElementById('pubResultBox');
+            box.style.display = 'block';
+            box.innerHTML = `
+                <div style="font-weight:700; color:#38bdf8; margin-bottom:4px;">✅ ลงทะเบียนผู้เรียนบุคคลทั่วไปสำเร็จ!</div>
+                <div>รหัสผู้เรียนของคุณคือ: <strong style="font-family:var(--font-mono); font-size:1.1rem; color:#fde68a;">${data.learner_id}</strong> (${data.full_name})</div>
+                <div style="font-size:0.84rem; color:var(--text-secondary); margin-top:6px;">
+                    นำรหัสนี้ไปกรอกในหน้า <a href="worksheets.html" style="color:#34d399; font-weight:700;">ใบงานปฏิบัติการ ↗</a> เมื่อส่งครบ 6 ปฏิบัติการ (คะแนนเฉลี่ย ≥ 70%) กลับมาที่หน้านี้เพื่อรับใบเกียรติบัตรได้ทันที!
+                </div>
+            `;
+        }
+
+        async function issueCertificate() {
+            const lid = document.getElementById('checkLearnerId').value.trim();
+            const nameTh = document.getElementById('issueNameTh').value.trim();
+            const nameEn = document.getElementById('issueNameEn').value.trim();
+            if (!lid || !nameTh) return alert('กรุณากรอกรหัสและชื่อภาษาไทยให้ครบถ้วน');
+
+            const res = await fetch('../api/certificate.php?action=issue', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ learner_id: lid, full_name_th: nameTh, full_name_en: nameEn })
+            });
+            const data = await res.json();
+            if (!data.success) return alert(data.error || 'ไม่สามารถออกเกียรติบัตรได้');
+
+            renderCertificate(data.certificate, false);
+            if (window.QuantumAudio && QuantumAudio.playSuccess) QuantumAudio.playSuccess();
+            document.getElementById('certStage').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function verifyCertificate(codeOverride = null) {
+            const code = (codeOverride || document.getElementById('verifyCodeInput').value || '').trim().toUpperCase();
+            if (!code) return alert('กรุณากรอกรหัสใบเกียรติบัตร');
+            document.getElementById('verifyCodeInput').value = code;
+
+            const errBox = document.getElementById('verifyErrorBox');
+            errBox.style.display = 'none';
+
+            const res = await fetch(`../api/certificate.php?action=verify&code=${encodeURIComponent(code)}`);
+            const data = await res.json();
+            if (!data.verified || !data.certificate) {
+                errBox.textContent = '❌ ' + (data.error || 'ไม่พบรหัสเกียรติบัตรนี้ในระบบ');
+                errBox.style.display = 'block';
+                document.getElementById('certStage').classList.remove('visible');
+                return;
+            }
+            renderCertificate(data.certificate, true);
+        }
+
+        function getVerifyUrl(code) {
+            const u = new URL(window.location.href);
+            u.search = '?verify=' + encodeURIComponent(code);
+            return u.toString();
+        }
+
+        function renderCertificate(cert, showVerifiedBanner) {
+            currentCert = cert;
+            document.getElementById('certStage').classList.add('visible');
+            document.getElementById('certNameTh').textContent = cert.full_name_th || '—';
+            document.getElementById('certNameEn').textContent = cert.full_name_en || '';
+            document.getElementById('certScoreText').textContent = Number(cert.avg_score || 0).toFixed(1) + '%';
+            document.getElementById('certLabsText').textContent = cert.labs_completed || 6;
+            document.getElementById('certDistinctionBadge').textContent = (cert.distinction || 'COMPLETED').toUpperCase();
+            document.getElementById('certCodeText').textContent = cert.cert_code;
+            document.getElementById('certIssuedDate').textContent = (cert.issued_at || '').split(' ')[0] || new Date().toISOString().split('T')[0];
+
+            const skills = Array.isArray(cert.skills) ? cert.skills : [];
+            document.getElementById('certSkillsList').innerHTML = skills.map(s => `<span class="cert-skill-chip">${s}</span>`).join('');
+
+            // Render QR Code
+            const verifyUrl = getVerifyUrl(cert.cert_code);
+            const qrEl = document.getElementById('certQrCode');
+            qrEl.innerHTML = '';
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(qrEl, { text: verifyUrl, width: 78, height: 78, colorDark: '#071226', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+            }
+
+            // LinkedIn Add-to-Profile deep link
+            const issued = (cert.issued_at || '2026-12-02').split(' ')[0].split('-');
+            const liUrl = 'https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME'
+                + '&name=' + encodeURIComponent('Modern Physics 3D Virtual Laboratory (Course 4012920)')
+                + '&organizationName=' + encodeURIComponent('Rambhai Barni Rajabhat University')
+                + '&issueYear=' + encodeURIComponent(issued[0] || '2026')
+                + '&issueMonth=' + encodeURIComponent(parseInt(issued[1] || '12', 10))
+                + '&certId=' + encodeURIComponent(cert.cert_code)
+                + '&certUrl=' + encodeURIComponent(verifyUrl);
+            document.getElementById('linkedinShareBtn').href = liUrl;
+
+            const vBanner = document.getElementById('verifiedBanner');
+            if (showVerifiedBanner) {
+                vBanner.style.display = 'flex';
+                document.getElementById('verifiedCodePill').textContent = cert.cert_code;
+                document.getElementById('verifiedMetaLine').textContent =
+                    `ออกให้แก่ ${cert.full_name_th} (${cert.learner_type === 'public' ? 'ผู้เรียนบุคคลทั่วไป' : 'นักศึกษาลงทะเบียน'}) • คะแนนเฉลี่ย ${cert.avg_score}% • ออกเมื่อ ${cert.issued_at}`;
+            } else {
+                vBanner.style.display = 'none';
+            }
+        }
+
+        function copyVerifyLink() {
+            if (!currentCert) return;
+            const url = getVerifyUrl(currentCert.cert_code);
+            navigator.clipboard.writeText(url).then(() => alert('✅ คัดลอกลิงก์ตรวจสอบเกียรติบัตรแล้ว:\n' + url));
+        }
+
+        // Init
+        loadEnrolledDropdown();
+        const params = new URLSearchParams(window.location.search);
+        const verifyParam = params.get('verify');
+        if (verifyParam) {
+            switchTab('verify');
+            verifyCertificate(verifyParam);
+        }
+    </script>
+</body>
+</html>

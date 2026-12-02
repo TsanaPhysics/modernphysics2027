@@ -235,18 +235,18 @@ try {
         // ==============================================================
         case 'roster':
             db_seed_demo($pdo, false);
-            $stmt = $pdo->query("SELECT `student_id`, `full_name`, `section` FROM `{$p}students` ORDER BY `student_id` ASC");
+            $stmt = $pdo->query("SELECT `student_id`, `full_name`, `section` FROM `{$p}students` WHERE `section` != 'PUBLIC' ORDER BY `student_id` ASC");
             json_out(['success' => true, 'students' => $stmt->fetchAll()]);
             break;
 
         // ==============================================================
-        // 4. GRADEBOOK DATA & TQF METRICS
+        // 4. GRADEBOOK DATA & TQF METRICS (ENROLLED STUDENTS ONLY)
         // ==============================================================
         case 'gradebook':
             // Ensure official 20-student roster exists
             db_seed_demo($pdo, false);
 
-            $stmt = $pdo->query("SELECT * FROM `{$p}students` ORDER BY `student_id` ASC");
+            $stmt = $pdo->query("SELECT * FROM `{$p}students` WHERE `section` != 'PUBLIC' ORDER BY `student_id` ASC");
             $students = $stmt->fetchAll();
 
             $gradeScale = function($tot) {

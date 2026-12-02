@@ -153,6 +153,18 @@
       "actions": [{ "label": "เปิดแดชบอร์ดเกรด ↗", "url": "assessment/gradebook.html", "style": "amber" }]
     },
     {
+      "id": "certificate-hub",
+      "category": "assessment",
+      "tag": "INTERNATIONAL MICRO-CREDENTIAL • QR VERIFIED",
+      "tagClass": "tag-tqf",
+      "accent": "emerald",
+      "featured": true,
+      "title": "🏅 ใบเกียรติบัตรดิจิทัลมาตรฐานสากล (Verifiable Certificate)",
+      "desc": "ระบบออกใบเกียรติบัตรสองภาษา (ไทย/อังกฤษ) พร้อม QR Code ตรวจสอบย้อนกลับได้จริง และปุ่มแชร์ LinkedIn รองรับทั้งนักศึกษาในชั้นเรียนและผู้เรียนบุคคลทั่วไป (Open Learner)",
+      "meta": "30 ชม. • QR Verify • A4 PDF",
+      "actions": [{ "label": "ตรวจสอบสิทธิ์ / รับเกียรติบัตร ↗", "url": "assessment/certificate.html", "style": "primary" }]
+    },
+    {
       "id": "xr-studio",
       "category": "lab",
       "tag": "QUANTUM XR STUDIO • 5 STATIONS",

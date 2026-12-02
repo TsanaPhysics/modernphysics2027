@@ -193,7 +193,23 @@ function ensure_schema($pdo) {
             `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )");
 
-        // 4. Student Summary View
+        // 4. Certificates Table (Verifiable Bilingual Micro-Credentials)
+        $pdo->exec("CREATE TABLE IF NOT EXISTS `{$p}certificates` (
+            `cert_code` TEXT PRIMARY KEY,
+            `learner_id` TEXT NOT NULL,
+            `full_name_th` TEXT NOT NULL,
+            `full_name_en` TEXT,
+            `learner_type` TEXT DEFAULT 'enrolled',
+            `email` TEXT,
+            `labs_completed` INTEGER DEFAULT 0,
+            `quizzes_completed` INTEGER DEFAULT 0,
+            `avg_score` REAL DEFAULT 0,
+            `distinction` TEXT DEFAULT 'Completed',
+            `skills_json` TEXT,
+            `issued_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )");
+
+        // 5. Student Summary View
         $pdo->exec("CREATE VIEW IF NOT EXISTS `vw_{$p}student_summary` AS
             SELECT 
                 s.student_id,
@@ -257,6 +273,22 @@ function ensure_schema($pdo) {
             `summary_json` LONGTEXT,
             `narrative_text` LONGTEXT,
             `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS `{$p}certificates` (
+            `cert_code` VARCHAR(40) NOT NULL PRIMARY KEY,
+            `learner_id` VARCHAR(30) NOT NULL,
+            `full_name_th` VARCHAR(180) NOT NULL,
+            `full_name_en` VARCHAR(180) DEFAULT NULL,
+            `learner_type` VARCHAR(20) DEFAULT 'enrolled',
+            `email` VARCHAR(150) DEFAULT NULL,
+            `labs_completed` INT DEFAULT 0,
+            `quizzes_completed` INT DEFAULT 0,
+            `avg_score` DECIMAL(5,2) DEFAULT 0,
+            `distinction` VARCHAR(40) DEFAULT 'Completed',
+            `skills_json` TEXT,
+            `issued_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+            INDEX (`learner_id`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
         $pdo->exec("CREATE OR REPLACE VIEW `vw_{$p}student_summary` AS
