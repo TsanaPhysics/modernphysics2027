@@ -76,6 +76,12 @@
             background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.45);
             color: #fde68a; font-weight: 700; font-family: var(--font-mono); font-size: 0.98rem;
         }
+        .prob-chart-box {
+            margin-bottom: 1rem; padding: 0.65rem 0.85rem; border-radius: 10px;
+            background: rgba(7,13,28,0.78); border: 1px solid rgba(56,189,248,0.28);
+        }
+        .prob-chart-box canvas { width: 100%; height: auto; max-height: 215px; display: block; border-radius: 6px; }
+        html[data-theme="projector"] .prob-chart-box { background: #f8fafc; border-color: #cbd5e1; }
 
         /* High-Contrast Projector Light Mode */
         html[data-theme="projector"] body { background: #f1f5f9 !important; color: #0f172a !important; }
@@ -178,6 +184,13 @@
                     </div>
                     <div class="prob-prompt" id="prompt_${pr.id}"></div>
                     <div class="param-grid">${paramHtml}</div>
+                    <div class="prob-chart-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; font-size:0.78rem; color:var(--text-muted);">
+                            <span id="chartTitle_${pr.id}" style="color:#38bdf8; font-weight:700;">📈 กราฟความสัมพันธ์ Real-Time</span>
+                            <span>● จุดสีทอง = ค่าที่ปรับอยู่ปัจจุบัน</span>
+                        </div>
+                        <canvas id="chart_${pr.id}" width="680" height="205"></canvas>
+                    </div>
                     <div class="check-bar">
                         <label style="font-size:0.86rem; font-weight:600;" id="ansLbl_${pr.id}">คำตอบของฉัน:</label>
                         <input type="number" step="any" class="ans-input" id="userAns_${pr.id}" placeholder="พิมพ์ตัวเลข...">
@@ -216,6 +229,7 @@
 
             document.getElementById('prompt_' + pid).innerHTML = pr.prompt(st.params);
             document.getElementById('ansLbl_' + pid).textContent = `${res.ansLabel}:`;
+            drawProblemChart(pid, st.params, res);
 
             const solBox = document.getElementById('sol_' + pid);
             solBox.innerHTML = `
@@ -321,6 +335,180 @@
             const isProj = html.getAttribute('data-theme') === 'projector';
             html.setAttribute('data-theme', isProj ? 'dark' : 'projector');
             document.getElementById('projToggleBtn').textContent = isProj ? '☀️ โหมดโปรเจกเตอร์' : '🌙 โหมดมืด';
+            const chap = CHAPTERS.find(c => c.ch === activeCh);
+            if (chap) chap.problems.forEach(pr => drawProblemChart(pr.id, STATE[pr.id].params, pr.solve(STATE[pr.id].params)));
+        }
+
+        function drawProblemChart(pid, p, res) {
+            const canvas = document.getElementById('chart_' + pid);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width, H = canvas.height;
+            const isLight = document.documentElement.getAttribute('data-theme') === 'projector';
+            const bg = isLight ? '#ffffff' : '#060c1a';
+            const gridCol = isLight ? '#e2e8f0' : 'rgba(148,163,184,0.16)';
+            const axisCol = isLight ? '#475569' : '#64748b';
+            const txtCol = isLight ? '#0f172a' : '#cbd5e1';
+            const curveCol = isLight ? '#0284c7' : '#38bdf8';
+            const dotCol = isLight ? '#d97706' : '#fbbf24';
+            const secCol = isLight ? '#059669' : '#34d399';
+
+            ctx.clearRect(0, 0, W, H);
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, W, H);
+
+            const pr = findProblem(pid);
+            if (!pr) return;
+
+            // Special visual: 4-3 Standing Wave psi_n(x) & |psi_n(x)|^2 in Infinite Well
+            const titleEl = document.getElementById('chartTitle_' + pid);
+            if (pid === '4-3') {
+                if (titleEl) titleEl.textContent = `📈 ฟังก์ชันคลื่นนิ่ง ψ_${p.n}(x) (ฟ้า) และความน่าจะเป็น |ψ|² (เขียว) ในบ่อกว้าง L = ${p.L} nm`;
+                const padL = 56, padR = 24, padT = 20, padB = 34;
+                const midY = (padT + H - padB) / 2;
+                const amp = (H - padT - padB) * 0.42;
+                ctx.strokeStyle = axisCol; ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(W - padR, midY); ctx.stroke();
+                ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.moveTo(W - padR, padT); ctx.lineTo(W - padR, H - padB); ctx.stroke();
+                // |psi|^2
+                ctx.strokeStyle = secCol; ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let k = 0; k <= 160; k++) {
+                    const u = k / 160;
+                    const x = padL + u * (W - padL - padR);
+                    const y = (H - padB) - Math.pow(Math.sin(p.n * Math.PI * u), 2) * (H - padT - padB) * 0.85;
+                    if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                // psi(x)
+                ctx.strokeStyle = curveCol; ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                for (let k = 0; k <= 160; k++) {
+                    const u = k / 160;
+                    const x = padL + u * (W - padL - padR);
+                    const y = midY - Math.sin(p.n * Math.PI * u) * amp;
+                    if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                ctx.fillStyle = txtCol; ctx.font = '11px Sarabun, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`x = 0`, padL, H - 12);
+                ctx.fillText(`จำนวนจุดบัพภายในบ่อ = ${p.n - 1} จุด • E_${p.n} = ${res.ans} eV`, (padL + W - padR) / 2, H - 12);
+                ctx.fillText(`x = ${p.L} nm`, W - padR, H - 12);
+                return;
+            }
+
+            // Special visual: 3-4 Franck-Hertz Sawtooth Curve
+            if (pid === '3-4') {
+                if (titleEl) titleEl.textContent = `📈 กราฟฟรังก์–เฮิรตซ์ I(V_G) แสดงยอดกระแสตกทุก ΔE = ${p.dE} eV (จุดทอง = V_G ปัจจุบัน)`;
+                const padL = 54, padR = 24, padT = 18, padB = 34;
+                const maxV = 30;
+                const sx = v => padL + (v / maxV) * (W - padL - padR);
+                const fhY = v => {
+                    const phase = (v % p.dE) / p.dE;
+                    const base = 0.15 + 0.72 * (v / maxV);
+                    const dip = phase > 0.88 ? (1 - (phase - 0.88) / 0.12) * 0.55 + 0.25 : 0.25 + 0.75 * Math.pow(phase / 0.88, 1.3);
+                    return Math.min(0.98, base * dip);
+                };
+                ctx.strokeStyle = axisCol; ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
+                ctx.strokeStyle = curveCol; ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                for (let k = 0; k <= 240; k++) {
+                    const v = (k / 240) * maxV;
+                    const y = (H - padB) - fhY(v) * (H - padT - padB);
+                    if (k === 0) ctx.moveTo(sx(v), y); else ctx.lineTo(sx(v), y);
+                }
+                ctx.stroke();
+                const cx = sx(p.Vg), cy = (H - padB) - fhY(p.Vg) * (H - padT - padB);
+                ctx.strokeStyle = dotCol; ctx.setLineDash([4, 3]);
+                ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, H - padB); ctx.stroke(); ctx.setLineDash([]);
+                ctx.fillStyle = dotCol; ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = txtCol; ctx.font = '11px Sarabun, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`ศักย์เร่ง V_G = ${p.Vg} V (ชนไม่ยืดหยุ่น ${Math.floor(p.Vg / p.dE)} ครั้ง • λ = ${res.ans} nm)`, (padL + W - padR) / 2, H - 10);
+                return;
+            }
+
+            // General parametric sweep: sweep the primary (most dynamic) slider across [min, max]
+            const sweepParam = pr.params.length > 1 && (pid === '1-1' || pid === '1-2' || pid === '1-4' || pid === '1-5' || pid === '2-4' || pid === '4-5' || pid === '7-3' || pid === '8-5')
+                ? pr.params[pr.params.length - 1]
+                : pr.params[0];
+            if (titleEl) titleEl.textContent = `📈 กราฟ ${res.ansLabel} เทียบกับ ${sweepParam.label}`;
+
+            const N = 60;
+            const pts = [];
+            for (let k = 0; k <= N; k++) {
+                const xv = sweepParam.min + (k / N) * (sweepParam.max - sweepParam.min);
+                const testP = Object.assign({}, p, { [sweepParam.key]: xv });
+                const yv = pr.solve(testP).ans;
+                if (isFinite(yv)) pts.push({ x: xv, y: yv });
+            }
+            if (pts.length < 2) return;
+
+            const curX = Number(p[sweepParam.key]);
+            const curY = Number(res.ans);
+            const minX = sweepParam.min, maxX = sweepParam.max;
+            let minY = Math.min(...pts.map(q => q.y), curY);
+            let maxY = Math.max(...pts.map(q => q.y), curY);
+            if (minY > 0 && minY < maxY * 0.35) minY = 0;
+            const spanY = (maxY - minY) || 1;
+            minY -= spanY * 0.06;
+            maxY += spanY * 0.12;
+
+            const padL = 62, padR = 26, padT = 18, padB = 34;
+            const sx = x => padL + ((x - minX) / (maxX - minX || 1)) * (W - padL - padR);
+            const sy = y => H - padB - ((y - minY) / (maxY - minY || 1)) * (H - padT - padB);
+
+            // Grid + Y ticks
+            ctx.strokeStyle = gridCol; ctx.lineWidth = 1;
+            for (let g = 0; g <= 4; g++) {
+                const gy = padT + g * (H - padT - padB) / 4;
+                ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+                const val = maxY - g * (maxY - minY) / 4;
+                ctx.fillStyle = axisCol; ctx.font = '10px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+                ctx.fillText(Math.abs(val) >= 100 ? val.toFixed(0) : val.toFixed(2), padL - 7, gy + 3);
+            }
+            // Axes
+            ctx.strokeStyle = axisCol; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
+
+            // Curve with soft area fill
+            ctx.fillStyle = isLight ? 'rgba(2,132,199,0.10)' : 'rgba(56,189,248,0.12)';
+            ctx.beginPath();
+            pts.forEach((q, i) => { if (i === 0) ctx.moveTo(sx(q.x), sy(q.y)); else ctx.lineTo(sx(q.x), sy(q.y)); });
+            ctx.lineTo(sx(pts[pts.length - 1].x), H - padB);
+            ctx.lineTo(sx(pts[0].x), H - padB);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = curveCol; ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            pts.forEach((q, i) => { if (i === 0) ctx.moveTo(sx(q.x), sy(q.y)); else ctx.lineTo(sx(q.x), sy(q.y)); });
+            ctx.stroke();
+
+            // Live operating point crosshair + dot
+            const cx = sx(curX), cy = sy(curY);
+            ctx.strokeStyle = dotCol; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(cx, H - padB); ctx.lineTo(cx, cy); ctx.lineTo(padL, cy); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = dotCol; ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = bg; ctx.lineWidth = 1.5; ctx.stroke();
+
+            // Value pill near dot
+            const lbl = `${curY} ${res.unit}`.trim();
+            ctx.font = 'bold 11px JetBrains Mono, monospace';
+            const tw = ctx.measureText(lbl).width + 12;
+            const bx = Math.min(W - padR - tw, Math.max(padL + 4, cx + 8));
+            const by = Math.max(padT + 4, cy - 22);
+            ctx.fillStyle = isLight ? '#fef3c7' : 'rgba(15,23,42,0.92)';
+            ctx.strokeStyle = dotCol; ctx.lineWidth = 1;
+            ctx.fillRect(bx, by, tw, 18); ctx.strokeRect(bx, by, tw, 18);
+            ctx.fillStyle = isLight ? '#78350f' : '#fde68a'; ctx.textAlign = 'left';
+            ctx.fillText(lbl, bx + 6, by + 13);
+
+            // X axis label
+            ctx.fillStyle = txtCol; ctx.font = '11px Sarabun, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(sweepParam.label, (padL + W - padR) / 2, H - 10);
         }
 
         initState();
