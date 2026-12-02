@@ -54,24 +54,64 @@ try {
 
     switch ($action) {
         // ==============================================================
-        // 1. SUBMIT WORKSHEET (LAB 1–6)
+        // 1. SUBMIT WORKSHEET / LAB REPORT (LAB 1–6 + FILE UPLOAD)
         // ==============================================================
         case 'submit_worksheet':
             $studentId = isset($postData['student_id']) ? trim($postData['student_id']) : '';
             $fullName = isset($postData['full_name']) ? trim($postData['full_name']) : '';
             $labId = isset($postData['lab_id']) ? trim($postData['lab_id']) : 'lab1_photoelectric';
             $title = isset($postData['title']) ? trim($postData['title']) : 'ปฏิบัติการฟิสิกส์ยุคใหม่';
-            $payload = isset($postData['payload']) && is_array($postData['payload']) ? $postData['payload'] : $postData;
+            if (isset($postData['payload']) && is_string($postData['payload'])) {
+                $decodedPayload = json_decode($postData['payload'], true);
+                $payload = is_array($decodedPayload) ? $decodedPayload : $postData;
+            } else {
+                $payload = isset($postData['payload']) && is_array($postData['payload']) ? $postData['payload'] : $postData;
+            }
             $note = isset($postData['student_note']) ? trim($postData['student_note']) : '';
 
             if (empty($studentId) || empty($fullName)) {
                 json_out(['success' => false, 'error' => 'กรุณากรอกรหัสนักศึกษาและชื่อ-นามสกุล'], 400);
             }
 
+            // Handle optional Lab Report file upload (.docx, .pdf, .txt, .md, .jpg, .png)
+            $savedAttachment = null;
+            if (isset($_FILES['report_file']) && $_FILES['report_file']['error'] === UPLOAD_ERR_OK) {
+                $origName = basename($_FILES['report_file']['name']);
+                $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+                $allowedExts = ['docx', 'pdf', 'txt', 'md', 'jpg', 'jpeg', 'png'];
+                $maxBytes = 15 * 1024 * 1024; // 15 MB
+
+                if (!in_array($ext, $allowedExts, true)) {
+                    json_out(['success' => false, 'error' => 'รองรับเฉพาะไฟล์ .docx, .pdf, .txt, .md, .jpg, .png เท่านั้น'], 400);
+                }
+                if ($_FILES['report_file']['size'] > $maxBytes) {
+                    json_out(['success' => false, 'error' => 'ขนาดไฟล์ต้องไม่เกิน 15 MB'], 400);
+                }
+
+                $uploadDir = __DIR__ . '/../data/uploads';
+                if (!is_dir($uploadDir)) {
+                    @mkdir($uploadDir, 0775, true);
+                }
+                $safeSid = preg_replace('/[^a-zA-Z0-9_-]/', '', $studentId);
+                $safeLab = preg_replace('/[^a-zA-Z0-9_-]/', '', $labId);
+                $destName = "{$safeSid}_{$safeLab}_" . date('Ymd_His') . ".{$ext}";
+                $destPath = $uploadDir . '/' . $destName;
+
+                if (move_uploaded_file($_FILES['report_file']['tmp_name'], $destPath)) {
+                    $savedAttachment = $destName;
+                    $payload['attachment_name'] = $origName;
+                    $payload['attachment_saved'] = $destName;
+                    $extracted = extract_report_text($destPath, $ext);
+                    if ($extracted !== '') {
+                        $payload['report_text'] = $extracted;
+                    }
+                }
+            }
+
             // Upsert student record
             db_upsert_student($pdo, $studentId, $fullName);
 
-            // Execute AI Multi-Rubric Grading
+            // Execute AI Multi-Rubric Grading (Ollama LLM + Hybrid Fallback)
             $eval = ai_grade_worksheet($labId, $payload);
             $aiScore = $eval['total_score'];
             $aiRubricJson = json_encode($eval['rubric'], JSON_UNESCAPED_UNICODE);
@@ -105,6 +145,8 @@ try {
                     'status' => $eval['status'],
                     'rubric' => $eval['rubric'],
                     'feedback' => $aiFeedback,
+                    'model' => $aiModel,
+                    'attachment' => $savedAttachment,
                     'submitted_at' => $now
                 ]
             ]);

@@ -25,6 +25,140 @@ function mp_len($str) {
 }
 
 /**
+ * Extract plain text from uploaded .docx, .txt, or .md lab reports (pure PHP, zero dependencies)
+ */
+function extract_report_text($filePath, $ext) {
+    $ext = strtolower($ext);
+    if (!is_file($filePath) || !is_readable($filePath)) return '';
+
+    if (in_array($ext, ['txt', 'md', 'csv'], true)) {
+        return mb_substr(file_get_contents($filePath), 0, 8000, 'UTF-8');
+    }
+
+    if ($ext === 'docx' && class_exists('ZipArchive')) {
+        $zip = new ZipArchive();
+        if ($zip->open($filePath) === true) {
+            $xml = $zip->getFromName('word/document.xml');
+            $zip->close();
+            if ($xml !== false) {
+                $xml = str_replace(['</w:p>', '</w:tr>', '</w:tc>'], ["\n", "\n", " | "], $xml);
+                $text = strip_tags($xml);
+                $text = html_entity_decode($text, ENT_QUOTES | ENT_XML1, 'UTF-8');
+                $text = preg_replace('/[ \t]+/', ' ', $text);
+                $text = preg_replace('/\n{3,}/', "\n\n", $text);
+                return mb_substr(trim($text), 0, 8000, 'UTF-8');
+            }
+        }
+    }
+    return '';
+}
+
+/**
+ * Call Local Ollama LLM (e.g. gemma4:latest) for deep Thai academic grading & personalized feedback.
+ * Returns null if Ollama is offline or times out (graceful fallback to heuristic engine).
+ */
+function ollama_grade_report($profile, $payload, $baseline) {
+    if (!function_exists('curl_init')) return null;
+
+    $ollamaUrl = getenv('OLLAMA_HOST') ?: 'http://127.0.0.1:11434';
+    // Quick 1.5s availability & model check
+    $ch = curl_init(rtrim($ollamaUrl, '/') . '/api/tags');
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 1, CURLOPT_TIMEOUT => 2]);
+    $tagsRaw = curl_exec($ch);
+    $tagsCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    if ($tagsCode < 200 || $tagsCode >= 300 || !$tagsRaw) return null;
+
+    $tags = json_decode($tagsRaw, true);
+    $names = array_values(array_filter(array_map(function($m) { return $m['name'] ?? ''; }, $tags['models'] ?? []), function($n) {
+        return $n !== '' && stripos($n, 'embed') === false;
+    }));
+    if (empty($names)) return null;
+
+    $model = $names[0];
+    foreach (['gemma4:latest', 'llama3.2:latest', 'deepseek-r1:latest', 'qwen3.6:latest'] as $pref) {
+        if (in_array($pref, $names, true)) { $model = $pref; break; }
+    }
+
+    $discussion = trim((string)($payload['discussion'] ?? ''));
+    $reportText = trim((string)($payload['report_text'] ?? ''));
+    $analysis   = trim((string)($payload['analysis'] ?? ''));
+    $attName    = trim((string)($payload['attachment_name'] ?? ''));
+    $errPct     = isset($payload['error_pct']) && $payload['error_pct'] !== null ? $payload['error_pct'] . '%' : 'ไม่ระบุ';
+    $valsJson   = json_encode($payload['values'] ?? [], JSON_UNESCAPED_UNICODE);
+
+    $prompt = "คุณคืออาจารย์ผู้ตรวจรายงานปฏิบัติการฟิสิกส์ยุคใหม่ (รายวิชา 4012920 มรภ.รำไพพรรณี)\n"
+        . "หัวข้อปฏิบัติการ: {$profile['title']}\n"
+        . "ค่าที่บันทึกในตาราง: {$valsJson}\n"
+        . "ผลการวิเคราะห์/ความคลาดเคลื่อน: {$analysis} (Error: {$errPct})\n"
+        . "คำอภิปรายผลของนักศึกษา: " . ($discussion !== '' ? $discussion : '(ไม่ได้กรอก)') . "\n"
+        . ($attName !== '' ? "ไฟล์รายงานที่แนบ: {$attName}\n" : "")
+        . ($reportText !== '' ? "เนื้อหาที่ดึงจากไฟล์รายงาน:\n" . mb_substr($reportText, 0, 3500, 'UTF-8') . "\n" : "")
+        . "\nจงตรวจประเมินและตอบกลับเป็น JSON เท่านั้นตามโครงสร้างนี้:\n"
+        . '{"p1_score": <0-40>, "p2_score": <0-35>, "p3_score": <0-25>, "strengths": ["จุดแข็งภาษาไทย 1-2 ข้อ"], "improvements": ["ข้อเสนอแนะเชิงพัฒนาภาษาไทย 1-2 ข้อ"], "feedback": "สรุปฟีดแบ็กภาษาไทยแบบสร้างสรรค์ 2-4 ประโยคสำหรับนักศึกษาคนนี้โดยตรง"}';
+
+    $ch = curl_init(rtrim($ollamaUrl, '/') . '/api/chat');
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST           => true,
+        CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+        CURLOPT_CONNECTTIMEOUT => 2,
+        CURLOPT_TIMEOUT        => 45,
+        CURLOPT_POSTFIELDS     => json_encode([
+            'model'    => $model,
+            'format'   => 'json',
+            'stream'   => false,
+            'messages' => [
+                ['role' => 'system', 'content' => 'You are an expert Thai university physics professor grading lab reports. Always output valid JSON only.'],
+                ['role' => 'user', 'content' => $prompt]
+            ],
+            'options'  => ['temperature' => 0.25, 'num_predict' => 700]
+        ], JSON_UNESCAPED_UNICODE)
+    ]);
+    $resRaw = curl_exec($ch);
+    $resCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($resCode < 200 || $resCode >= 300 || !$resRaw) return null;
+    $res = json_decode($resRaw, true);
+    $content = trim($res['message']['content'] ?? '');
+    $content = trim(preg_replace('/<think>[\s\S]*?<\/think>/i', '', $content));
+    $parsed = json_decode($content, true);
+    if (!is_array($parsed) || !isset($parsed['p1_score'])) return null;
+
+    $p1 = min(40, max(0, round((float)$parsed['p1_score'], 1)));
+    $p2 = min(35, max(0, round((float)$parsed['p2_score'], 1)));
+    $p3 = min(25, max(0, round((float)$parsed['p3_score'], 1)));
+    $tot = round($p1 + $p2 + $p3, 1);
+
+    $fbLines = ["【ผลการตรวจรายงานด้วย AI Ollama ({$model})】 คะแนนรวม {$tot}/100 คะแนน"];
+    if (!empty($parsed['feedback'])) $fbLines[] = $parsed['feedback'];
+    if (!empty($parsed['strengths']) && is_array($parsed['strengths'])) {
+        $fbLines[] = "✅ จุดแข็ง: " . implode(' | ', $parsed['strengths']);
+    }
+    if (!empty($parsed['improvements']) && is_array($parsed['improvements'])) {
+        $fbLines[] = "💡 ข้อเสนอแนะเพื่อพัฒนา: " . implode(' | ', $parsed['improvements']);
+    }
+
+    $baseline['total_score'] = $tot;
+    $baseline['status'] = $tot >= 50.0 ? 'graded' : 'resubmit';
+    $baseline['rubric']['pillars']['simulation_data']['score'] = $p1;
+    $baseline['rubric']['pillars']['simulation_data']['pct'] = round(($p1 / 40) * 100, 1);
+    $baseline['rubric']['pillars']['formula_derivation']['score'] = $p2;
+    $baseline['rubric']['pillars']['formula_derivation']['pct'] = round(($p2 / 35) * 100, 1);
+    $baseline['rubric']['pillars']['scientific_reasoning']['score'] = $p3;
+    $baseline['rubric']['pillars']['scientific_reasoning']['pct'] = round(($p3 / 25) * 100, 1);
+    $baseline['rubric']['clo_breakdown'] = [
+        'CLO1_Concept'    => min(100, round(($p2 / 35) * 50 + ($p3 / 25) * 50, 1)),
+        'CLO2_Analytical' => min(100, round(($p1 / 40) * 60 + ($p2 / 35) * 40, 1)),
+        'CLO3_LabSkill'   => min(100, round(($p1 / 40) * 70 + ($p3 / 25) * 30, 1))
+    ];
+    $baseline['feedback'] = implode("\n", $fbLines);
+    $baseline['model'] = "ollama:{$model}";
+    return $baseline;
+}
+
+/**
  * Returns module-specific grading criteria and conceptual keywords
  */
 function get_lab_rubric_profile($moduleId) {
@@ -91,7 +225,8 @@ function ai_grade_worksheet($moduleId, $payload) {
     $profile = get_lab_rubric_profile($moduleId);
     $values = isset($payload['values']) && is_array($payload['values']) ? $payload['values'] : [];
     $analysis = isset($payload['analysis']) ? (string)$payload['analysis'] : '';
-    $discussion = isset($payload['discussion']) ? (string)$payload['discussion'] : '';
+    $reportText = isset($payload['report_text']) ? (string)$payload['report_text'] : '';
+    $discussion = trim((isset($payload['discussion']) ? (string)$payload['discussion'] : '') . "\n" . $reportText);
     $rawError = isset($payload['error_pct']) ? (float)$payload['error_pct'] : null;
 
     // --- Pillar 1: Simulation & Data Mastery (40 Points) ---
@@ -244,7 +379,7 @@ function ai_grade_worksheet($moduleId, $payload) {
         $feedbackParts[] = "• ด้านการให้เหตุผลเชิงวิทยาศาสตร์ (25): " . implode(', ', $p3_notes) . " [{$p3_score}/25]";
     }
 
-    return [
+    $heuristicResult = [
         'total_score' => $totalScore,
         'status' => $status,
         'rubric' => [
@@ -278,4 +413,8 @@ function ai_grade_worksheet($moduleId, $payload) {
         'feedback' => implode("\n", $feedbackParts),
         'model' => 'mp-ai-rubric-hybrid-v2'
     ];
+
+    // Upgrade to Local Ollama LLM deep grading when available
+    $llmResult = ollama_grade_report($profile, $payload, $heuristicResult);
+    return $llmResult !== null ? $llmResult : $heuristicResult;
 }

@@ -7,6 +7,7 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule ^_sources(/|$) - [F,L]
+    RewriteRule ^data/uploads(/|$) - [F,L]
     RewriteRule ^\.git(/|$) - [F,L]
     RewriteRule ^\.vscode(/|$) - [F,L]
 </IfModule>

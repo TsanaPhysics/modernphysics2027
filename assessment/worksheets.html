@@ -626,6 +626,14 @@
                     <textarea class="analysis-textarea" id="labDiscussion" placeholder="พิมพ์การวิเคราะห์ผล การเปรียบเทียบกับทฤษฎี การให้เหตุผลเชิงฟิสิกส์ และแนวทางนำไปจัดการเรียนรู้..."></textarea>
                 </div>
 
+                <div class="btn-no-print" style="margin-top: 1.25rem; padding: 1rem 1.25rem; border-radius: var(--radius-sm); background: rgba(56, 189, 248, 0.06); border: 1px dashed rgba(56, 189, 248, 0.4);">
+                    <label for="labReportFile" style="display:block; font-weight:600; color: var(--accent-cyan); font-size:0.92rem; margin-bottom:6px;">
+                        📎 แนบไฟล์รายงานปฏิบัติการ / ชิ้นงาน (ไม่บังคับ — ระบบ AI Ollama จะอ่านเนื้อหาไฟล์ .docx / .txt / .md เพื่อตรวจและให้ Feedback อัตโนมัติ)
+                    </label>
+                    <input type="file" id="labReportFile" accept=".docx,.pdf,.txt,.md,.jpg,.jpeg,.png" style="font-size:0.86rem; color: var(--text-secondary);">
+                    <div id="labReportFileHint" style="font-size:0.78rem; color: var(--text-muted); margin-top:4px;">รองรับ .docx, .pdf, .txt, .md, .jpg, .png (สูงสุด 15 MB)</div>
+                </div>
+
                 <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1.75rem;" class="btn-no-print">
                     <button class="btn-tool primary" id="btnSubmitLab" style="padding: 10px 24px; font-size: 1rem;" onclick="autoCalculateAndGrade()">🚀 ส่งตรวจประเมินด้วย AI Multi-Rubric & บันทึกผล</button>
                     <button class="btn-tool" onclick="showSubmissionHistory()">📋 ประวัติการส่งงานล่าสุด</button>
@@ -749,12 +757,30 @@
                 }
             };
 
+            const fileInput = document.getElementById('labReportFile');
+            const attachedFile = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+
             try {
-                const res = await fetch('../api/submit.php?action=submit_worksheet', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payloadData)
-                });
+                let res;
+                if (attachedFile) {
+                    const fd = new FormData();
+                    fd.append('student_id', sid);
+                    fd.append('full_name', name);
+                    fd.append('lab_id', currentLabId);
+                    fd.append('title', data.title);
+                    fd.append('payload', JSON.stringify(payloadData.payload));
+                    fd.append('report_file', attachedFile);
+                    res = await fetch('../api/submit.php?action=submit_worksheet', {
+                        method: 'POST',
+                        body: fd
+                    });
+                } else {
+                    res = await fetch('../api/submit.php?action=submit_worksheet', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payloadData)
+                    });
+                }
                 const result = await res.json();
 
                 if (result.success && result.evaluation) {
