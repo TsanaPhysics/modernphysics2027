@@ -420,14 +420,29 @@
     {
       "id": "book-flagship",
       "category": "book",
-      "tag": "ASSOC. PROF. EXCELLENT • 201 PAGES A4",
+      "tag": "ASSOC. PROF. EXCELLENT • 202 PAGES A4 • ธ.ค. 2569",
       "tagClass": "tag-lab",
       "accent": "cyan",
       "featured": true,
-      "title": "📕 เอกสารคำสอนวิชาฟิสิกส์ยุคใหม่ (ฉบับสมบูรณ์ 8 บท 201 หน้า)",
-      "desc": "จัดทำตามเกณฑ์ ก.พ.อ. ๐๓ ระดับ \"ดีมาก\" มรภ.รำไพพรรณี ครอบคลุม 8 บทเรียน 201 หน้า A4 เต็ม ผสานระเบียบวิธีโจทย์ P-S-C-T, 3D WebXR, สคริปต์ Python, งานวิจัย ผศ.ดร.ชีวะ ทัศนา และดัชนีสองภาษา 291 คำ",
-      "meta": "✨ XeLaTeX ฉบับสมบูรณ์ 201 หน้า",
+      "title": "📕 เอกสารคำสอนวิชาฟิสิกส์ยุคใหม่ (ฉบับสมบูรณ์ 8 บท 202 หน้า)",
+      "desc": "ฉบับปรับปรุง ธ.ค. 2569 จัดทำตามเกณฑ์ ก.พ.อ. ๐๓ ระดับ \"ดีมาก\" มรภ.รำไพพรรณี ครอบคลุม 8 บทเรียน 202 หน้า A4 เต็ม อัปเดตแผนการสอน 10 ปฏิบัติการบังคับ, ระบบ 3-Tier Portal, Student PIN, Telemetry Sync และดัชนีสองภาษา 291 คำ",
+      "meta": "✨ XeLaTeX ฉบับสมบูรณ์ 202 หน้า",
       "actions": [{ "label": "เปิดอ่าน PDF ฉบับสมบูรณ์ ↗", "url": "downloads/textbooks/textbook-4012920-complete.pdf", "style": "blue", "target": "_blank" }]
+    },
+    {
+      "id": "book-lab-manual-10",
+      "category": "book",
+      "tag": "LAB MANUAL • 10 CORE LABS • ธ.ค. 2569",
+      "tagClass": "tag-tqf",
+      "accent": "emerald",
+      "featured": true,
+      "title": "📘 คู่มือปฏิบัติการฟิสิกส์ยุคใหม่ (10 ปฏิบัติการบังคับ 3D/AR/XR)",
+      "desc": "คู่มือปฏิบัติการฉบับสมบูรณ์ 13 หน้า A4 ครอบคลุมปฏิบัติการบังคับทั้ง 10 ปฏิบัติการ พร้อมทฤษฎี สมการ LaTeX ตารางบันทึกผล คำถามท้ายการทดลอง 3 ข้อ และวิธีใช้ Telemetry Auto-Sync + Student PIN 4 หลัก",
+      "meta": "✨ XeLaTeX PDF • 10 ปฏิบัติการครบ",
+      "actions": [
+        { "label": "เปิดอ่านคู่มือแล็บ 10 ปฏิบัติการ (PDF) ↗", "url": "downloads/worksheets/lab-manual-4012920-10labs.pdf", "style": "primary", "target": "_blank" },
+        { "label": "ส่งใบงานออนไลน์ ↗", "url": "assessment/worksheets.html" }
+      ]
     },
     {
       "id": "book-cosmos",
@@ -465,14 +480,15 @@
     {
       "id": "tqf-pack",
       "category": "tqf",
-      "tag": "ฉบับปรับตาม มคอ.3 • พ.ย. 2569",
+      "tag": "ฉบับปรับตาม มคอ.3 • ธ.ค. 2569",
       "tagClass": "tag-tqf",
       "accent": "emerald",
       "title": "📑 ชุดเอกสารนักศึกษาตาม มคอ.3 ฉบับใหม่",
-      "desc": "เอกสารฉบับเผยแพร่สำหรับนักศึกษา: ใบงานปฏิบัติการที่ 1–10 แบบทดสอบย่อยรายหน่วย และเอกสารคำสอนปรับตาม มคอ.3 (ข้อสอบและรายชื่อนักศึกษาถูกแยกเก็บปลอดภัยในโซนผู้สอน)",
-      "meta": "ดาวน์โหลด .docx",
+      "desc": "เอกสารฉบับเผยแพร่สำหรับนักศึกษา: คู่มือปฏิบัติการ 10 ปฏิบัติการ (PDF), ใบงานปฏิบัติการ (.docx), แบบทดสอบย่อยรายหน่วย และเอกสารคำสอนปรับตาม มคอ.3",
+      "meta": "ดาวน์โหลด PDF / .docx",
       "actions": [
-        { "label": "ใบงาน 1–6", "url": "downloads/worksheets/lab-worksheets-1-6-tqf3.docx" },
+        { "label": "คู่มือ 10 แล็บ (PDF) ↗", "url": "downloads/worksheets/lab-manual-4012920-10labs.pdf", "style": "primary", "target": "_blank" },
+        { "label": "ใบงาน 1–6 (.docx)", "url": "downloads/worksheets/lab-worksheets-1-6-tqf3.docx" },
         { "label": "แบบฝึกหัดย่อย", "url": "downloads/worksheets/unit-quizzes-tqf3.docx" },
         { "label": "เอกสารคำสอน", "url": "downloads/textbooks/teaching-manual-4012920-tqf3.docx" }
       ]
