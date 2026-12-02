@@ -300,6 +300,31 @@ try {
             break;
 
         // ==============================================================
+        // 2A-2. STUDENT SELF-SERVICE CHANGE 4-DIGIT PIN
+        // ==============================================================
+        case 'change_pin':
+            $studentId = isset($postData['student_id']) ? trim($postData['student_id']) : '';
+            $oldPin    = isset($postData['old_pin']) ? trim($postData['old_pin']) : '';
+            $newPin    = isset($postData['new_pin']) ? trim($postData['new_pin']) : '';
+
+            if ($studentId === '' || $oldPin === '' || $newPin === '') {
+                json_out(['success' => false, 'error' => 'กรุณากรอกรหัสนักศึกษา PIN เดิม และ PIN ใหม่ให้ครบถ้วน'], 400);
+            }
+            if (!preg_match('/^\d{4}$/', $newPin)) {
+                json_out(['success' => false, 'error' => 'รหัส PIN ใหม่ต้องเป็นตัวเลข 4 หลักเท่านั้น (เช่น 2569)'], 400);
+            }
+            if (!verify_student_pin($pdo, $studentId, $oldPin)) {
+                json_out(['success' => false, 'error' => 'รหัส PIN เดิมไม่ถูกต้อง (ค่าเริ่มต้นคือ 4 ตัวท้ายของรหัสนักศึกษา)'], 403);
+            }
+            $savedPin = set_student_pin($pdo, $studentId, $newPin);
+            json_out([
+                'success' => true,
+                'student_id' => $studentId,
+                'message' => 'เปลี่ยนรหัส PIN 4 หลักเรียบร้อยแล้ว! กรุณาจดจำรหัสใหม่ไว้ใช้ส่งงานและสอบ (หากลืมแจ้งอาจารย์รีเซ็ตได้)'
+            ]);
+            break;
+
+        // ==============================================================
         // 2B. MARK UNIT LESSON AS STUDIED (STEP 2 OF GATED PATH)
         // ==============================================================
         case 'mark_studied':

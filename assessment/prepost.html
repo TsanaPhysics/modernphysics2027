@@ -56,7 +56,10 @@
                 <input id="lpSid" class="inp" style="margin-bottom:6px;" placeholder="รหัสนักศึกษา หรือ PUB-XXXXXX" onchange="loadStudentProgress()">
                 <input id="lpName" class="inp" style="margin-bottom:6px;" placeholder="ชื่อ-นามสกุล">
                 <input id="lpPin" type="password" maxlength="8" class="inp" placeholder="🔐 รหัส PIN 4 หลัก (4 ตัวท้ายรหัส นศ.)" oninput="sessionStorage.setItem('mp2027_student_pin', this.value.trim())">
-                <div style="font-size:0.74rem; color:var(--text-muted); margin-top:4px;">ค่าเริ่มต้นคือ 4 ตัวท้ายของรหัสนักศึกษา (เช่น 1001)</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:5px;">
+                    <span style="font-size:0.72rem; color:var(--text-muted);">ค่าเริ่มต้น: 4 ตัวท้ายรหัส นศ.</span>
+                    <button type="button" onclick="openSelfChangePin()" style="background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.4); color:#7dd3fc; border-radius:6px; padding:2px 8px; font-size:0.74rem; font-weight:700; cursor:pointer;">🔑 เปลี่ยน PIN</button>
+                </div>
             </div>
 
             <div class="lp-card">
@@ -330,6 +333,46 @@
             }
             if (window.LabShell && window.LabShell.renderMath) {
                 window.LabShell.renderMath(area);
+            }
+        }
+
+        async function openSelfChangePin() {
+            const sid = (document.getElementById('lpSid')?.value || '').trim();
+            if (!sid) {
+                alert('กรุณาเลือกรายชื่อหรือกรอกรหัสนักศึกษาก่อนเปลี่ยน PIN ครับ');
+                return;
+            }
+            const curInput = (document.getElementById('lpPin')?.value || '').trim();
+            const oldPin = prompt(`🔑 เปลี่ยนรหัส PIN ของรหัส ${sid}\nกรอกรหัส PIN เดิม (ค่าเริ่มต้นคือ 4 ตัวท้ายรหัส นศ.):`, curInput);
+            if (oldPin === null) return;
+            const newPin = prompt('ตั้งรหัส PIN ใหม่ (ตัวเลข 4 หลัก เช่น 2569):', '');
+            if (newPin === null) return;
+            if (!/^\d{4}$/.test(newPin.trim())) {
+                alert('❌ รหัส PIN ใหม่ต้องเป็นตัวเลข 4 หลักเท่านั้นครับ');
+                return;
+            }
+            const confirmPin = prompt('ยืนยันรหัส PIN ใหม่อีกครั้ง:', '');
+            if (confirmPin === null || confirmPin.trim() !== newPin.trim()) {
+                alert('❌ รหัส PIN ใหม่ทั้งสองครั้งไม่ตรงกัน');
+                return;
+            }
+            try {
+                const res = await fetch('../api/submit.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'change_pin', student_id: sid, old_pin: oldPin.trim(), new_pin: newPin.trim() })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert('❌ ' + (data.error || 'ไม่สามารถเปลี่ยนรหัส PIN ได้'));
+                    return;
+                }
+                const pinEl = document.getElementById('lpPin');
+                if (pinEl) pinEl.value = newPin.trim();
+                sessionStorage.setItem('mp2027_student_pin', newPin.trim());
+                alert('✅ ' + data.message);
+            } catch (err) {
+                alert('⚠️ ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อเปลี่ยน PIN ได้ในขณะนี้');
             }
         }
 
