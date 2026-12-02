@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Black Body Radiation - Modern Physics</title>
+    <link rel="stylesheet" href="css/sim.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- MathJax 3 for Scientific Typography -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        .theory-toggle-btn {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            z-index: 100;
+            background: rgba(14, 20, 34, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            color: #fbbf24;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .theory-toggle-btn:hover {
+            background: rgba(251, 191, 36, 0.2);
+            box-shadow: 0 0 15px rgba(251, 191, 36, 0.3);
+        }
+
+        .formula-drawer {
+            display: none;
+            position: absolute;
+            top: 72px;
+            right: 24px;
+            width: 360px;
+            background: rgba(14, 20, 34, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            border-radius: 12px;
+            padding: 1.25rem;
+            z-index: 99;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            color: #fff;
+        }
+
+        .formula-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            text-align: center;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-2px);
+        }
+
+        .preset-container {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .preset-btn {
+            flex: 1;
+            padding: 6px;
+            font-size: 0.8rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ccc;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .preset-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/physics.js"></script>
+</head>
+
+<body>
+    <a href="../../index.html" class="back-btn">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18">
+            </path>
+        </svg>
+        Back to Hub
+    </a>
+
+    <button class="theory-toggle-btn" onclick="toggleBlackbodyFormula()" title="เปิดแผงสูตรฟิสิกส์">📐 กฎการแผ่รังสีวัตถุดำ</button>
+
+    <div class="formula-drawer" id="blackbodyFormulaDrawer">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <h3 style="margin: 0; font-size: 1.05rem; color: #fbbf24;">📐 กฎการแผ่รังสีของวัตถุดำ</h3>
+            <button onclick="toggleBlackbodyFormula()" style="background: none; border: none; color: #aaa; cursor: pointer; font-size: 1.1rem;">✕</button>
+        </div>
+        <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 0;">สมการของพลังค์ วีน และสเตฟาน-โบลทซ์มันน์</p>
+        <div class="formula-card">$$u(\lambda, T) = \frac{8\pi h c}{\lambda^5 \left(e^{\frac{hc}{\lambda k_B T}} - 1\right)}$$</div>
+        <div class="formula-card">$$\lambda_{\max} T = b \approx 2.898 \times 10^{-3}\text{ m}\cdot\text{K}$$</div>
+        <div class="formula-card">$$I = \sigma T^4,\quad \sigma = 5.670 \times 10^{-8}\frac{\text{W}}{\text{m}^2\cdot\text{K}^4}$$</div>
+        <div class="formula-card">$$u(\lambda, T) \approx \frac{8\pi k_B T}{\lambda^4}\quad (\text{Rayleigh-Jeans Limit})$$</div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <div id="ui-layer">
+        <header>
+            <h1>Black Body Radiation</h1>
+        </header>
+
+        <div class="bottom-ui">
+            <div class="controls-container">
+                <div class="control-group">
+                    <label>Temperature <span id="temp-display" class="value-display">5000 K</span></label>
+                    <input type="range" id="temp-slider" min="100" max="12000" step="100" value="5000">
+                </div>
+
+                <div class="preset-container">
+                    <button class="preset-btn" data-temp="3000">Light Bulb</button>
+                    <button class="preset-btn" data-temp="5778">Sun</button>
+                    <button class="preset-btn" data-temp="10000">Sirius A</button>
+                </div>
+
+                <div class="control-group">
+                    <label>Peak Wavelength (λ<sub>max</sub>)</label>
+                    <span id="peak-display" class="value-display" style="font-size: 1.2rem;">580 nm</span>
+                </div>
+            </div>
+
+            <div class="graph-container">
+                <canvas id="spectrumGraph"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Module -->
+    <script type="module" src="js/main.js"></script>
+    <script>
+        function toggleBlackbodyFormula() {
+            const drawer = document.getElementById('blackbodyFormulaDrawer');
+            if (drawer) {
+                const isHidden = drawer.style.display === 'none' || !drawer.style.display;
+                drawer.style.display = isHidden ? 'block' : 'none';
+                if (isHidden && window.MathJax && MathJax.typesetPromise) {
+                    MathJax.typesetPromise([drawer]);
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

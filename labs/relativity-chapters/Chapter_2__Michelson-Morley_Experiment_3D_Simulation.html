@@ -1,0 +1,2626 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>การทดลองไมเคิลสัน–มอร์เลย์ 3 มิติ — สัมพัทธภาพพิเศษ บทที่ 2</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+Thai:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Nocturne style tokens */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      --font-headline: 'Noto Serif Thai', 'EB Garamond', serif;
+      --font-body: 'Noto Sans Thai', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Noto Sans Thai', 'JetBrains Mono', monospace;
+      --font-mono: 'JetBrains Mono', 'Noto Sans Thai', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 13%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+      --scrim-bg: rgba(10, 16, 29, 0.84);
+      --label-bg: rgba(14, 22, 38, 0.88);
+
+      /* 3. Shared tokens */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: #dfaa5b;
+
+      --display-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.625rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero Masthead */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .coord-label {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+    .thai-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 500;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .hero-title em {
+      font-family: 'EB Garamond', 'Noto Serif Thai', serif;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .deck-brass {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+      max-width: 72ch;
+    }
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+    .badge {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      line-height: 1.2;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border: 1px solid color-mix(in srgb, var(--positive) 35%, transparent);
+    }
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border: 1px solid color-mix(in srgb, var(--data-4) 35%, transparent);
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-compact {
+      padding: var(--space-md);
+    }
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 500;
+      line-height: 1.25;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .section-sub {
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      margin: 0 0 var(--space-md) 0;
+      max-width: 70ch;
+    }
+
+    /* Guided Tour Bar */
+    .tour-panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .tour-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .tour-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .tour-step-btn {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .tour-step-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tour-step-btn.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .tour-step-num {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+    .tour-step-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .tour-narrative-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .tour-narrative-text {
+      flex: 1 1 320px;
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .tour-nav-actions {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      background: var(--surface-container-high);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+    .btn-tertiary {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border-color: color-mix(in srgb, var(--tertiary) 45%, transparent);
+    }
+    .btn-tertiary:hover {
+      background: color-mix(in srgb, var(--tertiary) 22%, transparent);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    /* Main Asymmetric Simulation Grid */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* 3D Observation Well */
+    .viewport-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .viewport-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .cam-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .viewport-well {
+      position: relative;
+      width: 100%;
+      min-height: 500px;
+      height: 540px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+    .viewport-well:active { cursor: grabbing; }
+    #three-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 3D Projected Pins */
+    .pin-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .pin-tag {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: var(--label-bg);
+      border: 1px solid var(--outline);
+      color: var(--on-surface);
+      padding: 3px 8px;
+      border-radius: var(--rounded);
+      font-size: 0.75rem;
+      line-height: 1.25;
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .pin-tag:hover, .pin-tag.highlighted {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+    .pin-code {
+      font-family: var(--font-mono);
+      color: var(--tertiary);
+      margin-right: 4px;
+      font-weight: 600;
+    }
+
+    /* HUD inside 3D Viewport */
+    .viewport-hud-top {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: var(--space-sm);
+    }
+    .hud-pill {
+      background: var(--scrim-bg);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.75rem;
+      color: var(--on-surface);
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .viewport-hud-bottom {
+      position: absolute;
+      bottom: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      gap: var(--space-sm);
+    }
+    .component-inspector {
+      background: var(--scrim-bg);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      max-width: 380px;
+      pointer-events: auto;
+    }
+    .component-inspector h4 {
+      margin: 0 0 2px 0;
+      font-size: 0.875rem;
+      color: var(--primary);
+    }
+    .component-inspector p {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    /* Legend strip under 3D viewport */
+    .beam-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      align-items: center;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+    .dot-m1 { background: var(--data-1); }
+    .dot-m2 { background: var(--data-3); }
+    .dot-aether { background: var(--data-2); }
+
+    /* Control Rail (Right Column) */
+    .control-rail {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* Segmented Theory Toggle */
+    .theory-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xs);
+      background: var(--background);
+      padding: var(--space-xs);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .theory-btn {
+      min-height: 44px;
+      border: none;
+      border-radius: var(--rounded);
+      background: transparent;
+      color: var(--on-surface-variant);
+      padding: var(--space-xs) var(--space-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .theory-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .theory-btn.active-aether {
+      background: var(--coral-tint);
+      color: var(--on-surface);
+      box-shadow: inset 0 0 0 1px var(--data-4);
+    }
+    .theory-btn.active-einstein {
+      background: var(--mint-tint);
+      color: var(--on-surface);
+      box-shadow: inset 0 0 0 1px var(--positive);
+    }
+    .theory-btn-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    .theory-btn-sub {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      opacity: 0.9;
+    }
+
+    /* Fringe Generator Box */
+    .fringe-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .fringe-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .fringe-canvas-wrap {
+      display: grid;
+      grid-template-columns: 190px minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: center;
+    }
+    #fringe-canvas {
+      width: 190px;
+      height: 190px;
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline);
+      display: block;
+      background: var(--background);
+    }
+    #fringe-canvas.mode-vertical {
+      border-radius: var(--rounded);
+    }
+    .fringe-readouts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .fringe-stat {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .fringe-stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.125rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    /* Controls Form */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .control-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .control-hint {
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+    .slider-number-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 96px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+    }
+    .num-input {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 38px;
+      width: 100%;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) 0;
+    }
+    .switch-btn {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .switch-btn[aria-pressed="true"] {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Telemetry Strip */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .metric-tile {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.375rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Derivation & Calculator Workbench */
+    .derivation-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .eq-step-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .eq-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .eq-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .eq-title {
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 0.9375rem;
+    }
+    .eq-math-box {
+      overflow-x: auto;
+      padding: var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .eq-live-sub {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--tertiary);
+      background: var(--surface-container-low);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sensitivity Bar Meter */
+    .sensitivity-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .bar-track {
+      height: 16px;
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      position: relative;
+      overflow: hidden;
+    }
+    .bar-fill-predicted {
+      height: 100%;
+      background: var(--data-4);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .bar-threshold {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--positive);
+    }
+
+    /* Postulates Synthesis */
+    .postulates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .postulate-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-top: 2px solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .postulate-card.sky-top {
+      border-top-color: var(--tertiary);
+    }
+    .postulate-card.mint-top {
+      border-top-color: var(--positive);
+    }
+
+    /* Quiz Section */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .quiz-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .quiz-opt {
+      text-align: left;
+      min-height: 44px;
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt:hover { background: var(--surface-container-high); }
+    .quiz-opt.correct {
+      background: var(--mint-tint);
+      box-shadow: inset 0 0 0 1px var(--positive);
+    }
+    .quiz-opt.wrong {
+      background: var(--coral-tint);
+      box-shadow: inset 0 0 0 1px var(--error);
+    }
+    .quiz-feedback {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Source Footer */
+    .source-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Container & Responsive Breakpoints */
+    .fringe-container-box { container-type: inline-size; }
+    @container (max-width: 380px) {
+      .fringe-canvas-wrap {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .sim-layout, .derivation-grid {
+        grid-template-columns: 1fr;
+      }
+      .tour-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .tour-steps {
+        grid-template-columns: 1fr;
+      }
+      .viewport-well {
+        min-height: 360px;
+        height: 380px;
+      }
+      .fringe-canvas-wrap {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- HEADER -->
+    <header class="hero-header">
+      <div class="coord-label">SPECIAL RELATIVITY · CHAPTER 2 · 1887 CLEVELAND LAB → 1905 BERN</div>
+      <h1 class="hero-title">การทดลอง<em>ไมเคิลสัน–มอร์เลย์</em> (Michelson–Morley Experiment)</h1>
+      <p class="deck-brass">
+        แบบจำลองอินเตอร์เฟอโรมิเตอร์ 3 มิติ เครื่องสร้างริ้วการแทรกสอดแบบเรียลไทม์ และการพิสูจน์สมการจากบทที่ 2 เพื่อทำความเข้าใจว่าเหตุใด "ผลลัพธ์เป็นศูนย์" จึงล้มล้างทฤษฎีอีเธอร์และนำไปสู่สัจพจน์ของไอน์สไตน์
+      </p>
+      <div class="hero-meta-row">
+        <span class="badge badge-brass">ค่ามาตรฐานตำรา: L = 11 m · λ = 590 nm · v = 3.0×10⁴ m/s</span>
+        <span class="badge">คาดการณ์ตามอีเธอร์: Δn = 0.37 ริ้ว</span>
+        <span class="badge badge-mint">ผลทดลองจริง (1887): Δn = 0.00 (ไม่พบการเลื่อน)</span>
+      </div>
+    </header>
+
+    <!-- GUIDED TOUR BAR -->
+    <section class="tour-panel" aria-label="โหมดนำชมการทดลองทีละขั้น">
+      <div class="tour-header-row">
+        <div>
+          <span class="coord-label">GUIDED DISCOVERY TOUR</span>
+          <span class="thai-label"> — โหมดนำชมเชิงโต้ตอบ (คลิกเพื่อสลับมุมกล้องและตั้งค่าจำลองอัตโนมัติ)</span>
+        </div>
+        <div class="preset-row">
+          <button type="button" class="btn btn-sm" onclick="resetAllDefaults()">รีเซ็ตค่ามาตรฐานตำรา</button>
+        </div>
+      </div>
+
+      <div class="tour-steps" role="tablist" aria-label="ขั้นตอนการนำชม">
+        <button type="button" id="tour-btn-0" class="tour-step-btn active" onclick="setTourStep(0)">
+          <span class="tour-step-num">STEP 01 · APPARATUS</span>
+          <span class="tour-step-title">โครงสร้างไมเคิลสันอินเตอร์เฟอโรมิเตอร์</span>
+        </button>
+        <button type="button" id="tour-btn-1" class="tour-step-btn" onclick="setTourStep(1)">
+          <span class="tour-step-num">STEP 02 · AETHER WIND</span>
+          <span class="tour-step-title">สมมติฐานลมอีเธอร์ (v = 30 km/s)</span>
+        </button>
+        <button type="button" id="tour-btn-2" class="tour-step-btn" onclick="setTourStep(2)">
+          <span class="tour-step-num">STEP 03 · 90° ROTATION</span>
+          <span class="tour-step-title">หมุนเครื่องมือ 90° เทียบ Δn = 0.37 กับ 0</span>
+        </button>
+        <button type="button" id="tour-btn-3" class="tour-step-btn" onclick="setTourStep(3)">
+          <span class="tour-step-num">STEP 04 · EINSTEIN 1905</span>
+          <span class="tour-step-title">สัจพจน์ไอน์สไตน์: อัตราเร็วแสง c คงที่</span>
+        </button>
+      </div>
+
+      <div class="tour-narrative-box">
+        <p id="tour-narrative-text" class="tour-narrative-text">
+          <strong>ขั้นที่ 1 — โครงสร้างเครื่องมือ:</strong> แสงเอกรงค์ความยาวคลื่น 590 nm จากแหล่งกำเนิดพุ่งชนตัวแยกแสง (Beam Splitter) ที่วางเอียง 45° แสงครึ่งหนึ่งทะลุไปยังกระจก M1 (แนวขนาน) และอีกครึ่งสะท้อนไปยังกระจก M2 (แนวตั้งฉาก) ระยะทาง L เท่ากัน ก่อนสะท้อนกลับมารวมตัวกันที่ตัวตรวจวัดเพื่อเกิดริ้วการแทรกสอด
+        </p>
+        <div class="tour-nav-actions">
+          <button type="button" class="btn btn-sm" id="tour-prev-btn" onclick="stepTour(-1)">← ก่อนหน้า</button>
+          <button type="button" class="btn btn-sm btn-primary" id="tour-next-btn" onclick="stepTour(1)">ถัดไป →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN 3D SIMULATION & CONTROL RAIL -->
+    <section class="sim-layout" aria-label="พื้นที่จำลอง 3 มิติและการควบคุมตัวแปร">
+
+      <!-- Left: 3D Interferometer Canvas -->
+      <div class="viewport-card">
+        <div class="viewport-toolbar">
+          <div>
+            <span class="coord-label">3D WEBGL OBSERVATORY</span>
+            <span class="thai-label"> — ลากเพื่อหมุน · คลิกขวา/Shift+ลาก เพื่อเลื่อน · เลื่อนลูกกลิ้งเพื่อซูม</span>
+          </div>
+          <div class="cam-btn-group">
+            <button type="button" class="btn btn-sm" onclick="setCameraPreset('iso')">มุมมอง 3 มิติ</button>
+            <button type="button" class="btn btn-sm" onclick="setCameraPreset('top')">มุมมองด้านบน</button>
+            <button type="button" class="btn btn-sm" onclick="setCameraPreset('splitter')">โฟกัสตัวแยกแสง</button>
+            <button type="button" class="btn btn-sm" onclick="setCameraPreset('detector')">มองจอรับภาพ</button>
+          </div>
+        </div>
+
+        <div class="viewport-well" id="viewport-well">
+          <canvas id="three-canvas"></canvas>
+
+          <div class="viewport-hud-top">
+            <div class="hud-pill">
+              <span class="coord-label" id="hud-angle-badge">ROTATION: 0°</span>
+              <span id="hud-mode-badge" style="color: var(--data-4); font-weight: 600;">โหมด: ทฤษฎีอีเธอร์</span>
+            </div>
+            <div class="hud-pill">
+              <button type="button" class="btn btn-sm" id="btn-play-pause" onclick="togglePlayPause()">หยุดชั่วคราว</button>
+              <button type="button" class="btn btn-sm" onclick="zoomStep(-1.4)" aria-label="ซูมเข้า">+</button>
+              <button type="button" class="btn btn-sm" onclick="zoomStep(1.4)" aria-label="ซูมออก">−</button>
+            </div>
+          </div>
+
+          <div class="pin-layer" id="pin-layer" aria-hidden="true"></div>
+
+          <div class="viewport-hud-bottom">
+            <div class="component-inspector" id="component-inspector">
+              <h4 id="inspector-title">แท่นหินแกรนิตลอยปรอท (Mercury-Floated Slab)</h4>
+              <p id="inspector-desc">คลิกที่ป้ายชื่ออุปกรณ์ในฉาก 3 มิติ เพื่อดูบทบาทของแต่ละชิ้นส่วนในการทดลองปี 1887 (คลิกขวาหรือลากเพื่อสำรวจรอบทิศทาง)</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="beam-legend">
+          <span class="legend-item"><span class="dot dot-m1"></span> ลำแสงแขน M1 (ตามแนวแกนเครื่องมือ)</span>
+          <span class="legend-item"><span class="dot dot-m2"></span> ลำแสงแขน M2 (แนวตั้งฉาก)</span>
+          <span class="legend-item" id="legend-aether-item"><span class="dot dot-aether"></span> กระแสลมอีเธอร์ (v ทิศสวนทางโลก)</span>
+          <span style="margin-left: auto; font-family: var(--font-mono); font-size: 0.75rem;" id="pulse-lag-status">
+            สถานะพัลส์: ขยายผลต่างเวลาเพื่อความชัดเจน
+          </span>
+        </div>
+      </div>
+
+      <!-- Right: Physics Mode, Live Fringe & Controls -->
+      <aside class="control-rail">
+
+        <!-- Theory Mode Switch -->
+        <div class="panel panel-compact">
+          <div class="control-label-row" style="margin-bottom: var(--space-xs);">
+            <span class="control-label">1. เลือกกรอบแนวคิดทางฟิสิกส์</span>
+            <span class="coord-label">MODEL</span>
+          </div>
+          <div class="theory-switch" role="group" aria-label="เลือกทฤษฎี">
+            <button type="button" id="btn-mode-aether" class="theory-btn active-aether" onclick="setPhysicsMode('aether')">
+              <span class="theory-btn-title">ทฤษฎีอีเธอร์ยุคเก่า</span>
+              <span class="theory-btn-sub">c ± v และ √(c² − v²)</span>
+            </button>
+            <button type="button" id="btn-mode-einstein" class="theory-btn" onclick="setPhysicsMode('einstein')">
+              <span class="theory-btn-title">สัจพจน์ไอน์สไตน์</span>
+              <span class="theory-btn-sub">c คงที่ทุกทิศทาง (Null)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Fringe Canvas -->
+        <div class="panel panel-compact fringe-container-box">
+          <div class="fringe-header">
+            <div>
+              <span class="control-label">2. ริ้วการแทรกสอด (Interference Fringes)</span>
+              <div class="thai-label">เส้นประสีฟ้า = ตำแหน่งอ้างอิงก่อนหมุน (0°)</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-fringe-style" onclick="toggleFringeStyle()">แบบแถบตรง</button>
+          </div>
+
+          <div class="fringe-well" style="margin-top: var(--space-sm);">
+            <div class="fringe-canvas-wrap">
+              <canvas id="fringe-canvas" width="380" height="380"></canvas>
+              <div class="fringe-readouts">
+                <div class="fringe-stat">
+                  <div class="thai-label">การเลื่อนที่สังเกตบนจอ (Shift)</div>
+                  <div class="fringe-stat-val" id="fringe-live-shift" style="color: var(--primary);">0.000 ริ้ว</div>
+                </div>
+                <div class="fringe-stat">
+                  <div class="thai-label">คาดการณ์เมื่อหมุน 90° (Δn)</div>
+                  <div class="fringe-stat-val" id="fringe-predicted-dn" style="color: var(--data-4);">0.373 ริ้ว</div>
+                </div>
+                <div class="fringe-stat">
+                  <div class="thai-label">ผลสังเกตจริงในปี 1887</div>
+                  <div class="fringe-stat-val" style="color: var(--positive);">0.000 ริ้ว (±0.01)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Apparatus Rotation & Parameter Sliders -->
+        <div class="panel panel-compact" style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="control-label-row">
+            <span class="control-label">3. หมุนเครื่องมือและปรับค่าตัวแปร</span>
+            <span class="coord-label">PARAMETERS</span>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="btn-rotate-90" onclick="toggleRotate90()" style="width: 100%;">
+            หมุนเครื่องมือ 90° (0° → 90°)
+          </button>
+
+          <!-- Velocity v -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="input-v">ความเร็วลมอีเธอร์ / โคจรโลก (v)</label>
+              <span class="control-hint" id="v-unit-hint">3.00 × 10⁴ m/s (km/s)</span>
+            </div>
+            <div class="slider-number-row">
+              <input type="range" id="slider-v" min="0" max="100" step="1" value="30" oninput="syncVFromSlider(this.value)">
+              <input type="number" id="input-v" class="num-input" min="0" max="100" step="1" value="30" oninput="syncVFromNumber(this.value)">
+            </div>
+            <div class="preset-row">
+              <button type="button" class="btn btn-sm" onclick="applyPreset(30, 11, 590)">ค่าโลกจริง (30 km/s)</button>
+              <button type="button" class="btn btn-sm" onclick="applyPreset(60, 11, 590)">2× ความเร็ว (60 km/s)</button>
+              <button type="button" class="btn btn-sm" onclick="applyPreset(0, 11, 590)">หยุดนิ่ง (0 km/s)</button>
+            </div>
+          </div>
+
+          <!-- Arm length L -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="input-L">ความยาวแขนอินเตอร์เฟอโรมิเตอร์ (L)</label>
+              <span class="control-hint">เมตร (m)</span>
+            </div>
+            <div class="slider-number-row">
+              <input type="range" id="slider-L" min="1" max="30" step="0.5" value="11" oninput="syncLFromSlider(this.value)">
+              <input type="number" id="input-L" class="num-input" min="1" max="30" step="0.5" value="11" oninput="syncLFromNumber(this.value)">
+            </div>
+          </div>
+
+          <!-- Wavelength lambda -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="input-lambda">ความยาวคลื่นแสงเอกรงค์ (λ)</label>
+              <span class="control-hint" id="lambda-color-hint">590 nm (แสงสีส้ม)</span>
+            </div>
+            <div class="slider-number-row">
+              <input type="range" id="slider-lambda" min="400" max="700" step="5" value="590" oninput="syncLambdaFromSlider(this.value)">
+              <input type="number" id="input-lambda" class="num-input" min="400" max="700" step="5" value="590" oninput="syncLambdaFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <span class="thai-label">ขยายความต่างเวลาพัลส์ใน 3 มิติ (Visual Lag Boost)</span>
+            <button type="button" class="switch-btn" id="btn-visual-boost" aria-pressed="true" onclick="toggleVisualBoost()">เปิดอยู่</button>
+          </div>
+        </div>
+
+      </aside>
+    </section>
+
+    <!-- LIVE TELEMETRY KPI STRIP -->
+    <section class="telemetry-grid" aria-label="ค่าการคำนวณแบบเรียลไทม์">
+      <div class="metric-tile">
+        <span class="coord-label">ARM M1 · LONGITUDINAL</span>
+        <span class="thai-label">เวลาไป-กลับแขน M1 (t<sub>M1</sub>)</span>
+        <div class="metric-val" id="kpi-tm1">7.33333 × 10⁻⁸ s</div>
+        <div class="metric-sub" id="kpi-v1">ขาไป c − v · ขากลับ c + v</div>
+      </div>
+
+      <div class="metric-tile">
+        <span class="coord-label">ARM M2 · TRANSVERSE</span>
+        <span class="thai-label">เวลาไป-กลับแขน M2 (t<sub>M2</sub>)</span>
+        <div class="metric-val" id="kpi-tm2">7.33333 × 10⁻⁸ s</div>
+        <div class="metric-sub" id="kpi-v2">ตั้งฉาก: √(c² − v²)</div>
+      </div>
+
+      <div class="metric-tile">
+        <span class="coord-label">TIME & PATH DIFFERENCE</span>
+        <span class="thai-label">ผลต่างเวลา (Δt) และระยะต่างวิถี (Δx<sub>rot</sub>)</span>
+        <div class="metric-val" id="kpi-dx">2.20 × 10⁻⁷ m</div>
+        <div class="metric-sub" id="kpi-dt">Δt = 3.67 × 10⁻¹⁶ s (ก่อนหมุน Δx = 110 nm)</div>
+      </div>
+
+      <div class="metric-tile">
+        <span class="coord-label">FRINGE SHIFT VERDICT</span>
+        <span class="thai-label">การเลื่อนของริ้วเมื่อหมุน 90° (Δn)</span>
+        <div class="metric-val" id="kpi-dn" style="color: var(--primary);">0.37 ริ้ว</div>
+        <div class="metric-sub" id="kpi-sensitivity">สูงกว่าขีดจำกัดเครื่องมือ 37.3× (ความละเอียด 0.01)</div>
+      </div>
+    </section>
+
+    <!-- STEP-BY-STEP DERIVATION & INTERACTIVE CALCULATOR WORKBENCH -->
+    <section class="panel" aria-label="การพิสูจน์สมการทีละขั้นและเครื่องคำนวณบทที่ 2">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-md); margin-bottom: var(--space-md);">
+        <div>
+          <span class="coord-label">MATHEMATICAL DERIVATION · CHAPTER 2</span>
+          <h2 class="section-heading">การพิสูจน์สมการทีละขั้นและการแทนค่าสด</h2>
+          <p class="section-sub" style="margin-bottom: 0;">
+            สมการ (2.1) ถึง (2.7) จากหนังสือเรียน <em>สัมพัทธภาพพิเศษ</em> โดย ชีวะ ทัศนา พร้อมแทนค่าตัวแปรจากแถบควบคุมด้านบนโดยอัตโนมัติ
+          </p>
+        </div>
+        <button type="button" class="btn btn-tertiary btn-sm" onclick="applyPreset(30, 11, 590)">โหลดโจทย์ตัวอย่างตำรา (L=11 m, λ=590 nm)</button>
+      </div>
+
+      <div class="derivation-grid">
+        <div class="eq-step-list">
+
+          <!-- Step 1: t_M1 -->
+          <div class="eq-card">
+            <div class="eq-card-head">
+              <span class="eq-title">ขั้นที่ 1: เวลาที่แสงเดินทางไป–กลับแขน M1 (ขนานกับลมอีเธอร์)</span>
+              <span class="badge">สมการ (2.1)</span>
+            </div>
+            <div class="eq-math-box" id="katex-eq-1">
+              t_M1 = L/(c − v) + L/(c + v) = (2L/c)(1 − v²/c²)⁻¹
+            </div>
+            <div class="eq-live-sub" id="sub-eq-1">
+              แทนค่า: 2(11) / (3.0×10⁸) × (1 − 1.00×10⁻⁸)⁻¹ = 7.333333407 × 10⁻⁸ s
+            </div>
+          </div>
+
+          <!-- Step 2: t_M2 -->
+          <div class="eq-card">
+            <div class="eq-card-head">
+              <span class="eq-title">ขั้นที่ 2: เวลาที่แสงเดินทางไป–กลับแขน M2 (ตั้งฉากกับลมอีเธอร์)</span>
+              <span class="badge">สมการ (2.2)</span>
+            </div>
+            <div class="eq-math-box" id="katex-eq-2">
+              t_M2 = 2L / √(c² − v²) = (2L/c)(1 − v²/c²)⁻¹/²
+            </div>
+            <div class="eq-live-sub" id="sub-eq-2">
+              แทนค่า: 2(11) / (3.0×10⁸) × (1 − 1.00×10⁻⁸)⁻¹/² = 7.333333370 × 10⁻⁸ s
+            </div>
+          </div>
+
+          <!-- Step 3: Binomial & Delta t -->
+          <div class="eq-card">
+            <div class="eq-card-head">
+              <span class="eq-title">ขั้นที่ 3: ผลต่างเวลา (Δt) โดยการกระจายทวินาม (Binomial Expansion)</span>
+              <span class="badge">สมการ (2.3) – (2.4)</span>
+            </div>
+            <div class="eq-math-box" id="katex-eq-3">
+              Δt = t_M1 − t_M2 ≈ (2L/c)[ (1 + v²/c²) − (1 + ½ v²/c²) ] = Lv²/c³
+            </div>
+            <div class="eq-live-sub" id="sub-eq-3">
+              อัตราส่วน v²/c² = 1.00 × 10⁻⁸ ≪ 1 → Δt ≈ 3.67 × 10⁻¹⁶ s
+            </div>
+          </div>
+
+          <!-- Step 4: Path Difference & Rotation 90 -->
+          <div class="eq-card">
+            <div class="eq-card-head">
+              <span class="eq-title">ขั้นที่ 4: ระยะต่างวิถี (Δx) และการหมุนเครื่องมือ 90° (Δx_rot, Δn)</span>
+              <span class="badge">สมการ (2.5) – (2.7)</span>
+            </div>
+            <div class="eq-math-box" id="katex-eq-4">
+              Δx = Lv²/c² → Δx_rot = 2Lv²/c² → Δn = Δx_rot / λ = 2Lv² / (λc²)
+            </div>
+            <div class="eq-live-sub" id="sub-eq-4">
+              Δx = 110.0 nm · Δx_rot = 220.0 nm → Δn = 220.0 / 590 = 0.373 ≈ 0.37 ริ้ว
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: Sensitivity & Resolution Workbench -->
+        <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="sensitivity-box">
+            <span class="coord-label">INSTRUMENT RESOLUTION CHECK</span>
+            <h3 style="margin: 0; font-size: 1.0625rem;">เหตุใดผลลัพธ์เป็นศูนย์จึงเชื่อถือได้?</h3>
+            <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+              อินเตอร์เฟอโรมิเตอร์ของไมเคิลสันมีความละเอียดในการตรวจจับการเลื่อนของริ้วได้ต่ำสุดถึง <strong style="color: var(--positive);">0.01 ริ้ว</strong> ดังนั้นหากอีเธอร์มีอยู่จริง ค่าที่คำนวณได้ต้องปรากฏชัดบนจอรับภาพอย่างแน่นอน
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: var(--space-xs); margin-top: var(--space-xs);">
+              <div class="control-label-row">
+                <span class="thai-label">การเลื่อนที่คาดการณ์ตามทฤษฎี (Δn)</span>
+                <span class="coord-label" id="meter-dn-label" style="color: var(--data-4);">0.373 ริ้ว</span>
+              </div>
+              <div class="bar-track" aria-label="แถบเปรียบเทียบ Δn กับขีดจำกัดความละเอียด 0.01 ริ้ว">
+                <div class="bar-fill-predicted" id="meter-dn-bar" style="width: 37.3%;"></div>
+                <div class="bar-threshold" style="left: 1%;" title="ขีดจำกัดการวัด 0.01 ริ้ว"></div>
+              </div>
+              <div class="control-label-row">
+                <span class="thai-label" style="color: var(--positive);">เส้นสีเขียว = ขีดจำกัดความละเอียด (0.01 ริ้ว)</span>
+                <span class="thai-label">สเกลสูงสุด: 1.00 ริ้ว</span>
+              </div>
+            </div>
+
+            <div class="eq-live-sub" id="sensitivity-verdict" style="margin-top: var(--space-xs);">
+              สรุป: ค่าคาดการณ์ 0.373 ริ้ว สูงกว่าขีดจำกัด 0.01 ถึง 37.3 เท่า แต่การทดลองจริงในหลายฤดูกาลกลับวัดได้ 0.00 → พิสูจน์ว่า "อีเธอร์ไม่มีอยู่จริง"
+            </div>
+          </div>
+
+          <div class="sensitivity-box">
+            <span class="coord-label">CRITICAL EXPERIMENTAL INSIGHT</span>
+            <h3 style="margin: 0; font-size: 1.0625rem;">ทำไมต้องหมุนเครื่องมือ 90° และทดลองต่างฤดูกาล?</h3>
+            <ul style="margin: 0; padding-left: 1.25rem; color: var(--on-surface-variant); font-size: 0.875rem; display: flex; flex-direction: column; gap: var(--space-xs);">
+              <li><strong style="color: var(--on-surface);">การหมุน 90°:</strong> เราไม่สามารถวัดระยะทาง <em>L</em> ของแขนทั้งสองให้เท่ากันเป๊ะระดับนาโนเมตรตั้งแต่ต้นได้ จึงใช้วิธีสังเกต <em>การเลื่อนสัมพัทธ์ของริ้ว</em> เมื่อสลับแขน M1 กับ M2 ทำให้ผลต่างวิถีเปลี่ยนเป็น 2 เท่า (<span style="font-family: var(--font-mono);">Δx<sub>rot</sub> = 2Lv²/c²</span>)</li>
+              <li><strong style="color: var(--on-surface);">การทดลองหลายฤดูกาล:</strong> เพื่อตัดข้อโต้แย้งว่าในฤดูหนึ่งโลกอาจบังเอิญหยุดนิ่งเทียบกับอีเธอร์ ไมเคิลสันและมอร์เลย์จึงวัดซ้ำทุกฤดูเมื่อโลกโคจรในทิศตรงข้ามกัน แต่ผลยังคงเป็นศูนย์เสมอ</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EINSTEIN'S POSTULATES SYNTHESIS -->
+    <section class="panel" aria-label="บทสรุปสู่สัจพจน์ของไอน์สไตน์">
+      <span class="coord-label">CONCEPTUAL BRIDGE · EINSTEIN 1905</span>
+      <h2 class="section-heading">จากผลลัพธ์เป็นศูนย์สู่ทฤษฎีสัมพัทธภาพพิเศษของไอน์สไตน์</h2>
+      <p class="section-sub">
+        ในปี ค.ศ. 1905 อัลเบิร์ต ไอน์สไตน์ (Albert Einstein, 1879–1955) วิเคราะห์ผลการทดลองของไมเคิลสัน–มอร์เลย์ และพบว่ากฎของนิวตันใช้ได้เฉพาะกรณีที่วัตถุเคลื่อนที่ช้ามากเมื่อเทียบกับแสง จึงเสนอทฤษฎีสัมพัทธภาพพิเศษบนรากฐานสัจพจน์ 2 ข้อ
+      </p>
+
+      <div class="postulates-grid">
+        <article class="postulate-card">
+          <span class="coord-label">01 · PRINCIPLE OF RELATIVITY</span>
+          <h3 style="margin: 0; font-family: var(--font-headline); font-size: 1.25rem;">หลักของสัมพัทธภาพ</h3>
+          <p style="margin: 0; color: var(--on-surface-variant); font-size: 0.9375rem;">
+            <strong>กฎต่างๆ ในทางฟิสิกส์จะมีรูปแบบของสมการเหมือนกันในทุกกรอบเฉื่อย</strong> ไม่ว่าผู้สังเกตจะหยุดนิ่งหรือเคลื่อนที่ด้วยความเร็วคงตัว จึงไม่มี "กรอบอ้างอิงสัมบูรณ์" หรือตัวกลางอีเธอร์พิเศษใดๆ ให้ยึดโยง
+          </p>
+        </article>
+
+        <article class="postulate-card sky-top">
+          <span class="coord-label">02 · UNIVERSAL SPEED OF LIGHT</span>
+          <h3 style="margin: 0; font-family: var(--font-headline); font-size: 1.25rem;">อัตราเร็วแสงสากล</h3>
+          <p style="margin: 0; color: var(--on-surface-variant); font-size: 0.9375rem;">
+            <strong>อัตราเร็วของแสงที่วัดจากกรอบเฉื่อยทุกกรอบมีค่าเท่ากับอัตราเร็วแสงในสุญญากาศ (c ≈ 3.0 × 10⁸ m/s)</strong> และไม่ขึ้นกับความเร็วของผู้สังเกตหรือความเร็วของแหล่งกำเนิดแสง
+          </p>
+        </article>
+
+        <article class="postulate-card mint-top">
+          <span class="coord-label">OUTCOME · NULL RESULT EXPLAINED</span>
+          <h3 style="margin: 0; font-family: var(--font-headline); font-size: 1.25rem;">คำอธิบายผล Δn = 0</h3>
+          <p style="margin: 0; color: var(--on-surface-variant); font-size: 0.9375rem;">
+            เมื่อแสงเดินทางด้วยอัตราเร็ว c เท่ากันทั้งตามแขน M1 และ M2 เวลาเดินทางไป–กลับจึงเท่ากันคือ <span style="font-family: var(--font-mono); color: var(--positive);">t_M1 = t_M2 = 2L/c</span> ไม่ว่าจะหมุนเครื่องมือไปทิศใด ริ้วการแทรกสอดจึงหยุดนิ่งสนิท
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE CONCEPT CHECK -->
+    <section class="panel" aria-label="แบบทดสอบความเข้าใจบทที่ 2">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md);">
+        <div>
+          <span class="coord-label">COMPREHENSION CHECK</span>
+          <h2 class="section-heading" style="margin-bottom: 0;">ตรวจสอบความเข้าใจจากการจำลอง</h2>
+        </div>
+        <div style="display: flex; align-items: center; gap: var(--space-sm);">
+          <span class="badge badge-mint" id="quiz-score-badge">คะแนน: 0 / 3</span>
+          <button type="button" class="btn btn-sm" onclick="resetQuiz()">ทำแบบทดสอบใหม่</button>
+        </div>
+      </div>
+
+      <div class="quiz-grid" id="quiz-grid"></div>
+    </section>
+
+    <!-- SOURCE FOOTER -->
+    <footer class="source-footer">
+      <span>อ้างอิงเนื้อหาและสมการ: ชีวะ ทัศนา (2557), <em>สัมพัทธภาพพิเศษ (Special Relativity)</em> บทที่ 2 การทดลองไมเคิลสัน–มอร์เลย์, คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี</span>
+      <span class="coord-label">MICHELSON–MORLEY 3D LAB · NOCTURNE EDITION</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & APPLICATION STATE
+    // =========================================================================
+    const C_LIGHT = 3.0e8; // m/s (textbook Chapter 2 value)
+    const MICHELSON_SENSITIVITY = 0.01;
+
+    const DEFAULT_STATE = {
+      mode: 'aether',
+      vKmS: 30,
+      L: 11,
+      lambdaNm: 590,
+      rotated: false,
+      visualBoost: true,
+      fringeStyle: 'circular',
+      tourStep: 0,
+      playing: true,
+      quizAnswers: {}
+    };
+
+    let appState = Object.assign({}, DEFAULT_STATE);
+
+    const TOUR_STEPS = [
+      {
+        cam: 'iso',
+        mode: 'aether',
+        rotated: false,
+        focusPart: 'splitter',
+        text: `<strong>ขั้นที่ 1 — โครงสร้างเครื่องมือ (1887):</strong> แสงเอกรงค์ความยาวคลื่น 590 nm จากแหล่งกำเนิดพุ่งชนตัวแยกแสง (Beam Splitter) ที่วางเอียง 45° แสงครึ่งหนึ่งทะลุไปยังกระจก M1 และอีกครึ่งสะท้อนไปยังกระจก M2 ที่ระยะ L เท่ากัน ก่อนกลับมารวมตัวกันที่ตัวตรวจวัด`
+      },
+      {
+        cam: 'top',
+        mode: 'aether',
+        rotated: false,
+        focusPart: 'm1',
+        text: `<strong>ขั้นที่ 2 — ทฤษฎีลมอีเธอร์:</strong> หากโลกเคลื่อนที่ฝ่าตัวกลางอีเธอร์ด้วยอัตราเร็ว v = 30 km/s ลำแสงในแขน M1 (ขนาน) จะวิ่งขาไปด้วยอัตราเร็ว c − v และขากลับ c + v ซึ่งช้ากว่าแสงในแขน M2 (ตั้งฉาก) ที่มีความเร็ว √(c² − v²) สังเกตพัลส์สีทอง (M1) ถึงตัวแยกแสงช้ากว่าพัลส์สีเขียวมิ้นต์ (M2)`
+      },
+      {
+        cam: 'top',
+        mode: 'aether',
+        rotated: true,
+        focusPart: 'detector',
+        text: `<strong>ขั้นที่ 3 — การหมุนเครื่องมือ 90°:</strong> เมื่อหมุนแท่นหินแกรนิตลอยปรอทไป 90° แขน M1 และ M2 จะสลับบทบาทกัน ทฤษฎีอีเธอร์คาดการณ์ว่าริ้วการแทรกสอดบนจอจะต้องเลื่อนไป Δn = 0.37 ริ้ว (ดูที่เส้นประอ้างอิงบนจอด้านขวา) แต่ในความเป็นจริงกลับวัดได้ 0.00 ริ้ว!`
+      },
+      {
+        cam: 'iso',
+        mode: 'einstein',
+        rotated: false,
+        focusPart: 'detector',
+        text: `<strong>ขั้นที่ 4 — สัจพจน์ของไอน์สไตน์ (ค.ศ. 1905):</strong> ไอน์สไตน์เสนอว่าไม่มีตัวกลางอีเธอร์ และอัตราเร็วแสงในสุญญากาศมีค่าคงที่ c เท่ากันทุกทิศทางในทุกกรอบเฉื่อย สังเกตว่าพัลส์ทั้งสองแขนเดินทางกลับมาพร้อมกันเสมอ และริ้วการแทรกสอดหยุดนิ่งสนิท`
+      }
+    ];
+
+    const COMPONENT_INFO = {
+      source: {
+        title: `แหล่งกำเนิดแสงเอกรงค์ (Monochromatic Source)`,
+        desc: `ปล่อยลำแสงความยาวคลื่นเดียว (ค่ามาตรฐาน 590 nm แสงสีส้มโซเดียม) เพื่อให้เกิดริ้วการแทรกสอดที่คมชัดและวัดเฟสได้อย่างแม่นยำ`
+      },
+      splitter: {
+        title: `ตัวแยกแสง (45° Half-Silvered Beam Splitter)`,
+        desc: `แผ่นกระจกเคลือบเงินบางวางเอียง 45° แบ่งลำแสงออกเป็น 2 เส้นทางที่ตั้งฉากกัน (M1 และ M2) และรวมลำแสงทั้งสองกลับเข้าด้วยกันหลังสะท้อน`
+      },
+      m1: {
+        title: `กระจกสะท้อนแขนที่ 1 (Mirror M1 — Longitudinal)`,
+        desc: `วางห่างจากตัวแยกแสงเป็นระยะ L ในแนวขนานกับทิศการเคลื่อนที่ของโลก (เมื่อมุมหมุน 0°) แสงเดินทางด้วยความเร็ว c − v และ c + v ตามทฤษฎีอีเธอร์`
+      },
+      m2: {
+        title: `กระจกสะท้อนแขนที่ 2 (Mirror M2 — Transverse)`,
+        desc: `วางห่างจากตัวแยกแสงเป็นระยะ L ในแนวตั้งฉากกับลมอีเธอร์ มีแผ่นชดเชยความหนาแก้ว (Compensator) ให้ทั้งสองแขนผ่านเนื้อแก้วเท่ากัน`
+      },
+      detector: {
+        title: `กล้องโทรทรรศน์และจอรับริ้ว (Detector & Fringe Screen)`,
+        desc: `รับลำแสงที่กลับมารวมตัวกันเพื่อแสดงริ้วการแทรกสอดแบบสว่าง–มืด เครื่องมือปี 1887 วัดการเลื่อนได้ละเอียดถึง 0.01 ริ้ว`
+      }
+    };
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: 'q1',
+        prompt: `1. จากค่ามาตรฐานในบทที่ 2 (L = 11 m, λ = 590 nm, v = 30 km/s) ทฤษฎีอีเธอร์คาดการณ์ว่าเมื่อหมุนเครื่องมือ 90° ริ้วแทรกสอดควรเลื่อนกี่ริ้ว?`,
+        options: [`0.01 ริ้ว`, `0.37 ริ้ว`, `1.85 ริ้ว`],
+        correctIdx: 1,
+        explanation: `จาก Δn = 2Lv²/(λc²) = 2(11)(3×10⁴)² / (590×10⁻⁹ × (3×10⁸)²) ≈ 0.37 ริ้ว`
+      },
+      {
+        id: 'q2',
+        prompt: `2. เหตุใดไมเคิลสันและมอร์เลย์จึงสรุปได้ว่า "อีเธอร์ไม่มีอยู่จริง" ทั้งที่วัดผลได้ Δn = 0?`,
+        options: [
+          `เพราะความละเอียดเครื่องมือสูงถึง 0.01 ริ้ว (เล็กกว่าค่าคาดการณ์ 0.37 ถึง 37 เท่า) และวัดซ้ำหลายฤดูกาลแล้วก็ยังไม่พบการเลื่อน`,
+          `เพราะแสงสีส้ม 590 nm ไม่สามารถเกิดการแทรกสอดในอากาศได้`,
+          `เพราะความเร็วในการหมุนเครื่องมือ 90° ช้าเกินไป`
+        ],
+        correctIdx: 0,
+        explanation: `เครื่องมือมีความละเอียดถึง 0.01 ริ้ว หากมีผลต่าง 0.37 ริ้วจะต้องตรวจพบได้ชัดเจน แต่กลับไม่พบการเลื่อนในทุกฤดูกาล`
+      },
+      {
+        id: 'q3',
+        prompt: `3. หากเพิ่มความยาวแขนอินเตอร์เฟอโรมิเตอร์ L เป็น 2 เท่า (จาก 11 m เป็น 22 m) ค่าคาดการณ์ Δn ตามทฤษฎีอีเธอร์จะเป็นอย่างไร?`,
+        options: [
+          `ลดลงครึ่งหนึ่ง`,
+          `เพิ่มขึ้นเป็น 2 เท่า (≈ 0.75 ริ้ว)`,
+          `คงเดิมไม่เปลี่ยนแปลง`
+        ],
+        correctIdx: 1,
+        explanation: `สมการ Δn = 2Lv²/(λc²) แปรผันตรงกับความยาวแขน L ดังนั้นเมื่อเพิ่ม L เป็น 2 เท่า ค่า Δn ก็จะเพิ่มเป็น 2 เท่า`
+      }
+    ];
+
+    // =========================================================================
+    // PHYSICS CALCULATIONS (GROUNDED IN CHAPTER 2)
+    // =========================================================================
+    function computePhysics() {
+      const v = appState.vKmS * 1000; // m/s
+      const L = appState.L;          // m
+      const lam = appState.lambdaNm * 1e-9; // m
+      const beta = v / C_LIGHT;
+      const beta2 = beta * beta;
+
+      if (appState.mode === 'einstein') {
+        const t = (2 * L) / C_LIGHT;
+        return {
+          v, L, lam, beta, beta2,
+          tM1: t,
+          tM2: t,
+          dt: 0,
+          dx: 0,
+          dxRot: 0,
+          dnPredicted: 0,
+          dnClassicalRef: (2 * L * beta2) / lam
+        };
+      }
+
+      const tM1 = (2 * L / C_LIGHT) / (1 - beta2);
+      const tM2 = (2 * L / C_LIGHT) / Math.sqrt(1 - beta2);
+      // Binomial approximation (Eq 2.4 - 2.7) matches exact to < 10^-8 precision at v << c
+      const dtExact = tM1 - tM2;
+      const dtApprox = (L * beta2) / C_LIGHT;
+      const dx = L * beta2;
+      const dxRot = 2 * L * beta2;
+      const dn = dxRot / lam;
+
+      return {
+        v, L, lam, beta, beta2,
+        tM1, tM2,
+        dt: dtExact,
+        dtApprox,
+        dx,
+        dxRot,
+        dnPredicted: dn,
+        dnClassicalRef: dn
+      };
+    }
+
+    function wavelengthToHexRGB(nm) {
+      let r = 0, g = 0, b = 0;
+      if (nm >= 380 && nm < 440) {
+        r = -(nm - 440) / (440 - 380); g = 0; b = 1;
+      } else if (nm >= 440 && nm < 490) {
+        r = 0; g = (nm - 440) / (490 - 440); b = 1;
+      } else if (nm >= 490 && nm < 510) {
+        r = 0; g = 1; b = -(nm - 510) / (510 - 490);
+      } else if (nm >= 510 && nm < 580) {
+        r = (nm - 510) / (580 - 510); g = 1; b = 0;
+      } else if (nm >= 580 && nm < 645) {
+        r = 1; g = -(nm - 645) / (645 - 580); b = 0;
+      } else if (nm >= 645 && nm <= 780) {
+        r = 1; g = 0; b = 0;
+      }
+      // Adjust intensity at edges
+      let factor = 1.0;
+      if (nm >= 380 && nm < 420) factor = 0.3 + 0.7 * (nm - 380) / (420 - 380);
+      else if (nm > 645 && nm <= 780) factor = 0.3 + 0.7 * (780 - nm) / (780 - 645);
+      const R = Math.round(255 * Math.pow(r * factor, 0.8));
+      const G = Math.round(255 * Math.pow(g * factor, 0.8));
+      const B = Math.round(255 * Math.pow(b * factor, 0.8));
+      return { r: R, g: G, b: B, css: `rgb(${R}, ${G}, ${B})`, int: (R << 16) | (G << 8) | B };
+    }
+
+    function getWavelengthThaiName(nm) {
+      if (nm < 450) return `แสงสีม่วง`;
+      if (nm < 495) return `แสงสีน้ำเงิน`;
+      if (nm < 570) return `แสงสีเขียว`;
+      if (nm < 590) return `แสงสีเหลือง`;
+      if (nm < 620) return `แสงสีส้ม`;
+      return `แสงสีแดง`;
+    }
+
+    function formatSci(val, digits = 2) {
+      if (val === 0) return `0`;
+      const exp = Math.floor(Math.log10(Math.abs(val)));
+      const mant = val / Math.pow(10, exp);
+      const supMap = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+      const expStr = String(exp).split('').map(ch => supMap[ch] || ch).join('');
+      return `${mant.toFixed(digits)} × 10${expStr}`;
+    }
+
+    // =========================================================================
+    // THREE.JS 3D INTERFEROMETER ENGINE
+    // =========================================================================
+    let scene, camera, renderer;
+    let apparatusGroup, aetherGroup;
+    let m1Mesh, m2Mesh, sourceLensMat, beamMat, beamMeshS_BS, beamMeshBS_M1, beamMeshBS_M2, beamMeshBS_Det;
+    let pulse1Mesh, pulse2Mesh, detectorGlowMat;
+    let aetherParticles = [];
+    let targetRotY = 0;
+    let currentRotY = 0;
+    let currentArmVisLen = 3.6;
+
+    // Camera spherical orbit state (custom smooth controls, zero external CDN needed)
+    let camState = {
+      theta: 0.72,
+      phi: 0.92,
+      radius: 12.2,
+      targetX: 0,
+      targetY: 0.3,
+      targetZ: 0,
+      goalTheta: 0.72,
+      goalPhi: 0.92,
+      goalRadius: 12.2,
+      goalTX: 0,
+      goalTY: 0.3,
+      goalTZ: 0
+    };
+
+    const pinAnchors = [
+      { id: 'source', code: 'SRC', label: `แหล่งกำเนิด λ`, localPos: new THREE.Vector3(-4.2, 1.15, 0) },
+      { id: 'splitter', code: 'BS', label: `ตัวแยกแสง 45°`, localPos: new THREE.Vector3(0, 1.25, 0) },
+      { id: 'm1', code: 'M1', label: `กระจก M1 (ขนาน)`, localPos: new THREE.Vector3(3.6, 1.25, 0) },
+      { id: 'm2', code: 'M2', label: `กระจก M2 (ตั้งฉาก)`, localPos: new THREE.Vector3(0, 1.25, -3.6) },
+      { id: 'detector', code: 'DET', label: `ตัวตรวจวัด / จอรับริ้ว`, localPos: new THREE.Vector3(0, 1.15, 3.9) }
+    ];
+
+    function initThree() {
+      const canvas = document.getElementById('three-canvas');
+      const container = document.getElementById('viewport-well');
+      if (!canvas || !container || typeof THREE === 'undefined') return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const colBg = styles.getPropertyValue('--background').trim() || '#0a101d';
+      const colBrass = styles.getPropertyValue('--primary').trim() || '#dfaa5b';
+      const colSky = styles.getPropertyValue('--tertiary').trim() || '#7cc4e8';
+      const colMint = styles.getPropertyValue('--positive').trim() || '#52d19c';
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(colBg);
+      scene.fog = new THREE.FogExp2(colBg, 0.022);
+
+      const w = container.clientWidth || 720;
+      const h = container.clientHeight || 520;
+      camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+
+      // Lighting
+      const amb = new THREE.AmbientLight(0xd9e4f5, 0.75);
+      scene.add(amb);
+      const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.25);
+      keyLight.position.set(6, 12, 7);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0x7cc4e8, 0.55);
+      rimLight.position.set(-8, 5, -6);
+      scene.add(rimLight);
+
+      // Observatory Floor Polar Grid + Mercury Trough Pedestal
+      const polarGrid = new THREE.PolarGridHelper(9.5, 12, 6, 64, 0x21304d, 0x17243c);
+      polarGrid.position.y = -0.55;
+      scene.add(polarGrid);
+
+      const troughGeo = new THREE.CylinderGeometry(5.1, 5.3, 0.35, 64);
+      const troughMat = new THREE.MeshStandardMaterial({ color: 0x17243c, metalness: 0.5, roughness: 0.4 });
+      const trough = new THREE.Mesh(troughGeo, troughMat);
+      trough.position.y = -0.35;
+      scene.add(trough);
+
+      const mercuryRingGeo = new THREE.TorusGeometry(4.88, 0.12, 16, 64);
+      const mercuryMat = new THREE.MeshStandardMaterial({ color: 0x8ea4c4, metalness: 0.92, roughness: 0.15 });
+      const mercuryRing = new THREE.Mesh(mercuryRingGeo, mercuryMat);
+      mercuryRing.rotation.x = Math.PI / 2;
+      mercuryRing.position.y = -0.17;
+      scene.add(mercuryRing);
+
+      // Rotating Interferometer Table Group
+      apparatusGroup = new THREE.Group();
+      scene.add(apparatusGroup);
+
+      // Granite Slab
+      const slabGeo = new THREE.CylinderGeometry(4.75, 4.75, 0.28, 64);
+      const slabMat = new THREE.MeshStandardMaterial({ color: 0x141f33, metalness: 0.25, roughness: 0.65 });
+      const slab = new THREE.Mesh(slabGeo, slabMat);
+      slab.position.y = 0;
+      apparatusGroup.add(slab);
+
+      const brassRimGeo = new THREE.TorusGeometry(4.76, 0.045, 12, 64);
+      const brassMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(colBrass), metalness: 0.85, roughness: 0.28 });
+      const brassRim = new THREE.Mesh(brassRimGeo, brassMat);
+      brassRim.rotation.x = Math.PI / 2;
+      brassRim.position.y = 0.14;
+      apparatusGroup.add(brassRim);
+
+      // Cross axis rails on slab
+      const railMat = new THREE.MeshStandardMaterial({ color: 0x253654, metalness: 0.6, roughness: 0.4 });
+      const railX = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.06, 0.38), railMat);
+      railX.position.y = 0.17;
+      apparatusGroup.add(railX);
+      const railZ = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.06, 8.2), railMat);
+      railZ.position.y = 0.17;
+      apparatusGroup.add(railZ);
+
+      // Monochromatic Light Source (-X)
+      const srcGroup = new THREE.Group();
+      srcGroup.position.set(-4.0, 0.62, 0);
+      const srcBody = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.95, 24), new THREE.MeshStandardMaterial({ color: 0x22304a, metalness: 0.7, roughness: 0.3 }));
+      srcBody.rotation.z = Math.PI / 2;
+      srcGroup.add(srcBody);
+      const srcCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.14, 24), brassMat);
+      srcCollar.rotation.z = Math.PI / 2;
+      srcCollar.position.x = 0.42;
+      srcGroup.add(srcCollar);
+      sourceLensMat = new THREE.MeshBasicMaterial({ color: 0xffaa33 });
+      const srcLens = new THREE.Mesh(new THREE.CircleGeometry(0.22, 24), sourceLensMat);
+      srcLens.rotation.y = Math.PI / 2;
+      srcLens.position.x = 0.50;
+      srcGroup.add(srcLens);
+      const srcStand = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.45, 0.4), railMat);
+      srcStand.position.y = -0.35;
+      srcGroup.add(srcStand);
+      apparatusGroup.add(srcGroup);
+
+      // Beam Splitter at Center (0, 0.62, 0) rotated 45 deg
+      const bsGroup = new THREE.Group();
+      bsGroup.position.set(0, 0.62, 0);
+      const bsGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(0.05, 0.85, 1.05),
+        new THREE.MeshPhysicalMaterial({ color: new THREE.Color(colSky), transparent: true, opacity: 0.42, metalness: 0.3, roughness: 0.08 })
+      );
+      bsGlass.rotation.y = -Math.PI / 4;
+      bsGroup.add(bsGlass);
+      const bsBase = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.22, 24), brassMat);
+      bsBase.position.y = -0.42;
+      bsGroup.add(bsBase);
+      apparatusGroup.add(bsGroup);
+
+      // Compensator Plate between BS and M2
+      const compPlate = new THREE.Mesh(
+        new THREE.BoxGeometry(0.04, 0.72, 0.85),
+        new THREE.MeshPhysicalMaterial({ color: 0xbcd8f5, transparent: true, opacity: 0.25, roughness: 0.1 })
+      );
+      compPlate.position.set(0, 0.62, -1.05);
+      compPlate.rotation.y = -Math.PI / 4;
+      apparatusGroup.add(compPlate);
+
+      // Mirror M1 (+X)
+      m1Mesh = new THREE.Group();
+      m1Mesh.position.set(3.6, 0.62, 0);
+      const m1Back = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.82, 0.82), brassMat);
+      m1Mesh.add(m1Back);
+      const m1Face = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.76), new THREE.MeshStandardMaterial({ color: 0xe6f2ff, metalness: 0.95, roughness: 0.05 }));
+      m1Face.rotation.y = -Math.PI / 2;
+      m1Face.position.x = -0.075;
+      m1Mesh.add(m1Face);
+      const m1Stand = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.42, 0.44), railMat);
+      m1Stand.position.y = -0.35;
+      m1Mesh.add(m1Stand);
+      apparatusGroup.add(m1Mesh);
+
+      // Mirror M2 (-Z)
+      m2Mesh = new THREE.Group();
+      m2Mesh.position.set(0, 0.62, -3.6);
+      const m2Back = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.82, 0.14), brassMat);
+      m2Mesh.add(m2Back);
+      const m2Face = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.76), new THREE.MeshStandardMaterial({ color: 0xe6f2ff, metalness: 0.95, roughness: 0.05 }));
+      m2Face.position.z = 0.075;
+      m2Mesh.add(m2Face);
+      const m2Stand = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.42, 0.36), railMat);
+      m2Stand.position.y = -0.35;
+      m2Mesh.add(m2Stand);
+      apparatusGroup.add(m2Mesh);
+
+      // Detector & Viewing Telescope (+Z)
+      const detGroup = new THREE.Group();
+      detGroup.position.set(0, 0.62, 3.85);
+      const detTube = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.7, 24), new THREE.MeshStandardMaterial({ color: 0x22304a, metalness: 0.7, roughness: 0.3 }));
+      detTube.rotation.x = Math.PI / 2;
+      detTube.position.z = -0.25;
+      detGroup.add(detTube);
+      const detScreenFrame = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.12, 32), brassMat);
+      detScreenFrame.rotation.x = Math.PI / 2;
+      detScreenFrame.position.z = 0.18;
+      detGroup.add(detScreenFrame);
+      detectorGlowMat = new THREE.MeshBasicMaterial({ color: 0xffaa33 });
+      const detScreen = new THREE.Mesh(new THREE.CircleGeometry(0.55, 32), detectorGlowMat);
+      detScreen.position.z = 0.25;
+      detGroup.add(detScreen);
+      const detStand = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), railMat);
+      detStand.position.y = -0.35;
+      detGroup.add(detStand);
+      apparatusGroup.add(detGroup);
+
+      // Continuous Laser Beam Cylinders
+      beamMat = new THREE.MeshBasicMaterial({ color: 0xffaa33, transparent: true, opacity: 0.45 });
+      const segGeo = new THREE.CylinderGeometry(0.032, 0.032, 1, 12);
+
+      beamMeshS_BS = new THREE.Mesh(segGeo, beamMat);
+      beamMeshS_BS.rotation.z = Math.PI / 2;
+      beamMeshS_BS.position.set(-1.75, 0.62, 0);
+      beamMeshS_BS.scale.set(1, 3.5, 1);
+      apparatusGroup.add(beamMeshS_BS);
+
+      beamMeshBS_M1 = new THREE.Mesh(segGeo, beamMat);
+      beamMeshBS_M1.rotation.z = Math.PI / 2;
+      beamMeshBS_M1.position.set(1.8, 0.62, 0);
+      beamMeshBS_M1.scale.set(1, 3.6, 1);
+      apparatusGroup.add(beamMeshBS_M1);
+
+      beamMeshBS_M2 = new THREE.Mesh(segGeo, beamMat);
+      beamMeshBS_M2.rotation.x = Math.PI / 2;
+      beamMeshBS_M2.position.set(0, 0.62, -1.8);
+      beamMeshBS_M2.scale.set(1, 3.6, 1);
+      apparatusGroup.add(beamMeshBS_M2);
+
+      beamMeshBS_Det = new THREE.Mesh(segGeo, beamMat);
+      beamMeshBS_Det.rotation.x = Math.PI / 2;
+      beamMeshBS_Det.position.set(0, 0.62, 1.8);
+      beamMeshBS_Det.scale.set(1, 3.6, 1);
+      apparatusGroup.add(beamMeshBS_Det);
+
+      // Animated Light Pulses (M1 = brass/gold, M2 = aurora mint)
+      const pulseGeo = new THREE.SphereGeometry(0.14, 16, 16);
+      pulse1Mesh = new THREE.Mesh(pulseGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(colBrass) }));
+      pulse2Mesh = new THREE.Mesh(pulseGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(colMint) }));
+      pulse1Mesh.position.set(-3.5, 0.62, 0);
+      pulse2Mesh.position.set(-3.5, 0.62, 0);
+      apparatusGroup.add(pulse1Mesh);
+      apparatusGroup.add(pulse2Mesh);
+
+      // Aether Wind Streamlines (Fixed in World Space along -X)
+      aetherGroup = new THREE.Group();
+      scene.add(aetherGroup);
+
+      const streakGeo = new THREE.BoxGeometry(0.55, 0.025, 0.025);
+      const streakMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(colSky), transparent: true, opacity: 0.45 });
+      for (let i = 0; i < 65; i++) {
+        const mesh = new THREE.Mesh(streakGeo, streakMat);
+        const px = (Math.random() - 0.5) * 14;
+        const py = 0.25 + Math.random() * 1.9;
+        const pz = (Math.random() - 0.5) * 11;
+        mesh.position.set(px, py, pz);
+        aetherGroup.add(mesh);
+        aetherParticles.push({ mesh: mesh, speed: 3.4 + Math.random() * 1.8 });
+      }
+
+      // Bold 3D Aether Wind Direction Arrows on perimeter
+      for (let zOff of [-4.6, 4.6]) {
+        const arrowGroup = new THREE.Group();
+        arrowGroup.position.set(0, 0.4, zOff);
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.2, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(colSky) }));
+        shaft.rotation.z = Math.PI / 2;
+        arrowGroup.add(shaft);
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(colSky) }));
+        cone.rotation.z = Math.PI / 2;
+        cone.position.x = -1.7;
+        arrowGroup.add(cone);
+        aetherGroup.add(arrowGroup);
+      }
+
+      // Create Pin DOM Elements
+      const pinLayer = document.getElementById('pin-layer');
+      if (pinLayer) {
+        pinLayer.innerHTML = '';
+        pinAnchors.forEach(anchor => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pin-tag';
+          btn.id = `pin-${anchor.id}`;
+          btn.innerHTML = `<span class="pin-code">${anchor.code}</span>${anchor.label}`;
+          btn.onclick = function() { inspectPart(anchor.id); };
+          pinLayer.appendChild(btn);
+        });
+      }
+
+      bindViewportEvents(container);
+      window.addEventListener('resize', onResizeThree);
+    }
+
+    function bindViewportEvents(container) {
+      let dragging = false;
+      let isPan = false;
+      let prevX = 0;
+      let prevY = 0;
+
+      container.addEventListener('pointerdown', function(e) {
+        if (e.target.closest('.pin-tag') || e.target.closest('.hud-pill') || e.target.closest('.component-inspector')) return;
+        dragging = true;
+        isPan = (e.button === 2) || e.shiftKey;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        container.setPointerCapture(e.pointerId);
+      });
+
+      container.addEventListener('pointermove', function(e) {
+        if (!dragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+
+        if (isPan) {
+          const panScale = camState.radius * 0.0014;
+          const sinT = Math.sin(camState.theta);
+          const cosT = Math.cos(camState.theta);
+          camState.goalTX -= (dx * cosT) * panScale;
+          camState.goalTZ += (dx * sinT) * panScale;
+          camState.goalTY += dy * panScale;
+        } else {
+          camState.goalTheta -= dx * 0.007;
+          camState.goalPhi = Math.max(0.22, Math.min(1.42, camState.goalPhi - dy * 0.006));
+        }
+      });
+
+      container.addEventListener('pointerup', function(e) {
+        dragging = false;
+        try { container.releasePointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      container.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+
+      container.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        camState.goalRadius = Math.max(5.5, Math.min(20, camState.goalRadius + e.deltaY * 0.008));
+      }, { passive: false });
+    }
+
+    function onResizeThree() {
+      const container = document.getElementById('viewport-well');
+      if (!container || !renderer || !camera) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+
+    function setCameraPreset(preset) {
+      if (preset === 'iso') {
+        camState.goalTheta = 0.72; camState.goalPhi = 0.92; camState.goalRadius = 12.2;
+        camState.goalTX = 0; camState.goalTY = 0.3; camState.goalTZ = 0;
+      } else if (preset === 'top') {
+        camState.goalTheta = 0.01; camState.goalPhi = 0.24; camState.goalRadius = 12.6;
+        camState.goalTX = 0; camState.goalTY = 0.2; camState.goalTZ = 0;
+      } else if (preset === 'splitter') {
+        camState.goalTheta = 0.85; camState.goalPhi = 1.05; camState.goalRadius = 6.5;
+        camState.goalTX = 0; camState.goalTY = 0.6; camState.goalTZ = 0;
+      } else if (preset === 'detector') {
+        camState.goalTheta = 0.25; camState.goalPhi = 1.15; camState.goalRadius = 8.2;
+        camState.goalTX = 0; camState.goalTY = 0.6; camState.goalTZ = 2.0;
+      }
+    }
+
+    function zoomStep(delta) {
+      camState.goalRadius = Math.max(5.5, Math.min(20, camState.goalRadius + delta));
+    }
+
+    function inspectPart(partId) {
+      const info = COMPONENT_INFO[partId];
+      if (!info) return;
+      const tEl = document.getElementById('inspector-title');
+      const dEl = document.getElementById('inspector-desc');
+      if (tEl) tEl.textContent = info.title;
+      if (dEl) dEl.textContent = info.desc;
+
+      document.querySelectorAll('.pin-tag').forEach(el => el.classList.remove('highlighted'));
+      const activePin = document.getElementById(`pin-${partId}`);
+      if (activePin) activePin.classList.add('highlighted');
+    }
+
+    // =========================================================================
+    // PULSE RACE ANIMATION & 3D RENDER LOOP
+    // =========================================================================
+    let simClock = 0;
+    let lastTimestamp = 0;
+    let animFrameId = null;
+
+    function computePulsePosition(armIndex, tCycle, armLen, tTrip1, tTrip2) {
+      // Phase timeline:
+      // 0 -> tSrcToBS: Source (-3.5) -> BS (0)
+      // tSrcToBS -> tSrcToBS + tTrip: BS -> Mirror -> BS
+      // tSrcToBS + tTrip -> end: BS -> Detector (+3.6)
+      const speedC = 4.2; // visual units / sec
+      const dSrc = 3.5;
+      const dDet = 3.6;
+      const tSrcToBS = dSrc / speedC;
+      const tTrip = armIndex === 1 ? tTrip1 : tTrip2;
+      const tArriveBS = tSrcToBS + tTrip;
+      const tDetDur = dDet / speedC;
+
+      if (tCycle < tSrcToBS) {
+        const u = tCycle / tSrcToBS;
+        return { x: -dSrc + u * dSrc, z: 0 };
+      } else if (tCycle < tArriveBS) {
+        const u = (tCycle - tSrcToBS) / tTrip;
+        // Outgoing vs incoming visual asymmetry in Aether mode
+        const halfSplit = armIndex === 1 ? 0.56 : 0.50;
+        let dist = 0;
+        if (u < halfSplit) {
+          dist = (u / halfSplit) * armLen;
+        } else {
+          dist = (1 - (u - halfSplit) / (1 - halfSplit)) * armLen;
+        }
+        return armIndex === 1 ? { x: dist, z: 0 } : { x: 0, z: -dist };
+      } else {
+        const u = Math.min(1, (tCycle - tArriveBS) / tDetDur);
+        return { x: 0, z: u * dDet };
+      }
+    }
+
+    function updateSceneAndAnimate(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      // Smooth camera interpolation
+      camState.theta += (camState.goalTheta - camState.theta) * 0.1;
+      camState.phi += (camState.goalPhi - camState.phi) * 0.1;
+      camState.radius += (camState.goalRadius - camState.radius) * 0.1;
+      camState.targetX += (camState.goalTX - camState.targetX) * 0.1;
+      camState.targetY += (camState.goalTY - camState.targetY) * 0.1;
+      camState.targetZ += (camState.goalTZ - camState.targetZ) * 0.1;
+
+      if (camera && apparatusGroup) {
+        camera.position.x = camState.targetX + camState.radius * Math.sin(camState.phi) * Math.sin(camState.theta);
+        camera.position.y = camState.targetY + camState.radius * Math.cos(camState.phi);
+        camera.position.z = camState.targetZ + camState.radius * Math.sin(camState.phi) * Math.cos(camState.theta);
+        camera.lookAt(camState.targetX, camState.targetY, camState.targetZ);
+
+        // Smooth 90-degree apparatus rotation
+        targetRotY = appState.rotated ? Math.PI / 2 : 0;
+        currentRotY += (targetRotY - currentRotY) * 0.08;
+        apparatusGroup.rotation.y = currentRotY;
+
+        // Update HUD angle badge
+        const degNow = Math.round((currentRotY * 180) / Math.PI);
+        const angleBadge = document.getElementById('hud-angle-badge');
+        if (angleBadge) angleBadge.textContent = `ROTATION: ${degNow}°`;
+
+        // Update mirror arm visual length based on L (1..30m -> 2.7..4.35 units)
+        const targetLen = 2.6 + (appState.L / 30) * 1.75;
+        currentArmVisLen += (targetLen - currentArmVisLen) * 0.12;
+        if (m1Mesh) m1Mesh.position.x = currentArmVisLen;
+        if (m2Mesh) m2Mesh.position.z = -currentArmVisLen;
+        if (beamMeshBS_M1) {
+          beamMeshBS_M1.position.x = currentArmVisLen / 2;
+          beamMeshBS_M1.scale.set(1, currentArmVisLen, 1);
+        }
+        if (beamMeshBS_M2) {
+          beamMeshBS_M2.position.z = -currentArmVisLen / 2;
+          beamMeshBS_M2.scale.set(1, currentArmVisLen, 1);
+        }
+        pinAnchors[2].localPos.x = currentArmVisLen;
+        pinAnchors[3].localPos.z = -currentArmVisLen;
+
+        // Update Aether Wind visibility & motion
+        if (aetherGroup) {
+          const showAether = appState.mode === 'aether' && appState.vKmS > 0;
+          aetherGroup.visible = showAether;
+          if (showAether && appState.playing) {
+            const vFactor = Math.max(0.25, appState.vKmS / 30);
+            aetherParticles.forEach(p => {
+              p.mesh.position.x -= p.speed * vFactor * dt;
+              if (p.mesh.position.x < -7) p.mesh.position.x = 7;
+            });
+          }
+        }
+
+        // Update Light Pulses Race
+        const speedC = 4.2;
+        const baseTrip = (2 * currentArmVisLen) / speedC;
+        let betaVis = 0;
+        if (appState.mode === 'aether' && appState.vKmS > 0) {
+          const realBeta = (appState.vKmS * 1000) / C_LIGHT;
+          betaVis = appState.visualBoost
+            ? Math.min(0.68, 0.36 + (appState.vKmS / 100) * 0.32)
+            : realBeta;
+        }
+        // Continuous arm time wrt current rotation angle currentRotY
+        const alpha1 = currentRotY;
+        const alpha2 = currentRotY + Math.PI / 2;
+        const factor1 = Math.sqrt(1 - betaVis * betaVis * Math.sin(alpha1) * Math.sin(alpha1)) / (1 - betaVis * betaVis);
+        const factor2 = Math.sqrt(1 - betaVis * betaVis * Math.sin(alpha2) * Math.sin(alpha2)) / (1 - betaVis * betaVis);
+
+        const tTrip1 = baseTrip * factor1;
+        const tTrip2 = baseTrip * factor2;
+        const maxCycle = (3.5 / speedC) + Math.max(tTrip1, tTrip2) + (3.6 / speedC) + 0.35;
+
+        if (appState.playing) {
+          simClock = (simClock + dt) % maxCycle;
+        }
+
+        const p1 = computePulsePosition(1, simClock, currentArmVisLen, tTrip1, tTrip2);
+        const p2 = computePulsePosition(2, simClock, currentArmVisLen, tTrip1, tTrip2);
+        if (pulse1Mesh) pulse1Mesh.position.set(p1.x, 0.62, p1.z);
+        if (pulse2Mesh) pulse2Mesh.position.set(p2.x, 0.66, p2.z);
+
+        renderer.render(scene, camera);
+
+        // Project 3D pins to 2D overlay
+        updateProjectedPins();
+      }
+
+      // Also redraw Live Fringe Canvas continuously during smooth rotation
+      drawFringeCanvas();
+
+      animFrameId = requestAnimationFrame(updateSceneAndAnimate);
+    }
+
+    function updateProjectedPins() {
+      const container = document.getElementById('viewport-well');
+      if (!container || !camera || !apparatusGroup) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      const vec = new THREE.Vector3();
+
+      pinAnchors.forEach(anchor => {
+        const el = document.getElementById(`pin-${anchor.id}`);
+        if (!el) return;
+        vec.copy(anchor.localPos).applyMatrix4(apparatusGroup.matrixWorld);
+        vec.project(camera);
+        if (vec.z > 1) {
+          el.style.display = 'none';
+          return;
+        }
+        el.style.display = 'block';
+        const sx = (vec.x * 0.5 + 0.5) * w;
+        const sy = (-vec.y * 0.5 + 0.5) * h;
+        el.style.left = `${Math.max(48, Math.min(w - 48, sx))}px`;
+        el.style.top = `${Math.max(58, Math.min(h - 24, sy))}px`;
+      });
+    }
+
+    // =========================================================================
+    // LIVE INTERFERENCE FRINGE GENERATOR (2D CANVAS)
+    // =========================================================================
+    function drawFringeCanvas() {
+      const canvas = document.getElementById('fringe-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      const phys = computePhysics();
+      const rgb = wavelengthToHexRGB(appState.lambdaNm);
+
+      // Compute current phase shift based on smooth rotation angle currentRotY (0 -> PI/2)
+      const rotProgress = Math.sin(currentRotY) * Math.sin(currentRotY); // 0 at 0 deg, 1 at 90 deg
+      const liveShift = appState.mode === 'aether' ? phys.dnPredicted * rotProgress : 0;
+
+      // Update live shift text
+      const liveShiftEl = document.getElementById('fringe-live-shift');
+      if (liveShiftEl) liveShiftEl.textContent = `${liveShift.toFixed(3)} ริ้ว`;
+
+      // Render fringe pattern via ImageData for ultra-smooth optics
+      const imgData = ctx.createImageData(w, h);
+      const data = imgData.data;
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = w / 2;
+
+      if (appState.fringeStyle === 'circular') {
+        canvas.classList.remove('mode-vertical');
+        for (let y = 0; y < h; y++) {
+          const dy = (y - cy) / maxR;
+          for (let x = 0; x < w; x++) {
+            const dx = (x - cx) / maxR;
+            const r2 = dx * dx + dy * dy;
+            const idx = (y * w + x) * 4;
+            if (r2 > 1.0) {
+              data[idx] = 10; data[idx + 1] = 16; data[idx + 2] = 29; data[idx + 3] = 255;
+              continue;
+            }
+            // Haidinger circular fringes: phase ~ 3.5 * r^2 - liveShift
+            const phase = Math.PI * (3.5 * r2 - liveShift);
+            const intensity = Math.pow(Math.cos(phase), 2);
+            const edgeFade = 1 - Math.pow(r2, 6);
+            const lum = (0.08 + 0.92 * intensity) * edgeFade;
+            data[idx] = Math.round(rgb.r * lum);
+            data[idx + 1] = Math.round(rgb.g * lum);
+            data[idx + 2] = Math.round(rgb.b * lum);
+            data[idx + 3] = 255;
+          }
+        }
+      } else {
+        canvas.classList.add('mode-vertical');
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const nx = (x - cx) / maxR;
+            const idx = (y * w + x) * 4;
+            const phase = Math.PI * (3.0 * nx - liveShift);
+            const intensity = Math.pow(Math.cos(phase), 2);
+            const lum = 0.08 + 0.92 * intensity;
+            data[idx] = Math.round(rgb.r * lum);
+            data[idx + 1] = Math.round(rgb.g * lum);
+            data[idx + 2] = Math.round(rgb.b * lum);
+            data[idx + 3] = 255;
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+
+      // Draw baseline 0-degree reference marker in Horizon Sky (#7cc4e8)
+      ctx.save();
+      ctx.strokeStyle = 'rgba(124, 196, 232, 0.85)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 5]);
+      if (appState.fringeStyle === 'circular') {
+        const refRadius = maxR * Math.sqrt(1 / 3.5); // first bright ring at shift = 0
+        ctx.beginPath();
+        ctx.arc(cx, cy, refRadius, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        // Vertical center peak line at nx = 0
+        ctx.beginPath();
+        ctx.moveTo(cx, 8);
+        ctx.lineTo(cx, h - 8);
+        ctx.stroke();
+      }
+      // Subtle center crosshair
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(242, 236, 225, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - 12, cy); ctx.lineTo(cx + 12, cy);
+      ctx.moveTo(cx, cy - 12); ctx.lineTo(cx, cy + 12);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // UI UPDATES, KATEX EQUATIONS & QUIZ
+    // =========================================================================
+    function renderAllMath() {
+      if (typeof katex === 'undefined') return;
+      const eqs = [
+        { id: 'katex-eq-1', tex: String.raw`t_{M_1} = \frac{L}{c-v} + \frac{L}{c+v} = \frac{2L}{c}\left(\frac{1}{1 - v^2/c^2}\right) = \frac{2L}{c}\left(1 - \frac{v^2}{c^2}\right)^{-1}` },
+        { id: 'katex-eq-2', tex: String.raw`t_{M_2} = \frac{L}{\sqrt{c^2-v^2}} + \frac{L}{\sqrt{c^2-v^2}} = \frac{2L}{c}\left(1 - \frac{v^2}{c^2}\right)^{-1/2}` },
+        { id: 'katex-eq-3', tex: String.raw`\Delta t = t_{M_1} - t_{M_2} \approx \frac{2L}{c}\left[\left(1 + \frac{v^2}{c^2}\right) - \left(1 + \frac{1}{2}\frac{v^2}{c^2}\right)\right] = \frac{Lv^2}{c^3}` },
+        { id: 'katex-eq-4', tex: String.raw`\Delta x = c\Delta t = \frac{Lv^2}{c^2}, \quad \Delta x_{\text{rot}} = \frac{2Lv^2}{c^2}, \quad \Delta n = \frac{\Delta x_{\text{rot}}}{\lambda} = \frac{2Lv^2}{\lambda c^2}` }
+      ];
+      eqs.forEach(item => {
+        const el = document.getElementById(item.id);
+        if (el) {
+          try {
+            katex.render(item.tex, el, { displayMode: true, throwOnError: false });
+          } catch (_) {}
+        }
+      });
+    }
+
+    function updateAllUI() {
+      const phys = computePhysics();
+      const rgb = wavelengthToHexRGB(appState.lambdaNm);
+
+      // 3D Beam & Lens color update
+      if (sourceLensMat) sourceLensMat.color.setHex(rgb.int);
+      if (beamMat) beamMat.color.setHex(rgb.int);
+      if (detectorGlowMat) detectorGlowMat.color.setHex(rgb.int);
+
+      // Update Mode Buttons & HUD
+      const btnAether = document.getElementById('btn-mode-aether');
+      const btnEinstein = document.getElementById('btn-mode-einstein');
+      const hudMode = document.getElementById('hud-mode-badge');
+      const legendAether = document.getElementById('legend-aether-item');
+
+      if (btnAether && btnEinstein) {
+        btnAether.className = appState.mode === 'aether' ? 'theory-btn active-aether' : 'theory-btn';
+        btnEinstein.className = appState.mode === 'einstein' ? 'theory-btn active-einstein' : 'theory-btn';
+      }
+      if (hudMode) {
+        if (appState.mode === 'aether') {
+          hudMode.textContent = `โหมด: ทฤษฎีอีเธอร์ (c ± v)`;
+          hudMode.style.color = 'var(--data-4)';
+        } else {
+          hudMode.textContent = `โหมด: สัจพจน์ไอน์สไตน์ (c คงที่)`;
+          hudMode.style.color = 'var(--positive)';
+        }
+      }
+      if (legendAether) {
+        legendAether.style.display = appState.mode === 'aether' ? 'inline-flex' : 'none';
+      }
+
+      // Rotate Button text
+      const rotBtn = document.getElementById('btn-rotate-90');
+      if (rotBtn) {
+        rotBtn.textContent = appState.rotated
+          ? `หมุนเครื่องมือกลับ 0° (90° → 0°)`
+          : `หมุนเครื่องมือ 90° (0° → 90°)`;
+      }
+
+      // Hints
+      const vHint = document.getElementById('v-unit-hint');
+      if (vHint) vHint.textContent = `${formatSci(phys.v, 2)} m/s (${appState.vKmS} km/s)`;
+
+      const lamHint = document.getElementById('lambda-color-hint');
+      if (lamHint) lamHint.textContent = `${appState.lambdaNm} nm (${getWavelengthThaiName(appState.lambdaNm)})`;
+
+      // Visual boost button
+      const boostBtn = document.getElementById('btn-visual-boost');
+      const lagStatus = document.getElementById('pulse-lag-status');
+      if (boostBtn) {
+        boostBtn.setAttribute('aria-pressed', String(appState.visualBoost));
+        boostBtn.textContent = appState.visualBoost ? `เปิดอยู่` : `ความเร็วจริง`;
+      }
+      if (lagStatus) {
+        if (appState.mode === 'einstein') {
+          lagStatus.textContent = `สถานะพัลส์: เดินทางพร้อมกัน (c คงที่ทุกทิศ)`;
+        } else {
+          lagStatus.textContent = appState.visualBoost
+            ? `สถานะพัลส์: ขยายผลต่างเวลาเพื่อความชัดเจน`
+            : `สถานะพัลส์: อัตราส่วนจริง (v/c = ${formatSci(phys.beta, 1)})`;
+        }
+      }
+
+      // Fringe readouts
+      const dnPredEl = document.getElementById('fringe-predicted-dn');
+      if (dnPredEl) {
+        dnPredEl.textContent = `${phys.dnPredicted.toFixed(3)} ริ้ว`;
+        dnPredEl.style.color = appState.mode === 'aether' ? 'var(--data-4)' : 'var(--positive)';
+      }
+
+      // KPI Strip
+      const kpiTm1 = document.getElementById('kpi-tm1');
+      const kpiTm2 = document.getElementById('kpi-tm2');
+      const kpiV1 = document.getElementById('kpi-v1');
+      const kpiV2 = document.getElementById('kpi-v2');
+      const kpiDx = document.getElementById('kpi-dx');
+      const kpiDt = document.getElementById('kpi-dt');
+      const kpiDn = document.getElementById('kpi-dn');
+      const kpiSens = document.getElementById('kpi-sensitivity');
+
+      if (kpiTm1) kpiTm1.textContent = `${formatSci(phys.tM1, 5)} s`;
+      if (kpiTm2) kpiTm2.textContent = `${formatSci(phys.tM2, 5)} s`;
+      if (kpiV1) kpiV1.textContent = appState.mode === 'aether' ? `ขาไป c − v · ขากลับ c + v` : `ทุกทิศทางเท่ากับ c`;
+      if (kpiV2) kpiV2.textContent = appState.mode === 'aether' ? `ตั้งฉาก: √(c² − v²)` : `ทุกทิศทางเท่ากับ c`;
+      if (kpiDx) kpiDx.textContent = `${(phys.dxRot * 1e9).toFixed(1)} nm (${formatSci(phys.dxRot, 2)} m)`;
+      if (kpiDt) kpiDt.textContent = `Δt = ${formatSci(phys.dt, 2)} s · ก่อนหมุน Δx = ${(phys.dx * 1e9).toFixed(1)} nm`;
+      if (kpiDn) {
+        kpiDn.textContent = appState.mode === 'aether'
+          ? `${phys.dnPredicted.toFixed(2)} ริ้ว (คาดการณ์)`
+          : `0.00 ริ้ว (ตรงผลจริง)`;
+        kpiDn.style.color = appState.mode === 'aether' ? 'var(--primary)' : 'var(--positive)';
+      }
+      const ratio = phys.dnClassicalRef / MICHELSON_SENSITIVITY;
+      if (kpiSens) {
+        kpiSens.textContent = appState.mode === 'aether'
+          ? `สูงกว่าความละเอียด 0.01 ถึง ${ratio.toFixed(1)}×`
+          : `สัจพจน์ไอน์สไตน์สอดคล้องผลทดลองจริง 100%`;
+      }
+
+      // Derivation live substitutions (always show Classical Aether derivation with current L, v, lambda!)
+      const cBeta2 = Math.pow((appState.vKmS * 1000) / C_LIGHT, 2);
+      const cTM1 = (2 * phys.L / C_LIGHT) / (1 - cBeta2);
+      const cTM2 = (2 * phys.L / C_LIGHT) / Math.sqrt(1 - cBeta2);
+      const cDt = (phys.L * cBeta2) / C_LIGHT;
+      const cDx = phys.L * cBeta2;
+      const cDxRot = 2 * cDx;
+      const cDn = cDxRot / phys.lam;
+
+      const s1 = document.getElementById('sub-eq-1');
+      const s2 = document.getElementById('sub-eq-2');
+      const s3 = document.getElementById('sub-eq-3');
+      const s4 = document.getElementById('sub-eq-4');
+      if (s1) s1.textContent = `แทนค่า: 2(${phys.L}) / (3.0×10⁸) × (1 − ${formatSci(cBeta2, 2)})⁻¹ = ${formatSci(cTM1, 6)} s`;
+      if (s2) s2.textContent = `แทนค่า: 2(${phys.L}) / (3.0×10⁸) × (1 − ${formatSci(cBeta2, 2)})⁻¹/² = ${formatSci(cTM2, 6)} s`;
+      if (s3) s3.textContent = `อัตราส่วน v²/c² = ${formatSci(cBeta2, 2)} ≪ 1 → Δt ≈ ${formatSci(cDt, 2)} s`;
+      if (s4) s4.textContent = `Δx = ${(cDx * 1e9).toFixed(1)} nm · Δx_rot = ${(cDxRot * 1e9).toFixed(1)} nm → Δn = ${(cDxRot * 1e9).toFixed(1)} / ${appState.lambdaNm} = ${cDn.toFixed(3)} ≈ ${cDn.toFixed(2)} ริ้ว`;
+
+      // Sensitivity bar meter
+      const mLabel = document.getElementById('meter-dn-label');
+      const mBar = document.getElementById('meter-dn-bar');
+      const mVerdict = document.getElementById('sensitivity-verdict');
+      if (mLabel) mLabel.textContent = `${cDn.toFixed(3)} ริ้ว`;
+      if (mBar) mBar.style.width = `${Math.min(100, cDn * 100)}%`;
+      if (mVerdict) {
+        mVerdict.textContent = cDn >= MICHELSON_SENSITIVITY
+          ? `สรุป: ค่าคาดการณ์ ${cDn.toFixed(3)} ริ้ว สูงกว่าขีดจำกัด 0.01 ถึง ${(cDn / MICHELSON_SENSITIVITY).toFixed(1)} เท่า แต่การทดลองจริงวัดได้ 0.00 → พิสูจน์ว่า "อีเธอร์ไม่มีอยู่จริง"`
+          : `สรุป: เมื่อ v = ${appState.vKmS} km/s ค่า Δn (${cDn.toFixed(4)}) ต่ำกว่าขีดจำกัด 0.01 ริ้ว ลองเพิ่มความเร็ว v หรือความยาวแขน L เพื่อสังเกตการเลื่อนที่ชัดเจนขึ้น`;
+      }
+
+      drawFringeCanvas();
+      persistAppState();
+    }
+
+    // =========================================================================
+    // INTERACTIVE HANDLERS (HOISTED FUNCTIONS)
+    // =========================================================================
+    function setPhysicsMode(mode) {
+      appState.mode = mode;
+      updateAllUI();
+    }
+
+    function toggleRotate90() {
+      appState.rotated = !appState.rotated;
+      updateAllUI();
+    }
+
+    function toggleVisualBoost() {
+      appState.visualBoost = !appState.visualBoost;
+      updateAllUI();
+    }
+
+    function togglePlayPause() {
+      appState.playing = !appState.playing;
+      const btn = document.getElementById('btn-play-pause');
+      if (btn) btn.textContent = appState.playing ? `หยุดชั่วคราว` : `เล่นต่อ`;
+      persistAppState();
+    }
+
+    function toggleFringeStyle() {
+      appState.fringeStyle = appState.fringeStyle === 'circular' ? 'vertical' : 'circular';
+      const btn = document.getElementById('btn-fringe-style');
+      if (btn) btn.textContent = appState.fringeStyle === 'circular' ? `แบบแถบตรง` : `แบบวงกลม`;
+      updateAllUI();
+    }
+
+    function syncVFromSlider(val) {
+      const n = Math.max(0, Math.min(100, parseFloat(val) || 0));
+      appState.vKmS = n;
+      const numEl = document.getElementById('input-v');
+      if (numEl) numEl.value = n;
+      updateAllUI();
+    }
+    function syncVFromNumber(val) {
+      const n = Math.max(0, Math.min(100, parseFloat(val) || 0));
+      appState.vKmS = n;
+      const sEl = document.getElementById('slider-v');
+      if (sEl) sEl.value = n;
+      updateAllUI();
+    }
+
+    function syncLFromSlider(val) {
+      const n = Math.max(1, Math.min(30, parseFloat(val) || 11));
+      appState.L = n;
+      const numEl = document.getElementById('input-L');
+      if (numEl) numEl.value = n;
+      updateAllUI();
+    }
+    function syncLFromNumber(val) {
+      const n = Math.max(1, Math.min(30, parseFloat(val) || 11));
+      appState.L = n;
+      const sEl = document.getElementById('slider-L');
+      if (sEl) sEl.value = n;
+      updateAllUI();
+    }
+
+    function syncLambdaFromSlider(val) {
+      const n = Math.max(400, Math.min(700, parseFloat(val) || 590));
+      appState.lambdaNm = n;
+      const numEl = document.getElementById('input-lambda');
+      if (numEl) numEl.value = n;
+      updateAllUI();
+    }
+    function syncLambdaFromNumber(val) {
+      const n = Math.max(400, Math.min(700, parseFloat(val) || 590));
+      appState.lambdaNm = n;
+      const sEl = document.getElementById('slider-lambda');
+      if (sEl) sEl.value = n;
+      updateAllUI();
+    }
+
+    function applyPreset(vKmS, L, lambdaNm) {
+      appState.vKmS = vKmS;
+      appState.L = L;
+      appState.lambdaNm = lambdaNm;
+      syncInputsToState();
+      updateAllUI();
+    }
+
+    function resetAllDefaults() {
+      appState = Object.assign({}, DEFAULT_STATE, { quizAnswers: appState.quizAnswers });
+      syncInputsToState();
+      setTourStep(0);
+    }
+
+    function syncInputsToState() {
+      const pairs = [
+        ['slider-v', 'input-v', appState.vKmS],
+        ['slider-L', 'input-L', appState.L],
+        ['slider-lambda', 'input-lambda', appState.lambdaNm]
+      ];
+      pairs.forEach(([sId, nId, val]) => {
+        const sEl = document.getElementById(sId);
+        const nEl = document.getElementById(nId);
+        if (sEl) sEl.value = val;
+        if (nEl) nEl.value = val;
+      });
+      const fringeBtn = document.getElementById('btn-fringe-style');
+      if (fringeBtn) fringeBtn.textContent = appState.fringeStyle === 'circular' ? `แบบแถบตรง` : `แบบวงกลม`;
+      const playBtn = document.getElementById('btn-play-pause');
+      if (playBtn) playBtn.textContent = appState.playing ? `หยุดชั่วคราว` : `เล่นต่อ`;
+    }
+
+    // Guided Tour
+    function setTourStep(idx) {
+      const clamped = Math.max(0, Math.min(TOUR_STEPS.length - 1, idx));
+      appState.tourStep = clamped;
+      const step = TOUR_STEPS[clamped];
+
+      for (let i = 0; i < TOUR_STEPS.length; i++) {
+        const btn = document.getElementById(`tour-btn-${i}`);
+        if (btn) btn.classList.toggle('active', i === clamped);
+      }
+
+      const txtEl = document.getElementById('tour-narrative-text');
+      if (txtEl) txtEl.innerHTML = step.text;
+
+      const prevBtn = document.getElementById('tour-prev-btn');
+      const nextBtn = document.getElementById('tour-next-btn');
+      if (prevBtn) prevBtn.disabled = clamped === 0;
+      if (nextBtn) nextBtn.disabled = clamped === TOUR_STEPS.length - 1;
+
+      appState.mode = step.mode;
+      appState.rotated = step.rotated;
+      setCameraPreset(step.cam);
+      inspectPart(step.focusPart);
+      updateAllUI();
+    }
+
+    function stepTour(delta) {
+      setTourStep(appState.tourStep + delta);
+    }
+
+    // Quiz Rendering & Handling
+    function renderQuiz() {
+      const grid = document.getElementById('quiz-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      let score = 0;
+      QUIZ_QUESTIONS.forEach(q => {
+        const chosen = appState.quizAnswers[q.id];
+        if (chosen === q.correctIdx) score++;
+
+        const card = document.createElement('div');
+        card.className = 'quiz-card';
+
+        const promptEl = document.createElement('div');
+        promptEl.style.fontWeight = '600';
+        promptEl.textContent = q.prompt;
+        card.appendChild(promptEl);
+
+        const optsWrap = document.createElement('div');
+        optsWrap.className = 'quiz-options';
+        q.options.forEach((optText, oIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-opt';
+          if (chosen !== undefined) {
+            if (oIdx === q.correctIdx) btn.classList.add('correct');
+            else if (oIdx === chosen) btn.classList.add('wrong');
+          }
+          btn.textContent = optText;
+          btn.onclick = function() { answerQuiz(q.id, oIdx); };
+          optsWrap.appendChild(btn);
+        });
+        card.appendChild(optsWrap);
+
+        if (chosen !== undefined) {
+          const fb = document.createElement('p');
+          fb.className = 'quiz-feedback';
+          const isCorrect = chosen === q.correctIdx;
+          fb.style.color = isCorrect ? 'var(--positive)' : 'var(--data-4)';
+          fb.textContent = `${isCorrect ? 'ถูกต้อง! ' : 'ยังไม่ถูกต้อง — '}${q.explanation}`;
+          card.appendChild(fb);
+        }
+        grid.appendChild(card);
+      });
+
+      const badge = document.getElementById('quiz-score-badge');
+      if (badge) badge.textContent = `คะแนน: ${score} / ${QUIZ_QUESTIONS.length}`;
+    }
+
+    function answerQuiz(qId, optIdx) {
+      appState.quizAnswers[qId] = optIdx;
+      renderQuiz();
+      persistAppState();
+    }
+
+    function resetQuiz() {
+      appState.quizAnswers = {};
+      renderQuiz();
+      persistAppState();
+    }
+
+    // =========================================================================
+    // STATE PERSISTENCE (GEMINI NOTEBOOK SHIM API)
+    // =========================================================================
+    async function persistAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            mode: appState.mode,
+            vKmS: appState.vKmS,
+            L: appState.L,
+            lambdaNm: appState.lambdaNm,
+            rotated: appState.rotated,
+            visualBoost: appState.visualBoost,
+            fringeStyle: appState.fringeStyle,
+            tourStep: appState.tourStep,
+            playing: appState.playing,
+            quizAnswers: appState.quizAnswers
+          });
+        } catch (_) {}
+      }
+    }
+
+    async function initApp() {
+      initThree();
+      renderAllMath();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = Object.assign({}, DEFAULT_STATE, saved);
+          }
+        } catch (_) {}
+      }
+
+      syncInputsToState();
+      setTourStep(appState.tourStep || 0);
+      renderQuiz();
+      updateAllUI();
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(updateSceneAndAnimate);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

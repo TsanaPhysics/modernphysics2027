@@ -1,0 +1,2925 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>บทที่ 7: ความเป็นเวลาเดียวกัน — ห้องจำลองสัมพัทธภาพพิเศษ 3 มิติ</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+Thai:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Nocturne: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Semantic & Focus */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: #dfaa5b;
+
+      /* Fonts (Thai-first with Nocturne faces) */
+      --font-headline: 'Noto Serif Thai', 'EB Garamond', serif;
+      --font-body: 'Noto Sans Thai', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', 'Noto Sans Thai', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --subhead-size: clamp(1.02rem, 0.96rem + 0.25vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Nocturne Style Effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 color-mix(in srgb, var(--on-surface) 5%, transparent);
+      --brass-glow: radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 48%);
+      --heading-tracking: 0;
+      --label-tracking: 0.04em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --sky-border: color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --brass-border: color-mix(in srgb, var(--primary) 38%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --mint-border: color-mix(in srgb, var(--data-3) 40%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+      --coral-border: color-mix(in srgb, var(--data-4) 40%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Observatory Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding: var(--space-lg) var(--space-lg) var(--space-md);
+    }
+
+    .hero-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .title em {
+      font-style: italic;
+      color: var(--primary);
+      font-weight: 400;
+    }
+
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      margin-top: var(--space-xs);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .hero-lede {
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface-variant);
+      max-width: 78ch;
+      font-size: var(--body-size);
+    }
+
+    /* Page Grid */
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1380px;
+      margin: 0 auto;
+      overflow: hidden;
+      align-items: start;
+    }
+
+    .page-grid * {
+      min-width: 0;
+    }
+
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .rail-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Nocturne Midnight Panels */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .panel-compact {
+      padding: var(--space-md);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+
+    .panel-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 500;
+      margin: 0;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid var(--sky-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      white-space: nowrap;
+    }
+
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: var(--brass-border);
+    }
+
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--data-3);
+      border-color: var(--mint-border);
+    }
+
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border-color: var(--coral-border);
+    }
+
+    /* Scenario Tabs & Segmented Buttons */
+    .scenario-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .scenario-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .scenario-btn:hover {
+      background: var(--surface-container-high);
+    }
+
+    .scenario-btn[aria-pressed="true"] {
+      background: var(--brass-tint);
+      border-color: var(--primary);
+      box-shadow: inset 0 2px 0 var(--primary);
+    }
+
+    .scenario-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+
+    .scenario-name {
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      line-height: 1.3;
+    }
+
+    .scenario-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.3;
+    }
+
+    /* Toolbar above 3D Well */
+    .viewport-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+
+    .btn-active {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border-color: var(--tertiary);
+      box-shadow: inset 0 0 0 1px var(--sky-border);
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    /* 3D Observation Well */
+    .observation-well {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      min-height: 440px;
+      height: clamp(440px, 52vh, 560px);
+      width: 100%;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #sim-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #sim-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Split Screen Divider & Viewport Titles */
+    .split-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: var(--outline);
+      pointer-events: none;
+      display: none;
+      z-index: 4;
+    }
+
+    .split-divider.visible {
+      display: block;
+    }
+
+    .vp-hud {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 5;
+      gap: var(--space-sm);
+    }
+
+    .vp-label-box {
+      background: color-mix(in srgb, var(--background) 84%, transparent);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .vp-label-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+
+    .vp-label-title.brass {
+      color: var(--primary);
+    }
+
+    .vp-label-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 3D Projected Labels */
+    #labels-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 3;
+    }
+
+    .scene-tag {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: color-mix(in srgb, var(--surface-container-low) 88%, transparent);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 2px 6px;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      line-height: 1.25;
+      white-space: nowrap;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+
+    .scene-tag.tag-a {
+      border-color: var(--coral-border);
+      color: var(--data-4);
+    }
+
+    .scene-tag.tag-b {
+      border-color: var(--mint-border);
+      color: var(--data-3);
+    }
+
+    .scene-tag.tag-o {
+      border-color: var(--sky-border);
+      color: var(--tertiary);
+    }
+
+    .scene-tag.tag-op {
+      border-color: var(--brass-border);
+      color: var(--primary);
+    }
+
+    /* Event Banner inside Well */
+    .event-toast-bar {
+      position: absolute;
+      bottom: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .event-pill {
+      background: color-mix(in srgb, var(--surface-container) 90%, transparent);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+      font-family: var(--font-label);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+    }
+
+    .dot-coral { background: var(--data-4); }
+    .dot-mint { background: var(--data-3); }
+    .dot-brass { background: var(--primary); }
+    .dot-sky { background: var(--tertiary); }
+
+    /* Playback & Scrubber Bar */
+    .playback-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    .playback-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .scrubber-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      width: 100%;
+    }
+
+    .scrubber-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .milestone-markers {
+      position: relative;
+      height: 16px;
+      width: 100%;
+    }
+
+    .milestone-tick {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0 2px;
+    }
+
+    .milestone-tick:hover {
+      color: var(--primary);
+    }
+
+    /* Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-high);
+      border: var(--hairline);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--background);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--background);
+      cursor: pointer;
+    }
+
+    /* Clocks Grid */
+    .clocks-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .clock-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-xs);
+      text-align: center;
+      transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+
+    .clock-card.active-flash {
+      border-color: var(--primary);
+      background: var(--brass-tint);
+    }
+
+    .clock-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+
+    .clock-svg {
+      width: 56px;
+      height: 56px;
+    }
+
+    .clock-readout {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    .clock-sub {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Telemetry Hero KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi-tile.highlight {
+      border-color: var(--brass-border);
+      background: var(--brass-tint);
+    }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-value {
+      font-family: var(--font-label);
+      font-size: clamp(1.1rem, 1rem + 0.4vw, 1.35rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .kpi-tile.highlight .kpi-value {
+      color: var(--primary);
+    }
+
+    .kpi-note {
+      font-size: 0.72rem;
+      color: var(--tertiary);
+      font-family: var(--font-label);
+    }
+
+    /* Form Controls */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .control-label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .control-label span.mono {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dual-input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 96px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .num-input, .select-input {
+      width: 100%;
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .select-input {
+      padding-right: var(--space-lg);
+    }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+
+    .pill-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .pill-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      background: var(--brass-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Formula Box */
+    .formula-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .formula-card {
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid transparent;
+      background: var(--surface-container-low);
+      transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+
+    .formula-card.active-eq {
+      border-color: var(--brass-border);
+      background: var(--brass-tint);
+    }
+
+    .formula-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin-bottom: var(--space-xs);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .formula-math {
+      overflow-x: auto;
+      padding: var(--space-xs) 0;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+
+    .formula-live {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      border-top: var(--hairline);
+      padding-top: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+
+    /* Scenario Sub-Panels */
+    .scenario-panel {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .scenario-panel.active {
+      display: flex;
+    }
+
+    .verdict-callout {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border-left: 3px solid var(--primary);
+      background: var(--surface-container-low);
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .verdict-callout.is-simultaneous {
+      border-left-color: var(--positive);
+      background: var(--mint-tint);
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .validation-msg {
+      color: var(--error);
+      background: var(--error-tint);
+      border: 1px solid var(--error);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+      display: none;
+    }
+
+    .validation-msg.visible {
+      display: block;
+    }
+
+    /* Lower Analytical Section */
+    .lower-section {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg) var(--space-2xl);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: var(--space-lg);
+    }
+
+    .lower-section * {
+      min-width: 0;
+    }
+
+    .bilingual-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .concept-item {
+      padding: var(--space-sm) 0;
+      border-bottom: var(--hairline);
+    }
+
+    .concept-item:last-child {
+      border-bottom: none;
+    }
+
+    .concept-heading {
+      font-weight: 600;
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-xs);
+    }
+
+    .concept-en {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    .concept-text {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.92rem;
+      max-width: 65ch;
+    }
+
+    .chart-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    #discrepancy-svg {
+      width: 100%;
+      height: 220px;
+      display: block;
+    }
+
+    .site-footer {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      border-top: var(--hairline);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 1040px) {
+      .page-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .lower-section {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero-header, .page-grid, .lower-section, .site-footer {
+        padding-left: var(--space-md);
+        padding-right: var(--space-md);
+      }
+      .scenario-bar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .clocks-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .calc-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .observation-well {
+        min-height: 360px;
+        height: 380px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="coord-label">SPECIAL RELATIVITY · CHAPTER 7 · LORENTZ TRANSFORMATION</div>
+      <h1 class="title">ความเป็นเวลาเดียวกัน — <em>Relativity of Simultaneity</em></h1>
+      <div class="deck-brass">
+        <span>บทที่ 7 · สัมพัทธภาพพิเศษ (ชีวะ ทัศนา, 2557)</span>
+        <span class="badge">O vs O&prime; Inertial Frames</span>
+      </div>
+      <p class="hero-lede">
+        เหตุการณ์ A และ B ที่เกิดขึ้นพร้อมกันในกรอบเฉื่อย <span lang="en">O</span> (<em>t</em><sub>2</sub> &minus; <em>t</em><sub>1</sub> = 0)
+        จะไม่เกิดขึ้นพร้อมกันในกรอบเฉื่อย <span lang="en">O&prime;</span> ที่เคลื่อนที่ด้วยความเร็วสัมพัทธ์ <em>u</em>
+        เว้นแต่เหตุการณ์ทั้งสองเกิดขึ้นที่ตำแหน่งเดียวกัน (<em>x</em><sub>2</sub> &minus; <em>x</em><sub>1</sub> = 0)
+      </p>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <!-- Left Column: 3D Simulation & Clocks -->
+    <section class="main-column" aria-label="ห้องจำลอง 3 มิติและนาฬิกาสัมพัทธ์">
+      <div class="panel panel-compact">
+        <div class="scenario-bar" role="group" aria-label="เลือกสถานการณ์จำลอง">
+          <button type="button" class="scenario-btn" id="btn-scen-A" aria-pressed="true" onclick="selectScenario('A')">
+            <span class="scenario-code">SCENARIO A · ภาพที่ 7.1</span>
+            <span class="scenario-name">แสงแฟลชบนยานอวกาศ</span>
+            <span class="scenario-sub">เปรียบเทียบผู้สังเกต M และ M&prime;</span>
+          </button>
+          <button type="button" class="scenario-btn" id="btn-scen-B" aria-pressed="false" onclick="selectScenario('B')">
+            <span class="scenario-code">SCENARIO B · สมการ (7.3)</span>
+            <span class="scenario-name">จุดเดียวกัน vs แยกห่างกัน</span>
+            <span class="scenario-sub">ทดสอบเงื่อนไข x&#x2082; &minus; x&#x2081; = 0</span>
+          </button>
+          <button type="button" class="scenario-btn" id="btn-scen-C" aria-pressed="false" onclick="selectScenario('C')">
+            <span class="scenario-code">SCENARIO C · ตัวอย่าง 7.1–7.2</span>
+            <span class="scenario-name">เครื่องคำนวณและภาพ 3 มิติ</span>
+            <span class="scenario-sub">โจทย์แบบเรียนและกำหนดพิกัดเอง</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="viewport-toolbar">
+          <div class="btn-group" role="group" aria-label="เลือกมุมมองกรอบอ้างอิง">
+            <button type="button" class="btn btn-sm btn-active" id="view-O" onclick="setViewMode('O')">
+              กรอบ O (หยุดนิ่ง)
+            </button>
+            <button type="button" class="btn btn-sm" id="view-Op" onclick="setViewMode('Op')">
+              กรอบ O&prime; (เคลื่อนที่)
+            </button>
+            <button type="button" class="btn btn-sm" id="view-split" onclick="setViewMode('split')">
+              เปรียบเทียบ 2 จอ (O | O&prime;)
+            </button>
+          </div>
+          <div class="btn-group" aria-label="มุมกล้อง 3 มิติ">
+            <button type="button" class="btn btn-sm" onclick="setCameraPreset('iso')" title="มุมกล้องเฉียง 3 มิติ">3D เฉียง</button>
+            <button type="button" class="btn btn-sm" onclick="setCameraPreset('top')" title="มุมมองด้านบน">มองจากด้านบน</button>
+            <button type="button" class="btn btn-sm" onclick="setCameraPreset('side')" title="มุมมองด้านข้าง">มองด้านข้าง</button>
+            <button type="button" class="btn btn-sm" onclick="adjustZoom(0.85)" aria-label="ซูมเข้า">+</button>
+            <button type="button" class="btn btn-sm" onclick="adjustZoom(1.18)" aria-label="ซูมออก">&minus;</button>
+          </div>
+        </div>
+
+        <div class="observation-well" id="well-container">
+          <canvas id="sim-canvas" aria-label="ภาพจำลอง 3 มิติสัมพัทธภาพของความเป็นเวลาเดียวกัน"></canvas>
+          <div class="split-divider" id="split-divider"></div>
+
+          <div class="vp-hud">
+            <div class="vp-label-box" id="hud-left">
+              <span class="vp-label-title" id="hud-left-title">FRAME O · กรอบอ้างอิงหยุดนิ่ง</span>
+              <span class="vp-label-sub" id="hud-left-sub">t = 0.00 &mu;s · u = 0.60 c</span>
+            </div>
+            <div class="vp-label-box" id="hud-right" style="display: none;">
+              <span class="vp-label-title brass" id="hud-right-title">FRAME O&prime; · กรอบอ้างอิงเคลื่อนที่</span>
+              <span class="vp-label-sub" id="hud-right-sub">t&prime; = 0.00 &mu;s · M&prime; หยุดนิ่ง</span>
+            </div>
+          </div>
+
+          <div id="labels-layer"></div>
+
+          <div class="event-toast-bar">
+            <div class="event-pill" id="live-status-pill">
+              <span class="dot dot-brass"></span>
+              <span id="live-status-text">กำลังเตรียมจุดกำเนิดแสง A และ B</span>
+            </div>
+            <div class="event-pill">
+              <span>ลาก: หมุน · Shift+ลาก: เลื่อน · Scroll: ซูม</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Playback & Scrubber -->
+        <div class="playback-panel">
+          <div class="playback-row">
+            <div class="btn-group">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-play" onclick="togglePlay()">
+                <i data-lucide="play" style="width:16px;height:16px;" aria-hidden="true"></i>
+                <span id="btn-play-label">เล่น</span>
+              </button>
+              <button type="button" class="btn btn-sm" onclick="stepTime(-0.08)" title="ย้อนกลับ 1 ขั้น">
+                <i data-lucide="skip-back" style="width:16px;height:16px;" aria-hidden="true"></i>
+                <span>ย้อน</span>
+              </button>
+              <button type="button" class="btn btn-sm" onclick="stepTime(0.08)" title="เดินหน้า 1 ขั้น">
+                <span>ถัดไป</span>
+                <i data-lucide="skip-forward" style="width:16px;height:16px;" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="btn btn-sm" onclick="resetSimulation()">
+                <i data-lucide="rotate-ccw" style="width:16px;height:16px;" aria-hidden="true"></i>
+                <span>เริ่มใหม่</span>
+              </button>
+            </div>
+            <div class="btn-group" role="group" aria-label="ความเร็วการเล่น">
+              <button type="button" class="pill-btn" id="spd-025" aria-pressed="false" onclick="setPlaySpeed(0.25)">0.25&times;</button>
+              <button type="button" class="pill-btn" id="spd-05" aria-pressed="false" onclick="setPlaySpeed(0.5)">0.5&times;</button>
+              <button type="button" class="pill-btn" id="spd-1" aria-pressed="true" onclick="setPlaySpeed(1)">1.0&times;</button>
+              <button type="button" class="pill-btn" id="spd-15" aria-pressed="false" onclick="setPlaySpeed(1.5)">1.5&times;</button>
+            </div>
+          </div>
+
+          <div class="scrubber-wrap">
+            <div class="scrubber-header">
+              <label for="time-scrubber">แกนเวลาจำลอง (Simulation Time Scrub)</label>
+              <span id="scrubber-readout">t = 0.00 &mu;s</span>
+            </div>
+            <input type="range" id="time-scrubber" min="0" max="1000" value="320" oninput="scrubTime(this.value)">
+            <div class="milestone-markers" id="milestone-markers" aria-label="จุดเหตุการณ์สำคัญ"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Synchronized 4-Position Clocks -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">นาฬิกาประจำตำแหน่งและผู้สังเกต (Synchronized Clocks)</h2>
+          <span class="badge badge-brass" id="clock-mode-badge">แสดงเวลาในกรอบ O และ O&prime;</span>
+        </div>
+        <div class="clocks-grid">
+          <div class="clock-card" id="clock-card-A">
+            <span class="clock-label" style="color: var(--data-4);">เหตุการณ์ A (x&#x2081;)</span>
+            <svg class="clock-svg" viewBox="0 0 60 60" aria-hidden="true">
+              <circle cx="30" cy="30" r="26" fill="none" stroke="var(--outline)" stroke-width="2"></circle>
+              <circle cx="30" cy="30" r="2" fill="var(--data-4)"></circle>
+              <line id="hand-A" x1="30" y1="30" x2="30" y2="10" stroke="var(--data-4)" stroke-width="2.5" stroke-linecap="round"></line>
+            </svg>
+            <div class="clock-readout" id="clock-A-main">t = 0.00 &mu;s</div>
+            <div class="clock-sub" id="clock-A-sub">t&#x2081;&prime; = +0.75 &mu;s</div>
+          </div>
+
+          <div class="clock-card" id="clock-card-M">
+            <span class="clock-label" style="color: var(--tertiary);">ผู้สังเกต M (กรอบ O)</span>
+            <svg class="clock-svg" viewBox="0 0 60 60" aria-hidden="true">
+              <circle cx="30" cy="30" r="26" fill="none" stroke="var(--outline)" stroke-width="2"></circle>
+              <circle cx="30" cy="30" r="2" fill="var(--tertiary)"></circle>
+              <line id="hand-M" x1="30" y1="30" x2="30" y2="10" stroke="var(--tertiary)" stroke-width="2.5" stroke-linecap="round"></line>
+            </svg>
+            <div class="clock-readout" id="clock-M-main">t = 0.00 &mu;s</div>
+            <div class="clock-sub" id="clock-M-sub">สถานะ: รอรับแสง</div>
+          </div>
+
+          <div class="clock-card" id="clock-card-Mp">
+            <span class="clock-label" style="color: var(--primary);">ผู้สังเกต M&prime; (กรอบ O&prime;)</span>
+            <svg class="clock-svg" viewBox="0 0 60 60" aria-hidden="true">
+              <circle cx="30" cy="30" r="26" fill="none" stroke="var(--outline)" stroke-width="2"></circle>
+              <circle cx="30" cy="30" r="2" fill="var(--primary)"></circle>
+              <line id="hand-Mp" x1="30" y1="30" x2="30" y2="10" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"></line>
+            </svg>
+            <div class="clock-readout" id="clock-Mp-main">t&prime; = 0.00 &mu;s</div>
+            <div class="clock-sub" id="clock-Mp-sub">สถานะ: รอรับแสง</div>
+          </div>
+
+          <div class="clock-card" id="clock-card-B">
+            <span class="clock-label" style="color: var(--data-3);">เหตุการณ์ B (x&#x2082;)</span>
+            <svg class="clock-svg" viewBox="0 0 60 60" aria-hidden="true">
+              <circle cx="30" cy="30" r="26" fill="none" stroke="var(--outline)" stroke-width="2"></circle>
+              <circle cx="30" cy="30" r="2" fill="var(--data-3)"></circle>
+              <line id="hand-B" x1="30" y1="30" x2="30" y2="10" stroke="var(--data-3)" stroke-width="2.5" stroke-linecap="round"></line>
+            </svg>
+            <div class="clock-readout" id="clock-B-main">t = 0.00 &mu;s</div>
+            <div class="clock-sub" id="clock-B-sub">t&#x2082;&prime; = &minus;0.75 &mu;s</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Rail: Telemetry, Controls & Equations -->
+    <aside class="rail-column" aria-label="แผงควบคุมและสมการโลเร็นตซ์">
+      <!-- Live KPI Telemetry -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">พารามิเตอร์สัมพัทธภาพ</h2>
+          <span class="badge" id="lorentz-status-badge">u &lt; c</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-tile">
+            <span class="kpi-label">อัตราส่วนความเร็ว &beta; = u/c</span>
+            <span class="kpi-value" id="kpi-beta">0.600 c</span>
+            <span class="kpi-note" id="kpi-u-ms">1.80 &times; 10&sup8; m/s</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="kpi-label">ตัวประกอบโลเร็นตซ์ &gamma;</span>
+            <span class="kpi-value" id="kpi-gamma">1.2500</span>
+            <span class="kpi-note" id="kpi-contraction">1/&gamma; = 0.8000</span>
+          </div>
+          <div class="kpi-tile highlight">
+            <span class="kpi-label">ผลต่างเวลา &Delta;t&prime; = t&#x2082;&prime;&minus;t&#x2081;&prime;</span>
+            <span class="kpi-value" id="kpi-dtp">&minus;1.50 &mu;s</span>
+            <span class="kpi-note" id="kpi-sim-verdict">ไม่พร้อมกันใน O&prime;</span>
+          </div>
+        </div>
+
+        <!-- Beta Slider + Number Sync -->
+        <div class="control-group" style="margin-top: var(--space-md);">
+          <label class="control-label" for="beta-slider">
+            <span>ความเร็วสัมพัทธ์กรอบ O&prime; (&beta; = u/c)</span>
+            <span class="mono" id="beta-label-val">0.60 c</span>
+          </label>
+          <div class="dual-input-row">
+            <input type="range" id="beta-slider" min="0" max="0.99" step="0.01" value="0.60" oninput="syncBetaFromSlider(this.value)">
+            <input type="number" id="beta-number" class="num-input" min="0" max="0.99" step="0.01" value="0.60" aria-label="ค่าเบต้า" oninput="syncBetaFromNumber(this.value)">
+          </div>
+          <div class="preset-pills" aria-label="ค่าเบต้าลัด">
+            <button type="button" class="pill-btn" onclick="applyBetaPreset(0.00)">0.00c (นิ่ง)</button>
+            <button type="button" class="pill-btn" onclick="applyBetaPreset(0.50)">0.50c (ตย. 7.2)</button>
+            <button type="button" class="pill-btn" onclick="applyBetaPreset(0.60)">0.60c (&gamma;=1.25)</button>
+            <button type="button" class="pill-btn" onclick="applyBetaPreset(0.866)">0.866c (&gamma;=2)</button>
+            <button type="button" class="pill-btn" onclick="applyBetaPreset(0.968)">0.968c (ตย. 7.1)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contextual Scenario Controls -->
+      <div class="panel">
+        <!-- Scenario A Controls -->
+        <div class="scenario-panel active" id="panel-scen-A">
+          <div class="panel-header" style="margin-bottom: var(--space-xs);">
+            <h2 class="panel-title">สถานการณ์ A: แสงแฟลชบนยานอวกาศ</h2>
+            <span class="badge badge-mint">ภาพที่ 7.1</span>
+          </div>
+
+          <div class="control-group" style="margin-top: var(--space-xs);">
+            <label class="control-label" for="sep-a-slider">
+              <span>ครึ่งความยาวระยะห่าง L&#x2080; (A ที่ &minus;L&#x2080;, B ที่ +L&#x2080;)</span>
+              <span class="mono" id="sep-a-val">300 m</span>
+            </label>
+            <div class="dual-input-row">
+              <input type="range" id="sep-a-slider" min="100" max="600" step="20" value="300" oninput="syncSepAFromSlider(this.value)">
+              <input type="number" id="sep-a-number" class="num-input" min="100" max="600" step="20" value="300" aria-label="ระยะ L0" oninput="syncSepAFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="verdict-callout" id="verdict-A">
+            ในกรอบ <strong>O</strong> แสงจาก A และ B เกิดพร้อมกันที่ t = 0 และเดินทางถึง M ที่กึ่งกลางพร้อมกัน
+            แต่ผู้สังเกต <strong>M&prime;</strong> เคลื่อนที่เข้าหา B และหนีออกจาก A จึงรับแสง <strong>B ก่อน A</strong>
+            ส่วนในกรอบ <strong>O&prime;</strong> เพื่อรักษาอัตราเร็วแสง c ให้คงที่ แฟลช B จึงต้องเกิดก่อนแฟลช A
+          </div>
+        </div>
+
+        <!-- Scenario B Controls -->
+        <div class="scenario-panel" id="panel-scen-B">
+          <div class="panel-header" style="margin-bottom: var(--space-xs);">
+            <h2 class="panel-title">สถานการณ์ B: ตำแหน่งเดียวกัน vs แยกกัน</h2>
+            <span class="badge badge-brass">สมการ (7.3)</span>
+          </div>
+
+          <div class="btn-group" role="group" aria-label="สลับเงื่อนไขตำแหน่ง">
+            <button type="button" class="btn btn-sm btn-active" id="btn-colocated" onclick="setColocatedMode(true)">
+              ตำแหน่งเดียวกัน (x&#x2081; = x&#x2082;)
+            </button>
+            <button type="button" class="btn btn-sm" id="btn-separated" onclick="setColocatedMode(false)">
+              แยกจากกัน (L = x&#x2082; &minus; x&#x2081;)
+            </button>
+          </div>
+
+          <div class="control-group" id="sep-b-group">
+            <label class="control-label" for="sep-b-slider">
+              <span>ระยะห่างระหว่างเหตุการณ์ L = x&#x2082; &minus; x&#x2081;</span>
+              <span class="mono" id="sep-b-val">0 m</span>
+            </label>
+            <div class="dual-input-row">
+              <input type="range" id="sep-b-slider" min="0" max="900" step="30" value="0" oninput="syncSepBFromSlider(this.value)">
+              <input type="number" id="sep-b-number" class="num-input" min="0" max="900" step="30" value="0" aria-label="ระยะ L" oninput="syncSepBFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="verdict-callout is-simultaneous" id="verdict-B">
+            เมื่อ <strong>x&#x2082; &minus; x&#x2081; = 0</strong> และเกิดพร้อมกันใน O (&Delta;t = 0)
+            จะได้ <strong>&Delta;t&prime; = 0.00 &mu;s เสมอ</strong> ไม่ว่าความเร็ว u จะเป็นเท่าใดก็ตาม!
+          </div>
+        </div>
+
+        <!-- Scenario C Controls (Calculator & Examples 7.1, 7.2) -->
+        <div class="scenario-panel" id="panel-scen-C">
+          <div class="panel-header" style="margin-bottom: var(--space-xs);">
+            <h2 class="panel-title">สถานการณ์ C: ตัวอย่าง 7.1 &amp; 7.2</h2>
+            <span class="badge badge-coral">คำนวณ + 3D</span>
+          </div>
+
+          <div class="preset-pills">
+            <button type="button" class="pill-btn" id="preset-ex71" aria-pressed="true" onclick="loadCalcPreset('ex71')">ตัวอย่าง 7.1 (x&#x2081;=x&#x2082;)</button>
+            <button type="button" class="pill-btn" id="preset-ex72" aria-pressed="false" onclick="loadCalcPreset('ex72')">ตัวอย่าง 7.2 (หา u)</button>
+            <button type="button" class="pill-btn" id="preset-custom" aria-pressed="false" onclick="loadCalcPreset('custom')">กำหนดค่าเอง</button>
+          </div>
+
+          <div class="calc-grid">
+            <div class="control-group">
+              <label class="control-label" for="calc-x1"><span>ตำแหน่ง x&#x2081; (m)</span></label>
+              <input type="number" id="calc-x1" class="num-input" step="1" value="0" oninput="onCalcInput()">
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="calc-t1"><span>เวลา t&#x2081; (ns)</span></label>
+              <input type="number" id="calc-t1" class="num-input" step="10" value="0" oninput="onCalcInput()">
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="calc-x2"><span>ตำแหน่ง x&#x2082; (m)</span></label>
+              <input type="number" id="calc-x2" class="num-input" step="1" value="0" oninput="onCalcInput()">
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="calc-t2"><span>เวลา t&#x2082; (ns)</span></label>
+              <input type="number" id="calc-t2" class="num-input" step="10" value="1000" oninput="onCalcInput()">
+            </div>
+          </div>
+
+          <div class="validation-msg" id="calc-error" role="alert"></div>
+
+          <div class="verdict-callout" id="calc-result-box">
+            <strong>ผลลัพธ์:</strong> &Delta;x&prime; = &minus;1161.9 m, &Delta;t&prime; = +4.00 &mu;s
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Lorentz Formula Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">สมการการแปลงโลเร็นตซ์ (สมการ 7.1–7.3)</h2>
+          <span class="badge">Real-Time Substitution</span>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-card active-eq" id="eq-card-72">
+            <div class="formula-tag">
+              <span>สมการ (7.2) รูปทั่วไปของผลต่างเวลา</span>
+              <span class="badge">General</span>
+            </div>
+            <div class="formula-math" id="katex-eq-72">
+              &Delta;t&prime; = &gamma; [ (t&#x2082; &minus; t&#x2081;) &minus; (u/c&sup2;)(x&#x2082; &minus; x&#x2081;) ]
+            </div>
+            <div class="formula-live" id="live-sub-72"></div>
+          </div>
+
+          <div class="formula-card" id="eq-card-73">
+            <div class="formula-tag">
+              <span>สมการ (7.3) กรณีเกิดพร้อมกันใน O (t&#x2082; &minus; t&#x2081; = 0)</span>
+              <span class="badge badge-brass">Simultaneous in O</span>
+            </div>
+            <div class="formula-math" id="katex-eq-73">
+              &Delta;t&prime; = &gamma; [ (u/c&sup2;)(x&#x2081; &minus; x&#x2082;) ]
+            </div>
+            <div class="formula-live" id="live-sub-73"></div>
+          </div>
+
+          <div class="formula-card" id="eq-card-71">
+            <div class="formula-tag">
+              <span>สมการ (7.1) ผลต่างตำแหน่งในกรอบ O&prime;</span>
+              <span class="badge">Spatial Offset</span>
+            </div>
+            <div class="formula-math" id="katex-eq-71">
+              &Delta;x&prime; = &gamma; [ (x&#x2082; &minus; x&#x2081;) &minus; u(t&#x2082; &minus; t&#x2081;) ]
+            </div>
+            <div class="formula-live" id="live-sub-71"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Supporting Pedagogical Analysis & Discrepancy Chart -->
+  <section class="lower-section" aria-label="คำอธิบายเชิงแนวคิดและกราฟความสัมพันธ์">
+    <div class="panel bilingual-card">
+      <div class="panel-header">
+        <h2 class="panel-title">เหตุใดความเป็นเวลาเดียวกันจึงเป็นสิ่งสัมพัทธ์?</h2>
+        <span class="badge">Thai / English Intuition</span>
+      </div>
+
+      <div class="concept-item">
+        <div class="concept-heading">
+          <span>1. อัตราเร็วแสงคงที่ในทุกกรอบเฉื่อย</span>
+          <span class="concept-en">(Invariance of the Speed of Light)</span>
+        </div>
+        <p class="concept-text">
+          ตามสัจพจน์ข้อที่ 2 ของไอน์สไตน์ แสงเคลื่อนที่ด้วยอัตราเร็ว <em>c</em> เท่ากันทั้งในกรอบ <strong>O</strong> และ <strong>O&prime;</strong>
+          เมื่อผู้สังเกต <strong>M&prime;</strong> เคลื่อนที่เข้าหาจุดเกิดแสง B และหนีออกจากจุดเกิดแสง A
+          แสงจาก B จึงเดินทางถึง M&prime; ก่อนแสงจาก A ในมุมมองของกรอบ O&prime; ซึ่ง M&prime; อยู่นิ่งที่กึ่งกลางเช่นกัน
+          เหตุการณ์เดียวที่จะอธิบายได้คือ <strong>แฟลช B ต้องเกิดก่อนแฟลช A</strong>
+        </p>
+      </div>
+
+      <div class="concept-item">
+        <div class="concept-heading">
+          <span>2. เงื่อนไขความเป็นเวลาเดียวกันสัมบูรณ์</span>
+          <span class="concept-en">(Co-located Events: x&#x2082; &minus; x&#x2081; = 0)</span>
+        </div>
+        <p class="concept-text">
+          จากสมการ (7.3) เหตุการณ์ A และ B ที่เกิดพร้อมกันในกรอบ O จะยังคงเกิดพร้อมกันในกรอบ O&prime;
+          ก็ต่อเมื่อ <strong>x&#x2082; &minus; x&#x2081; = 0</strong> เท่านั้น กล่าวคือต้องเกิดขึ้น ณ ตำแหน่งเดียวกัน
+          หากเหตุการณ์ทั้งสองแยกห่างกันในอวกาศ ความต่างเวลา &Delta;t&prime; จะเพิ่มขึ้นตามระยะห่างและอัตราเร็ว u
+        </p>
+      </div>
+
+      <div class="concept-item">
+        <div class="concept-heading">
+          <span>3. กรณีพิเศษในตัวอย่างที่ 7.2</span>
+          <span class="concept-en">(Finding a Frame Where &Delta;t&prime; = 0)</span>
+        </div>
+        <p class="concept-text">
+          เหตุการณ์สองเหตุการณ์ที่เกิดไม่พร้อมกันในกรอบ O (เช่น แฟลช A และ B ห่างกัน 24 m และเกิดห่างกัน 40 ns)
+          อาจถูกสังเกตว่าเกิดพร้อมกันในกรอบ O&prime; ที่มีความเร็ว <em>u = c&sup2;(t&#x2082;&minus;t&#x2081;)/(x&#x2082;&minus;x&#x2081;)</em>
+          ตราบใดที่เหตุการณ์ทั้งสองแยกกันแบบ <em>spacelike</em> (|c&Delta;t| &lt; |&Delta;x|) ซึ่งในตัวอย่าง 7.2 คือ u = 0.50c
+        </p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">กราฟความต่างเวลา |&Delta;t&prime;| เทียบกับความเร็ว &beta; = u/c</h2>
+        <span class="badge badge-brass" id="chart-sep-badge">L = 600 m</span>
+      </div>
+      <div class="chart-well">
+        <svg id="discrepancy-svg" viewBox="0 0 600 220" role="img" aria-label="กราฟความสัมพันธ์ระหว่างผลต่างเวลาสัมพัทธ์กับค่าเบต้า"></svg>
+        <div class="scrubber-header">
+          <span>เส้นทอง: ระยะห่างปัจจุบัน (L) · เส้นฟ้าประ: ตำแหน่งเดียวกัน (L = 0)</span>
+          <span id="chart-cursor-readout">&beta; = 0.60 &rarr; |&Delta;t&prime;| = 1.50 &mu;s</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <span>อ้างอิงเนื้อหาและตัวอย่างจากหนังสือ <em>สัมพัทธภาพพิเศษ (Intro to Relativity)</em> บทที่ 7 ความเป็นเวลาเดียวกัน โดย ชีวะ ทัศนา (คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี, 2557)</span>
+    <span class="coord-label">c = 3.00 &times; 10&sup8; m/s · UNITS: &mu;s / ns / m</span>
+  </footer>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // Constants & Global Simulation State
+    // =========================================================================
+    const C_MPS = 3.0e8;
+    const WORLD_PER_METER = 1 / 50; // 50 m = 1 Three.js world unit
+
+    const state = {
+      scenario: 'A',       // 'A' | 'B' | 'C'
+      viewMode: 'O',       // 'O' | 'Op' | 'split'
+      beta: 0.60,
+      sepA: 300,           // half-separation L0 in meters (A at -L0, B at +L0)
+      colocatedB: true,    // Scenario B toggle
+      sepB: 0,             // Scenario B full separation L = x2 - x1 in meters
+      calcPreset: 'ex71',  // 'ex71' | 'ex72' | 'custom'
+      calc: {
+        x1: 0,
+        t1: 0,             // ns
+        x2: 0,
+        t2: 1000           // ns
+      },
+      playing: false,
+      playSpeed: 1.0,
+      progress: 0.32,      // normalized [0, 1] across [tMin, tMax]
+      cameraPreset: 'iso'
+    };
+
+    // Derived physics timeline cache (times in microseconds)
+    let simData = {
+      x1m: -300, t1us: 0,
+      x2m: 300, t2us: 0,
+      x1p: -375, t1pus: 0.75,
+      x2p: 375, t2pus: -0.75,
+      gamma: 1.25,
+      dtus: 0,
+      dtpus: -1.50,
+      dxpm: 750,
+      tMin: -1.0,
+      tMax: 3.0,
+      tSim: 0,
+      milestones: [],
+      hasMidpointObservers: true
+    };
+
+    // Three.js scene objects
+    let renderer, camO, camOp;
+    let sceneO, sceneOp;
+    let objO = {}, objOp = {};
+    let cameraRig = {
+      theta: 0.35,
+      phi: 0.92,
+      radius: 21,
+      targetX: 0,
+      targetY: 0.4,
+      targetZ: 0
+    };
+    let pointerDrag = {
+      active: false,
+      panning: false,
+      lastX: 0,
+      lastY: 0
+    };
+    let animFrameId = null;
+    let lastTickMs = performance.now();
+    let appReadySent = false;
+
+    // Color lookup from CSS tokens (never hardcoded hex in body)
+    function getTokenColor(varName) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      return val || '#dfaa5b';
+    }
+
+    // =========================================================================
+    // Physics Calculations (Grounded in Textbook Chapter 7, Eqs. 7.1 - 7.3)
+    // =========================================================================
+    function computePhysics() {
+      const b = Math.max(0, Math.min(0.99, Number(state.beta) || 0));
+      const gamma = 1 / Math.sqrt(1 - b * b);
+
+      let x1m = 0, t1us = 0, x2m = 0, t2us = 0;
+      let hasMidpointObservers = true;
+
+      if (state.scenario === 'A') {
+        x1m = -state.sepA;
+        x2m = state.sepA;
+        t1us = 0;
+        t2us = 0;
+      } else if (state.scenario === 'B') {
+        const half = state.colocatedB ? 0 : state.sepB / 2;
+        x1m = -half;
+        x2m = half;
+        t1us = 0;
+        t2us = 0;
+      } else {
+        x1m = Number(state.calc.x1) || 0;
+        x2m = Number(state.calc.x2) || 0;
+        t1us = (Number(state.calc.t1) || 0) / 1000; // ns -> us
+        t2us = (Number(state.calc.t2) || 0) / 1000;
+        hasMidpointObservers = false;
+      }
+
+      // Lorentz transform: x' = gamma*(x - u*t), t' = gamma*(t - (u/c^2)*x)
+      // Since u = b * c and t is in microseconds:
+      // u * t (meters) = b * (3e8 m/s) * (t_us * 1e-6 s) = b * 300 * t_us
+      // (u / c^2) * x (seconds) -> in us: (b / 3e8) * x * 1e6 = b * x / 300
+      const x1p = gamma * (x1m - b * 300 * t1us);
+      const t1pus = gamma * (t1us - (b * x1m) / 300);
+      const x2p = gamma * (x2m - b * 300 * t2us);
+      const t2pus = gamma * (t2us - (b * x2m) / 300);
+
+      const dtus = t2us - t1us;
+      const dtpus = t2pus - t1pus;
+      const dxpm = x2p - x1p;
+
+      // Arrival times for Scenario A & B midpoint observers M (x=0) and M' (x'=0)
+      const halfL = Math.abs(x2m - x1m) / 2;
+      const tMidO = halfL / 300; // us
+      const tHitB_O = halfL > 0 ? tMidO / (1 + b) : 0;
+      const tHitA_O = halfL > 0 ? tMidO / Math.max(0.01, 1 - b) : 0;
+
+      const tHitB_Op = halfL > 0 ? tMidO * Math.sqrt((1 - b) / (1 + b)) : 0;
+      const tHitM_Op = gamma * tMidO;
+      const tHitA_Op = halfL > 0 ? tMidO * Math.sqrt((1 + b) / Math.max(0.01, 1 - b)) : 0;
+
+      // Determine timeline bounds [tMin, tMax] in microseconds
+      let tMin, tMax;
+      if (hasMidpointObservers) {
+        const capHitA = Math.min(tHitA_O, Math.max(3.5, tMidO * 4.5));
+        const earliest = Math.min(0, t1pus, t2pus);
+        const latest = Math.max(1.6, tMidO * 1.4, capHitA * 1.12, Math.min(tHitA_Op, 5.0) * 1.12);
+        tMin = earliest - 0.35;
+        tMax = latest;
+      } else {
+        const allT = [t1us, t2us, t1pus, t2pus];
+        const minT = Math.min(...allT);
+        const maxT = Math.max(...allT);
+        const span = Math.max(0.8, maxT - minT);
+        tMin = minT - span * 0.25;
+        tMax = maxT + span * 0.55;
+      }
+
+      const milestones = [];
+      if (hasMidpointObservers && halfL > 0) {
+        if (state.viewMode !== 'O') {
+          milestones.push({ t: t2pus, label: `B เกิด(O')` });
+          milestones.push({ t: t1pus, label: `A เกิด(O')` });
+        }
+        milestones.push({ t: 0, label: `t=0` });
+        milestones.push({ t: tHitB_O, label: `B→M'` });
+        milestones.push({ t: tMidO, label: `A,B→M` });
+        if (tHitA_O <= tMax) {
+          milestones.push({ t: tHitA_O, label: `A→M'` });
+        }
+      } else {
+        milestones.push({ t: t1us, label: `A(O)` });
+        if (Math.abs(t2us - t1us) > 0.02) milestones.push({ t: t2us, label: `B(O)` });
+        if (Math.abs(t1pus - t1us) > 0.02) milestones.push({ t: t1pus, label: `A(O')` });
+        if (Math.abs(t2pus - t2us) > 0.02) milestones.push({ t: t2pus, label: `B(O')` });
+      }
+
+      simData = {
+        beta: b,
+        gamma,
+        x1m, t1us, x2m, t2us,
+        x1p, t1pus, x2p, t2pus,
+        dtus, dtpus, dxpm,
+        halfL, tMidO,
+        tHitB_O, tHitA_O,
+        tHitB_Op, tHitM_Op, tHitA_Op,
+        tMin, tMax,
+        tSim: tMin + state.progress * (tMax - tMin),
+        milestones,
+        hasMidpointObservers
+      };
+    }
+
+    // =========================================================================
+    // UI Update & Formula Substitution
+    // =========================================================================
+    function formatNum(val, digits = 2) {
+      const sign = val < -1e-6 ? '\u2212' : (val > 1e-6 ? '+' : '');
+      return `${sign}${Math.abs(val).toFixed(digits)}`;
+    }
+
+    function formatPlain(val, digits = 2) {
+      const sign = val < -1e-6 ? '\u2212' : '';
+      return `${sign}${Math.abs(val).toFixed(digits)}`;
+    }
+
+    function updateUI() {
+      computePhysics();
+
+      const { beta, gamma, dtus, dtpus, dxpm, x1m, x2m, t1us, t2us, t1pus, t2pus, tSim } = simData;
+
+      // Telemetry KPIs
+      const kpiBeta = document.getElementById('kpi-beta');
+      const kpiUMs = document.getElementById('kpi-u-ms');
+      const kpiGamma = document.getElementById('kpi-gamma');
+      const kpiCont = document.getElementById('kpi-contraction');
+      const kpiDtp = document.getElementById('kpi-dtp');
+      const kpiVerdict = document.getElementById('kpi-sim-verdict');
+      const betaLabelVal = document.getElementById('beta-label-val');
+
+      if (kpiBeta) kpiBeta.textContent = `${beta.toFixed(3)} c`;
+      if (betaLabelVal) betaLabelVal.textContent = `${beta.toFixed(2)} c`;
+      if (kpiUMs) kpiUMs.textContent = `${(beta * 3.0).toFixed(2)} \u00d7 10\u2078 m/s`;
+      if (kpiGamma) kpiGamma.textContent = gamma.toFixed(4);
+      if (kpiCont) kpiCont.textContent = `1/\u03b3 = ${(1 / gamma).toFixed(4)}`;
+
+      if (kpiDtp) {
+        if (Math.abs(dtpus) < 0.01) {
+          kpiDtp.textContent = `${(dtpus * 1000).toFixed(1)} ns`;
+        } else {
+          kpiDtp.textContent = `${formatNum(dtpus, 3)} \u03bcs`;
+        }
+      }
+      if (kpiVerdict) {
+        kpiVerdict.textContent = Math.abs(dtpus) < 1e-4 ? `เกิดพร้อมกันใน O\u2032` : `ไม่พร้อมกันใน O\u2032`;
+      }
+
+      // Formula live substitutions
+      const sub72 = document.getElementById('live-sub-72');
+      const sub73 = document.getElementById('live-sub-73');
+      const sub71 = document.getElementById('live-sub-71');
+      const eq72 = document.getElementById('eq-card-72');
+      const eq73 = document.getElementById('eq-card-73');
+
+      const dxm = x2m - x1m;
+      if (sub72) {
+        sub72.textContent = `\u0394t\u2032 = ${gamma.toFixed(3)} \u00d7 [ (${formatPlain(dtus, 3)} \u03bcs) \u2212 (${beta.toFixed(2)}/300)(${formatPlain(dxm, 1)} m) ] = ${formatNum(dtpus, 3)} \u03bcs`;
+      }
+      if (sub73) {
+        const dtSimO = gamma * (beta * (x1m - x2m) / 300);
+        sub73.textContent = `\u0394t\u2032 = ${gamma.toFixed(3)} \u00d7 [ (${beta.toFixed(2)}/300)(${formatPlain(x1m - x2m, 1)} m) ] = ${formatNum(dtSimO, 3)} \u03bcs`;
+      }
+      if (sub71) {
+        sub71.textContent = `\u0394x\u2032 = ${gamma.toFixed(3)} \u00d7 [ (${formatPlain(dxm, 1)} m) \u2212 (${(beta * 300).toFixed(1)} m/\u03bcs)(${formatPlain(dtus, 3)} \u03bcs) ] = ${formatNum(dxpm, 1)} m`;
+      }
+
+      // Highlight Eq 7.3 when dt == 0, else Eq 7.2
+      if (eq72 && eq73) {
+        const isSimInO = Math.abs(dtus) < 1e-5;
+        eq72.classList.toggle('active-eq', !isSimInO);
+        eq73.classList.toggle('active-eq', isSimInO);
+      }
+
+      // Scenario B verdict
+      const verdictB = document.getElementById('verdict-B');
+      if (verdictB) {
+        const isSim = Math.abs(dxm) < 1e-4;
+        verdictB.classList.toggle('is-simultaneous', isSim);
+        if (isSim) {
+          verdictB.innerHTML = `เมื่อ <strong>x<sub>2</sub> &minus; x<sub>1</sub> = 0</strong> และเกิดพร้อมกันใน O (&Delta;t = 0) จะได้ <strong>&Delta;t&prime; = 0.00 &mu;s เสมอ</strong> ไม่ว่าความเร็ว u จะเป็นเท่าใดก็ตาม`;
+        } else {
+          verdictB.innerHTML = `เมื่อแยกห่างกัน <strong>L = ${dxm.toFixed(0)} m</strong> และ &beta; = ${beta.toFixed(2)}c จะเกิดความต่างเวลา <strong>&Delta;t&prime; = ${formatNum(dtpus, 3)} &mu;s</strong> (${(Math.abs(dtpus) * 1000).toFixed(0)} ns) ยิ่ง L มากหรือ u เข้าใกล้ c ค่า |&Delta;t&prime;| ยิ่งขยายใหญ่ขึ้น`;
+        }
+      }
+
+      // Scenario C result summary
+      const calcBox = document.getElementById('calc-result-box');
+      if (calcBox) {
+        const calcErr = document.getElementById('calc-error');
+        if (calcErr) calcErr.classList.remove('visible');
+        let extraNote = ``;
+        if (state.calcPreset === 'ex72') {
+          const uTarget = Math.abs(dxm) > 1e-5 ? (dtus * 300) / dxm : 0;
+          extraNote = `<br>ความเร็วที่ทำให้เกิดพร้อมกัน (&Delta;t&prime; = 0): <strong>u = ${uTarget.toFixed(3)} c</strong> (${(uTarget * 3).toFixed(2)} &times; 10<sup>8</sup> m/s)`;
+        } else if (state.calcPreset === 'ex71') {
+          extraNote = `<br>ที่ &beta; = &radic;15/4 &approx; 0.9682c (&gamma; = 4.00) และ &Delta;t = 1.00 &mu;s &rarr; &Delta;x&prime; = &minus;&radic;15c &times; 10<sup>&minus;6</sup> &approx; &minus;1161.9 m`;
+        }
+        calcBox.innerHTML = `<strong>ผลลัพธ์ในกรอบ O&prime;:</strong> &Delta;t&prime; = <strong>${formatNum(dtpus, 3)} &mu;s</strong> (${formatNum(dtpus * 1000, 1)} ns) · &Delta;x&prime; = <strong>${formatNum(dxpm, 1)} m</strong>${extraNote}`;
+      }
+
+      // Viewport HUD headers
+      const hudLeft = document.getElementById('hud-left');
+      const hudRight = document.getElementById('hud-right');
+      const hudLeftTitle = document.getElementById('hud-left-title');
+      const hudLeftSub = document.getElementById('hud-left-sub');
+      const hudRightSub = document.getElementById('hud-right-sub');
+      const splitDiv = document.getElementById('split-divider');
+
+      if (splitDiv) splitDiv.classList.toggle('visible', state.viewMode === 'split');
+
+      if (state.viewMode === 'O') {
+        if (hudLeftTitle) {
+          hudLeftTitle.textContent = `FRAME O · กรอบอ้างอิงหยุดนิ่ง`;
+          hudLeftTitle.classList.remove('brass');
+        }
+        if (hudLeftSub) hudLeftSub.textContent = `t = ${formatPlain(tSim, 2)} \u03bcs · O\u2032 เคลื่อนที่ขวา ${beta.toFixed(2)}c`;
+        if (hudRight) hudRight.style.display = 'none';
+      } else if (state.viewMode === 'Op') {
+        if (hudLeftTitle) {
+          hudLeftTitle.textContent = `FRAME O\u2032 · กรอบอ้างอิงเคลื่อนที่`;
+          hudLeftTitle.classList.add('brass');
+        }
+        if (hudLeftSub) hudLeftSub.textContent = `t\u2032 = ${formatPlain(tSim, 2)} \u03bcs · O เคลื่อนที่ซ้าย ${beta.toFixed(2)}c`;
+        if (hudRight) hudRight.style.display = 'none';
+      } else {
+        if (hudLeftTitle) {
+          hudLeftTitle.textContent = `FRAME O · มุมมองหยุดนิ่ง`;
+          hudLeftTitle.classList.remove('brass');
+        }
+        if (hudLeftSub) hudLeftSub.textContent = `t = ${formatPlain(tSim, 2)} \u03bcs`;
+        if (hudRight) hudRight.style.display = 'flex';
+        if (hudRightSub) hudRightSub.textContent = `t\u2032 = ${formatPlain(tSim, 2)} \u03bcs`;
+      }
+
+      // Scrubber & milestones
+      const scrubReadout = document.getElementById('scrubber-readout');
+      if (scrubReadout) {
+        const sym = state.viewMode === 'Op' ? `t\u2032` : (state.viewMode === 'split' ? `t, t\u2032` : `t`);
+        scrubReadout.textContent = `${sym} = ${formatPlain(tSim, 2)} \u03bcs`;
+      }
+      renderMilestones();
+      updateClocksAndStatus();
+      renderDiscrepancyChart();
+    }
+
+    function renderMilestones() {
+      const container = document.getElementById('milestone-markers');
+      if (!container) return;
+      const span = simData.tMax - simData.tMin;
+      if (span <= 0) return;
+
+      let html = ``;
+      simData.milestones.forEach((m) => {
+        const pct = ((m.t - simData.tMin) / span) * 100;
+        if (pct >= 2 && pct <= 98) {
+          const prog = (m.t - simData.tMin) / span;
+          html += `<button type="button" class="milestone-tick" style="left:${pct.toFixed(1)}%;" onclick="jumpToProgress(${prog.toFixed(4)})" title="${m.label}: ${m.t.toFixed(2)} \u03bcs">${m.label}</button>`;
+        }
+      });
+      container.innerHTML = html;
+    }
+
+    function setClockHand(id, timeUs) {
+      const hand = document.getElementById(id);
+      if (!hand) return;
+      const angle = (timeUs * 0.5) * Math.PI * 2; // 1 rev = 2 us
+      const x2 = 30 + Math.sin(angle) * 18;
+      const y2 = 30 - Math.cos(angle) * 18;
+      hand.setAttribute('x2', x2.toFixed(1));
+      hand.setAttribute('y2', y2.toFixed(1));
+    }
+
+    function updateClocksAndStatus() {
+      const { tSim, t1us, t2us, t1pus, t2pus, tHitB_O, tHitA_O, tMidO, tHitB_Op, tHitM_Op, tHitA_Op, halfL, hasMidpointObservers } = simData;
+
+      const cAMain = document.getElementById('clock-A-main');
+      const cASub = document.getElementById('clock-A-sub');
+      const cBMain = document.getElementById('clock-B-main');
+      const cBSub = document.getElementById('clock-B-sub');
+      const cMMain = document.getElementById('clock-M-main');
+      const cMSub = document.getElementById('clock-M-sub');
+      const cMpMain = document.getElementById('clock-Mp-main');
+      const cMpSub = document.getElementById('clock-Mp-sub');
+
+      if (cAMain) cAMain.textContent = `t = ${formatPlain(tSim, 2)} \u03bcs`;
+      if (cASub) cASub.textContent = `เกิด A: t=${formatPlain(t1us, 2)} | t\u2032=${formatPlain(t1pus, 2)}`;
+      if (cBMain) cBMain.textContent = `t = ${formatPlain(tSim, 2)} \u03bcs`;
+      if (cBSub) cBSub.textContent = `เกิด B: t=${formatPlain(t2us, 2)} | t\u2032=${formatPlain(t2pus, 2)}`;
+
+      setClockHand('hand-A', tSim - t1us);
+      setClockHand('hand-B', tSim - t2us);
+      setClockHand('hand-M', tSim);
+      setClockHand('hand-Mp', tSim);
+
+      // Highlight active flash cards
+      const cardA = document.getElementById('clock-card-A');
+      const cardB = document.getElementById('clock-card-B');
+      const cardM = document.getElementById('clock-card-M');
+      const cardMp = document.getElementById('clock-card-Mp');
+
+      const refT_A = state.viewMode === 'Op' ? t1pus : t1us;
+      const refT_B = state.viewMode === 'Op' ? t2pus : t2us;
+      if (cardA) cardA.classList.toggle('active-flash', Math.abs(tSim - refT_A) < 0.12);
+      if (cardB) cardB.classList.toggle('active-flash', Math.abs(tSim - refT_B) < 0.12);
+
+      if (hasMidpointObservers && halfL > 0) {
+        const hitM_t = state.viewMode === 'Op' ? tHitM_Op : tMidO;
+        const hitB_t = state.viewMode === 'Op' ? tHitB_Op : tHitB_O;
+        const hitA_t = state.viewMode === 'Op' ? tHitA_Op : tHitA_O;
+
+        if (cMMain) cMMain.textContent = `t = ${formatPlain(tSim, 2)} \u03bcs`;
+        if (cMSub) {
+          cMSub.textContent = tSim >= hitM_t
+            ? `รับ A & B พร้อมกัน (${hitM_t.toFixed(2)} \u03bcs)`
+            : `รอรับแสง A & B...`;
+        }
+        if (cardM) cardM.classList.toggle('active-flash', Math.abs(tSim - hitM_t) < 0.12);
+
+        if (cMpMain) cMpMain.textContent = `t\u2032 = ${formatPlain(tSim, 2)} \u03bcs`;
+        if (cMpSub) {
+          if (tSim >= hitA_t) {
+            cMpSub.textContent = `รับ B (${tHitB_Op.toFixed(2)}) และ A (${tHitA_Op.toFixed(2)} \u03bcs)`;
+          } else if (tSim >= hitB_t) {
+            cMpSub.textContent = `รับ B แล้ว (${tHitB_Op.toFixed(2)} \u03bcs)! รอ A...`;
+          } else {
+            cMpSub.textContent = `รอรับแสง...`;
+          }
+        }
+        if (cardMp) cardMp.classList.toggle('active-flash', Math.abs(tSim - hitB_t) < 0.12 || Math.abs(tSim - hitA_t) < 0.12);
+      } else {
+        if (cMMain) cMMain.textContent = `t = ${formatPlain(tSim, 2)} \u03bcs`;
+        if (cMSub) cMSub.textContent = `จุดกำเนิด O (x=0)`;
+        if (cMpMain) cMpMain.textContent = `t\u2032 = ${formatPlain(tSim, 2)} \u03bcs`;
+        if (cMpSub) cMpSub.textContent = `จุดกำเนิด O\u2032 (x\u2032=0)`;
+        if (cardM) cardM.classList.remove('active-flash');
+        if (cardMp) cardMp.classList.remove('active-flash');
+      }
+
+      // Live narrative status pill inside 3D well
+      const statusText = document.getElementById('live-status-text');
+      if (statusText) {
+        if (!hasMidpointObservers) {
+          const aFiredO = tSim >= t1us;
+          const bFiredO = tSim >= t2us;
+          const aFiredOp = tSim >= t1pus;
+          const bFiredOp = tSim >= t2pus;
+          if (state.viewMode === 'Op') {
+            statusText.textContent = (aFiredOp && bFiredOp)
+              ? `ในกรอบ O\u2032: เกิดครบทั้ง A และ B (ผลต่าง \u0394t\u2032 = ${formatNum(simData.dtpus, 3)} \u03bcs)`
+              : (aFiredOp ? `ในกรอบ O\u2032: เหตุการณ์ A เกิดแล้ว รอเหตุการณ์ B` : (bFiredOp ? `ในกรอบ O\u2032: เหตุการณ์ B เกิดแล้ว รอเหตุการณ์ A` : `กำลังรอเหตุการณ์ A และ B ในกรอบ O\u2032`));
+          } else {
+            statusText.textContent = (aFiredO && bFiredO)
+              ? `ในกรอบ O: เกิดครบทั้ง A และ B (\u0394t = ${formatNum(simData.dtus, 3)} \u03bcs)`
+              : (aFiredO ? `ในกรอบ O: เหตุการณ์ A เกิดแล้ว รอเหตุการณ์ B` : (bFiredO ? `ในกรอบ O: เหตุการณ์ B เกิดแล้ว รอเหตุการณ์ A` : `กำลังรอเหตุการณ์ A และ B ในกรอบ O`));
+          }
+        } else if (halfL === 0) {
+          statusText.textContent = tSim >= 0
+            ? `x\u2081 = x\u2082: ทั้ง A และ B เกิดที่จุดเดียวกันและพร้อมกันทั้งใน O และ O\u2032!`
+            : `x\u2081 = x\u2082: รอแสงแฟลชเกิดพร้อมกันที่ตำแหน่งเดียว`;
+        } else if (state.viewMode === 'Op') {
+          if (tSim < t2pus) statusText.textContent = `กรอบ O\u2032: แฟลช B กำลังจะเกิดก่อนแฟลช A...`;
+          else if (tSim < t1pus) statusText.textContent = `กรอบ O\u2032: แฟลช B เกิดแล้ว (t\u2032=${t2pus.toFixed(2)}\u03bcs) — แฟลช A ยังไม่เกิด!`;
+          else if (tSim < tHitB_Op) statusText.textContent = `กรอบ O\u2032: แฟลช A เพิ่งเกิด (t\u2032=${t1pus.toFixed(2)}\u03bcs) หน้าคลื่น B นำหน้าอยู่`;
+          else if (tSim < tHitM_Op) statusText.textContent = `กรอบ O\u2032: แสง B ถึงผู้สังเกต M\u2032 แล้ว! ขณะที่แสง A ยังมาไม่ถึง`;
+          else if (tSim < tHitA_Op) statusText.textContent = `กรอบ O\u2032: ผู้สังเกต M (เคลื่อนที่ซ้าย) รับแสง A และ B พร้อมกันพอดี`;
+          else statusText.textContent = `กรอบ O\u2032: แสง A ถึง M\u2032 เป็นลำดับสุดท้าย (M\u2032 รับ B ก่อน A)`;
+        } else {
+          if (tSim < 0) statusText.textContent = `กรอบ O: ยาน O\u2032 เคลื่อนที่ขวาด้วยความเร็ว ${simData.beta.toFixed(2)}c`;
+          else if (tSim < tHitB_O) statusText.textContent = `กรอบ O: แฟลช A และ B เกิดพร้อมกันที่ t = 0.00 \u03bcs!`;
+          else if (tSim < tMidO) statusText.textContent = `กรอบ O: M\u2032 เคลื่อนที่ชนคลื่นแสง B ก่อน! (${tHitB_O.toFixed(2)} \u03bcs)`;
+          else if (tSim < tHitA_O) statusText.textContent = `กรอบ O: แสง A และ B ถึงผู้สังเกต M พร้อมกันที่ t = ${tMidO.toFixed(2)} \u03bcs`;
+          else statusText.textContent = `กรอบ O: แสง A เพิ่งไล่ตาม M\u2032 ทันที่ t = ${tHitA_O.toFixed(2)} \u03bcs`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // SVG Discrepancy Chart: |dt'| vs beta
+    // =========================================================================
+    function renderDiscrepancyChart() {
+      const svg = document.getElementById('discrepancy-svg');
+      if (!svg) return;
+
+      const sepBadge = document.getElementById('chart-sep-badge');
+      const cursorReadout = document.getElementById('chart-cursor-readout');
+      const L = Math.abs(simData.x2m - simData.x1m);
+      const dtO = simData.dtus;
+      if (sepBadge) sepBadge.textContent = `L = ${L.toFixed(0)} m`;
+
+      const W = 600, H = 220;
+      const pad = { l: 58, r: 22, t: 18, b: 36 };
+      const plotW = W - pad.l - pad.r;
+      const plotH = H - pad.t - pad.b;
+
+      const samples = [];
+      let maxDt = 2.0;
+      for (let i = 0; i <= 99; i++) {
+        const b = i * 0.01;
+        const g = 1 / Math.sqrt(1 - b * b);
+        const val = Math.abs(g * (dtO - (b * L) / 300));
+        samples.push({ b, val });
+        if (b <= 0.92 && val > maxDt) maxDt = val;
+      }
+      maxDt = Math.max(2.0, Math.ceil(maxDt * 1.15));
+
+      const xPos = (b) => pad.l + (b / 0.99) * plotW;
+      const yPos = (v) => pad.t + plotH - (Math.min(v, maxDt) / maxDt) * plotH;
+
+      let gridHtml = ``;
+      for (let g = 0; g <= 4; g++) {
+        const val = (maxDt / 4) * g;
+        const y = yPos(val);
+        gridHtml += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="var(--outline-variant)" stroke-dasharray="3 3" stroke-width="1"/>`;
+        gridHtml += `<text x="${pad.l - 8}" y="${y + 4}" text-anchor="end" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">${val.toFixed(1)}</text>`;
+      }
+      [0, 0.25, 0.5, 0.75, 0.99].forEach((b) => {
+        const x = xPos(b);
+        gridHtml += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${H - pad.b}" stroke="var(--outline-variant)" stroke-dasharray="3 3" stroke-width="1"/>`;
+        gridHtml += `<text x="${x}" y="${H - pad.b + 16}" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">${b.toFixed(2)}c</text>`;
+      });
+
+      // Co-located baseline (L = 0, dt = 0)
+      const yZero = yPos(0);
+      const colocatedLine = `<line x1="${pad.l}" y1="${yZero}" x2="${W - pad.r}" y2="${yZero}" stroke="var(--tertiary)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+
+      // Main curve path
+      let pathD = ``;
+      let areaD = ``;
+      samples.forEach((pt, idx) => {
+        const x = xPos(pt.b).toFixed(1);
+        const y = yPos(pt.val).toFixed(1);
+        pathD += idx === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`;
+        areaD += idx === 0 ? `M ${x} ${yPos(0).toFixed(1)} L ${x} ${y}` : ` L ${x} ${y}`;
+      });
+      areaD += ` L ${xPos(0.99).toFixed(1)} ${yPos(0).toFixed(1)} Z`;
+
+      // Current marker
+      const curVal = Math.abs(simData.dtpus);
+      const cx = xPos(simData.beta);
+      const cy = yPos(curVal);
+
+      if (cursorReadout) {
+        cursorReadout.textContent = `\u03b2 = ${simData.beta.toFixed(2)} \u2192 |\u0394t\u2032| = ${curVal.toFixed(3)} \u03bcs`;
+      }
+
+      svg.innerHTML = `
+        ${gridHtml}
+        <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="var(--outline)" stroke-width="1.5"/>
+        <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="var(--outline)" stroke-width="1.5"/>
+        <text x="14" y="${pad.t + plotH / 2}" transform="rotate(-90 14 ${pad.t + plotH / 2})" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">|&Delta;t&prime;| (&mu;s)</text>
+        ${colocatedLine}
+        <path d="${areaD}" fill="var(--brass-tint)"/>
+        <path d="${pathD}" fill="none" stroke="var(--primary)" stroke-width="2.2"/>
+        <line x1="${cx}" y1="${pad.t}" x2="${cx}" y2="${H - pad.b}" stroke="var(--primary)" stroke-width="1" stroke-dasharray="2 2"/>
+        <circle cx="${cx}" cy="${cy}" r="5.5" fill="var(--primary)" stroke="var(--background)" stroke-width="2"/>
+      `;
+    }
+
+    // =========================================================================
+    // Three.js 3D Scene Builder & Dual-Viewport Renderer
+    // =========================================================================
+    function createFrameObjects(targetScene) {
+      const colSky = getTokenColor('--tertiary');
+      const colBrass = getTokenColor('--primary');
+      const colMint = getTokenColor('--data-3');
+      const colCoral = getTokenColor('--data-4');
+      const colGrid = getTokenColor('--outline-variant');
+      const colOutline = getTokenColor('--outline');
+
+      // Subtle starfield
+      const starGeo = new THREE.BufferGeometry();
+      const starCount = 260;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        const s1 = Math.sin(i * 12.9898) * 43758.5453;
+        const s2 = Math.sin(i * 78.233) * 24634.6345;
+        const s3 = Math.sin(i * 39.425) * 19283.4211;
+        const r1 = s1 - Math.floor(s1);
+        const r2 = s2 - Math.floor(s2);
+        const r3 = s3 - Math.floor(s3);
+        starPos[i * 3] = (r1 - 0.5) * 90;
+        starPos[i * 3 + 1] = (r2 - 0.5) * 45 + 6;
+        starPos[i * 3 + 2] = -12 - r3 * 40;
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: colOutline, size: 0.18, transparent: true, opacity: 0.7 }));
+      targetScene.add(stars);
+
+      // Lighting
+      const amb = new THREE.AmbientLight(0xffffff, 0.75);
+      targetScene.add(amb);
+      const dir = new THREE.DirectionalLight(0xffffff, 0.85);
+      dir.position.set(8, 16, 12);
+      targetScene.add(dir);
+
+      // Reference spacetime floor grid
+      const grid = new THREE.GridHelper(40, 40, colOutline, colGrid);
+      grid.position.y = -1.2;
+      targetScene.add(grid);
+
+      // Frame O Group (Ground track, ticks, Observer M)
+      const groupO = new THREE.Group();
+      const railGeo = new THREE.BoxGeometry(36, 0.14, 1.8);
+      const railMat = new THREE.MeshStandardMaterial({ color: colGrid, roughness: 0.6, metalness: 0.2 });
+      const railO = new THREE.Mesh(railGeo, railMat);
+      railO.position.set(0, -1.1, 0);
+      groupO.add(railO);
+
+      // Axis line O
+      const axisPts = [new THREE.Vector3(-18, -1.0, 0), new THREE.Vector3(18, -1.0, 0)];
+      const axisLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(axisPts),
+        new THREE.LineBasicMaterial({ color: colSky, transparent: true, opacity: 0.65 })
+      );
+      groupO.add(axisLine);
+
+      // Observer M (Stationary in O)
+      const obsM = new THREE.Group();
+      const mBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.55, 0.9, 20),
+        new THREE.MeshStandardMaterial({ color: colSky, emissive: colSky, emissiveIntensity: 0.25 })
+      );
+      mBase.position.y = -0.55;
+      obsM.add(mBase);
+      const mRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.62, 0.05, 12, 32),
+        new THREE.MeshBasicMaterial({ color: colSky })
+      );
+      mRing.rotation.x = Math.PI / 2;
+      mRing.position.y = 0.2;
+      obsM.add(mRing);
+      groupO.add(obsM);
+      targetScene.add(groupO);
+
+      // Frame O' Group (Moving Brass Spacecraft / Train)
+      const groupOp = new THREE.Group();
+      const hullLength = 14;
+      const hullGeo = new THREE.BoxGeometry(hullLength, 1.5, 2.4);
+      const hullEdges = new THREE.EdgesGeometry(hullGeo);
+      const hullWire = new THREE.LineSegments(
+        hullEdges,
+        new THREE.LineBasicMaterial({ color: colBrass, transparent: true, opacity: 0.85 })
+      );
+      hullWire.position.y = 0.2;
+      groupOp.add(hullWire);
+
+      const hullFill = new THREE.Mesh(
+        hullGeo,
+        new THREE.MeshStandardMaterial({ color: colBrass, transparent: true, opacity: 0.08, depthWrite: false })
+      );
+      hullFill.position.y = 0.2;
+      groupOp.add(hullFill);
+
+      // Nose cone indicating +x direction of O'
+      const nose = new THREE.Mesh(
+        new THREE.ConeGeometry(0.65, 1.4, 16),
+        new THREE.MeshStandardMaterial({ color: colBrass, emissive: colBrass, emissiveIntensity: 0.2 })
+      );
+      nose.rotation.z = -Math.PI / 2;
+      nose.position.set(hullLength / 2 + 0.7, 0.2, 0);
+      groupOp.add(nose);
+
+      // Observer M' inside O'
+      const obsMp = new THREE.Group();
+      const mpBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.5, 0.9, 20),
+        new THREE.MeshStandardMaterial({ color: colBrass, emissive: colBrass, emissiveIntensity: 0.3 })
+      );
+      mpBody.position.y = 0.15;
+      obsMp.add(mpBody);
+      const mpRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.62, 0.05, 12, 32),
+        new THREE.MeshBasicMaterial({ color: colBrass })
+      );
+      mpRing.rotation.x = Math.PI / 2;
+      mpRing.position.y = 0.8;
+      obsMp.add(mpRing);
+      groupOp.add(obsMp);
+      targetScene.add(groupOp);
+
+      // Event A Marker & Spherical Wavefront
+      const markerA = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.38, 0),
+        new THREE.MeshStandardMaterial({ color: colCoral, emissive: colCoral, emissiveIntensity: 0.55 })
+      );
+      targetScene.add(markerA);
+
+      const waveA = createWavefrontMesh(colCoral);
+      targetScene.add(waveA);
+
+      // Event B Marker & Spherical Wavefront
+      const markerB = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.38, 0),
+        new THREE.MeshStandardMaterial({ color: colMint, emissive: colMint, emissiveIntensity: 0.55 })
+      );
+      targetScene.add(markerB);
+
+      const waveB = createWavefrontMesh(colMint);
+      targetScene.add(waveB);
+
+      return {
+        groupO, groupOp, obsM, obsMp,
+        markerA, markerB, waveA, waveB
+      };
+    }
+
+    function createWavefrontMesh(colorHex) {
+      const group = new THREE.Group();
+      const sphere = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 32, 20),
+        new THREE.MeshBasicMaterial({
+          color: colorHex,
+          transparent: true,
+          opacity: 0.16,
+          wireframe: true,
+          depthWrite: false
+        })
+      );
+      group.add(sphere);
+
+      const shell = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 32, 20),
+        new THREE.MeshBasicMaterial({
+          color: colorHex,
+          transparent: true,
+          opacity: 0.08,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        })
+      );
+      group.add(shell);
+
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(1, 0.025, 10, 48),
+        new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      group.add(ring);
+
+      group.visible = false;
+      return group;
+    }
+
+    function initThree() {
+      const canvas = document.getElementById('sim-canvas');
+      const container = document.getElementById('well-container');
+      if (!canvas || !container || typeof THREE === 'undefined') return;
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setClearColor(getTokenColor('--background'), 1);
+
+      sceneO = new THREE.Scene();
+      sceneOp = new THREE.Scene();
+
+      camO = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+      camOp = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+
+      objO = createFrameObjects(sceneO);
+      objOp = createFrameObjects(sceneOp);
+
+      resizeRenderer();
+      window.addEventListener('resize', resizeRenderer);
+
+      // Pointer Orbit / Pan / Wheel Zoom
+      canvas.addEventListener('pointerdown', (e) => {
+        pointerDrag.active = true;
+        pointerDrag.panning = e.shiftKey || e.button === 2;
+        pointerDrag.lastX = e.clientX;
+        pointerDrag.lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!pointerDrag.active) return;
+        const dx = e.clientX - pointerDrag.lastX;
+        const dy = e.clientY - pointerDrag.lastY;
+        pointerDrag.lastX = e.clientX;
+        pointerDrag.lastY = e.clientY;
+
+        if (pointerDrag.panning) {
+          cameraRig.targetX = Math.max(-14, Math.min(14, cameraRig.targetX - dx * 0.025));
+          cameraRig.targetY = Math.max(-5, Math.min(8, cameraRig.targetY + dy * 0.025));
+        } else {
+          cameraRig.theta -= dx * 0.008;
+          cameraRig.phi = Math.max(0.18, Math.min(Math.PI / 2 - 0.04, cameraRig.phi - dy * 0.008));
+        }
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        pointerDrag.active = false;
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 1.08 : 0.92;
+        cameraRig.radius = Math.max(9, Math.min(44, cameraRig.radius * factor));
+      }, { passive: false });
+    }
+
+    function resizeRenderer() {
+      const container = document.getElementById('well-container');
+      if (!renderer || !container) return;
+      const w = Math.max(300, container.clientWidth);
+      const h = Math.max(340, container.clientHeight);
+      renderer.setSize(w, h, false);
+    }
+
+    function updateCameraTransform(cam, aspect) {
+      cam.aspect = aspect;
+      cam.updateProjectionMatrix();
+      const { theta, phi, radius, targetX, targetY, targetZ } = cameraRig;
+      const x = targetX + radius * Math.sin(phi) * Math.sin(theta);
+      const y = targetY + radius * Math.cos(phi);
+      const z = targetZ + radius * Math.sin(phi) * Math.cos(theta);
+      cam.position.set(x, y, z);
+      cam.lookAt(targetX, targetY, targetZ);
+    }
+
+    function updateSceneObjectsForFrame(objs, frameType) {
+      const { beta, gamma, x1m, t1us, x2m, t2us, x1p, t1pus, x2p, t2pus, tSim, hasMidpointObservers } = simData;
+
+      // Speed in world units per microsecond: c = 300 m/us -> 300 * WORLD_PER_METER = 6 units/us
+      const cWorld = 300 * WORLD_PER_METER;
+      const uWorld = beta * cWorld;
+
+      if (frameType === 'O') {
+        // Frame O stationary, O' moves right at +uWorld, contracted by 1/gamma
+        objs.groupO.position.set(0, 0, 0);
+        objs.groupO.scale.set(1, 1, 1);
+        objs.obsM.visible = hasMidpointObservers;
+
+        objs.groupOp.position.set(uWorld * tSim, 0.35, 0);
+        objs.groupOp.scale.set(1 / gamma, 1, 1);
+        objs.obsMp.visible = hasMidpointObservers;
+
+        // Events A & B in Frame O coordinates
+        const ax = x1m * WORLD_PER_METER;
+        const bx = x2m * WORLD_PER_METER;
+        objs.markerA.position.set(ax, 0.25, 0);
+        objs.markerB.position.set(bx, 0.25, 0);
+
+        const dtA = tSim - t1us;
+        const dtB = tSim - t2us;
+
+        if (dtA >= 0) {
+          const rA = Math.max(0.05, dtA * cWorld);
+          objs.waveA.visible = true;
+          objs.waveA.position.set(ax, 0.25, 0);
+          objs.waveA.scale.setScalar(rA);
+          objs.markerA.scale.setScalar(dtA < 0.15 ? 1.55 : 1.0);
+        } else {
+          objs.waveA.visible = false;
+          objs.markerA.scale.setScalar(0.85);
+        }
+
+        if (dtB >= 0) {
+          const rB = Math.max(0.05, dtB * cWorld);
+          objs.waveB.visible = true;
+          objs.waveB.position.set(bx, 0.25, 0);
+          objs.waveB.scale.setScalar(rB);
+          objs.markerB.scale.setScalar(dtB < 0.15 ? 1.55 : 1.0);
+        } else {
+          objs.waveB.visible = false;
+          objs.markerB.scale.setScalar(0.85);
+        }
+      } else {
+        // Frame O' stationary at x'=0, O moves left at -uWorld, contracted by 1/gamma
+        objs.groupOp.position.set(0, 0.35, 0);
+        objs.groupOp.scale.set(1, 1, 1);
+        objs.obsMp.visible = hasMidpointObservers;
+
+        objs.groupO.position.set(-uWorld * tSim, 0, 0);
+        objs.groupO.scale.set(1 / gamma, 1, 1);
+        objs.obsM.visible = hasMidpointObservers;
+
+        // Events A & B in Frame O' coordinates (emission points fixed in O' space once fired!)
+        const axp = x1p * WORLD_PER_METER;
+        const bxp = x2p * WORLD_PER_METER;
+        objs.markerA.position.set(axp, 0.25, 0);
+        objs.markerB.position.set(bxp, 0.25, 0);
+
+        const dtAp = tSim - t1pus;
+        const dtBp = tSim - t2pus;
+
+        if (dtAp >= 0) {
+          const rA = Math.max(0.05, dtAp * cWorld);
+          objs.waveA.visible = true;
+          objs.waveA.position.set(axp, 0.25, 0);
+          objs.waveA.scale.setScalar(rA);
+          objs.markerA.scale.setScalar(dtAp < 0.15 ? 1.55 : 1.0);
+        } else {
+          objs.waveA.visible = false;
+          objs.markerA.scale.setScalar(0.85);
+        }
+
+        if (dtBp >= 0) {
+          const rB = Math.max(0.05, dtBp * cWorld);
+          objs.waveB.visible = true;
+          objs.waveB.position.set(bxp, 0.25, 0);
+          objs.waveB.scale.setScalar(rB);
+          objs.markerB.scale.setScalar(dtBp < 0.15 ? 1.55 : 1.0);
+        } else {
+          objs.waveB.visible = false;
+          objs.markerB.scale.setScalar(0.85);
+        }
+      }
+    }
+
+    function updateProjectedLabels(width, height) {
+      const layer = document.getElementById('labels-layer');
+      if (!layer) return;
+
+      const tags = [];
+      const pushViewportTags = (objs, cam, vpLeft, vpW, labelSuffix) => {
+        const items = [
+          { obj: objs.markerA, cls: 'tag-a', text: `A${labelSuffix}`, yOff: 0.9 },
+          { obj: objs.markerB, cls: 'tag-b', text: `B${labelSuffix}`, yOff: 0.9 }
+        ];
+        if (simData.hasMidpointObservers) {
+          items.push({ obj: objs.obsM, cls: 'tag-o', text: `M (O)`, yOff: 1.1 });
+          items.push({ obj: objs.obsMp, cls: 'tag-op', text: `M\u2032 (O\u2032)`, yOff: 1.7 });
+        }
+
+        items.forEach((item) => {
+          const worldPos = new THREE.Vector3();
+          item.obj.getWorldPosition(worldPos);
+          worldPos.y += item.yOff;
+          const proj = worldPos.clone().project(cam);
+          if (proj.z > 1 || proj.z < -1) return;
+          const px = vpLeft + (proj.x * 0.5 + 0.5) * vpW;
+          const py = (-proj.y * 0.5 + 0.5) * height;
+          if (px < vpLeft + 18 || px > vpLeft + vpW - 18 || py < 46 || py > height - 34) return;
+          tags.push(`<div class="scene-tag ${item.cls}" style="left:${px.toFixed(0)}px;top:${py.toFixed(0)}px;">${item.text}</div>`);
+        });
+      };
+
+      if (state.viewMode === 'O') {
+        pushViewportTags(objO, camO, 0, width, '');
+      } else if (state.viewMode === 'Op') {
+        pushViewportTags(objOp, camOp, 0, width, '');
+      } else {
+        pushViewportTags(objO, camO, 0, width / 2, ' (O)');
+        pushViewportTags(objOp, camOp, width / 2, width / 2, ' (O\u2032)');
+      }
+
+      layer.innerHTML = tags.join('');
+    }
+
+    function animateLoop(nowMs) {
+      const dtSec = Math.min(0.05, (nowMs - lastTickMs) / 1000);
+      lastTickMs = nowMs;
+
+      if (state.playing) {
+        const durationSec = 7.5; // full timeline traversal at 1.0x
+        state.progress += (dtSec * state.playSpeed) / durationSec;
+        if (state.progress >= 1) {
+          state.progress = 1;
+          state.playing = false;
+          syncPlayButton();
+        }
+        const scrubber = document.getElementById('time-scrubber');
+        if (scrubber) scrubber.value = Math.round(state.progress * 1000);
+        simData.tSim = simData.tMin + state.progress * (simData.tMax - simData.tMin);
+        const scrubReadout = document.getElementById('scrubber-readout');
+        if (scrubReadout) {
+          const sym = state.viewMode === 'Op' ? `t\u2032` : (state.viewMode === 'split' ? `t, t\u2032` : `t`);
+          scrubReadout.textContent = `${sym} = ${formatPlain(simData.tSim, 2)} \u03bcs`;
+        }
+        updateClocksAndStatus();
+      }
+
+      if (renderer) {
+        const container = document.getElementById('well-container');
+        const w = container ? container.clientWidth : 800;
+        const h = container ? container.clientHeight : 440;
+
+        renderer.setScissorTest(true);
+        if (state.viewMode === 'O') {
+          updateSceneObjectsForFrame(objO, 'O');
+          updateCameraTransform(camO, w / h);
+          renderer.setViewport(0, 0, w, h);
+          renderer.setScissor(0, 0, w, h);
+          renderer.render(sceneO, camO);
+        } else if (state.viewMode === 'Op') {
+          updateSceneObjectsForFrame(objOp, 'Op');
+          updateCameraTransform(camOp, w / h);
+          renderer.setViewport(0, 0, w, h);
+          renderer.setScissor(0, 0, w, h);
+          renderer.render(sceneOp, camOp);
+        } else {
+          const halfW = Math.floor(w / 2);
+          updateSceneObjectsForFrame(objO, 'O');
+          updateCameraTransform(camO, halfW / h);
+          renderer.setViewport(0, 0, halfW, h);
+          renderer.setScissor(0, 0, halfW, h);
+          renderer.render(sceneO, camO);
+
+          updateSceneObjectsForFrame(objOp, 'Op');
+          updateCameraTransform(camOp, (w - halfW) / h);
+          renderer.setViewport(halfW, 0, w - halfW, h);
+          renderer.setScissor(halfW, 0, w - halfW, h);
+          renderer.render(sceneOp, camOp);
+        }
+        renderer.setScissorTest(false);
+        updateProjectedLabels(w, h);
+      }
+
+      animFrameId = requestAnimationFrame(animateLoop);
+    }
+
+    // =========================================================================
+    // Hoisted Interaction Handlers (No module scope, safe for inline onclick)
+    // =========================================================================
+    function selectScenario(sc) {
+      state.scenario = sc;
+      ['A', 'B', 'C'].forEach((k) => {
+        const btn = document.getElementById(`btn-scen-${k}`);
+        const pnl = document.getElementById(`panel-scen-${k}`);
+        if (btn) btn.setAttribute('aria-pressed', k === sc ? 'true' : 'false');
+        if (pnl) pnl.classList.toggle('active', k === sc);
+      });
+      if (sc === 'C') {
+        loadCalcPreset(state.calcPreset, true);
+      }
+      state.progress = 0.28;
+      const scrubber = document.getElementById('time-scrubber');
+      if (scrubber) scrubber.value = Math.round(state.progress * 1000);
+      updateUI();
+      persistState();
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const map = { O: 'view-O', Op: 'view-Op', split: 'view-split' };
+      Object.keys(map).forEach((k) => {
+        const el = document.getElementById(map[k]);
+        if (el) el.classList.toggle('btn-active', k === mode);
+      });
+      updateUI();
+      persistState();
+    }
+
+    function setCameraPreset(preset) {
+      state.cameraPreset = preset;
+      if (preset === 'iso') {
+        cameraRig.theta = 0.35;
+        cameraRig.phi = 0.92;
+        cameraRig.radius = 21;
+        cameraRig.targetX = 0;
+        cameraRig.targetY = 0.4;
+      } else if (preset === 'top') {
+        cameraRig.theta = 0;
+        cameraRig.phi = 0.19;
+        cameraRig.radius = 23;
+        cameraRig.targetX = 0;
+        cameraRig.targetY = 0;
+      } else if (preset === 'side') {
+        cameraRig.theta = 0;
+        cameraRig.phi = 1.48;
+        cameraRig.radius = 20;
+        cameraRig.targetX = 0;
+        cameraRig.targetY = 0.6;
+      }
+    }
+
+    function adjustZoom(factor) {
+      cameraRig.radius = Math.max(9, Math.min(44, cameraRig.radius * factor));
+    }
+
+    function syncPlayButton() {
+      const lbl = document.getElementById('btn-play-label');
+      if (lbl) lbl.textContent = state.playing ? `หยุดชั่วคราว` : `เล่น`;
+    }
+
+    function togglePlay() {
+      if (state.progress >= 0.999) {
+        state.progress = 0;
+      }
+      state.playing = !state.playing;
+      syncPlayButton();
+    }
+
+    function stepTime(delta) {
+      state.playing = false;
+      syncPlayButton();
+      state.progress = Math.max(0, Math.min(1, state.progress + delta));
+      const scrubber = document.getElementById('time-scrubber');
+      if (scrubber) scrubber.value = Math.round(state.progress * 1000);
+      updateUI();
+    }
+
+    function resetSimulation() {
+      state.playing = false;
+      syncPlayButton();
+      state.progress = 0.08;
+      const scrubber = document.getElementById('time-scrubber');
+      if (scrubber) scrubber.value = Math.round(state.progress * 1000);
+      updateUI();
+    }
+
+    function setPlaySpeed(spd) {
+      state.playSpeed = spd;
+      const ids = { 0.25: 'spd-025', 0.5: 'spd-05', 1: 'spd-1', 1.5: 'spd-15' };
+      Object.keys(ids).forEach((k) => {
+        const el = document.getElementById(ids[k]);
+        if (el) el.setAttribute('aria-pressed', Number(k) === spd ? 'true' : 'false');
+      });
+    }
+
+    function scrubTime(val) {
+      state.playing = false;
+      syncPlayButton();
+      state.progress = Math.max(0, Math.min(1, Number(val) / 1000));
+      updateUI();
+    }
+
+    function jumpToProgress(prog) {
+      state.playing = false;
+      syncPlayButton();
+      state.progress = Math.max(0, Math.min(1, Number(prog)));
+      const scrubber = document.getElementById('time-scrubber');
+      if (scrubber) scrubber.value = Math.round(state.progress * 1000);
+      updateUI();
+    }
+
+    // Dual-Input Handlers for Beta
+    function syncBetaFromSlider(val) {
+      const clamped = Math.max(0, Math.min(0.99, Number(val) || 0));
+      state.beta = clamped;
+      const numEl = document.getElementById('beta-number');
+      if (numEl) numEl.value = clamped.toFixed(2);
+      updateUI();
+      persistState();
+    }
+
+    function syncBetaFromNumber(val) {
+      const clamped = Math.max(0, Math.min(0.99, Number(val) || 0));
+      state.beta = clamped;
+      const sldEl = document.getElementById('beta-slider');
+      if (sldEl) sldEl.value = clamped;
+      updateUI();
+      persistState();
+    }
+
+    function applyBetaPreset(val) {
+      state.beta = val;
+      const sld = document.getElementById('beta-slider');
+      const num = document.getElementById('beta-number');
+      if (sld) sld.value = val;
+      if (num) num.value = val.toFixed(3).replace(/0$/, '');
+      updateUI();
+      persistState();
+    }
+
+    // Dual-Input Handlers for Scenario A Separation
+    function syncSepAFromSlider(val) {
+      const v = Math.max(100, Math.min(600, Number(val) || 300));
+      state.sepA = v;
+      const num = document.getElementById('sep-a-number');
+      const lbl = document.getElementById('sep-a-val');
+      if (num) num.value = v;
+      if (lbl) lbl.textContent = `${v} m`;
+      updateUI();
+      persistState();
+    }
+
+    function syncSepAFromNumber(val) {
+      const v = Math.max(100, Math.min(600, Number(val) || 300));
+      state.sepA = v;
+      const sld = document.getElementById('sep-a-slider');
+      const lbl = document.getElementById('sep-a-val');
+      if (sld) sld.value = v;
+      if (lbl) lbl.textContent = `${v} m`;
+      updateUI();
+      persistState();
+    }
+
+    // Scenario B Toggle & Dual-Input Handlers
+    function setColocatedMode(isColocated) {
+      state.colocatedB = isColocated;
+      const b1 = document.getElementById('btn-colocated');
+      const b2 = document.getElementById('btn-separated');
+      if (b1) b1.classList.toggle('btn-active', isColocated);
+      if (b2) b2.classList.toggle('btn-active', !isColocated);
+
+      if (isColocated) {
+        state.sepB = 0;
+      } else if (state.sepB === 0) {
+        state.sepB = 480;
+      }
+      const sld = document.getElementById('sep-b-slider');
+      const num = document.getElementById('sep-b-number');
+      const lbl = document.getElementById('sep-b-val');
+      if (sld) sld.value = state.sepB;
+      if (num) num.value = state.sepB;
+      if (lbl) lbl.textContent = `${state.sepB} m`;
+
+      updateUI();
+      persistState();
+    }
+
+    function syncSepBFromSlider(val) {
+      const v = Math.max(0, Math.min(900, Number(val) || 0));
+      state.sepB = v;
+      state.colocatedB = v === 0;
+      const b1 = document.getElementById('btn-colocated');
+      const b2 = document.getElementById('btn-separated');
+      if (b1) b1.classList.toggle('btn-active', state.colocatedB);
+      if (b2) b2.classList.toggle('btn-active', !state.colocatedB);
+      const num = document.getElementById('sep-b-number');
+      const lbl = document.getElementById('sep-b-val');
+      if (num) num.value = v;
+      if (lbl) lbl.textContent = `${v} m`;
+      updateUI();
+      persistState();
+    }
+
+    function syncSepBFromNumber(val) {
+      const v = Math.max(0, Math.min(900, Number(val) || 0));
+      state.sepB = v;
+      state.colocatedB = v === 0;
+      const b1 = document.getElementById('btn-colocated');
+      const b2 = document.getElementById('btn-separated');
+      if (b1) b1.classList.toggle('btn-active', state.colocatedB);
+      if (b2) b2.classList.toggle('btn-active', !state.colocatedB);
+      const sld = document.getElementById('sep-b-slider');
+      const lbl = document.getElementById('sep-b-val');
+      if (sld) sld.value = v;
+      if (lbl) lbl.textContent = `${v} m`;
+      updateUI();
+      persistState();
+    }
+
+    // Scenario C Presets & Calculator
+    function loadCalcPreset(preset, skipSave) {
+      state.calcPreset = preset;
+      ['ex71', 'ex72', 'custom'].forEach((k) => {
+        const btn = document.getElementById(`preset-${k}`);
+        if (btn) btn.setAttribute('aria-pressed', k === preset ? 'true' : 'false');
+      });
+
+      if (preset === 'ex71') {
+        state.calc = { x1: 0, t1: 0, x2: 0, t2: 1000 };
+        state.beta = 0.9682;
+      } else if (preset === 'ex72') {
+        state.calc = { x1: 24, t1: 40, x2: 48, t2: 80 };
+        state.beta = 0.50;
+      }
+
+      const x1El = document.getElementById('calc-x1');
+      const t1El = document.getElementById('calc-t1');
+      const x2El = document.getElementById('calc-x2');
+      const t2El = document.getElementById('calc-t2');
+      if (x1El) x1El.value = state.calc.x1;
+      if (t1El) t1El.value = state.calc.t1;
+      if (x2El) x2El.value = state.calc.x2;
+      if (t2El) t2El.value = state.calc.t2;
+
+      const sld = document.getElementById('beta-slider');
+      const num = document.getElementById('beta-number');
+      if (sld) sld.value = state.beta;
+      if (num) num.value = state.beta.toFixed(3);
+
+      updateUI();
+      if (!skipSave) persistState();
+    }
+
+    function onCalcInput() {
+      const x1El = document.getElementById('calc-x1');
+      const t1El = document.getElementById('calc-t1');
+      const x2El = document.getElementById('calc-x2');
+      const t2El = document.getElementById('calc-t2');
+      const errEl = document.getElementById('calc-error');
+
+      const x1 = Number(x1El ? x1El.value : 0);
+      const t1 = Number(t1El ? t1El.value : 0);
+      const x2 = Number(x2El ? x2El.value : 0);
+      const t2 = Number(t2El ? t2El.value : 0);
+
+      if (!Number.isFinite(x1) || !Number.isFinite(t1) || !Number.isFinite(x2) || !Number.isFinite(t2)) {
+        if (errEl) {
+          errEl.textContent = `กรุณากรอกค่าตัวเลขพิกัดตำแหน่งและเวลาให้ครบถ้วน`;
+          errEl.classList.add('visible');
+        }
+        return;
+      }
+
+      state.calc = { x1, t1, x2, t2 };
+      state.calcPreset = 'custom';
+      ['ex71', 'ex72', 'custom'].forEach((k) => {
+        const btn = document.getElementById(`preset-${k}`);
+        if (btn) btn.setAttribute('aria-pressed', k === 'custom' ? 'true' : 'false');
+      });
+
+      updateUI();
+      persistState();
+    }
+
+    // =========================================================================
+    // KaTeX Equation Rendering
+    // =========================================================================
+    function renderMathEquations() {
+      if (typeof katex === 'undefined') return;
+      const eqs = [
+        { id: 'katex-eq-72', tex: String.raw`\Delta t' = t_2' - t_1' = \gamma \left[ (t_2 - t_1) - \frac{u}{c^2}(x_2 - x_1) \right]` },
+        { id: 'katex-eq-73', tex: String.raw`\Delta t' = t_2' - t_1' = \gamma \left[ \frac{u}{c^2}(x_1 - x_2) \right]` },
+        { id: 'katex-eq-71', tex: String.raw`\Delta x' = x_2' - x_1' = \gamma \left[ (x_2 - x_1) - u(t_2 - t_1) \right]` }
+      ];
+      eqs.forEach((item) => {
+        const el = document.getElementById(item.id);
+        if (el) {
+          try {
+            katex.render(item.tex, el, { displayMode: false, throwOnError: false });
+          } catch (_) {}
+        }
+      });
+    }
+
+    // =========================================================================
+    // Gemini Notebook Shim API Persistence
+    // =========================================================================
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        await window.notebookAppApi.setAppState({
+          scenario: state.scenario,
+          viewMode: state.viewMode,
+          beta: state.beta,
+          sepA: state.sepA,
+          colocatedB: state.colocatedB,
+          sepB: state.sepB,
+          calcPreset: state.calcPreset,
+          calc: state.calc
+        });
+      } catch (_) {}
+    }
+
+    async function restoreSavedState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.getAppState !== 'function') return;
+      try {
+        const saved = await window.notebookAppApi.getAppState();
+        if (!saved) return;
+        if (saved.scenario) state.scenario = saved.scenario;
+        if (saved.viewMode) state.viewMode = saved.viewMode;
+        if (typeof saved.beta === 'number') state.beta = saved.beta;
+        if (typeof saved.sepA === 'number') state.sepA = saved.sepA;
+        if (typeof saved.colocatedB === 'boolean') state.colocatedB = saved.colocatedB;
+        if (typeof saved.sepB === 'number') state.sepB = saved.sepB;
+        if (saved.calcPreset) state.calcPreset = saved.calcPreset;
+        if (saved.calc) state.calc = saved.calc;
+      } catch (_) {}
+    }
+
+    function applyRestoredControlsToDOM() {
+      const sldBeta = document.getElementById('beta-slider');
+      const numBeta = document.getElementById('beta-number');
+      if (sldBeta) sldBeta.value = state.beta;
+      if (numBeta) numBeta.value = state.beta.toFixed(2);
+
+      const sldA = document.getElementById('sep-a-slider');
+      const numA = document.getElementById('sep-a-number');
+      const lblA = document.getElementById('sep-a-val');
+      if (sldA) sldA.value = state.sepA;
+      if (numA) numA.value = state.sepA;
+      if (lblA) lblA.textContent = `${state.sepA} m`;
+
+      const sldB = document.getElementById('sep-b-slider');
+      const numB = document.getElementById('sep-b-number');
+      const lblB = document.getElementById('sep-b-val');
+      if (sldB) sldB.value = state.sepB;
+      if (numB) numB.value = state.sepB;
+      if (lblB) lblB.textContent = `${state.sepB} m`;
+
+      const b1 = document.getElementById('btn-colocated');
+      const b2 = document.getElementById('btn-separated');
+      if (b1) b1.classList.toggle('btn-active', state.colocatedB);
+      if (b2) b2.classList.toggle('btn-active', !state.colocatedB);
+
+      const x1El = document.getElementById('calc-x1');
+      const t1El = document.getElementById('calc-t1');
+      const x2El = document.getElementById('calc-x2');
+      const t2El = document.getElementById('calc-t2');
+      if (x1El) x1El.value = state.calc.x1;
+      if (t1El) t1El.value = state.calc.t1;
+      if (x2El) x2El.value = state.calc.x2;
+      if (t2El) t2El.value = state.calc.t2;
+
+      ['A', 'B', 'C'].forEach((k) => {
+        const btn = document.getElementById(`btn-scen-${k}`);
+        const pnl = document.getElementById(`panel-scen-${k}`);
+        if (btn) btn.setAttribute('aria-pressed', k === state.scenario ? 'true' : 'false');
+        if (pnl) pnl.classList.toggle('active', k === state.scenario);
+      });
+
+      const viewMap = { O: 'view-O', Op: 'view-Op', split: 'view-split' };
+      Object.keys(viewMap).forEach((k) => {
+        const el = document.getElementById(viewMap[k]);
+        if (el) el.classList.toggle('btn-active', k === state.viewMode);
+      });
+
+      ['ex71', 'ex72', 'custom'].forEach((k) => {
+        const btn = document.getElementById(`preset-${k}`);
+        if (btn) btn.setAttribute('aria-pressed', k === state.calcPreset ? 'true' : 'false');
+      });
+    }
+
+    // =========================================================================
+    // Bootstrap
+    // =========================================================================
+    async function initApp() {
+      await restoreSavedState();
+      applyRestoredControlsToDOM();
+      renderMathEquations();
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        lucide.createIcons();
+      }
+      updateUI();
+      initThree();
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      lastTickMs = performance.now();
+      animFrameId = requestAnimationFrame(animateLoop);
+
+      if (!appReadySent && window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        appReadySent = true;
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>

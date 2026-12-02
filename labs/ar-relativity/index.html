@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ห้องปฏิบัติการเสมือนจริง 3 มิติ & AR MediaPipe: ควอนตัมฟิสิกส์เบื้องต้นและสัมพัทธภาพพิเศษ</title>
+  
+  <!-- CSS Framework & External Libraries -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  
+  <!-- MediaPipe Hands & Camera Utils for Touchless AR -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Modular CSS Architecture -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/panels.css">
+  <link rel="stylesheet" href="css/meters.css">
+  <link rel="stylesheet" href="css/ar.css">
+</head>
+<body class="flex flex-col min-h-screen select-none">
+
+  <!-- TOP NAVIGATION & STATUS HEADER -->
+  <header class="glass-panel sticky top-0 z-30 px-3 sm:px-5 py-2.5 border-b border-cyan-500/25">
+    <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      
+      <!-- Brand & Faculty Context -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-600 to-indigo-700 flex items-center justify-center shadow-lg shadow-cyan-500/30 border border-cyan-300/40">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3c4.97 0 9 4.03 9 9s-4.03 9-9 9-9-4.03-9-9 4.03-9 9-9zm0 0c2.5 2.5 4 5.5 4 9s-1.5 6.5-4 9m0-18c-2.5 2.5-4 5.5-4 9s1.5 6.5 4 9m-8.5-9h17"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold font-scifi tracking-wider text-white">
+              QUANTUM &amp; RELATIVITY <span class="text-cyan-400">AR 3D LAB</span>
+            </h1>
+            <span class="hidden sm:inline-block text-[11px] font-mono-tech uppercase px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+              RBRU MediaPipe Edition
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300">
+            อ้างอิงตำรา <span class="text-white font-medium">ควอนตัมฟิสิกส์เบื้องต้นและสัมพัทธภาพพิเศษ</span> — ผศ.ดร.ชีวะ ทัศนา (มรภ.รำไพพรรณี)
+          </p>
+        </div>
+      </div>
+
+      <!-- Station Selector Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto max-w-full py-1" aria-label="สถานีการทดลอง">
+        <button id="tab-photoelectric" data-station="photoelectric" class="station-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/30 whitespace-nowrap">
+          1. โฟโตอิเล็กตริก
+        </button>
+        <button id="tab-compton" data-station="compton" class="station-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-800/80 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
+          2. การกระเจิงคอมป์ตัน
+        </button>
+        <button id="tab-diffraction" data-station="diffraction" class="station-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-800/80 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
+          3. คลื่นสสาร &amp; สลิตคู่
+        </button>
+        <button id="tab-quantumwell" data-station="quantumwell" class="station-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-800/80 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
+          4. กล่องควอนตัม &amp; ทันเนลลิง
+        </button>
+        <button id="tab-relativity" data-station="relativity" class="station-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-800/80 text-slate-300 hover:bg-slate-700 whitespace-nowrap">
+          5. สัมพัทธภาพพิเศษ (Masterclass)
+        </button>
+      </nav>
+
+      <!-- Global Controls: AR Camera, Simulated Hand, Meter Mode & Theory -->
+      <div class="flex items-center gap-1.5">
+        <button id="btn-toggle-cam" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 hover:bg-cyan-500 hover:text-slate-950 transition flex items-center gap-1.5 shadow" title="เปิด/ปิดกล้องตรวจจับท่าทางมือ">
+          <span>📷</span>
+          <span id="cam-status-label">เปิดกล้อง AR</span>
+        </button>
+        <button id="btn-toggle-sim-hand" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition" title="สาธิตท่าทางมือด้วยหุ่นยนต์จำลอง">
+          <span>🤖</span>
+          <span id="sim-hand-label" class="hidden xl:inline">มือจำลอง: ปิด</span>
+        </button>
+        <button id="btn-toggle-meter-mode" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition" title="สลับหน้าปัด ดิจิทัล / เข็มอนาล็อกสปริงหน่วง">
+          <span>🎯</span>
+          <span id="meter-mode-label" class="hidden sm:inline">เข็มอนาล็อก</span>
+        </button>
+        <button id="btn-toggle-audio" class="px-2 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="เปิด/ปิดเสียงเอฟเฟกต์">
+          <span id="audio-icon">🔊</span>
+        </button>
+        <button id="btn-open-theory" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600/90 hover:bg-indigo-500 text-white border border-indigo-400/40 flex items-center gap-1 transition">
+          <span>📖</span>
+          <span class="hidden sm:inline">สูตร &amp; ทฤษฎี</span>
+        </button>
+        <a href="../3d-lab/index.html" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600/30 hover:bg-cyan-500 hover:text-slate-950 text-cyan-200 border border-cyan-400/40 transition flex items-center gap-1" title="ไปที่ Modern 3D Lab Hub">
+          <span>🔬</span>
+          <span class="hidden xl:inline">3D Lab Hub</span>
+        </a>
+        <a href="../xr/index.html" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600/30 hover:bg-indigo-500 text-indigo-200 border border-indigo-400/40 transition flex items-center gap-1" title="ไปที่ Spatial WebXR Studio">
+          <span>🚀</span>
+          <span class="hidden xl:inline">WebXR</span>
+        </a>
+        <a href="../../index.html" class="px-2 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" title="กลับสู่หน้าหลักรายวิชา">
+          <span>🏠</span>
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE LAYOUT -->
+  <main class="flex-1 max-w-[1680px] w-full mx-auto p-2.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+    
+    <!-- LEFT/CENTER COLUMN: 3D VIEWPORT & MULTI-CHANNEL INSTRUMENT BAY (8 cols) -->
+    <section class="lg:col-span-8 flex flex-col gap-3">
+      
+      <!-- 3D VIEWPORT CONTAINER -->
+      <div class="relative rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-950 shadow-2xl h-[380px] sm:h-[450px] md:h-[500px] flex flex-col">
+        
+        <!-- Top-Left Floating Header Card Stack (Zero-Overlap Flex Stack) -->
+        <div class="absolute top-3 left-3 z-20 flex flex-col gap-2 pointer-events-none max-w-[70%] sm:max-w-[60%]">
+          <div class="glass-panel px-3.5 py-2 rounded-xl flex items-center gap-2.5 pointer-events-auto border-l-4 border-l-cyan-400">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot shadow-[0_0_8px_#34d399]"></span>
+            <div>
+              <div id="viewport-station-title" class="text-xs sm:text-sm font-bold text-white font-scifi">
+                สถานีที่ 1: ชุดทดลองปรากฏการณ์โฟโตอิเล็กตริก (Hertz &amp; Millikan)
+              </div>
+              <div id="viewport-chapter-ref" class="text-[10px] text-cyan-300 font-mono-tech">
+                ภาพที่ 1.6 - 1.8 | ตารางที่ 1.2 (หน้า 16-23)
+              </div>
+            </div>
+          </div>
+
+          <!-- AR Gesture Guide Box -->
+          <div id="gesture-hint-card" class="glass-panel px-3 py-1.5 rounded-xl text-[11px] text-amber-200 pointer-events-auto border-amber-400/40 flex items-center gap-2">
+            <span>🖐️ ท่าทางมือ:</span>
+            <span class="text-cyan-300 font-semibold">🤏 จีบนิ้ว</span> ปรับค่า | 
+            <span class="text-cyan-300 font-semibold">✊ กำมือ</span> หมุนฉาก 3D | 
+            <span class="text-cyan-300 font-semibold">✌️ สองนิ้ว</span> สลับ/หยุด
+          </div>
+        </div>
+
+        <!-- Top-Right Viewport Quick Controls -->
+        <div class="absolute top-3 right-3 z-20 flex flex-wrap items-center gap-1.5">
+          <button id="btn-cam-front" class="glass-panel px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-200 hover:bg-cyan-500/20 hover:border-cyan-400 transition">
+            หน้าโต๊ะ
+          </button>
+          <button id="btn-cam-closeup" class="glass-panel px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-200 hover:bg-cyan-500/20 hover:border-cyan-400 transition">
+            ซูมชิ้นงาน
+          </button>
+          <button id="btn-cam-top" class="glass-panel px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-200 hover:bg-cyan-500/20 hover:border-cyan-400 transition">
+            มุมสูง
+          </button>
+          <button id="btn-toggle-pause" class="glass-panel px-2.5 py-1 rounded-lg text-[11px] font-semibold text-amber-300 hover:bg-amber-500/20 transition">
+            ⏸ หยุด
+          </button>
+        </div>
+
+        <!-- Three.js Canvas Mount -->
+        <div id="three-canvas-container" class="w-full h-full flex-1 cursor-grab active:cursor-grabbing relative"></div>
+
+        <!-- Virtual Reticle Overlay -->
+        <div id="virtual-reticle"></div>
+
+        <!-- Floating Bottom Status Bar -->
+        <div class="absolute bottom-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div class="glass-panel px-3 py-1 rounded-lg text-[11px] text-slate-300 flex items-center gap-2 pointer-events-auto">
+            <span>🖱️ ลากเมาส์ / ✊ กำมือ: หมุน 3D</span>
+            <span class="hidden sm:inline">| ล้อเมาส์: ซูม</span>
+            <span class="hidden md:inline">| 🤏 จีบนิ้วบนสไลเดอร์: ลากปรับค่า</span>
+          </div>
+          <div id="live-phenomenon-badge" class="glass-panel px-3 py-1 rounded-lg text-xs font-semibold text-emerald-300 border border-emerald-500/40 pointer-events-auto shadow-lg">
+            สถานะ: อิเล็กตรอนหลุดจากแคโทด (hν &gt; Φ)
+          </div>
+        </div>
+
+        <!-- AR PIP Camera Overlay Container -->
+        <div id="cam-box-container" class="cam-box">
+          <div class="w-full h-full relative">
+            <video id="camera-feed" playsinline muted></video>
+            <canvas id="tracking-canvas"></canvas>
+            <div class="absolute top-1.5 left-2 z-20 flex items-center gap-1.5 pointer-events-none">
+              <span id="cam-indicator-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
+              <span id="cam-tracking-text" class="text-[10px] font-mono-tech text-white bg-black/60 px-1.5 py-0.5 rounded">
+                WEBCAM: OFF
+              </span>
+            </div>
+            <button id="btn-cam-minimize" class="absolute top-1.5 right-1.5 z-20 w-5 h-5 rounded bg-black/60 hover:bg-cyan-500 text-white hover:text-black text-[10px] flex items-center justify-center transition" title="ย่อ/ขยายกล้อง">
+              _
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- BOTTOM INSTRUMENT BAY: DIGITAL READOUTS OR DAMPED ANALOG NEEDLE GAUGES (5 cols + 7 cols) -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        
+        <!-- Multi-Meter Deck (5 cols) -->
+        <div class="md:col-span-5 glass-panel rounded-2xl p-3.5 flex flex-col justify-between gap-2.5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5 font-scifi">
+              <span>📟</span> ชุดเครื่องมือวัดหลัก (<span id="meter-display-mode-name">ดิจิทัล</span>)
+            </span>
+            <button id="btn-record-datapoint" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow flex items-center gap-1">
+              <span>+</span> บันทึกค่า
+            </button>
+          </div>
+
+          <!-- Digital LCD Grid View -->
+          <div id="digital-meters-container" class="grid grid-cols-2 gap-2.5">
+            <div class="lcd-screen rounded-xl p-2.5">
+              <div id="meter-1-label" class="text-[10px] text-emerald-300/80 uppercase font-mono-tech">
+                พลังงานโฟตอนตกกระทบ (E)
+              </div>
+              <div id="meter-1-value" class="text-lg sm:text-xl font-bold font-mono-tech text-emerald-400 mt-0.5">
+                4.13 eV
+              </div>
+              <div id="meter-1-sub" class="text-[10px] text-emerald-200/70 font-mono-tech">
+                f = 1.00 PHz
+              </div>
+            </div>
+
+            <div class="lcd-screen rounded-xl p-2.5">
+              <div id="meter-2-label" class="text-[10px] text-emerald-300/80 uppercase font-mono-tech">
+                พลังงานจลน์สูงสุด (K_max)
+              </div>
+              <div id="meter-2-value" class="text-lg sm:text-xl font-bold font-mono-tech text-emerald-400 mt-0.5">
+                1.67 eV
+              </div>
+              <div id="meter-2-sub" class="text-[10px] text-emerald-200/70 font-mono-tech">
+                V_s = 1.67 V
+              </div>
+            </div>
+
+            <div class="amber-lcd rounded-xl p-2.5">
+              <div id="meter-3-label" class="text-[10px] text-amber-300/80 uppercase font-mono-tech">
+                โวลต์มิเตอร์ (Voltmeter V)
+              </div>
+              <div id="meter-3-value" class="text-lg sm:text-xl font-bold font-mono-tech text-amber-400 mt-0.5">
+                +0.50 V
+              </div>
+              <div id="meter-3-sub" class="text-[10px] text-amber-200/70 font-mono-tech">
+                ขั้วปกติ (เร่งอิเล็กตรอน)
+              </div>
+            </div>
+
+            <div class="amber-lcd rounded-xl p-2.5">
+              <div id="meter-4-label" class="text-[10px] text-amber-300/80 uppercase font-mono-tech">
+                แอมมิเตอร์ (Ammeter I)
+              </div>
+              <div id="meter-4-value" class="text-lg sm:text-xl font-bold font-mono-tech text-amber-400 mt-0.5">
+                42.5 μA
+              </div>
+              <div id="meter-4-sub" class="text-[10px] text-amber-200/70 font-mono-tech">
+                v_max = 7.67×10⁵ m/s
+              </div>
+            </div>
+          </div>
+
+          <!-- Spring-Damped Analog Galvanometer Canvas View (Alternative Mode) -->
+          <div id="analog-meters-container" class="hidden grid grid-cols-2 gap-2.5">
+            <div class="glass-card rounded-xl p-1.5 flex flex-col items-center">
+              <canvas id="analog-meter-1" width="160" height="95" class="w-full block"></canvas>
+              <div class="text-[9px] text-cyan-300 font-mono-tech mt-0.5">METER 1</div>
+            </div>
+            <div class="glass-card rounded-xl p-1.5 flex flex-col items-center">
+              <canvas id="analog-meter-2" width="160" height="95" class="w-full block"></canvas>
+              <div class="text-[9px] text-cyan-300 font-mono-tech mt-0.5">METER 2</div>
+            </div>
+            <div class="glass-card rounded-xl p-1.5 flex flex-col items-center">
+              <canvas id="analog-meter-3" width="160" height="95" class="w-full block"></canvas>
+              <div class="text-[9px] text-amber-300 font-mono-tech mt-0.5">VOLTMETER (V)</div>
+            </div>
+            <div class="glass-card rounded-xl p-1.5 flex flex-col items-center">
+              <canvas id="analog-meter-4" width="160" height="95" class="w-full block"></canvas>
+              <div class="text-[9px] text-amber-300 font-mono-tech mt-0.5">AMMETER (I)</div>
+            </div>
+          </div>
+
+          <div id="formula-live-box" class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono-tech text-cyan-200 flex items-center justify-between">
+            <span>K_max = hc/λ - Φ = (1240/300) - 2.46 = 1.67 eV</span>
+          </div>
+        </div>
+
+        <!-- Real-Time Multi-Channel Canvas Oscilloscope / Spectrometer (7 cols) -->
+        <div class="md:col-span-7 glass-panel rounded-2xl p-3.5 flex flex-col justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <h2 id="scope-title" class="text-xs sm:text-sm font-bold text-white font-scifi">
+                กราฟออสซิลโลสโคป: กระแสโฟโตอิเล็กตรอน I เทียบกับศักย์ไฟฟ้า V (ภาพที่ 1.7)
+              </h2>
+              <p id="scope-subtitle" class="text-[11px] text-slate-400">
+                จุดสีเหลืองแสดงสภาวะการทำงานปัจจุบันบนเส้นโค้งการทดลอง
+              </p>
+            </div>
+          </div>
+
+          <div class="relative w-full h-48 sm:h-52 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+            <canvas id="scope-canvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: INTERACTIVE CONTROL DECK & LIVE LOG TABLE (4 cols) -->
+    <aside class="lg:col-span-4 flex flex-col gap-3">
+      
+      <!-- Control Deck Glass Panel -->
+      <div class="glass-panel rounded-2xl p-4 flex flex-col gap-3.5 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5 font-scifi">
+              <span>🎛️</span> แผงควบคุมพารามิเตอร์การทดลอง
+            </h2>
+            <p id="control-panel-desc" class="text-[11px] text-slate-400">
+              ปรับค่าด้วยเมาส์ หรือใช้การจีบนิ้ว AR MediaPipe เหนือแถบควบคุม
+            </p>
+          </div>
+          <button id="btn-reset-station" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" onclick="switchStation(appState.station)">
+            รีเซ็ตค่า
+          </button>
+        </div>
+
+        <!-- STATION 1 CONTROLS: PHOTOELECTRIC EFFECT -->
+        <div id="controls-photoelectric" class="station-controls flex flex-col gap-3">
+          <div>
+            <label for="pe-metal" class="block text-xs font-semibold text-slate-200 mb-1">
+              ชนิดโลหะขั้วแคโทด (ตารางที่ 1.2 หน้า 20)
+            </label>
+            <select id="pe-metal" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
+              <option value="Na" data-phi="2.46">โซเดียม (Sodium, Na) — Φ = 2.46 eV (λ₀ = 504 nm)</option>
+              <option value="Al" data-phi="4.08">อลูมิเนียม (Aluminum, Al) — Φ = 4.08 eV (λ₀ = 304 nm)</option>
+              <option value="Pb" data-phi="4.14">ตะกั่ว (Lead, Pb) — Φ = 4.14 eV (λ₀ = 300 nm)</option>
+              <option value="Zn" data-phi="4.31">สังกะสี (Zinc, Zn) — Φ = 4.31 eV (λ₀ = 288 nm)</option>
+              <option value="Fe" data-phi="4.50">เหล็ก (Iron, Fe) — Φ = 4.50 eV (λ₀ = 276 nm)</option>
+              <option value="Cu" data-phi="4.70">ทองแดง (Copper, Cu) — Φ = 4.70 eV (λ₀ = 264 nm)</option>
+              <option value="Ag" data-phi="4.73">เงิน (Silver, Ag) — Φ = 4.73 eV (λ₀ = 262 nm)</option>
+              <option value="Pt" data-phi="6.35">แพทินัม (Platinum, Pt) — Φ = 6.35 eV (λ₀ = 195 nm)</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="pe-wavelength" class="font-semibold text-slate-200">ความยาวคลื่นแสงตกกระทบ (λ)</label>
+              <span id="pe-wavelength-val" class="font-mono-tech text-cyan-300 font-semibold">300 nm (UV)</span>
+            </div>
+            <input id="pe-wavelength" type="range" min="150" max="700" step="5" value="300" class="w-full">
+            <div class="flex justify-between text-[10px] text-slate-400 font-mono-tech mt-0.5">
+              <span>150 nm (UV)</span>
+              <span>400 nm (ม่วง)</span>
+              <span>700 nm (แดง)</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="pe-intensity" class="font-semibold text-slate-200">ความเข้มแสงตกกระทบ (u)</label>
+              <span id="pe-intensity-val" class="font-mono-tech text-cyan-300 font-semibold">60%</span>
+            </div>
+            <input id="pe-intensity" type="range" min="0" max="100" step="5" value="60" class="w-full">
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="pe-voltage" class="font-semibold text-slate-200">ศักย์ไฟฟ้าระหว่างขั้ว (V) &amp; สลับขั้ว</label>
+              <span id="pe-voltage-val" class="font-mono-tech text-amber-300 font-semibold">+0.50 V</span>
+            </div>
+            <input id="pe-voltage" type="range" min="-5.0" max="5.0" step="0.05" value="0.50" class="w-full">
+            <div class="flex justify-between text-[10px] text-slate-400 font-mono-tech mt-0.5">
+              <span>-5.0 V (ศักย์หยุดยั้ง)</span>
+              <span>0 V</span>
+              <span>+5.0 V (ศักย์เร่ง)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- STATION 2 CONTROLS: COMPTON SCATTERING -->
+        <div id="controls-compton" class="station-controls hidden flex-col gap-3">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="comp-lambda0" class="font-semibold text-slate-200">ความยาวคลื่นรังสีเอ็กซ์ตกกระทบ (λ₀)</label>
+              <span id="comp-lambda0-val" class="font-mono-tech text-cyan-300 font-semibold">0.1000 nm</span>
+            </div>
+            <input id="comp-lambda0" type="range" min="0.020" max="0.200" step="0.005" value="0.100" class="w-full">
+            <div class="flex justify-between text-[10px] text-slate-400 font-mono-tech">
+              <span>0.020 nm (Hard X-ray)</span>
+              <span>0.100 nm (ตัวอย่าง 1.7)</span>
+              <span>0.200 nm</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="comp-theta" class="font-semibold text-slate-200">มุมกระเจิงของหัววัดรังสีเอ็กซ์ (θ)</label>
+              <span id="comp-theta-val" class="font-mono-tech text-amber-300 font-semibold">90°</span>
+            </div>
+            <input id="comp-theta" type="range" min="0" max="180" step="1" value="90" class="w-full">
+            <div class="flex justify-between text-[10px] text-slate-400 font-mono-tech">
+              <span>0° (ไม่เบี่ยงเบน)</span>
+              <span>90° (Δλ = λ_c)</span>
+              <span>180° (สะท้อนกลับ)</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-xs text-slate-300">ยิงพัลส์โฟตอนชนอิเล็กตรอนซ้ำ</span>
+            <button id="btn-comp-fire" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition shadow">
+              💥 ยิงโฟตอนรังสีเอ็กซ์
+            </button>
+          </div>
+        </div>
+
+        <!-- STATION 3 CONTROLS: DE BROGLIE DIFFRACTION & DOUBLE SLIT -->
+        <div id="controls-diffraction" class="station-controls hidden flex-col gap-3">
+          <div>
+            <label for="diff-submode" class="block text-xs font-semibold text-slate-200 mb-1">
+              เลือกชุดอุปกรณ์ทดสอบคลื่นสสาร (บทที่ 2 หน้า 42-50)
+            </label>
+            <select id="diff-submode" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
+              <option value="davisson">1. การทดลองเดวิสสัน-เจอร์เมอร์ (ผลึกนิกเกิล d = 0.215 nm)</option>
+              <option value="thomson">2. การเลี้ยวเบนวงแหวน จี.พี. ทอมสัน (ผลึกเบริลเลียม ภาพ 2.3)</option>
+              <option value="doubleslit">3. การแทรกสอดของอิเล็กตรอนผ่านสลิตคู่ (ภาพ 2.8)</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="diff-voltage" class="font-semibold text-slate-200">ความต่างศักย์เร่งอิเล็กตรอน (ΔV)</label>
+              <span id="diff-voltage-val" class="font-mono-tech text-cyan-300 font-semibold">54 V</span>
+            </div>
+            <input id="diff-voltage" type="range" min="15" max="200" step="1" value="54" class="w-full">
+            <div class="flex justify-between text-[10px] text-slate-400 font-mono-tech">
+              <span>15 V (λ ยาว)</span>
+              <span>54 V (พีคเดวิสสัน φ=50°)</span>
+              <span>200 V (λ สั้น)</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="diff-angle" class="font-semibold text-slate-200">มุมตัวตรวจวัด φ (หรือระยะห่างสลิตคู่ d)</label>
+              <span id="diff-angle-val" class="font-mono-tech text-amber-300 font-semibold">50°</span>
+            </div>
+            <input id="diff-angle" type="range" min="15" max="85" step="1" value="50" class="w-full">
+          </div>
+        </div>
+
+        <!-- STATION 4 CONTROLS: 3D QUANTUM BOX & BARRIER TUNNELING -->
+        <div id="controls-quantumwell" class="station-controls hidden flex-col gap-3">
+          <div>
+            <label for="qw-submode" class="block text-xs font-semibold text-slate-200 mb-1">
+              เลือกหัวข้อกลศาสตร์ควอนตัม (บทที่ 3-4)
+            </label>
+            <select id="qw-submode" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
+              <option value="box3d">1. อนุภาคในกล่องศักย์ 3 มิติ (3D Quantum Box)</option>
+              <option value="tunneling">2. การทะลุผ่านกำแพงศักย์ (Barrier Tunneling)</option>
+            </select>
+          </div>
+
+          <div id="qw-box-params" class="flex flex-col gap-2.5">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="qw-nx" class="block text-[11px] text-slate-300 mb-1">nx</label>
+                <input id="qw-nx" type="number" min="1" max="4" value="2" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-center text-cyan-300 font-mono-tech">
+              </div>
+              <div>
+                <label for="qw-ny" class="block text-[11px] text-slate-300 mb-1">ny</label>
+                <input id="qw-ny" type="number" min="1" max="4" value="1" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-center text-cyan-300 font-mono-tech">
+              </div>
+              <div>
+                <label for="qw-nz" class="block text-[11px] text-slate-300 mb-1">nz</label>
+                <input id="qw-nz" type="number" min="1" max="4" value="1" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-center text-cyan-300 font-mono-tech">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STATION 5 CONTROLS: SPECIAL RELATIVITY MASTERCLASS -->
+        <div id="controls-relativity" class="station-controls hidden flex-col gap-3">
+          <div>
+            <label for="rel-submode" class="block text-xs font-semibold text-slate-200 mb-1">
+              เลือกหัวข้อสัมพัทธภาพพิเศษ (Masterclass 4 หัวข้อ)
+            </label>
+            <select id="rel-submode" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
+              <option value="contraction">1. การหดสั้นของความยาว &amp; นาฬิกาแสง (Time Dilation)</option>
+              <option value="michelson">2. อินเตอร์เฟอโรมิเตอร์ของไมเคิลสัน-มอร์เลย์</option>
+              <option value="velocity">3. การบวกความเร็วสัมพัทธ์ &amp; ดอปเปลอร์</option>
+              <option value="massenergy">4. มวล โมเมนตัม &amp; พลังงานสัมพัทธภาพ (E = mc²)</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="rel-beta" class="font-semibold text-slate-200">อัตราเร็วสัมพัทธ์ (u/c)</label>
+              <span id="rel-beta-val" class="font-mono-tech text-cyan-300 font-semibold">0.80 c</span>
+            </div>
+            <input id="rel-beta" type="range" min="0.00" max="0.99" step="0.01" value="0.80" class="w-full">
+            <div class="flex justify-between text-[10px] text-slate-400 font-mono-tech">
+              <span>0.00 c (คลาสสิก)</span>
+              <span>0.866 c (γ = 2.0)</span>
+              <span>0.99 c (γ = 7.09)</span>
+            </div>
+          </div>
+
+          <div id="rel-mm-options" class="flex flex-col gap-2">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <label for="rel-angle" class="font-semibold text-slate-200">มุมหมุนแท่นอินเตอร์เฟอโรมิเตอร์ (θ)</label>
+                <span id="rel-angle-val" class="font-mono-tech text-amber-300 font-semibold">0°</span>
+              </div>
+              <input id="rel-angle" type="range" min="0" max="360" step="5" value="0" class="w-full">
+            </div>
+
+            <label class="flex items-center gap-2 cursor-pointer pt-1">
+              <input id="rel-ether-toggle" type="checkbox" class="rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0">
+              <span class="text-xs text-slate-300">จำลองผลตาม "สมมติฐานตัวกลางอีเธอร์"</span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- LIVE LAB DATA LOGGER & CSV EXPORT -->
+      <div class="glass-panel rounded-2xl p-4 flex flex-col gap-2.5 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1.5 font-scifi">
+            <span>📋</span> บันทึกผลการทดลอง (Lab Data Log)
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-export-csv" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-600 hover:bg-cyan-500 text-white transition">
+              📥 Export CSV
+            </button>
+            <button id="btn-clear-log" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition">
+              ล้าง
+            </button>
+          </div>
+        </div>
+
+        <div class="max-h-40 overflow-y-auto">
+          <table class="w-full text-[11px] font-mono-tech text-left border-collapse">
+            <thead>
+              <tr class="text-slate-400 border-b border-slate-800">
+                <th class="py-1 px-1.5">#</th>
+                <th class="py-1 px-1.5">สถานี</th>
+                <th class="py-1 px-1.5">พารามิเตอร์</th>
+                <th class="py-1 px-1.5">ผลวัด 1</th>
+                <th class="py-1 px-1.5">ผลวัด 2</th>
+              </tr>
+            </thead>
+            <tbody id="log-table-body" class="divide-y divide-slate-800/60 text-slate-200">
+              <tr>
+                <td colspan="5" class="py-3 text-center text-slate-500 font-sans text-xs">
+                  ยังไม่มีข้อมูล — กดปุ่ม "+ บันทึกค่า" บนหน้าปัดเครื่องมือวัด
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- FORMULAS & THEORY BREAKDOWN MODAL -->
+  <div id="theory-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5">
+    <div class="glass-panel rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-cyan-500/40 shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 bg-slate-900/80">
+        <h3 class="text-base font-bold text-white flex items-center gap-2 font-scifi">
+          <span>📖</span> สรุปสมการแม่บทและสาระสำคัญทางทฤษฎี (ตำรา ดร.ชีวะ ทัศนา)
+        </h3>
+        <button id="btn-close-theory" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-rose-500/30 text-slate-300 hover:text-white flex items-center justify-center transition">
+          ✕
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto flex flex-col gap-4 text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
+        
+        <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-cyan-400">
+          <h4 class="font-bold text-cyan-300 mb-1">1. ปรากฏการณ์โฟโตอิเล็กตริก (Photoelectric Effect — หน้า 16-23)</h4>
+          <p>สมการโฟโตอิเล็กตริกของไอน์สไตน์:</p>
+          <div class="font-mono-tech bg-slate-950 p-2 rounded-lg text-cyan-200 my-1.5">
+            E = hν = hc / λ<br>
+            K_max = hν - Φ = e V_s<br>
+            V_s = (h / e) ν - (Φ / e)
+          </div>
+          <p>เมื่อ $h = 6.626 \times 10^{-34}\text{ J}\cdot\text{s}$, $hc \approx 1240\text{ eV}\cdot\text{nm}$, $\Phi$ คือฟังก์ชันงาน (Work Function) ของโลหะ</p>
+        </div>
+
+        <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-amber-400">
+          <h4 class="font-bold text-amber-300 mb-1">2. การกระเจิงของคอมป์ตัน (Compton Scattering — หน้า 24-32)</h4>
+          <p>ความยาวคลื่นที่เลื่อนไปของโฟตอนรังสีเอ็กซ์หลังชนกับอิเล็กตรอนที่หยุดนิ่ง:</p>
+          <div class="font-mono-tech bg-slate-950 p-2 rounded-lg text-amber-200 my-1.5">
+            Δλ = λ' - λ₀ = λ_c (1 - cos θ)<br>
+            λ_c = h / (m_e c) = 0.00243 nm (2.426 pm)
+          </div>
+        </div>
+
+        <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-emerald-400">
+          <h4 class="font-bold text-emerald-300 mb-1">3. สมมติฐานเดอบรอยล์ &amp; การเลี้ยวเบนของอิเล็กตรอน (หน้า 37-50)</h4>
+          <div class="font-mono-tech bg-slate-950 p-2 rounded-lg text-emerald-200 my-1.5">
+            λ = h / p = h / √(2 m_e e ΔV) = 1.226 / √(ΔV) nm<br>
+            กฎของแบรกก์: 2 d sin θ = n λ (สำหรับ Davisson-Germer: d sin φ = n λ)
+          </div>
+        </div>
+
+        <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-indigo-400">
+          <h4 class="font-bold text-indigo-300 mb-1">4. กลศาสตร์ควอนตัม &amp; การลอดอุโมงค์ศักย์ (หน้า 86-127)</h4>
+          <div class="font-mono-tech bg-slate-950 p-2 rounded-lg text-indigo-200 my-1.5">
+            กล่องศักย์ 3 มิติ: E_(nx,ny,nz) = (h² / 8 m L²) (nx² + ny² + nz²)<br>
+            สัมประสิทธิ์การทะลุผ่าน (Tunneling): T ≈ e^(-2 K L), โดย K = √(2 m (U₀ - E)) / ℏ
+          </div>
+        </div>
+
+        <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-rose-400">
+          <h4 class="font-bold text-rose-300 mb-1">5. ทฤษฎีสัมพัทธภาพพิเศษ (Special Relativity — หน้า 141-175)</h4>
+          <div class="font-mono-tech bg-slate-950 p-2 rounded-lg text-rose-200 my-1.5">
+            γ = 1 / √(1 - β²),  β = u / c<br>
+            การยืดของเวลา: Δt = γ Δt₀<br>
+            การหดสั้นของความยาว: L = L₀ / γ = L₀ √(1 - β²)<br>
+            การบวกความเร็วสัมพัทธ์: v = (u + v') / (1 + uv'/c²)<br>
+            มวล พลังงาน และโมเมนตัม: E = γ m₀ c²,  E² = (pc)² + (m₀c²)²
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULAR JAVASCRIPT ARCHITECTURE -->
+  <script src="js/state.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/ar-mediapipe.js"></script>
+  <script src="js/stations/photoelectric.js"></script>
+  <script src="js/stations/compton.js"></script>
+  <script src="js/stations/diffraction.js"></script>
+  <script src="js/stations/quantumwell.js"></script>
+  <script src="js/stations/relativity.js"></script>
+  <script src="js/meters.js"></script>
+  <script src="js/oscilloscope.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

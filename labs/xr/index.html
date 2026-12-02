@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum XR Spatial Studio | Modern Physics 2027</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Sarabun:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Design System -->
+    <link rel="stylesheet" href="../../core/css/theme.css">
+    
+    <!-- MathJax 3 for Scientific Typography -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <!-- Three.js and OrbitControls from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    
+    <!-- MediaPipe Hands for Touchless Hand Tracking -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <style>
+        body, html {
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+            background: #05070d;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-ui);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #xrCanvasContainer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+
+        /* Sci-Fi HUD Layer */
+        .hud-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            box-sizing: border-box;
+            transition: opacity 0.3s ease;
+        }
+
+        .hud-overlay.zen-hidden {
+            opacity: 0;
+            pointer-events: none !important;
+        }
+
+        .hud-interactive {
+            pointer-events: auto;
+        }
+
+        /* Station Switcher */
+        .xr-station-bar {
+            background: rgba(14, 20, 34, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border-glow);
+            border-radius: var(--radius-sm);
+            padding: 5px;
+            display: inline-flex;
+            gap: 4px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .xr-tab {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: var(--font-heading);
+            font-size: 0.84rem;
+            padding: 7px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            white-space: nowrap;
+        }
+
+        .xr-tab:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .xr-tab.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(59, 130, 246, 0.28));
+            color: var(--accent-cyan);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.2);
+        }
+
+        /* Floating Controls Card */
+        .xr-controls-panel {
+            background: rgba(14, 20, 34, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glow);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            width: 320px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Oscilloscope Mini-view */
+        .mini-scope {
+            width: 100%;
+            height: 70px;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            margin-top: 10px;
+            display: block;
+        }
+
+        /* Reticle for Hand/Spatial Pointing */
+        .spatial-reticle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 36px;
+            height: 36px;
+            border: 2px dashed var(--accent-cyan);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+            animation: pulseReticle 3s infinite ease-in-out;
+            z-index: 5;
+        }
+
+        @keyframes pulseReticle {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+            50% { transform: translate(-50%, -50%) scale(1.15); opacity: 0.4; }
+        }
+
+        /* Webcam PIP Container */
+        #webcamPipContainer {
+            display: none;
+            position: absolute;
+            bottom: 24px;
+            right: 24px;
+            width: 180px;
+            height: 135px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid var(--accent-cyan);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            z-index: 30;
+            background: #000;
+        }
+
+        #webcamVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        #webcamOverlayCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform: scaleX(-1);
+        }
+
+        /* Zen Mode Pill (Visible when HUD is hidden) */
+        #zenRestorePill {
+            display: none;
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            z-index: 100;
+            background: rgba(14, 20, 34, 0.9);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 999px;
+            padding: 8px 16px;
+            color: #fff;
+            cursor: pointer;
+            font-family: var(--font-heading);
+            font-size: 0.85rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D WebGL Canvas Container -->
+    <div id="xrCanvasContainer"></div>
+    <div class="spatial-reticle"></div>
+
+    <!-- Zen Mode Restore Button -->
+    <button id="zenRestorePill" onclick="toggleZenMode()">👁️ แสดง HUD (กด H)</button>
+
+    <!-- Webcam PIP for MediaPipe Hands -->
+    <div id="webcamPipContainer" class="hud-interactive">
+        <video id="webcamVideo" autoplay playsinline muted></video>
+        <canvas id="webcamOverlayCanvas"></canvas>
+        <div style="position: absolute; bottom: 4px; left: 6px; font-size: 10px; font-family: var(--font-mono); color: #38bdf8; background: rgba(0,0,0,0.7); padding: 1px 4px; border-radius: 3px;">
+            AI HAND TRACK
+        </div>
+    </div>
+
+    <!-- HUD Overlay -->
+    <div class="hud-overlay" id="hudOverlay">
+        
+        <!-- Top Navigation Bar -->
+        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 10px;">
+            <div class="hud-interactive" style="display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;">
+                <a href="../../index.html" class="btn-tool" style="font-weight: 600;">← HUB 2027</a>
+                
+                <!-- 5 Stations Switcher -->
+                <div class="xr-station-bar">
+                    <button class="xr-tab active" id="tab-relativity" onclick="switchXRStation('relativity')">🚀 สัมพัทธภาพ & กาลอวกาศ</button>
+                    <button class="xr-tab" id="tab-orbital" onclick="switchXRStation('orbital')">⚛️ หมอกควอนตัมอะตอม</button>
+                    <button class="xr-tab" id="tab-quark" onclick="switchXRStation('quark')">🔬 ประกอบอนุภาคควาร์ก</button>
+                    <button class="xr-tab" id="tab-photoelectric" onclick="switchXRStation('photoelectric')">💡 โฟโตอิเล็กทริก & คอมพ์ตัน</button>
+                    <button class="xr-tab" id="tab-nanotech" onclick="switchXRStation('nanotech')">🧬 ผลึกนาโนวิจัย ผศ.ดร.ชีวะ</button>
+                </div>
+            </div>
+
+            <!-- Header Action Tools -->
+            <div class="hud-interactive" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                <button class="btn-tool" onclick="toggleXRFormulaDrawer()">📐 สมการฟิสิกส์</button>
+                <button class="btn-tool" id="btnHandTracking" onclick="toggleHandTracking()">📷 ควบคุมไร้สัมผัส (Hand Tracking)</button>
+                <button class="btn-tool" onclick="toggleZenMode()">👁️ ย่อ HUD (H)</button>
+                <button class="btn-tool primary" onclick="LabShell.toggleFullscreen()">⛶ เต็มจอ</button>
+            </div>
+        </div>
+
+        <!-- Floating XR Formula Drawer -->
+        <div id="xrFormulaDrawer" style="display: none; position: absolute; top: 70px; right: 24px; width: 360px; background: rgba(14, 20, 34, 0.95); backdrop-filter: blur(20px); border: 1px solid var(--accent-cyan); border-radius: var(--radius-sm); padding: 1.25rem; z-index: 100; box-shadow: 0 10px 40px rgba(0,0,0,0.7); pointer-events: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                <h4 style="margin: 0; font-family: var(--font-heading); color: var(--accent-cyan); font-size: 1rem;">📐 สมการฟิสิกส์ประจำสถานี</h4>
+                <button onclick="toggleXRFormulaDrawer()" style="background: none; border: none; color: #fff; cursor: pointer; font-size: 1.1rem;">✕</button>
+            </div>
+            <div id="xrFormulaList">
+                <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px; margin-bottom: 8px;">$$\gamma = \frac{1}{\sqrt{1 - \frac{v^2}{c^2}}}$$</div>
+                <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px; margin-bottom: 8px;">$$m_{\text{rel}} = \gamma m_0 = \frac{m_0}{\sqrt{1 - \frac{v^2}{c^2}}}$$</div>
+                <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px; margin-bottom: 8px;">$$\Delta t = \gamma \Delta t_0,\quad L = \frac{L_0}{\gamma}$$</div>
+                <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px;">$$ds^2 = -\left(1 - \frac{2GM}{c^2 r}\right) c^2 dt^2 + \left(1 - \frac{2GM}{c^2 r}\right)^{-1} dr^2 + r^2 d\Omega^2$$</div>
+            </div>
+        </div>
+
+        <!-- Bottom Controls & Telemetry Dashboard -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; width: 100%; flex-wrap: wrap; gap: 15px;">
+            
+            <!-- Left Info Panel -->
+            <div class="hud-interactive" style="max-width: 440px;">
+                <div class="hub-badge" id="stationTag">SPATIAL RELATIVITY ENGINE</div>
+                <h2 style="font-family: var(--font-heading); font-size: 1.5rem; color: #fff; margin: 4px 0 6px 0;" id="stationTitle">
+                    Spacetime Curvature & Lorentz Warp
+                </h2>
+                <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin: 0;" id="stationDesc">
+                    สังเกตการหดสั้นของกาล-อวกาศ (Lorentz Contraction), หลุมศักย์โน้มถ่วงชวาร์ซชิลด์ และการยืดออกของเวลาเมื่อความเร็วสัมพัทธ์เข้าใกล้แสง ($v \to c$) หมุนมุมมองได้อิสระ 360° ด้วย OrbitControls
+                </p>
+                
+                <!-- Live Oscilloscope -->
+                <canvas id="miniScopeCanvas" class="mini-scope"></canvas>
+            </div>
+
+            <!-- Right Interactive Parameters Card -->
+            <div class="xr-controls-panel hud-interactive">
+                <div style="font-family: var(--font-heading); font-weight: 600; color: var(--accent-cyan); font-size: 0.95rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+                    <span>⚙️ พารามิเตอร์การจำลอง 3D</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">60 FPS</span>
+                </div>
+
+                <!-- Parameter 1 Slider -->
+                <div class="control-group" style="margin-bottom: 12px;">
+                    <div class="control-label" style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 4px;">
+                        <span id="param1Label">ความเร็วสัมพัทธ์ (v/c):</span>
+                        <span class="control-value" id="param1Val" style="color: var(--accent-cyan); font-weight: 700; font-family: var(--font-mono);">0.70 c</span>
+                    </div>
+                    <input type="range" class="science-slider" id="sliderParam1" min="0" max="98" value="70" style="width: 100%; accent-color: var(--accent-cyan);" oninput="onParam1Change(this.value)">
+                </div>
+
+                <!-- Parameter 2 Slider (Contextual) -->
+                <div class="control-group" id="groupParam2" style="margin-bottom: 12px;">
+                    <div class="control-label" style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 4px;">
+                        <span id="param2Label">มวลสนามโน้มถ่วง (M):</span>
+                        <span class="control-value" id="param2Val" style="color: #fbbf24; font-weight: 700; font-family: var(--font-mono);">1.0 M☉</span>
+                    </div>
+                    <input type="range" class="science-slider" id="sliderParam2" min="1" max="50" value="10" style="width: 100%; accent-color: #fbbf24;" oninput="onParam2Change(this.value)">
+                </div>
+
+                <!-- Sub-options for Quantum Orbitals & Nanomaterials -->
+                <div id="subSelectorGroup" style="display: none; margin-bottom: 12px;">
+                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 4px;" id="subSelectorLabel">เลือกรูปแบบ:</div>
+                    <div style="display: flex; gap: 4px; flex-wrap: wrap;" id="subButtonsContainer"></div>
+                </div>
+
+                <!-- Live Telemetry Readout -->
+                <div style="font-size: 0.82rem; color: var(--text-muted); border-top: 1px solid var(--border-subtle); padding-top: 8px; line-height: 1.6;" id="telemetryText">
+                    $\gamma$: <strong style="color: var(--accent-cyan);" id="telemetryGamma">1.400</strong> | $m_{\text{rel}}$: <strong style="color: #fbbf24;" id="telemetryMrel">1.400 m₀</strong> | ยืดเวลา: <strong style="color: #34d399;" id="telemetryTime">1.40x</strong>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Core Scientific Engine -->
+    <script src="../../core/engine/constants.js"></script>
+    <script src="../../core/engine/sound-fx.js"></script>
+    <script src="../../core/js/lab-shell.js"></script>
+    <script src="../../core/js/command-palette.js"></script>
+    <script src="../../core/js/ai-copilot.js"></script>
+
+    <!-- 3D Three.js Simulation Logic -->
+    <script>
+        LabShell.init({ title: 'Quantum XR Spatial Studio' });
+
+        // Global Scene Variables
+        let scene, camera, renderer, controls;
+        let stationGroups = {
+            relativity: null,
+            orbital: null,
+            quark: null,
+            photoelectric: null,
+            nanotech: null
+        };
+        let currentStation = 'relativity';
+        let currentSpeedFraction = 0.70;
+        let gravitationalMass = 1.0;
+        let currentOrbitalMode = '2pz';
+        let currentNanoMode = 'ni3fen';
+
+        // Hand tracking state
+        let handTrackingActive = false;
+        let cameraUtils = null;
+        let handsModel = null;
+
+        // Initialize 3D Engine
+        function initThreeScene() {
+            const container = document.getElementById('xrCanvasContainer');
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x05070d, 0.015);
+
+            camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 14, 26);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // OrbitControls for 360-degree free inspection
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.maxDistance = 120;
+            controls.minDistance = 3;
+            controls.maxPolarAngle = Math.PI / 2 + 0.15; // Allow viewing slightly beneath plane
+
+            // Environmental Illumination
+            const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+            scene.add(ambient);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+            dirLight.position.set(15, 25, 20);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            const cyanKey = new THREE.PointLight(0x38bdf8, 2, 80);
+            cyanKey.position.set(-15, 12, 10);
+            scene.add(cyanKey);
+
+            const purpleFill = new THREE.PointLight(0xa855f7, 1.8, 80);
+            purpleFill.position.set(15, -5, -10);
+            scene.add(purpleFill);
+
+            // Build all 5 Specialized 3D Simulation Stations
+            buildStationRelativity();
+            buildStationOrbital();
+            buildStationQuark();
+            buildStationPhotoelectric();
+            buildStationNanotech();
+
+            // Set initial active station
+            switchXRStation('relativity');
+
+            window.addEventListener('resize', onWindowResize);
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'h' || e.key === 'H') toggleZenMode();
+            });
+
+            animate();
+        }
+
+        // ==============================================================
+        // STATION 1: RELATIVITY & CURVED SPACETIME
+        // ==============================================================
+        function buildStationRelativity() {
+            const group = new THREE.Group();
+
+            // 1. Warped Spacetime Grid Mesh
+            const gridGeo = new THREE.PlaneGeometry(60, 60, 48, 48);
+            gridGeo.rotateX(-Math.PI / 2);
+            
+            // Warp vertices with Schwarzschild-like potential depression
+            const pos = gridGeo.attributes.position;
+            for (let i = 0; i < pos.count; i++) {
+                const x = pos.getX(i);
+                const z = pos.getZ(i);
+                const r = Math.sqrt(x*x + z*z) + 0.8;
+                const depth = -12.0 / Math.pow(r, 0.7);
+                pos.setY(i, depth);
+            }
+            gridGeo.computeVertexNormals();
+
+            const gridMat = new THREE.MeshStandardMaterial({
+                color: 0x0284c7,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.55,
+                roughness: 0.2
+            });
+            const gridMesh = new THREE.Mesh(gridGeo, gridMat);
+            group.add(gridMesh);
+            group.gridMesh = gridMesh;
+
+            // 2. Black Hole Event Horizon Sphere with Accretion Disk
+            const bhGeo = new THREE.SphereGeometry(2.0, 32, 32);
+            const bhMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+            const bh = new THREE.Mesh(bhGeo, bhMat);
+            bh.position.y = -6;
+            group.add(bh);
+
+            // Glowing Accretion Disk
+            const diskGeo = new THREE.RingGeometry(2.2, 5.5, 64);
+            diskGeo.rotateX(-Math.PI / 2 + 0.15);
+            const diskMat = new THREE.MeshBasicMaterial({
+                color: 0xf59e0b,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.85,
+                blending: THREE.AdditiveBlending
+            });
+            const accretionDisk = new THREE.Mesh(diskGeo, diskMat);
+            accretionDisk.position.y = -6;
+            group.add(accretionDisk);
+            group.accretionDisk = accretionDisk;
+
+            // 3. Relativistic Spacecraft (Moving with Lorentz Contraction)
+            const ship = new THREE.Group();
+            const bodyGeo = new THREE.ConeGeometry(1.2, 5.0, 16);
+            bodyGeo.rotateX(Math.PI / 2);
+            const bodyMat = new THREE.MeshStandardMaterial({
+                color: 0xe2e8f0,
+                metalness: 0.85,
+                roughness: 0.2
+            });
+            const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+            ship.add(bodyMesh);
+
+            // Glowing Ion Thruster
+            const thrusterGeo = new THREE.CylinderGeometry(0.5, 0.8, 1.2, 16);
+            thrusterGeo.rotateX(Math.PI / 2);
+            const thrusterMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+            const thruster = new THREE.Mesh(thrusterGeo, thrusterMat);
+            thruster.position.z = -2.8;
+            ship.add(thruster);
+
+            ship.position.set(0, 4, 10);
+            group.add(ship);
+            group.ship = ship;
+
+            stationGroups.relativity = group;
+            scene.add(group);
+        }
+
+        // ==============================================================
+        // STATION 2: QUANTUM ATOM ORBITAL CLOUDS
+        // ==============================================================
+        function buildStationOrbital() {
+            const group = new THREE.Group();
+            const count = 9000;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(count * 3);
+            const colors = new Float32Array(count * 3);
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const material = new THREE.PointsMaterial({
+                size: 0.28,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.88,
+                blending: THREE.AdditiveBlending
+            });
+
+            const points = new THREE.Points(geometry, material);
+            group.add(points);
+            group.points = points;
+
+            // Central Nucleus
+            const nucGeo = new THREE.SphereGeometry(0.6, 32, 32);
+            const nucMat = new THREE.MeshStandardMaterial({
+                color: 0xf43f5e,
+                emissive: 0xf43f5e,
+                emissiveIntensity: 0.8
+            });
+            const nucleus = new THREE.Mesh(nucGeo, nucMat);
+            group.add(nucleus);
+
+            stationGroups.orbital = group;
+            group.visible = false;
+            scene.add(group);
+
+            recalculateOrbitalPoints('2pz');
+        }
+
+        function recalculateOrbitalPoints(mode) {
+            currentOrbitalMode = mode;
+            const points = stationGroups.orbital.points;
+            if (!points) return;
+            const pos = points.geometry.attributes.position.array;
+            const col = points.geometry.attributes.color.array;
+            const count = pos.length / 3;
+
+            for (let i = 0; i < count; i++) {
+                let x, y, z;
+                let r, theta, phi;
+
+                if (mode === '1s') {
+                    // Exponential decay |psi|^2 ~ exp(-2r)
+                    const u = Math.random();
+                    r = -Math.log(1 - u) * 3.5;
+                    theta = Math.random() * Math.PI * 2;
+                    phi = Math.acos(2 * Math.random() - 1);
+                    x = r * Math.sin(phi) * Math.cos(theta);
+                    y = r * Math.sin(phi) * Math.sin(theta);
+                    z = r * Math.cos(phi);
+                    // Blue-Cyan glow
+                    col[i*3] = 0.2; col[i*3+1] = 0.8; col[i*3+2] = 1.0;
+                } else if (mode === '2s') {
+                    // Radial node around r=2
+                    const u = Math.random();
+                    r = (Math.random() < 0.3) ? (Math.random() * 2.2) : (2.5 + Math.random() * 6.0);
+                    theta = Math.random() * Math.PI * 2;
+                    phi = Math.acos(2 * Math.random() - 1);
+                    x = r * Math.sin(phi) * Math.cos(theta);
+                    y = r * Math.sin(phi) * Math.sin(theta);
+                    z = r * Math.cos(phi);
+                    col[i*3] = 0.3; col[i*3+1] = 0.9; col[i*3+2] = 0.7;
+                } else if (mode === '2pz') {
+                    // Dumbbell along Z axis: |psi|^2 ~ z^2 exp(-r)
+                    r = -Math.log(1 - Math.random()) * 5.0;
+                    phi = Math.acos(Math.cbrt(2 * Math.random() - 1)); // concentrated on poles
+                    theta = Math.random() * Math.PI * 2;
+                    x = r * Math.sin(phi) * Math.cos(theta) * 0.7;
+                    y = r * Math.sin(phi) * Math.sin(theta) * 0.7;
+                    z = r * Math.cos(phi) * 1.6;
+
+                    // Two opposite quantum phases (Top = Cyan, Bottom = Violet)
+                    if (z >= 0) {
+                        col[i*3] = 0.2; col[i*3+1] = 0.8; col[i*3+2] = 1.0;
+                    } else {
+                        col[i*3] = 0.8; col[i*3+1] = 0.3; col[i*3+2] = 1.0;
+                    }
+                } else if (mode === '3dz2') {
+                    // Torus in XY + Lobes in Z
+                    if (Math.random() < 0.5) {
+                        // Lobes
+                        const dist = Math.random() * 8.0;
+                        x = (Math.random() - 0.5) * 1.5;
+                        y = (Math.random() - 0.5) * 1.5;
+                        z = (Math.random() > 0.5 ? 1 : -1) * (1.8 + dist);
+                        col[i*3] = 1.0; col[i*3+1] = 0.7; col[i*3+2] = 0.2;
+                    } else {
+                        // Torus ring
+                        const angle = Math.random() * Math.PI * 2;
+                        const rad = 3.2 + (Math.random() - 0.5) * 1.4;
+                        x = Math.cos(angle) * rad;
+                        y = Math.sin(angle) * rad;
+                        z = (Math.random() - 0.5) * 0.9;
+                        col[i*3] = 0.2; col[i*3+1] = 0.9; col[i*3+2] = 0.8;
+                    }
+                } else { // 3d_xy
+                    // 4 clover lobes in XY plane
+                    const angleBase = (Math.floor(Math.random() * 4) * Math.PI / 2) + Math.PI / 4;
+                    const angle = angleBase + (Math.random() - 0.5) * 0.7;
+                    const rad = 1.5 + Math.random() * 6.0;
+                    x = Math.cos(angle) * rad;
+                    y = Math.sin(angle) * rad;
+                    z = (Math.random() - 0.5) * 1.5;
+                    col[i*3] = 0.9; col[i*3+1] = 0.2; col[i*3+2] = 0.9;
+                }
+
+                pos[i*3] = x;
+                pos[i*3+1] = y;
+                pos[i*3+2] = z;
+            }
+            points.geometry.attributes.position.needsUpdate = true;
+            points.geometry.attributes.color.needsUpdate = true;
+        }
+
+        // ==============================================================
+        // STATION 3: QUARK-GLUON HADRON ASSEMBLY
+        // ==============================================================
+        function buildStationQuark() {
+            const group = new THREE.Group();
+            const colors = [0xef4444, 0x22c55e, 0x3b82f6]; // Red, Green, Blue color charges
+            const labels = ['u (+2/3e)', 'u (+2/3e)', 'd (-1/3e)'];
+            group.quarks = [];
+
+            for (let i = 0; i < 3; i++) {
+                const qGroup = new THREE.Group();
+                const geom = new THREE.SphereGeometry(1.2, 32, 32);
+                const mat = new THREE.MeshStandardMaterial({
+                    color: colors[i],
+                    emissive: colors[i],
+                    emissiveIntensity: 0.5,
+                    roughness: 0.2,
+                    metalness: 0.7
+                });
+                const sphere = new THREE.Mesh(geom, mat);
+                qGroup.add(sphere);
+
+                const angle = (i * Math.PI * 2) / 3;
+                const dist = 4.0;
+                qGroup.position.set(Math.cos(angle) * dist, 0, Math.sin(angle) * dist);
+                group.add(qGroup);
+                group.quarks.push(qGroup);
+            }
+
+            // 3 Dynamic Gluon Flux Tubes
+            group.tubes = [];
+            for (let i = 0; i < 3; i++) {
+                const tubeMat = new THREE.MeshStandardMaterial({
+                    color: 0xfbbf24,
+                    emissive: 0xd97706,
+                    emissiveIntensity: 0.6,
+                    roughness: 0.3,
+                    metalness: 0.5
+                });
+                const tubeMesh = new THREE.Mesh(new THREE.BufferGeometry(), tubeMat);
+                group.add(tubeMesh);
+                group.tubes.push(tubeMesh);
+            }
+
+            updateGluonFluxTubes(group);
+
+            stationGroups.quark = group;
+            group.visible = false;
+            scene.add(group);
+        }
+
+        function updateGluonFluxTubes(group) {
+            if (!group || !group.quarks || !group.tubes) return;
+            const q = group.quarks;
+            const pairs = [[0, 1], [1, 2], [2, 0]];
+
+            pairs.forEach((pair, idx) => {
+                const p1 = q[pair[0]].position;
+                const p2 = q[pair[1]].position;
+                const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+                mid.y += Math.sin(performance.now() * 0.004 + idx) * 0.4;
+
+                const curve = new THREE.CatmullRomCurve3([p1, mid, p2]);
+                const newGeo = new THREE.TubeGeometry(curve, 20, 0.22, 8, false);
+                group.tubes[idx].geometry.dispose();
+                group.tubes[idx].geometry = newGeo;
+            });
+        }
+
+        // ==============================================================
+        // STATION 4: PHOTOELECTRIC & COMPTON APPARATUS
+        // ==============================================================
+        function buildStationPhotoelectric() {
+            const group = new THREE.Group();
+
+            // 1. Heavy Optical Bench Rail
+            const railGeo = new THREE.BoxGeometry(28, 0.8, 4);
+            const railMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.25 });
+            const rail = new THREE.Mesh(railGeo, railMat);
+            rail.position.y = -2;
+            group.add(rail);
+
+            // 2. Arc Lamp Monochromator (Light Source)
+            const lampGroup = new THREE.Group();
+            const houseGeo = new THREE.CylinderGeometry(1.5, 1.5, 5, 24);
+            const houseMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 });
+            const house = new THREE.Mesh(houseGeo, houseMat);
+            lampGroup.add(house);
+
+            // Collimator Snout
+            const snoutGeo = new THREE.CylinderGeometry(0.6, 0.9, 2.5, 24);
+            snoutGeo.rotateZ(-Math.PI / 2);
+            const snoutMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.8, roughness: 0.2 });
+            const snout = new THREE.Mesh(snoutGeo, snoutMat);
+            snout.position.x = 2;
+            lampGroup.add(snout);
+
+            lampGroup.position.set(-9, 1, 0);
+            group.add(lampGroup);
+
+            // 3. Evacuated Quartz Tube with Photocell
+            const tubeGroup = new THREE.Group();
+            const glassGeo = new THREE.SphereGeometry(3.0, 32, 32);
+            const glassMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.35,
+                roughness: 0.05,
+                metalness: 0.1,
+                transmission: 0.92,
+                ior: 1.5
+            });
+            const glassBulb = new THREE.Mesh(glassGeo, glassMat);
+            tubeGroup.add(glassBulb);
+
+            // Emitter Metal Plate (Cathode)
+            const emitterGeo = new THREE.CylinderGeometry(1.6, 1.6, 0.2, 32);
+            emitterGeo.rotateZ(Math.PI / 2);
+            const emitterMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.9, roughness: 0.15 });
+            const emitter = new THREE.Mesh(emitterGeo, emitterMat);
+            emitter.position.x = -1.5;
+            tubeGroup.add(emitter);
+
+            // Collector Plate (Anode)
+            const anodeGeo = new THREE.CylinderGeometry(1.2, 1.2, 0.15, 32);
+            anodeGeo.rotateZ(Math.PI / 2);
+            const anodeMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.8, roughness: 0.3 });
+            const anode = new THREE.Mesh(anodeGeo, anodeMat);
+            anode.position.x = 1.5;
+            tubeGroup.add(anode);
+
+            tubeGroup.position.set(2, 1, 0);
+            group.add(tubeGroup);
+
+            // 4. Volumetric Light Beam
+            const beamGeo = new THREE.CylinderGeometry(0.4, 0.9, 9.5, 24);
+            beamGeo.rotateZ(Math.PI / 2);
+            const beamMat = new THREE.MeshBasicMaterial({
+                color: 0x38bdf8,
+                transparent: true,
+                opacity: 0.45,
+                blending: THREE.AdditiveBlending
+            });
+            const beam = new THREE.Mesh(beamGeo, beamMat);
+            beam.position.set(-3.5, 1, 0);
+            group.add(beam);
+
+            // 5. Photoelectrons Particle Cloud
+            const eCount = 180;
+            const eGeo = new THREE.BufferGeometry();
+            const ePos = new Float32Array(eCount * 3);
+            for (let i = 0; i < eCount; i++) {
+                ePos[i * 3] = -1.5 + Math.random() * 3.0;
+                ePos[i * 3 + 1] = 1 + (Math.random() - 0.5) * 1.5;
+                ePos[i * 3 + 2] = (Math.random() - 0.5) * 1.5;
+            }
+            eGeo.setAttribute('position', new THREE.BufferAttribute(ePos, 3));
+            const eMat = new THREE.PointsMaterial({ color: 0x34d399, size: 0.25, transparent: true, opacity: 0.9 });
+            const eParticles = new THREE.Points(eGeo, eMat);
+            group.add(eParticles);
+            group.eParticles = eParticles;
+
+            stationGroups.photoelectric = group;
+            group.visible = false;
+            scene.add(group);
+        }
+
+        // ==============================================================
+        // STATION 5: CHEWA RESEARCH NANOCRYSTALLINE LATTICE
+        // ==============================================================
+        function buildStationNanotech() {
+            const group = new THREE.Group();
+
+            // Build Ni3FeN FCC Lattice (Techitdheera & Thassana, 2010)
+            const latticeGroup = new THREE.Group();
+            const dim = 3;
+            const spacing = 2.4;
+
+            const feMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, metalness: 0.8, roughness: 0.2 }); // Fe corner atoms
+            const niMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.85, roughness: 0.15 }); // Ni face atoms
+            const nMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.4 }); // N interstitial atom
+
+            for (let x = 0; x <= dim; x++) {
+                for (let y = 0; y <= dim; y++) {
+                    for (let z = 0; z <= dim; z++) {
+                        const sphereGeo = new THREE.SphereGeometry(0.35, 24, 24);
+                        const isCorner = (x === 0 || x === dim) && (y === 0 || y === dim) && (z === 0 || z === dim);
+                        const atom = new THREE.Mesh(sphereGeo, isCorner ? feMat : niMat);
+                        atom.position.set((x - dim/2) * spacing, (y - dim/2) * spacing + 1, (z - dim/2) * spacing);
+                        latticeGroup.add(atom);
+                    }
+                }
+            }
+
+            // Central interstitial Nitrogen
+            const centerN = new THREE.Mesh(new THREE.SphereGeometry(0.48, 24, 24), nMat);
+            centerN.position.set(0, 1, 0);
+            latticeGroup.add(centerN);
+
+            // Unit Cell Bounding Frame
+            const boxGeo = new THREE.BoxGeometry(dim * spacing, dim * spacing, dim * spacing);
+            const boxFrame = new THREE.LineSegments(
+                new THREE.EdgesGeometry(boxGeo),
+                new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.6 })
+            );
+            boxFrame.position.set(0, 1, 0);
+            latticeGroup.add(boxFrame);
+
+            group.add(latticeGroup);
+            group.lattice = latticeGroup;
+
+            stationGroups.nanotech = group;
+            group.visible = false;
+            scene.add(group);
+        }
+
+        // ==============================================================
+        // INTERACTIVE SWITCHER & UI CONTROL LOGIC
+        // ==============================================================
+        function switchXRStation(st) {
+            currentStation = st;
+
+            // Update Tab Highlights
+            document.querySelectorAll('.xr-tab').forEach(t => t.classList.remove('active'));
+            const activeTab = document.getElementById(`tab-${st}`);
+            if (activeTab) activeTab.classList.add('active');
+
+            // Toggle Station Group Visibility
+            Object.keys(stationGroups).forEach(k => {
+                if (stationGroups[k]) stationGroups[k].visible = (k === st);
+            });
+
+            const title = document.getElementById('stationTitle');
+            const desc = document.getElementById('stationDesc');
+            const tag = document.getElementById('stationTag');
+            const p1Label = document.getElementById('param1Label');
+            const p2Group = document.getElementById('groupParam2');
+            const subGroup = document.getElementById('subSelectorGroup');
+            const subContainer = document.getElementById('subButtonsContainer');
+            const formulaList = document.getElementById('xrFormulaList');
+
+            if (st === 'relativity') {
+                tag.innerText = 'SPATIAL RELATIVITY ENGINE';
+                title.innerText = 'Spacetime Curvature & Lorentz Warp';
+                desc.innerText = 'สังเกตการหดสั้นของกาล-อวกาศ (Lorentz Contraction), หลุมศักย์โน้มถ่วงชวาร์ซชิลด์ และการยืดออกของเวลาเมื่อความเร็วสัมพัทธ์เข้าใกล้แสง (v → c)';
+                p1Label.innerText = 'ความเร็วสัมพัทธ์ (v/c):';
+                p2Group.style.display = 'block';
+                subGroup.style.display = 'none';
+                camera.position.set(0, 14, 26);
+                controls.target.set(0, 0, 0);
+
+                if (formulaList) {
+                    formulaList.innerHTML = `
+                        <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px; margin-bottom: 8px;">$$\\gamma = \\frac{1}{\\sqrt{1 - \\frac{v^2}{c^2}}}$$</div>
+                        <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px; margin-bottom: 8px;">$$L = \\frac{L_0}{\\gamma},\\quad \\Delta t = \\gamma \\Delta t_0$$</div>
+                        <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px;">$$ds^2 = -\\left(1 - \\frac{2GM}{c^2 r}\\right) c^2 dt^2 + \\left(1 - \\frac{2GM}{c^2 r}\\right)^{-1} dr^2 + r^2 d\\Omega^2$$</div>
+                    `;
+                }
+            } else if (st === 'orbital') {
+                tag.innerText = 'QUANTUM WAVEFUNCTION';
+                title.innerText = 'Hydrogen Electron Probability Cloud';
+                desc.innerText = 'การกระจายตัวของกลุ่มหมอกความน่าจะเป็น |Ψ(r,θ,φ)|² ในอะตอมไฮโดรเจน สำหรับออร์บิทัล 1s, 2s, 2p_z, 3d_z² และ 3d_xy คำนวณจากฟังก์ชันคลื่นสเฟียริคัลฮาร์มอนิก';
+                p1Label.innerText = 'ความหนาแน่นกลุ่มหมอก:';
+                p2Group.style.display = 'none';
+                subGroup.style.display = 'block';
+                document.getElementById('subSelectorLabel').innerText = 'เลือกออร์บิทัลไฮโดรเจน:';
+                subContainer.innerHTML = `
+                    <button class="btn-tool" style="font-size: 0.78rem; padding: 4px 8px;" onclick="recalculateOrbitalPoints('1s')">1s</button>
+                    <button class="btn-tool" style="font-size: 0.78rem; padding: 4px 8px;" onclick="recalculateOrbitalPoints('2s')">2s</button>
+                    <button class="btn-tool primary" style="font-size: 0.78rem; padding: 4px 8px;" onclick="recalculateOrbitalPoints('2pz')">2p_z</button>
+                    <button class="btn-tool" style="font-size: 0.78rem; padding: 4px 8px;" onclick="recalculateOrbitalPoints('3dz2')">3d_z²</button>
+                    <button class="btn-tool" style="font-size: 0.78rem; padding: 4px 8px;" onclick="recalculateOrbitalPoints('3dxy')">3d_xy</button>
+                `;
+                camera.position.set(0, 0, 18);
+                controls.target.set(0, 0, 0);
+
+                if (formulaList) {
+                    formulaList.innerHTML = `
+                        <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px; margin-bottom: 8px;">$$\\psi_{nlm}(r,\\theta,\\phi) = R_{nl}(r) Y_l^m(\\theta,\\phi)$$</div>
+                        <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px; margin-bottom: 8px;">$$P(r,\\theta,\\phi) = |\\psi_{nlm}(r,\\theta,\\phi)|^2$$</div>
+                        <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px;">$$E_n = -\\frac{13.6}{n^2}\\text{ eV},\\quad a_0 \\approx 0.0529\\text{ nm}$$</div>
+                    `;
+                }
+            } else if (st === 'quark') {
+                tag.innerText = 'SUBATOMIC STANDARD MODEL';
+                title.innerText = 'Quark Color Charge & Gluon Flux Tubes';
+                desc.innerText = 'การประกอบอนุภาคควาร์ก 3 สี (Red, Green, Blue) เข้าด้วยกันด้วยแรงนิวเคลียร์เข้ม (กลูออน) ตามทฤษฎีควอนตัมโครโมไดนามิกส์ (QCD)';
+                p1Label.innerText = 'ระยะห่างพันธะกลูออน:';
+                p2Group.style.display = 'none';
+                subGroup.style.display = 'none';
+                camera.position.set(0, 6, 16);
+                controls.target.set(0, 0, 0);
+
+                if (formulaList) {
+                    formulaList.innerHTML = `
+                        <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px; margin-bottom: 8px;">$$p = uud \\implies Q = +\\frac{2}{3}e + \\frac{2}{3}e - \\frac{1}{3}e = +1e$$</div>
+                        <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px; margin-bottom: 8px;">$$V_{\\text{QCD}}(r) = -\\frac{4}{3}\\frac{\\alpha_s \\hbar c}{r} + \\kappa r$$</div>
+                        <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px;">$$\\text{Color Singlet: } R + G + B = \\text{White (Confinement)}$$</div>
+                    `;
+                }
+            } else if (st === 'photoelectric') {
+                tag.innerText = 'QUANTUM RADIATION SUITE';
+                title.innerText = '3D Photoelectric & Compton Apparatus';
+                desc.innerText = 'ชุดจำลองปรากฏการณ์โฟโตอิเล็กทริกและคอมพ์ตันบนรางออปติคอล หลอดควอตซ์สุญญากาศ แผ่นแคโทด และการกระเจิงของโฟตอนรังสีเอกซ์กับอิเล็กตรอน';
+                p1Label.innerText = 'ความถี่โฟตอน (hf):';
+                p2Group.style.display = 'none';
+                subGroup.style.display = 'none';
+                camera.position.set(0, 8, 20);
+                controls.target.set(0, 1, 0);
+
+                if (formulaList) {
+                    formulaList.innerHTML = `
+                        <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px; margin-bottom: 8px;">$$K_{\\max} = hf - \\Phi = eV_0$$</div>
+                        <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px; margin-bottom: 8px;">$$\\lambda' - \\lambda = \\frac{h}{m_e c}(1 - \\cos\\theta)$$</div>
+                        <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px;">$$\\lambda_C = \\frac{h}{m_e c} \\approx 0.00243\\text{ nm}$$</div>
+                    `;
+                }
+            } else if (st === 'nanotech') {
+                tag.innerText = 'CHEWA RESEARCH NANOMATERIALS';
+                title.innerText = 'Nanocrystalline Ni₃FeN & Spintronics Lattice';
+                desc.innerText = 'โครงสร้างผลึกนาโนฟิล์มบาง Ni₃FeN (fcc (200)), กลไก Exchange Bias ในระบบ NiO/MnO และผลึก ZnO จากผลงานวิจัยของ ผศ.ดร.ชีวะ ทัศนา (มรภ.รำไพพรรณี)';
+                p1Label.innerText = 'ขนาดเกรนผลึกนาโน:';
+                p2Group.style.display = 'none';
+                subGroup.style.display = 'block';
+                document.getElementById('subSelectorLabel').innerText = 'ผลงานวิจัย ผศ.ดร.ชีวะ ทัศนา:';
+                subContainer.innerHTML = `
+                    <button class="btn-tool primary" style="font-size: 0.78rem; padding: 4px 8px;" onclick="setNanoMode('ni3fen')">Ni₃FeN (IEEE 2010)</button>
+                    <button class="btn-tool" style="font-size: 0.78rem; padding: 4px 8px;" onclick="setNanoMode('nio')">NiO/MnO (JNN 2011)</button>
+                    <button class="btn-tool" style="font-size: 0.78rem; padding: 4px 8px;" onclick="setNanoMode('zno')">ZnO NPs (AJSTR 2018)</button>
+                `;
+                camera.position.set(0, 4, 15);
+                controls.target.set(0, 1, 0);
+
+                if (formulaList) {
+                    formulaList.innerHTML = `
+                        <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px; margin-bottom: 8px;">$$D = \\frac{K\\lambda}{\\beta\\cos\\theta}\\quad\\text{(Scherrer Equation)}$$</div>
+                        <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px; margin-bottom: 8px;">$$H_{\\text{EB}} = \\frac{J_{\\text{int}}}{M_{\\text{FM}} t_{\\text{FM}}}\\quad\\text{(Exchange Bias)}$$</div>
+                        <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px;">$$F = \\frac{4}{3}E^* \\sqrt{R}\\,\\delta^{3/2}\\quad\\text{(Hertzian Contact)}$$</div>
+                    `;
+                }
+            }
+
+            if (formulaList && window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([formulaList]);
+            }
+
+            if (window.QuantumAudio) QuantumAudio.playTick(850);
+        }
+
+        function setNanoMode(mode) {
+            currentNanoMode = mode;
+            if (window.QuantumAudio) QuantumAudio.playEmission(6);
+        }
+
+        function onParam1Change(val) {
+            const frac = val / 100;
+            currentSpeedFraction = frac;
+            document.getElementById('param1Val').innerText = frac.toFixed(2) + (currentStation === 'relativity' ? ' c' : '');
+
+            if (currentStation === 'relativity') {
+                const gamma = PhysicsConstants.lorentzGamma(frac);
+                document.getElementById('telemetryGamma').innerText = gamma.toFixed(3);
+                document.getElementById('telemetryMrel').innerText = gamma.toFixed(3) + ' m₀';
+                document.getElementById('telemetryTime').innerText = gamma.toFixed(2) + 'x';
+            }
+
+            if (window.QuantumAudio) {
+                QuantumAudio.playWarp(frac);
+            }
+        }
+
+        function onParam2Change(val) {
+            gravitationalMass = val / 10;
+            document.getElementById('param2Val').innerText = gravitationalMass.toFixed(1) + ' M☉';
+        }
+
+        function toggleXRFormulaDrawer() {
+            const drawer = document.getElementById('xrFormulaDrawer');
+            if (drawer) {
+                const isHidden = drawer.style.display === 'none';
+                drawer.style.display = isHidden ? 'block' : 'none';
+                if (isHidden && window.MathJax && MathJax.typesetPromise) {
+                    MathJax.typesetPromise([drawer]);
+                }
+            }
+        }
+
+        function toggleZenMode() {
+            const hud = document.getElementById('hudOverlay');
+            const zenBtn = document.getElementById('zenRestorePill');
+            const isZen = hud.classList.toggle('zen-hidden');
+            zenBtn.style.display = isZen ? 'block' : 'none';
+            if (window.QuantumAudio) QuantumAudio.playTick(500);
+        }
+
+        // Touchless AR Hand Tracking with MediaPipe Hands
+        async function toggleHandTracking() {
+            const pip = document.getElementById('webcamPipContainer');
+            const btn = document.getElementById('btnHandTracking');
+
+            if (handTrackingActive) {
+                handTrackingActive = false;
+                pip.style.display = 'none';
+                btn.classList.remove('primary');
+                btn.innerText = '📷 ควบคุมไร้สัมผัส (Hand Tracking)';
+                if (cameraUtils) cameraUtils.stop();
+                return;
+            }
+
+            btn.innerText = '⏳ กำลังเปิดกล้อง AI...';
+            try {
+                const video = document.getElementById('webcamVideo');
+                pip.style.display = 'block';
+
+                handsModel = new Hands({
+                    locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+                });
+
+                handsModel.setOptions({
+                    maxNumHands: 1,
+                    modelComplexity: 1,
+                    minDetectionConfidence: 0.65,
+                    minTrackingConfidence: 0.65
+                });
+
+                handsModel.onResults(onHandResults);
+
+                cameraUtils = new Camera(video, {
+                    onFrame: async () => {
+                        await handsModel.send({ image: video });
+                    },
+                    width: 320,
+                    height: 240
+                });
+
+                await cameraUtils.start();
+                handTrackingActive = true;
+                btn.classList.add('primary');
+                btn.innerText = '🟢 AI Hands Active (ปิด)';
+                if (window.QuantumAudio) QuantumAudio.playEmission(7);
+            } catch (err) {
+                console.warn('Webcam permission restricted or error:', err);
+                alert('ℹ️ ไม่สามารถเปิดกล้องได้โดยตรง ระบบจะเปิดโหมด Gesture Simulation จำลองการควบคุมให้โดยอัตโนมัติ');
+                simulateHandGestures();
+            }
+        }
+
+        function onHandResults(results) {
+            const canvas = document.getElementById('webcamOverlayCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 320;
+            canvas.height = 240;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                const lm = results.multiHandLandmarks[0];
+                const thumb = lm[4];
+                const index = lm[8];
+
+                // Pinch distance
+                const pinchDist = Math.hypot(thumb.x - index.x, thumb.y - index.y);
+                const isPinching = pinchDist < 0.08;
+
+                // Draw tracking indicator
+                ctx.fillStyle = isPinching ? '#f43f5e' : '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(index.x * 320, index.y * 240, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Elevation (Index Y) maps to Slider Param 1
+                const elevationVal = Math.round((1 - index.y) * 98);
+                const slider = document.getElementById('sliderParam1');
+                if (slider && elevationVal >= 0 && elevationVal <= 98) {
+                    slider.value = elevationVal;
+                    onParam1Change(elevationVal);
+                }
+            }
+        }
+
+        function simulateHandGestures() {
+            let t = 0;
+            setInterval(() => {
+                t += 0.03;
+                const simulatedVal = Math.round((Math.sin(t) * 0.5 + 0.5) * 80 + 10);
+                const slider = document.getElementById('sliderParam1');
+                if (slider) {
+                    slider.value = simulatedVal;
+                    onParam1Change(simulatedVal);
+                }
+            }, 100);
+        }
+
+        // Window Resize
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // Main Animation Loop (60 FPS)
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const time = performance.now() * 0.001;
+
+            if (currentStation === 'relativity' && stationGroups.relativity) {
+                const grp = stationGroups.relativity;
+                grp.accretionDisk.rotation.z += 0.02;
+                
+                // Relativistic Ship Motion & Lorentz Contraction
+                const gamma = PhysicsConstants.lorentzGamma(currentSpeedFraction);
+                grp.ship.position.x = Math.sin(time * 0.8) * 14;
+                grp.ship.scale.x = 1 / gamma; // Lorentz contraction along direction of travel
+            } else if (currentStation === 'orbital' && stationGroups.orbital) {
+                const grp = stationGroups.orbital;
+                grp.points.rotation.y += 0.003;
+                grp.points.rotation.z += 0.0015;
+            } else if (currentStation === 'quark' && stationGroups.quark) {
+                const grp = stationGroups.quark;
+                grp.rotation.y += 0.012;
+                updateGluonFluxTubes(grp);
+            } else if (currentStation === 'photoelectric' && stationGroups.photoelectric) {
+                const ePart = stationGroups.photoelectric.eParticles;
+                const pos = ePart.geometry.attributes.position.array;
+                for (let i = 0; i < pos.length / 3; i++) {
+                    pos[i*3] += 0.08 * (currentSpeedFraction + 0.2);
+                    if (pos[i*3] > 1.5) pos[i*3] = -1.5;
+                }
+                ePart.geometry.attributes.position.needsUpdate = true;
+            } else if (currentStation === 'nanotech' && stationGroups.nanotech) {
+                stationGroups.nanotech.lattice.rotation.y += 0.004;
+                stationGroups.nanotech.lattice.rotation.x = Math.sin(time * 0.5) * 0.15;
+            }
+
+            if (controls) controls.update();
+            renderMiniScope();
+            renderer.render(scene, camera);
+        }
+
+        // Live HUD Oscilloscope
+        function renderMiniScope() {
+            const canvas = document.getElementById('miniScopeCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width = canvas.clientWidth;
+            const h = canvas.height = canvas.clientHeight;
+
+            ctx.fillStyle = '#05070d';
+            ctx.fillRect(0, 0, w, h);
+
+            // Oscilloscope Grid Lines
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < w; x += 30) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+            for (let y = 0; y < h; y += 20) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+            ctx.stroke();
+
+            // Active Waveform
+            ctx.strokeStyle = currentStation === 'relativity' ? '#38bdf8' : (currentStation === 'orbital' ? '#a855f7' : '#34d399');
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+
+            const time = performance.now() * 0.004;
+            const freq = currentStation === 'relativity' ? currentSpeedFraction * 8 : 4;
+
+            for (let x = 0; x < w; x++) {
+                const y = (h / 2) + Math.sin(x * 0.04 * freq + time) * (h * 0.35);
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        initThreeScene();
+    </script>
+</body>
+</html>

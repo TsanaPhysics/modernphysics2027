@@ -1,0 +1,3021 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="nocturne">
+  <title>บทที่ 10: กลศาสตร์เชิงสัมพัทธ์ — ห้องปฏิบัติการจำลอง 3 มิติ</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+Thai:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Semantic */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: #dfaa5b;
+
+      /* Fonts (Thai-first fallback pairs with Nocturne voices) */
+      --font-headline: 'Noto Serif Thai', 'EB Garamond', serif;
+      --font-body: 'Noto Sans Thai', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', 'Noto Sans Thai', monospace;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.35rem + 2.8vw, 3.5rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.25rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+      --sky-border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --brass-border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+      --mint-border: 1px solid color-mix(in srgb, var(--data-3) 38%, transparent);
+      --coral-border: 1px solid color-mix(in srgb, var(--data-4) 38%, transparent);
+      --label-shadow: 0 2px 6px rgba(10, 16, 29, 0.75);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding: var(--space-2xl) var(--space-lg) var(--space-xl);
+    }
+
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: 0;
+      line-height: 1.16;
+      color: var(--on-surface);
+      margin: var(--space-sm) 0 0;
+    }
+
+    .title em {
+      font-style: italic;
+      color: var(--primary);
+      font-weight: 400;
+    }
+
+    .deck-brass {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      color: var(--primary);
+      margin-top: var(--space-sm);
+      font-weight: 500;
+    }
+
+    .hero-lede {
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+
+    .nav-pill:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .nav-num {
+      font-family: var(--font-label);
+      color: var(--primary);
+      font-size: var(--label-size);
+    }
+
+    /* Main Page Grid */
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Section Architecture */
+    .chapter-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-lg);
+      border-top: var(--hairline);
+    }
+
+    .chapter-section:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .section-header {
+      display: grid;
+      gap: var(--space-xs);
+      max-width: 72ch;
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      line-height: 1.24;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .section-subtitle {
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .panel-low {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    /* Asymmetric Lab Split: 3D/Chart Stage + Control Rail */
+    .lab-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .lab-split-equal {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* 3D Observation Well */
+    .well-wrapper {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .well-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .observation-well {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      min-height: 440px;
+      height: 460px;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .observation-well:active {
+      cursor: grabbing;
+    }
+
+    .observation-well canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .chart-well {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 380px;
+      height: 400px;
+    }
+
+    .well-hint {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Projected 3D Overlay Labels */
+    .label-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .vec-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: var(--rounded);
+      background: color-mix(in srgb, var(--background) 85%, transparent);
+      border: var(--hairline);
+      box-shadow: var(--label-shadow);
+      white-space: nowrap;
+      transition: opacity var(--dur-micro) linear;
+    }
+
+    .vec-label.brass { color: var(--data-1); border-color: color-mix(in srgb, var(--data-1) 45%, transparent); }
+    .vec-label.sky { color: var(--data-2); border-color: color-mix(in srgb, var(--data-2) 45%, transparent); }
+    .vec-label.mint { color: var(--data-3); border-color: color-mix(in srgb, var(--data-3) 45%, transparent); }
+    .vec-label.coral { color: var(--data-4); border-color: color-mix(in srgb, var(--data-4) 45%, transparent); }
+    .vec-label.ivory { color: var(--on-surface); border-color: var(--outline); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-compact {
+      min-height: 36px;
+      padding: 4px 10px;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    .btn.active {
+      background: var(--brass-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Badges & Callouts */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: var(--sky-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border: var(--brass-border);
+    }
+
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--data-3);
+      border: var(--mint-border);
+    }
+
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border: var(--coral-border);
+    }
+
+    .formula-callout {
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--primary);
+      border-top: var(--hairline);
+      border-right: var(--hairline);
+      border-bottom: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .formula-callout.sky-accent {
+      border-left-color: var(--tertiary);
+    }
+
+    .formula-callout.mint-accent {
+      border-left-color: var(--data-3);
+    }
+
+    .formula-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+
+    .formula-callout.sky-accent .formula-tag { color: var(--tertiary); }
+    .formula-callout.mint-accent .formula-tag { color: var(--data-3); }
+
+    /* Controls & Inputs */
+    .control-rail {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .control-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    .control-unit {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    .slider-number-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 108px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 36px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      background: transparent;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .input-error-msg {
+      font-size: 0.78rem;
+      color: var(--error);
+      min-height: 1.1em;
+    }
+
+    /* Telemetry Grid */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .metric-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: 2px;
+    }
+
+    .metric-label {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+    }
+
+    .metric-value {
+      font-family: var(--font-label);
+      font-size: 1.125rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .metric-value.brass { color: var(--data-1); }
+    .metric-value.sky { color: var(--data-2); }
+    .metric-value.mint { color: var(--data-3); }
+    .metric-value.coral { color: var(--data-4); }
+
+    .metric-note {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Comparison Bars (Longitudinal vs Transverse & Energy Stacked Bar) */
+    .bar-track {
+      height: 12px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width var(--dur-micro) var(--ease-out);
+    }
+
+    .bar-fill.brass { background: var(--data-1); }
+    .bar-fill.sky { background: var(--data-2); }
+    .bar-fill.mint { background: var(--data-3); }
+    .bar-fill.coral { background: var(--data-4); }
+
+    /* Derivation Stepper */
+    .stepper-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .step-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      text-align: left;
+      display: grid;
+      gap: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .step-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .step-btn.active {
+      background: var(--brass-tint);
+      border-color: var(--primary);
+      color: var(--on-surface);
+    }
+
+    .step-num {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--primary);
+    }
+
+    .step-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .derivation-stage {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Legend strip */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .swatch.brass { background: var(--data-1); }
+    .swatch.sky { background: var(--data-2); }
+    .swatch.mint { background: var(--data-3); }
+    .swatch.coral { background: var(--data-4); }
+
+    /* Presets strip */
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* Formula summary table */
+    .formula-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .formula-table th {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--tertiary);
+      text-align: left;
+      padding: var(--space-sm);
+      border-bottom: var(--hairline-strong);
+    }
+
+    .formula-table td {
+      padding: var(--space-sm);
+      border-bottom: var(--hairline);
+      vertical-align: middle;
+    }
+
+    .formula-table td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Footer */
+    .site-footer {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+      border-top: var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* KaTeX color tuning for Nocturne */
+    .katex { font-size: 1.04em; color: var(--on-surface); }
+    .katex-display { margin: 0.5rem 0; overflow-x: auto; overflow-y: hidden; }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .lab-split, .lab-split-equal {
+        grid-template-columns: 1fr;
+      }
+      .stepper-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-lg) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .hero-header {
+        padding: var(--space-xl) var(--space-md) var(--space-lg);
+      }
+      .observation-well {
+        min-height: 360px;
+        height: 380px;
+      }
+      .chart-well {
+        min-height: 320px;
+        height: 340px;
+      }
+      .stepper-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="coord-label">
+        <span>CHAPTER 10</span>
+        <span>·</span>
+        <span>RELATIVISTIC MECHANICS</span>
+        <span>·</span>
+        <span>3D INTERACTIVE LAB</span>
+      </div>
+      <h1 class="title">บทที่ 10: <em>กลศาสตร์</em> เชิงสัมพัทธ์</h1>
+      <div class="deck-brass">ห้องปฏิบัติการจำลองฟิสิกส์ 3 มิติ — พลศาสตร์ มวล–พลังงาน และอินแวเรียนต์พลังงาน–โมเมนตัม</div>
+      <p class="hero-lede">
+        เมื่ออัตราเร็วของอนุภาคเข้าใกล้อัตราเร็วแสงในสุญญากาศ ($c$) กฎการเคลื่อนที่ข้อที่สองของนิวตัน ($\vec{F} = m\vec{a}$) และนิยามพลังงานจลน์ยุคเก่า ($\frac{1}{2}m_0 v^2$) ไม่สอดคล้องกับการแปลงโลเร็นตซ์อีกต่อไป สำรวจแบบจำลอง 3 มิติแบบโต้ตอบได้จริงใน 4 หัวข้อหลัก เพื่อเห็นเหตุผลที่แรงไม่ขนานกับความเร่ง และเหตุใดจึงต้องใช้พลังงานอนันต์เพื่อเร่งมวลให้ถึงแสง
+      </p>
+
+      <nav class="chapter-nav" aria-label="หัวข้อในบทที่ 10">
+        <a class="nav-pill" href="#sec-dynamics"><span class="nav-num">10.1</span> กฎพื้นฐานของพลศาสตร์สัมพัทธ์</a>
+        <a class="nav-pill" href="#sec-mass-energy"><span class="nav-num">10.2</span> สมดุลมวล–พลังงานและ $E = mc^2$</a>
+        <a class="nav-pill" href="#sec-invariant"><span class="nav-num">10.3</span> พลังงาน–โมเมนตัมเชิงสัมพัทธ์</a>
+        <a class="nav-pill" href="#sec-accelerator"><span class="nav-num">10.4</span> สนามจำลองเครื่องเร่งอนุภาค</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 10.1: FUNDAMENTAL LAWS OF RELATIVISTIC DYNAMICS               -->
+    <!-- ===================================================================== -->
+    <section id="sec-dynamics" class="chapter-section">
+      <div class="section-header">
+        <div class="coord-label">10.1 · RELATIVISTIC DYNAMICS</div>
+        <h2 class="section-title">แรงและความเร่งไม่ได้อยู่ในทิศทางเดียวกันเสมอไป</h2>
+        <p class="section-subtitle">
+          ภายใต้การแปลงโลเร็นตซ์ กฎข้อที่สองของนิวตันต้องนิยามผ่านอัตราการเปลี่ยนแปลงโมเมนตัมเชิงสัมพัทธ์ เมื่อมวลยังผล $m = \gamma m_0$ แปรผันตามอัตราเร็ว พจน์ $\vec{v}\frac{dm}{dt}$ จึงเบี่ยงเบนทิศของ $\vec{F}$ ออกจากทิศของ $\vec{a}$
+        </p>
+      </div>
+
+      <div class="panel lab-split">
+        <!-- 3D Viewport -->
+        <div class="well-wrapper">
+          <div class="well-toolbar">
+            <div class="btn-group" role="group" aria-label="มุมมองกล้อง 3 มิติ พลศาสตร์">
+              <button type="button" class="btn btn-compact active" id="dyn-cam-iso" onclick="setCameraPreset('dynamics', 'iso')">3D มุมเฉียง</button>
+              <button type="button" class="btn btn-compact" id="dyn-cam-xy" onclick="setCameraPreset('dynamics', 'xy')">ระนาบ XY</button>
+              <button type="button" class="btn btn-compact" id="dyn-cam-xz" onclick="setCameraPreset('dynamics', 'xz')">ระนาบ XZ</button>
+              <button type="button" class="btn btn-compact" id="dyn-cam-yz" onclick="setCameraPreset('dynamics', 'yz')">ระนาบ YZ</button>
+              <button type="button" class="btn btn-compact" onclick="setCameraPreset('dynamics', 'reset')">รีเซ็ต</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-compact active" id="dyn-axes-btn" onclick="toggleAxes('dynamics')">แกนพิกัด XYZ</button>
+              <button type="button" class="btn btn-compact" onclick="zoomViewport('dynamics', -1.2)" aria-label="ซูมเข้า">+</button>
+              <button type="button" class="btn btn-compact" onclick="zoomViewport('dynamics', 1.2)" aria-label="ซูมออก">−</button>
+            </div>
+          </div>
+
+          <div class="observation-well" id="well-dynamics" aria-label="แบบจำลองเวกเตอร์แรงและความเร่ง 3 มิติ">
+            <div class="label-layer" id="labels-dynamics"></div>
+          </div>
+
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch brass"></span> $\vec{F}$ เวกเตอร์แรงลัพธ์</span>
+            <span class="legend-item"><span class="swatch sky"></span> $m\vec{a}$ องค์ประกอบความเร่ง</span>
+            <span class="legend-item"><span class="swatch mint"></span> $\vec{v}\frac{dm}{dt}$ องค์ประกอบมวลเปลี่ยน</span>
+            <span class="legend-item"><span class="swatch coral"></span> $\vec{a}$ ทิศความเร่งจริง</span>
+          </div>
+          <div class="well-hint">
+            <span>ลากเพื่อหมุน 3 มิติ · Scroll เพื่อซูม · Shift+ลาก เพื่อเลื่อน (Pan)</span>
+            <span>อ้างอิง: ภาพที่ 10.1 แผนภาพเวกเตอร์ในสัมพัทธภาพ</span>
+          </div>
+        </div>
+
+        <!-- Controls & Telemetry -->
+        <div class="control-rail">
+          <div class="formula-callout">
+            <div class="formula-tag">สมการที่ (10.1)–(10.2)</div>
+            <div>$$\vec{F} = \frac{d}{dt}\left(\frac{m_0\vec{v}}{\sqrt{1-v^2/c^2}}\right) = m\vec{a} + \vec{v}\frac{dm}{dt}$$</div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="dyn-beta-slider">อัตราเร็วอนุภาค ($\beta = v/c$)</label>
+              <span class="control-unit" id="dyn-beta-unit">v = 0.800c</span>
+            </div>
+            <div class="slider-number-row">
+              <input type="range" id="dyn-beta-slider" min="0" max="0.99" step="0.005" value="0.80" oninput="onDynBetaSlider(this.value)">
+              <input type="number" id="dyn-beta-num" min="0" max="0.99" step="0.005" value="0.80" oninput="onDynBetaNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="dyn-angle-slider">มุมของแรงเทียบกับความเร็ว ($\theta_F$)</label>
+              <span class="control-unit" id="dyn-angle-unit">45°</span>
+            </div>
+            <div class="slider-number-row">
+              <input type="range" id="dyn-angle-slider" min="0" max="90" step="1" value="45" oninput="onDynAngleSlider(this.value)">
+              <input type="number" id="dyn-angle-num" min="0" max="90" step="1" value="45" oninput="onDynAngleNumber(this.value)">
+            </div>
+            <div class="preset-grid">
+              <button type="button" class="btn btn-compact" onclick="setDynAnglePreset(0)">แรงขนาน (0°)</button>
+              <button type="button" class="btn btn-compact" onclick="setDynAnglePreset(45)">แรงเฉียง (45°)</button>
+              <button type="button" class="btn btn-compact" onclick="setDynAnglePreset(90)">แรงตั้งฉาก (90°)</button>
+            </div>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="metric-tile">
+              <span class="metric-label">มุมเบี่ยง $\Delta\phi(\vec{F},\vec{a})$</span>
+              <span class="metric-value coral" id="dyn-div-angle">25.9°</span>
+              <span class="metric-note">มุมระหว่างแรงกับความเร่ง</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">ตัวประกอบโลเร็นตซ์ $\gamma$</span>
+              <span class="metric-value brass" id="dyn-gamma">1.667</span>
+              <span class="metric-note">มวลยังผล $m = \gamma m_0$</span>
+            </div>
+          </div>
+
+          <!-- Parallel vs Perpendicular Acceleration Comparison -->
+          <div class="panel-low" style="display: grid; gap: var(--space-sm);">
+            <div class="coord-label">เปรียบเทียบความต้านทานความเร่ง (10.3 vs 10.4)</div>
+            <div>
+              <div class="control-label-row">
+                <span style="font-size:0.84rem;">ขนานความเร็ว: $a_\parallel = \frac{F}{m_0}(1-\beta^2)^{3/2}$</span>
+                <span class="control-unit" id="dyn-apar-val">0.216 F/m₀</span>
+              </div>
+              <div class="bar-track" style="margin-top:4px;">
+                <div class="bar-fill mint" id="dyn-apar-bar" style="width: 21.6%;"></div>
+              </div>
+            </div>
+            <div>
+              <div class="control-label-row">
+                <span style="font-size:0.84rem;">ตั้งฉากความเร็ว: $a_\perp = \frac{F}{m_0}(1-\beta^2)^{1/2}$</span>
+                <span class="control-unit" id="dyn-aperp-val">0.600 F/m₀</span>
+              </div>
+              <div class="bar-track" style="margin-top:4px;">
+                <div class="bar-fill sky" id="dyn-aperp-bar" style="width: 60.0%;"></div>
+              </div>
+            </div>
+            <div style="font-size:0.82rem; color:var(--on-surface-variant);" id="dyn-insight-text">
+              ที่ $v = 0.800c$ การเร่งตามแนวเคลื่อนที่ ($a_\parallel$) ทำได้ยากกว่าแนวตั้งฉาก ($a_\perp$) ถึง <strong>2.78 เท่า</strong> ($\gamma^2$) จึงทำให้ความเร่ง $\vec{a}$ เอียงเข้าหาแนวตั้งฉากมากกว่าแรง $\vec{F}$
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 10.2: MASS-ENERGY EQUIVALENCE & KINETIC ENERGY                -->
+    <!-- ===================================================================== -->
+    <section id="sec-mass-energy" class="chapter-section">
+      <div class="section-header">
+        <div class="coord-label">10.2 · MASS–ENERGY EQUIVALENCE</div>
+        <h2 class="section-title">สมดุลมวล–พลังงาน และเหตุใดจึงเร่งมวลให้ถึง $c$ ไม่ได้</h2>
+        <p class="section-subtitle">
+          งานที่ใส่ให้อนุภาคไม่ได้เพิ่มเพียงอัตราเร็ว แต่เปลี่ยนเป็นมวลยังผลตามสมการ $dK = c^2\,dm$ ทำให้พลังงานจลน์เชิงสัมพัทธ์ $K = (\gamma - 1)m_0 c^2$ พุ่งสู่อนันต์เมื่อ $v \to c$ ต่างจากพจน์นิวตัน $\frac{1}{2}m_0 v^2$ อย่างสิ้นเชิง
+        </p>
+      </div>
+
+      <!-- Interactive Derivation Stepper -->
+      <div class="panel" style="display: grid; gap: var(--space-md);">
+        <div class="control-label-row" style="flex-wrap:wrap;">
+          <span class="coord-label">การพิสูจน์ทีละขั้น · สมการที่ (10.5)–(10.14)</span>
+          <span class="badge badge-brass">เลือกขั้นตอนเพื่อดูรายละเอียด</span>
+        </div>
+        <div class="stepper-tabs" role="tablist" aria-label="ขั้นตอนการพิสูจน์พลังงานจลน์เชิงสัมพัทธ์">
+          <button type="button" class="step-btn active" id="deriv-tab-0" onclick="selectDerivationStep(0)">
+            <span class="step-num">STEP 01 · (10.5)</span>
+            <span class="step-title">งานและพลังงานจลน์ $dK$</span>
+          </button>
+          <button type="button" class="step-btn" id="deriv-tab-1" onclick="selectDerivationStep(1)">
+            <span class="step-num">STEP 02 · (10.6–10.8)</span>
+            <span class="step-title">เชื่อมโยง $dK = c^2\,dm$</span>
+          </button>
+          <button type="button" class="step-btn" id="deriv-tab-2" onclick="selectDerivationStep(2)">
+            <span class="step-num">STEP 03 · (10.9–10.12)</span>
+            <span class="step-title">อินทิเกรตและลิมิต $v \ll c$</span>
+          </button>
+          <button type="button" class="step-btn" id="deriv-tab-3" onclick="selectDerivationStep(3)">
+            <span class="step-num">STEP 04 · (10.13–10.14)</span>
+            <span class="step-title">พลังงานรวม $E = mc^2$</span>
+          </button>
+        </div>
+        <div class="derivation-stage" id="derivation-stage"></div>
+      </div>
+
+      <!-- Chart + Energy Probe -->
+      <div class="panel lab-split-equal">
+        <div class="well-wrapper">
+          <div class="well-toolbar">
+            <span class="coord-label">กราฟเปรียบเทียบ $K_{\text{rel}}$ vs $K_{\text{classical}}$ (หน่วยของ $E_0 = m_0 c^2$)</span>
+            <div class="btn-group">
+              <button type="button" class="btn btn-compact active" id="energy-scale-lin" onclick="setEnergyChartScale('linear')">สเกลเชิงเส้น</button>
+              <button type="button" class="btn btn-compact" id="energy-scale-log" onclick="setEnergyChartScale('logarithmic')">สเกลลอการิทึม</button>
+            </div>
+          </div>
+          <div class="chart-well">
+            <canvas id="energy-chart"></canvas>
+          </div>
+          <div class="well-hint">
+            <span>เส้นแนวตั้งประสีแดงปะการังคือกำแพงอัตราเร็วแสง ($\beta = 1.00$)</span>
+            <span>แกนตั้งแสดงสัดส่วนเทียบกับพลังงานหยุดนิ่ง $E_0 = m_0 c^2$</span>
+          </div>
+        </div>
+
+        <div class="control-rail">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="energy-beta-slider">สำรวจค่า $\beta = v/c$ บนกราฟ</label>
+              <span class="control-unit" id="energy-beta-readout">0.860c</span>
+            </div>
+            <div class="slider-number-row">
+              <input type="range" id="energy-beta-slider" min="0.01" max="0.995" step="0.005" value="0.86" oninput="onEnergyBetaSlider(this.value)">
+              <input type="number" id="energy-beta-num" min="0.01" max="0.995" step="0.005" value="0.86" oninput="onEnergyBetaNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="metric-tile">
+              <span class="metric-label">สัมพัทธภาพ $K_{\text{rel}}/E_0$</span>
+              <span class="metric-value brass" id="energy-k-rel">0.960</span>
+              <span class="metric-note">$(\gamma - 1)m_0c^2$</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">นิวตัน $K_{\text{class}}/E_0$</span>
+              <span class="metric-value sky" id="energy-k-class">0.370</span>
+              <span class="metric-note">$\frac{1}{2}\beta^2 m_0 c^2$</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">พลังงานรวม $E / E_0$</span>
+              <span class="metric-value mint" id="energy-total-ratio">1.960</span>
+              <span class="metric-note">$E = K + E_0 = \gamma m_0 c^2$</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">อัตราส่วนความคลาดเคลื่อน</span>
+              <span class="metric-value coral" id="energy-div-ratio">2.60×</span>
+              <span class="metric-note">$K_{\text{rel}} / K_{\text{class}}$</span>
+            </div>
+          </div>
+
+          <div class="panel-low" style="display: grid; gap: var(--space-sm);">
+            <div class="control-label-row">
+              <span class="coord-label">สัดส่วนพลังงานรวม $E = E_0 + K$</span>
+              <span class="control-unit" id="energy-bar-caption">E₀ 51.0% · K 49.0%</span>
+            </div>
+            <div class="bar-track" style="height: 18px;">
+              <div class="bar-fill sky" id="energy-bar-e0" style="width: 51%;"></div>
+              <div class="bar-fill brass" id="energy-bar-k" style="width: 49%;"></div>
+            </div>
+            <div class="legend-row" style="font-size:0.78rem;">
+              <span class="legend-item"><span class="swatch sky"></span> พลังงานหยุดนิ่ง $E_0 = m_0 c^2$</span>
+              <span class="legend-item"><span class="swatch brass"></span> พลังงานจลน์ $K = (\gamma - 1)m_0 c^2$</span>
+            </div>
+          </div>
+
+          <div class="formula-callout sky-accent">
+            <div class="formula-tag">สมการลดรูปที่ความเร็วต่ำ ($v \ll c$)</div>
+            <div id="energy-regime-note" style="font-size:0.875rem; color:var(--on-surface-variant);">
+              ที่ $\beta = 0.860$ พลังงานจลน์สัมพัทธ์สูงกว่าค่าที่นิวตันทำนายถึง 2.60 เท่า หากต้องการเร่งต่อให้ถึง $\beta = 1.000$ พลังงาน $K$ จะพุ่งเข้าสู่อนันต์
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 10.3: ENERGY-MOMENTUM INVARIANT RELATION                      -->
+    <!-- ===================================================================== -->
+    <section id="sec-invariant" class="chapter-section">
+      <div class="section-header">
+        <div class="coord-label">10.3 · ENERGY–MOMENTUM INVARIANT</div>
+        <h2 class="section-title">สามเหลี่ยมพลังงาน–โมเมนตัม และไฮเพอร์โบลา มินคอฟสกี 3 มิติ</h2>
+        <p class="section-subtitle">
+          แม้พลังงาน $E$ และโมเมนตัม $p$ จะเปลี่ยนค่าไปตามผู้สังเกตในกรอบเฉื่อยต่างกัน แต่ค่าผสม $E^2 - p^2 c^2 = (m_0 c^2)^2$ เป็นค่าคงตัวสัมพัทธภาพเสมอ แสดงเป็นความสัมพันธ์แบบพีทาโกรัสและผิวไฮเพอร์โบลอยด์บนกรวยแสง
+        </p>
+      </div>
+
+      <div class="panel lab-split">
+        <div class="well-wrapper">
+          <div class="well-toolbar">
+            <div class="btn-group" role="group" aria-label="มุมมองกล้อง 3 มิติ พลังงานและโมเมนตัม">
+              <button type="button" class="btn btn-compact active" id="inv-cam-iso" onclick="setCameraPreset('invariant', 'iso')">3D มุมเฉียง</button>
+              <button type="button" class="btn btn-compact" id="inv-cam-ep" onclick="setCameraPreset('invariant', 'ep')">ระนาบ E–pc</button>
+              <button type="button" class="btn btn-compact" id="inv-cam-top" onclick="setCameraPreset('invariant', 'top')">ระนาบ pₓ–pᵧ</button>
+              <button type="button" class="btn btn-compact" id="inv-cam-reset" onclick="setCameraPreset('invariant', 'reset')">รีเซ็ต</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-compact active" id="inv-cone-btn" onclick="toggleInvariantCone()">กรวยแสง $E=pc$</button>
+              <button type="button" class="btn btn-compact" onclick="zoomViewport('invariant', -1.2)" aria-label="ซูมเข้า">+</button>
+              <button type="button" class="btn btn-compact" onclick="zoomViewport('invariant', 1.2)" aria-label="ซูมออก">−</button>
+            </div>
+          </div>
+
+          <div class="observation-well" id="well-invariant" aria-label="แบบจำลอง 3 มิติ สามเหลี่ยมพลังงาน-โมเมนตัม และไฮเพอร์โบลอยด์">
+            <div class="label-layer" id="labels-invariant"></div>
+          </div>
+
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch brass"></span> $E$ ด้านตรงข้ามมุมฉาก (พลังงานรวม)</span>
+            <span class="legend-item"><span class="swatch sky"></span> $pc$ ด้านประกอบแนวนอน (โมเมนตัม)</span>
+            <span class="legend-item"><span class="swatch mint"></span> $m_0 c^2$ ด้านประกอบแนวตั้ง (ค่าคงตัว)</span>
+            <span class="legend-item"><span class="swatch coral"></span> ผิวกรวยแสง ($m_0 = 0$)</span>
+          </div>
+          <div class="well-hint">
+            <span>สังเกต: ไม่ว่า $pc$ จะเปลี่ยนไปเท่าใด จุดปลาย $(p_x c, p_y c, E)$ จะเคลื่อนที่อยู่บนผิวไฮเพอร์โบลอยด์มวล $m_0$ เสมอ</span>
+          </div>
+        </div>
+
+        <div class="control-rail">
+          <div class="formula-callout mint-accent">
+            <div class="formula-tag">สมการที่ (10.17)–(10.18)</div>
+            <div>$$E^2 - p^2 c^2 = (m_0 c^2)^2 \implies E = \sqrt{(pc)^2 + (m_0 c^2)^2}$$</div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">ชนิดอนุภาค (Mass Shell)</span>
+            <div class="btn-group">
+              <button type="button" class="btn active" id="inv-mode-massive" onclick="setInvariantMode('massive')">อนุภาคมีมวล ($m_0 > 0$)</button>
+              <button type="button" class="btn" id="inv-mode-photon" onclick="setInvariantMode('photon')">โฟตอน ($m_0 = 0$)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="inv-pc-slider">ขนาดโมเมนตัมเชิงพลังงาน ($pc$)</label>
+              <span class="control-unit" id="inv-pc-unit">1.50 E₀</span>
+            </div>
+            <div class="slider-number-row">
+              <input type="range" id="inv-pc-slider" min="0" max="3.5" step="0.05" value="1.50" oninput="onInvPcSlider(this.value)">
+              <input type="number" id="inv-pc-num" min="0" max="3.5" step="0.05" value="1.50" oninput="onInvPcNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="inv-phi-slider">ทิศโมเมนตัมในระนาบ $p_x\text{–}p_y$ ($\phi$)</label>
+              <span class="control-unit" id="inv-phi-unit">35°</span>
+            </div>
+            <div class="slider-number-row">
+              <input type="range" id="inv-phi-slider" min="0" max="360" step="5" value="35" oninput="onInvPhiSlider(this.value)">
+              <input type="number" id="inv-phi-num" min="0" max="360" step="5" value="35" oninput="onInvPhiNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="metric-tile">
+              <span class="metric-label">พลังงานรวม $E$</span>
+              <span class="metric-value brass" id="inv-e-val">1.803</span>
+              <span class="metric-note">หน่วยเทียบ $E_{\text{ref}}$</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">โมเมนตัม $pc$</span>
+              <span class="metric-value sky" id="inv-pc-val">1.500</span>
+              <span class="metric-note">$\beta = pc / E =$ <span id="inv-beta-val">0.832</span></span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">พลังงานหยุดนิ่ง $m_0 c^2$</span>
+              <span class="metric-value mint" id="inv-m0-val">1.000</span>
+              <span class="metric-note" id="inv-m0-note">อนุภาคมีมวล ($v < c$)</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">ค่าคงตัว $E^2 - (pc)^2$</span>
+              <span class="metric-value" id="inv-check-val">1.000</span>
+              <span class="metric-note">เท่ากับ $(m_0 c^2)^2$ เสมอ</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 10.4: INTERACTIVE PARTICLE ACCELERATOR PLAYGROUND             -->
+    <!-- ===================================================================== -->
+    <section id="sec-accelerator" class="chapter-section">
+      <div class="section-header">
+        <div class="coord-label">10.4 · PARTICLE ACCELERATOR PLAYGROUND</div>
+        <h2 class="section-title">สนามจำลองเครื่องเร่งอนุภาคในสนามแม่เหล็กและสนามไฟฟ้า</h2>
+        <p class="section-subtitle">
+          ทดลองเร่ง <strong>โปรตอน</strong> ($E_0 = 938\text{ MeV}$, ตัวอย่างที่ 10.3) และ <strong>อิเล็กตรอน</strong> ($E_0 = 0.511\text{ MeV}$, ตัวอย่างที่ 10.4 &amp; แบบฝึกหัดข้อ 10) พร้อมปรับค่า $\beta$, $p$ หรือ $K$ แบบเชื่อมโยงกัน และสังเกตผลของมวลยังผล $m = \gamma m_0$ ต่อความโค้งและแรงเฉื่อยในห้องทดลอง 3 มิติ
+        </p>
+      </div>
+
+      <!-- Particle Selector & Textbook Presets -->
+      <div class="panel" style="display: grid; gap: var(--space-md);">
+        <div class="well-toolbar" style="gap: var(--space-md);">
+          <div class="control-group">
+            <span class="control-label">เลือกชนิดอนุภาค (อ้างอิงตำรา)</span>
+            <div class="btn-group">
+              <button type="button" class="btn active" id="acc-part-proton" onclick="selectParticle('proton')">โปรตอน ($m_0 c^2 = 938\text{ MeV}$)</button>
+              <button type="button" class="btn" id="acc-part-electron" onclick="selectParticle('electron')">อิเล็กตรอน ($m_0 c^2 = 0.511\text{ MeV}$)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">ค่าตั้งต้นจากโจทย์ในบทที่ 10</span>
+            <div class="preset-grid">
+              <button type="button" class="btn btn-compact" onclick="loadTextbookPreset('ex10_3')">ตัวอย่าง 10.3 (p⁺, 0.860c)</button>
+              <button type="button" class="btn btn-compact" onclick="loadTextbookPreset('ex10_4')">ตัวอย่าง 10.4 (e⁻, K=10 MeV)</button>
+              <button type="button" class="btn btn-compact" onclick="loadTextbookPreset('prob_10')">แบบฝึกหัด 10 (e⁻, 0.850c)</button>
+              <button type="button" class="btn btn-compact" onclick="loadTextbookPreset('ex10_1')">ตัวอย่าง 10.1 (E = 5E₀)</button>
+              <button type="button" class="btn btn-compact" onclick="loadTextbookPreset('ex10_2')">ตัวอย่าง 10.2 (E = 3E₀)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-split">
+          <!-- 3D Chamber -->
+          <div class="well-wrapper">
+            <div class="well-toolbar">
+              <div class="btn-group">
+                <button type="button" class="btn btn-compact active" id="acc-field-b" onclick="setChamberMode('magnetic')">สนามแม่เหล็ก $\vec{B}$ (ไซโคลตรอน)</button>
+                <button type="button" class="btn btn-compact" id="acc-field-e" onclick="setChamberMode('electric')">สนามไฟฟ้า $\vec{E}$ (เร่งเชิงเส้น)</button>
+              </div>
+              <div class="btn-group">
+                <button type="button" class="btn btn-compact active" id="acc-ghost-btn" onclick="toggleClassicalGhost()">เปรียบเทียบนิวตัน</button>
+                <button type="button" class="btn btn-compact" id="acc-play-btn" onclick="toggleChamberPlay()">หยุดชั่วคราว</button>
+                <button type="button" class="btn btn-compact" onclick="setCameraPreset('accelerator', 'iso')">3D</button>
+                <button type="button" class="btn btn-compact" onclick="setCameraPreset('accelerator', 'top')">ด้านบน</button>
+                <button type="button" class="btn btn-compact" onclick="setCameraPreset('accelerator', 'side')">ด้านข้าง</button>
+                <button type="button" class="btn btn-compact" onclick="zoomViewport('accelerator', -1.2)" aria-label="ซูมเข้า">+</button>
+                <button type="button" class="btn btn-compact" onclick="zoomViewport('accelerator', 1.2)" aria-label="ซูมออก">−</button>
+              </div>
+            </div>
+
+            <div class="observation-well" id="well-accelerator" aria-label="แบบจำลองห้องสนามแม่เหล็กและสนามไฟฟ้า 3 มิติ">
+              <div class="label-layer" id="labels-accelerator"></div>
+            </div>
+
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch brass"></span> เส้นทางสัมพัทธภาพ ($m = \gamma m_0$)</span>
+              <span class="legend-item"><span class="swatch sky"></span> เส้นทางนิวตันอ้างอิง ($m = m_0$)</span>
+              <span class="legend-item"><span class="swatch mint"></span> ทิศสนาม $\vec{B}$ หรือ $\vec{E}$</span>
+            </div>
+            <div class="well-hint" id="acc-chamber-caption">
+              <span>ในสนามแม่เหล็กสม่ำเสมอ รัศมีโคจรสัมพัทธภาพ $R_{\text{rel}} = \frac{\gamma m_0 v}{qB}$ กว้างกว่ารัศมีนิวตันเป็น $\gamma$ เท่า</span>
+            </div>
+          </div>
+
+          <!-- Coupled Sliders & Full Telemetry -->
+          <div class="control-rail">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="acc-beta-slider">อัตราเร็วสัมพัทธ์ ($\beta = v/c$)</label>
+                <span class="control-unit" id="acc-beta-unit">0.8600c</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="acc-beta-slider" min="0.000" max="0.999" step="0.001" value="0.860" oninput="onAccBetaSlider(this.value)">
+                <input type="number" id="acc-beta-num" min="0" max="0.9999" step="0.001" value="0.860" oninput="onAccBetaNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="acc-p-slider">โมเมนตัมเชิงสัมพัทธ์ ($p$)</label>
+                <span class="control-unit" id="acc-p-unit">MeV/c</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="acc-p-slider" min="0" max="23450" step="1" value="1581" oninput="onAccPSlider(this.value)">
+                <input type="number" id="acc-p-num" min="0" max="100000" step="any" value="1580.9" oninput="onAccPNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="control-label" for="acc-k-slider">พลังงานจลน์เชิงสัมพัทธ์ ($K$)</label>
+                <span class="control-unit" id="acc-k-unit">MeV</span>
+              </div>
+              <div class="slider-number-row">
+                <input type="range" id="acc-k-slider" min="0" max="23450" step="1" value="900" oninput="onAccKSlider(this.value)">
+                <input type="number" id="acc-k-num" min="0" max="100000" step="any" value="900.2" oninput="onAccKNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="input-error-msg" id="acc-error-msg" aria-live="polite"></div>
+
+            <div class="telemetry-grid">
+              <div class="metric-tile">
+                <span class="metric-label">ตัวประกอบ $\gamma$ ($m/m_0$)</span>
+                <span class="metric-value brass" id="acc-gamma">1.960</span>
+                <span class="metric-note">มวลเพิ่มขึ้น $\gamma$ เท่า</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">พลังงานรวม $E$</span>
+                <span class="metric-value mint" id="acc-e-mev">1838.2 MeV</span>
+                <span class="metric-note">$E = K + E_0$</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">พลังงานหยุดนิ่ง $E_0$</span>
+                <span class="metric-value sky" id="acc-e0-mev">938.0 MeV</span>
+                <span class="metric-note">$m_0 c^2$</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">อัตราเร็ว $v$ (SI)</span>
+                <span class="metric-value" id="acc-v-si">2.58 × 10⁸ m/s</span>
+                <span class="metric-note">$c = 3.00 \times 10^8$ m/s</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">โมเมนตัม $p$ (SI)</span>
+                <span class="metric-value" id="acc-p-si">8.43 × 10⁻¹⁹</span>
+                <span class="metric-note">kg·m/s</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">ความโค้ง / ความเฉื่อย</span>
+                <span class="metric-value coral" id="acc-inertia-ratio">1.96× R₀</span>
+                <span class="metric-note" id="acc-inertia-note">เทียบกับวงนิวตัน</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reference Summary Table from Chapter 10 -->
+        <div style="overflow-x: auto; margin-top: var(--space-sm);">
+          <table class="formula-table">
+            <thead>
+              <tr>
+                <th>ปริมาณทางฟิสิกส์</th>
+                <th>สมการเชิงสัมพัทธ์</th>
+                <th>ลิมิตยุคเก่า ($v \ll c$)</th>
+                <th style="text-align:right;">ค่าปัจจุบันในเครื่องเร่ง</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>มวลยังผล ($m$)</td>
+                <td>$m = \gamma m_0 = \frac{m_0}{\sqrt{1-\beta^2}}$</td>
+                <td>$m \approx m_0$ (คงตัว)</td>
+                <td class="num" id="tbl-mass">1.960 m₀</td>
+              </tr>
+              <tr>
+                <td>โมเมนตัม ($p$)</td>
+                <td>$p = \gamma m_0 v$</td>
+                <td>$p_N = m_0 v$</td>
+                <td class="num" id="tbl-mom">1580.9 MeV/c</td>
+              </tr>
+              <tr>
+                <td>พลังงานจลน์ ($K$)</td>
+                <td>$K = (\gamma - 1)m_0 c^2$</td>
+                <td>$K_N = \frac{1}{2}m_0 v^2$</td>
+                <td class="num" id="tbl-k">900.2 MeV</td>
+              </tr>
+              <tr>
+                <td>พลังงานรวม ($E$)</td>
+                <td>$E = \sqrt{(pc)^2 + (m_0 c^2)^2} = \gamma m_0 c^2$</td>
+                <td>$E \approx m_0 c^2 + \frac{1}{2}m_0 v^2$</td>
+                <td class="num" id="tbl-e">1838.2 MeV</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      อ้างอิงเนื้อหา สมการ และตัวอย่างการคำนวณจาก: <strong>ชีวะ ทัศนา (2557)</strong>, <em>สัมพัทธภาพพิเศษ (Special Relativity)</em>, บทที่ 10 กลศาสตร์เชิงสัมพัทธ์, คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี
+    </div>
+    <div>
+      <button type="button" class="btn btn-compact" id="reset-state-btn" onclick="resetAllState(this)">คืนค่าเริ่มต้นทั้งหมด</button>
+    </div>
+  </footer>
+
+  <api-shim></api-shim>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <script>
+    /* =========================================================================
+       STATE & CONSTANTS
+       ========================================================================= */
+    const C_SI = 3.00e8;
+    const EV_J = 1.60e-19;
+    const PARTICLES = {
+      proton: { name: `โปรตอน (p⁺)`, e0: 938.0, colorToken: `--data-1` },
+      electron: { name: `อิเล็กตรอน (e⁻)`, e0: 0.511, colorToken: `--data-2` }
+    };
+
+    const DERIVATION_STEPS = [
+      {
+        title: `ขั้นตอนที่ 1: การเพิ่มขึ้นของพลังงานจลน์จากงาน`,
+        formula: `$$dK = \\vec{F}\\cdot d\\vec{r} = \\vec{F}\\cdot\\vec{v}\\,dt = \\frac{d(m\\vec{v})}{dt}\\cdot\\vec{v}\\,dt = v^2\\,dm + mv\\,dv$$`,
+        desc: `จากนิยามงานเชิงกล $dK = \\vec{F}\\cdot d\\vec{r}$ และกฎพลศาสตร์สัมพัทธ์ $\\vec{F} = \\frac{d}{dt}(m\\vec{v})$ เมื่อกระจายอนุพันธ์ผลคูณจะได้พจน์ที่ความเร็วเปลี่ยน ($mv\\,dv$) บวกกับพจน์ที่มวลยังผลเปลี่ยน ($v^2\\,dm$) — สมการที่ (10.5)`
+      },
+      {
+        title: `ขั้นตอนที่ 2: ดิฟเฟอเรนเชียลจากนิยามมวลยังผล`,
+        formula: `$$m^2 c^2 = m^2 v^2 + m_0^2 c^2 \\implies 2mc^2\\,dm = 2mv^2\\,dm + 2m^2 v\\,dv \\implies c^2\\,dm = v^2\\,dm + mv\\,dv$$`,
+        desc: `เมื่อยกกำลังสองสมการ $m = m_0 / \\sqrt{1-v^2/c^2}$ แล้วหาดิฟเฟอเรนเชียลทั้งสองข้าง จากนั้นหารตลอดด้วย $2m$ จะพบว่าฝั่งขวาตรงกับสมการ (10.5) พอดี จึงสรุปได้ว่า $dK = c^2\\,dm$ — สมการที่ (10.6)–(10.8)`
+      },
+      {
+        title: `ขั้นตอนที่ 3: อินทิเกรตหาพลังงานจลน์และลิมิตความเร็วต่ำ`,
+        formula: `$$K = \\int_{m_0}^{m} c^2\\,dm = mc^2 - m_0 c^2 = (\\gamma - 1)m_0 c^2 \\xrightarrow{v \\ll c} \\frac{1}{2}m_0 v^2$$`,
+        desc: `เมื่อ $v^2/c^2 \\to 0$ การกระจายทวินาม $(1-v^2/c^2)^{-1/2} \\approx 1 + \\frac{1}{2}\\frac{v^2}{c^2} + \\frac{3}{8}\\frac{v^4}{c^4} + \\dots$ ทำให้ $K$ ลดรูปเป็น $\\frac{1}{2}m_0 v^2$ ในกลศาสตร์นิวตัน — สมการที่ (10.9)–(10.12)`
+      },
+      {
+        title: `ขั้นตอนที่ 4: พลังงานรวมและพลังงานหยุดนิ่ง`,
+        formula: `$$E = mc^2 = K + m_0 c^2 = \\frac{m_0 c^2}{\\sqrt{1-v^2/c^2}} = \\gamma m_0 c^2$$`,
+        desc: `แม้อนุภาคหยุดนิ่ง ($v=0, K=0$) ยังคงมีพลังงานหยุดนิ่ง (Rest Energy) $E_0 = m_0 c^2$ พลังงานรวมของอนุภาคจึงเท่ากับผลรวมของพลังงานจลน์และพลังงานหยุดนิ่ง — สมการที่ (10.13)–(10.14)`
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      dynBeta: 0.80,
+      dynAngle: 45,
+      dynAxes: true,
+      energyStep: 0,
+      energyScale: 'linear',
+      energyBeta: 0.86,
+      invMode: 'massive',
+      invPc: 1.50,
+      invPhi: 35,
+      invCone: true,
+      accParticle: 'proton',
+      accBeta: 0.860,
+      accChamber: 'magnetic',
+      accGhost: true,
+      accPlaying: true
+    };
+
+    let appState = Object.assign({}, DEFAULT_STATE);
+    let saveTimer = null;
+
+    function getThemeColor(tokenName) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(tokenName).trim();
+      return val || '#dfaa5b';
+    }
+
+    function renderLatexInElement(el) {
+      if (!el || typeof renderMathInElement !== 'function') return;
+      try {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      } catch (err) {
+        /* ignore math parse error */
+      }
+    }
+
+    function scheduleStateSave() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        window.notebookAppApi.setAppState(appState).catch(function () {});
+      }, 250);
+    }
+
+    /* =========================================================================
+       CUSTOM 3D ORBIT / ZOOM / PAN CONTROLLER (Zero external dependencies)
+       ========================================================================= */
+    function createOrbitRig(container, camera, initialSpherical, initialTarget) {
+      const rig = {
+        container: container,
+        camera: camera,
+        theta: initialSpherical.theta,
+        phi: initialSpherical.phi,
+        radius: initialSpherical.radius,
+        target: new THREE.Vector3(initialTarget.x, initialTarget.y, initialTarget.z),
+        defaultSpherical: Object.assign({}, initialSpherical),
+        defaultTarget: Object.assign({}, initialTarget),
+        minRadius: 2.8,
+        maxRadius: 18,
+        dragging: false,
+        panning: false,
+        lastX: 0,
+        lastY: 0,
+        pinchDist: 0,
+        update: function () {
+          const sinPhi = Math.sin(rig.phi);
+          const x = rig.target.x + rig.radius * sinPhi * Math.sin(rig.theta);
+          const y = rig.target.y + rig.radius * Math.cos(rig.phi);
+          const z = rig.target.z + rig.radius * sinPhi * Math.cos(rig.theta);
+          rig.camera.position.set(x, y, z);
+          rig.camera.lookAt(rig.target);
+        },
+        setPreset: function (theta, phi, radius, tx, ty, tz) {
+          rig.theta = theta;
+          rig.phi = phi;
+          if (typeof radius === 'number') rig.radius = radius;
+          rig.target.set(tx || 0, ty || 0, tz || 0);
+          rig.update();
+        },
+        reset: function () {
+          rig.theta = rig.defaultSpherical.theta;
+          rig.phi = rig.defaultSpherical.phi;
+          rig.radius = rig.defaultSpherical.radius;
+          rig.target.set(rig.defaultTarget.x, rig.defaultTarget.y, rig.defaultTarget.z);
+          rig.update();
+        },
+        zoomBy: function (delta) {
+          rig.radius = Math.max(rig.minRadius, Math.min(rig.maxRadius, rig.radius + delta));
+          rig.update();
+        }
+      };
+
+      function panCamera(dx, dy) {
+        const panSpeed = rig.radius * 0.0022;
+        const forward = new THREE.Vector3();
+        rig.camera.getWorldDirection(forward);
+        const right = new THREE.Vector3().crossVectors(forward, rig.camera.up).normalize();
+        const up = new THREE.Vector3().crossVectors(right, forward).normalize();
+        rig.target.addScaledVector(right, -dx * panSpeed);
+        rig.target.addScaledVector(up, dy * panSpeed);
+        rig.update();
+      }
+
+      container.addEventListener('pointerdown', function (e) {
+        rig.dragging = true;
+        rig.panning = e.shiftKey || e.button === 2;
+        rig.lastX = e.clientX;
+        rig.lastY = e.clientY;
+        if (container.setPointerCapture) {
+          try { container.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      });
+
+      container.addEventListener('pointermove', function (e) {
+        if (!rig.dragging) return;
+        const dx = e.clientX - rig.lastX;
+        const dy = e.clientY - rig.lastY;
+        rig.lastX = e.clientX;
+        rig.lastY = e.clientY;
+        if (rig.panning || e.shiftKey) {
+          panCamera(dx, dy);
+        } else {
+          rig.theta -= dx * 0.008;
+          rig.phi = Math.max(0.08, Math.min(Math.PI - 0.08, rig.phi - dy * 0.008));
+          rig.update();
+        }
+      });
+
+      container.addEventListener('pointerup', function () { rig.dragging = false; });
+      container.addEventListener('pointercancel', function () { rig.dragging = false; });
+      container.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+      container.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        const delta = e.deltaY * 0.006;
+        rig.zoomBy(delta);
+      }, { passive: false });
+
+      container.addEventListener('dblclick', function () {
+        rig.reset();
+      });
+
+      container.addEventListener('touchstart', function (e) {
+        if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          rig.pinchDist = Math.hypot(dx, dy);
+        }
+      }, { passive: true });
+
+      container.addEventListener('touchmove', function (e) {
+        if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          if (rig.pinchDist > 0) {
+            rig.zoomBy((rig.pinchDist - dist) * 0.025);
+          }
+          rig.pinchDist = dist;
+        }
+      }, { passive: true });
+
+      rig.update();
+      return rig;
+    }
+
+    function createArrowMesh(colorHex, headRadius, headLength, shaftRadius) {
+      const group = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        emissive: colorHex,
+        emissiveIntensity: 0.25,
+        roughness: 0.35,
+        metalness: 0.2
+      });
+      const shaftGeom = new THREE.CylinderGeometry(shaftRadius, shaftRadius, 1, 16);
+      shaftGeom.translate(0, 0.5, 0);
+      const shaft = new THREE.Mesh(shaftGeom, mat);
+      const headGeom = new THREE.ConeGeometry(headRadius, headLength, 20);
+      headGeom.translate(0, headLength * 0.5, 0);
+      const head = new THREE.Mesh(headGeom, mat);
+      group.add(shaft);
+      group.add(head);
+      group.userData = { shaft: shaft, head: head, headLength: headLength };
+      return group;
+    }
+
+    function setArrowVector(arrowGroup, origin, vec) {
+      const len = vec.length();
+      if (len < 0.001) {
+        arrowGroup.visible = false;
+        return origin.clone();
+      }
+      arrowGroup.visible = true;
+      const dir = vec.clone().normalize();
+      const headLen = Math.min(arrowGroup.userData.headLength, len * 0.35);
+      const shaftLen = Math.max(0.01, len - headLen);
+      arrowGroup.position.copy(origin);
+      arrowGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+      arrowGroup.userData.shaft.scale.set(1, shaftLen, 1);
+      arrowGroup.userData.head.position.set(0, shaftLen, 0);
+      arrowGroup.userData.head.scale.set(1, headLen / arrowGroup.userData.headLength, 1);
+      return origin.clone().add(vec);
+    }
+
+    function projectLabel(worldPos, camera, container, labelEl) {
+      if (!labelEl || !container) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w === 0 || h === 0) return;
+      const v = worldPos.clone().project(camera);
+      if (v.z > 1 || v.z < -1) {
+        labelEl.style.opacity = '0';
+        return;
+      }
+      const x = (v.x * 0.5 + 0.5) * w;
+      const y = (-v.y * 0.5 + 0.5) * h;
+      if (x < -40 || x > w + 40 || y < -20 || y > h + 20) {
+        labelEl.style.opacity = '0';
+        return;
+      }
+      labelEl.style.opacity = '1';
+      labelEl.style.left = x.toFixed(1) + 'px';
+      labelEl.style.top = y.toFixed(1) + 'px';
+    }
+
+    function createAxisHelper3D(size, colorOutline, colorBrass, colorSky, colorMint) {
+      const group = new THREE.Group();
+      const grid = new THREE.GridHelper(size * 2, 12, colorOutline, colorOutline);
+      grid.material.transparent = true;
+      grid.material.opacity = 0.25;
+      group.add(grid);
+
+      function makeAxis(dir, col) {
+        const pts = [dir.clone().multiplyScalar(-size * 0.4), dir.clone().multiplyScalar(size)];
+        const geom = new THREE.BufferGeometry().setFromPoints(pts);
+        const mat = new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.65 });
+        return new THREE.Line(geom, mat);
+      }
+      group.add(makeAxis(new THREE.Vector3(1, 0, 0), colorBrass));
+      group.add(makeAxis(new THREE.Vector3(0, 1, 0), colorMint));
+      group.add(makeAxis(new THREE.Vector3(0, 0, 1), colorSky));
+      return group;
+    }
+
+    function makeRenderer(container) {
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      container.insertBefore(renderer.domElement, container.firstChild);
+      return renderer;
+    }
+
+    const viewports = {};
+
+    function setCameraPreset(key, mode) {
+      const vp = viewports[key];
+      if (!vp) return;
+      const btnPrefixes = {
+        dynamics: ['iso', 'xy', 'xz', 'yz', 'reset'],
+        invariant: ['iso', 'ep', 'top', 'reset'],
+        accelerator: ['iso', 'top', 'side']
+      };
+      const prefixMap = { dynamics: 'dyn-cam-', invariant: 'inv-cam-', accelerator: 'acc-cam-' };
+      if (prefixMap[key]) {
+        (btnPrefixes[key] || []).forEach(function (m) {
+          const b = document.getElementById(prefixMap[key] + m);
+          if (b) b.classList.toggle('active', m === mode);
+        });
+      }
+
+      if (mode === 'reset') {
+        vp.rig.reset();
+        return;
+      }
+      if (key === 'dynamics') {
+        if (mode === 'iso') vp.rig.setPreset(0.68, 1.08, 7.6, 1.2, 0.8, 0);
+        else if (mode === 'xy') vp.rig.setPreset(0.001, Math.PI / 2, 7.2, 1.3, 0.9, 0);
+        else if (mode === 'xz') vp.rig.setPreset(0.001, 0.08, 7.6, 1.2, 0, 0);
+        else if (mode === 'yz') vp.rig.setPreset(Math.PI / 2, Math.PI / 2, 7.2, 0, 0.9, 0);
+      } else if (key === 'invariant') {
+        if (mode === 'iso') vp.rig.setPreset(0.62, 1.05, 8.2, 0, 1.2, 0);
+        else if (mode === 'ep') vp.rig.setPreset(0.001, Math.PI / 2, 7.5, 0.6, 1.2, 0);
+        else if (mode === 'top') vp.rig.setPreset(0.001, 0.08, 8.2, 0, 0, 0);
+      } else if (key === 'accelerator') {
+        if (mode === 'iso') vp.rig.setPreset(0.55, 0.92, 9.2, 0, 0, 0);
+        else if (mode === 'top') vp.rig.setPreset(0.001, 0.08, 9.5, 0, 0, 0);
+        else if (mode === 'side') vp.rig.setPreset(0.001, Math.PI / 2, 9.0, 0, 0, 0);
+      }
+    }
+
+    function zoomViewport(key, delta) {
+      const vp = viewports[key];
+      if (vp && vp.rig) vp.rig.zoomBy(delta);
+    }
+
+    function toggleAxes(key) {
+      if (key === 'dynamics') {
+        appState.dynAxes = !appState.dynAxes;
+        const vp = viewports.dynamics;
+        if (vp && vp.axesGroup) vp.axesGroup.visible = appState.dynAxes;
+        const btn = document.getElementById('dyn-axes-btn');
+        if (btn) btn.classList.toggle('active', appState.dynAxes);
+        scheduleStateSave();
+      }
+    }
+
+    /* =========================================================================
+       MODULE 10.1: RELATIVISTIC DYNAMICS 3D SCENE
+       ========================================================================= */
+    function initDynamicsScene() {
+      const container = document.getElementById('well-dynamics');
+      const labelLayer = document.getElementById('labels-dynamics');
+      if (!container || !labelLayer || typeof THREE === 'undefined') return;
+
+      const cBrass = new THREE.Color(getThemeColor('--data-1'));
+      const cSky = new THREE.Color(getThemeColor('--data-2'));
+      const cMint = new THREE.Color(getThemeColor('--data-3'));
+      const cCoral = new THREE.Color(getThemeColor('--data-4'));
+      const cIvory = new THREE.Color(getThemeColor('--on-surface'));
+      const cOutline = new THREE.Color(getThemeColor('--outline'));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+      const renderer = makeRenderer(container);
+      const rig = createOrbitRig(container, camera, { theta: 0.68, phi: 1.08, radius: 7.6 }, { x: 1.2, y: 0.8, z: 0 });
+
+      scene.add(new THREE.AmbientLight(cIvory, 0.7));
+      const dirLight = new THREE.DirectionalLight(cIvory, 0.9);
+      dirLight.position.set(5, 8, 6);
+      scene.add(dirLight);
+
+      const axesGroup = createAxisHelper3D(4.2, cOutline, cBrass, cSky, cMint);
+      axesGroup.visible = appState.dynAxes;
+      scene.add(axesGroup);
+
+      // Particle sphere at origin
+      const particleGeom = new THREE.SphereGeometry(0.16, 24, 24);
+      const particleMat = new THREE.MeshStandardMaterial({ color: cIvory, emissive: cBrass, emissiveIntensity: 0.35 });
+      const particle = new THREE.Mesh(particleGeom, particleMat);
+      scene.add(particle);
+
+      // Arrows: F (brass), m*a (sky), v*dm/dt (mint), a (coral), v-axis indicator (ivory)
+      const arrowF = createArrowMesh(cBrass, 0.14, 0.34, 0.045);
+      const arrowMA = createArrowMesh(cSky, 0.12, 0.28, 0.036);
+      const arrowVDM = createArrowMesh(cMint, 0.12, 0.28, 0.036);
+      const arrowA = createArrowMesh(cCoral, 0.13, 0.30, 0.038);
+      const arrowV = createArrowMesh(cIvory, 0.09, 0.22, 0.022);
+      scene.add(arrowF, arrowMA, arrowVDM, arrowA, arrowV);
+
+      // Parallelogram dashed lines
+      const dashMat = new THREE.LineDashedMaterial({ color: cOutline, dashSize: 0.12, gapSize: 0.08 });
+      const paraLine1Geom = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+      const paraLine2Geom = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+      const paraLine1 = new THREE.Line(paraLine1Geom, dashMat);
+      const paraLine2 = new THREE.Line(paraLine2Geom, dashMat);
+      scene.add(paraLine1, paraLine2);
+
+      // Labels
+      function makeLabel(text, cls) {
+        const el = document.createElement('div');
+        el.className = 'vec-label ' + cls;
+        el.textContent = text;
+        labelLayer.appendChild(el);
+        return el;
+      }
+      const lblF = makeLabel('F', 'brass');
+      const lblMA = makeLabel('m·a', 'sky');
+      const lblVDM = makeLabel('v(dm/dt)', 'mint');
+      const lblA = makeLabel('a', 'coral');
+      const lblV = makeLabel('v (ทิศเคลื่อนที่)', 'ivory');
+
+      const tips = {
+        F: new THREE.Vector3(),
+        MA: new THREE.Vector3(),
+        VDM: new THREE.Vector3(),
+        A: new THREE.Vector3(),
+        V: new THREE.Vector3()
+      };
+
+      viewports.dynamics = {
+        renderer: renderer,
+        camera: camera,
+        scene: scene,
+        rig: rig,
+        axesGroup: axesGroup,
+        container: container,
+        tips: tips,
+        labels: { lblF: lblF, lblMA: lblMA, lblVDM: lblVDM, lblA: lblA, lblV: lblV },
+        arrowF: arrowF,
+        arrowMA: arrowMA,
+        arrowVDM: arrowVDM,
+        arrowA: arrowA,
+        arrowV: arrowV,
+        paraLine1: paraLine1,
+        paraLine2: paraLine2
+      };
+
+      updateDynamicsPhysics();
+    }
+
+    function updateDynamicsPhysics() {
+      const beta = Math.max(0, Math.min(0.99, Number(appState.dynBeta)));
+      const angleDeg = Math.max(0, Math.min(90, Number(appState.dynAngle)));
+      const thetaRad = angleDeg * Math.PI / 180;
+      const gamma = 1 / Math.sqrt(1 - beta * beta);
+
+      // Force vector F = (F_x, F_y, 0) with magnitude F_scale = 3.2 in scene units
+      const F_mag = 3.2;
+      const Fx = F_mag * Math.cos(thetaRad);
+      const Fy = F_mag * Math.sin(thetaRad);
+
+      // Exact decomposition from Eq. (10.2), (10.3), (10.4):
+      // a_x = (Fx / m0) * (1 - beta^2)^(3/2) = Fx / (gamma^3 * m0)
+      // a_y = (Fy / m0) * (1 - beta^2)^(1/2) = Fy / (gamma * m0)
+      // Multiply by m = gamma * m0:
+      // (m*a)_x = Fx / gamma^2 = Fx * (1 - beta^2)
+      // (m*a)_y = Fy
+      // And v*(dm/dt) = F - m*a = (Fx * beta^2, 0) !
+      // Look how clean and exact that physics identity is:
+      // m*a + v*(dm/dt) = (Fx*(1-beta^2), Fy) + (Fx*beta^2, 0) = (Fx, Fy) = F !
+      const maX = Fx * (1 - beta * beta);
+      const maY = Fy;
+      const vdmX = Fx * beta * beta;
+      const vdmY = 0;
+
+      // Normalized acceleration direction vector for visual clarity (scaled by gamma-response)
+      const aNormX = Fx * Math.pow(1 - beta * beta, 1.5);
+      const aNormY = Fy * Math.sqrt(1 - beta * beta);
+      const aAngleRad = (aNormX === 0 && aNormY === 0) ? 0 : Math.atan2(aNormY, aNormX);
+      const divAngleDeg = Math.abs(aAngleRad - thetaRad) * 180 / Math.PI;
+
+      // Update DOM readouts
+      const elUnitBeta = document.getElementById('dyn-beta-unit');
+      const elUnitAng = document.getElementById('dyn-angle-unit');
+      const elDivAng = document.getElementById('dyn-div-angle');
+      const elGamma = document.getElementById('dyn-gamma');
+      const elAparVal = document.getElementById('dyn-apar-val');
+      const elAperpVal = document.getElementById('dyn-aperp-val');
+      const elAparBar = document.getElementById('dyn-apar-bar');
+      const elAperpBar = document.getElementById('dyn-aperp-bar');
+      const elInsight = document.getElementById('dyn-insight-text');
+
+      const aparFactor = Math.pow(1 - beta * beta, 1.5);
+      const aperpFactor = Math.sqrt(1 - beta * beta);
+
+      if (elUnitBeta) elUnitBeta.textContent = `v = ${beta.toFixed(3)}c`;
+      if (elUnitAng) elUnitAng.textContent = `${angleDeg.toFixed(0)}°`;
+      if (elDivAng) elDivAng.textContent = `${divAngleDeg.toFixed(1)}°`;
+      if (elGamma) elGamma.textContent = gamma.toFixed(3);
+      if (elAparVal) elAparVal.textContent = `${aparFactor.toFixed(3)} F/m₀`;
+      if (elAperpVal) elAperpVal.textContent = `${aperpFactor.toFixed(3)} F/m₀`;
+      if (elAparBar) elAparBar.style.width = `${(aparFactor * 100).toFixed(1)}%`;
+      if (elAperpBar) elAperpBar.style.width = `${(aperpFactor * 100).toFixed(1)}%`;
+
+      if (elInsight) {
+        const ratio = (gamma * gamma).toFixed(2);
+        if (beta < 0.05) {
+          elInsight.innerHTML = `ที่ความเร็วต่ำมากๆ ($v \\approx 0$) ค่า $\\gamma \\approx 1$ พจน์ $\\vec{v}\\frac{dm}{dt} \\approx 0$ แรงและความเร่งจึง<strong>ขนานกัน</strong>ตามกลศาสตร์นิวตัน`;
+        } else if (angleDeg === 0) {
+          elInsight.innerHTML = `เมื่อแรงขนานกับความเร็ว ($\\theta_F = 0^\\circ$) แรงและความเร่งมีทิศเดียวกัน แต่ขนาดความเร่งลดลงเหลือ $a_\\parallel = ${(aparFactor * 100).toFixed(1)}\\%$ ของค่าในยุคเก่า`;
+        } else if (angleDeg === 90) {
+          elInsight.innerHTML = `เมื่อแรงตั้งฉากกับความเร็ว ($\\theta_F = 90^\\circ$) อัตราเร็วคงตัว ($dm/dt = 0$) แรงและความเร่งจึงตั้งฉากกับ $\\vec{v}$ เหมือนกัน โดยมีขนาด $a_\\perp = ${(aperpFactor * 100).toFixed(1)}\\%$ ของ $F/m_0$`;
+        } else {
+          elInsight.innerHTML = `ที่ $v = ${beta.toFixed(3)}c$ การเร่งตามแนวเคลื่อนที่ ($a_\\parallel$) ต้านทานมากกว่าแนวตั้งฉาก ($a_\\perp$) ถึง <strong>${ratio} เท่า</strong> ($\\gamma^2$) ความเร่ง $\\vec{a}$ จึงเบี่ยงออกจากแรง $\\vec{F}$ ไป <strong>${divAngleDeg.toFixed(1)}°</strong>`;
+        }
+        renderLatexInElement(elInsight);
+      }
+
+      const vp = viewports.dynamics;
+      if (!vp) return;
+
+      const origin = new THREE.Vector3(0, 0, 0);
+      const vecF = new THREE.Vector3(Fx, Fy, 0);
+      const vecMA = new THREE.Vector3(maX, maY, 0);
+      const vecVDM = new THREE.Vector3(vdmX, vdmY, 0);
+      const vecA = new THREE.Vector3(aNormX, aNormY, 0).multiplyScalar(0.85);
+      const vecV = new THREE.Vector3(1.1 + beta * 1.4, 0, 0);
+
+      vp.tips.F.copy(setArrowVector(vp.arrowF, origin, vecF));
+      vp.tips.MA.copy(setArrowVector(vp.arrowMA, origin, vecMA));
+      vp.tips.VDM.copy(setArrowVector(vp.arrowVDM, origin, vecVDM));
+      vp.tips.A.copy(setArrowVector(vp.arrowA, origin, vecA));
+      vp.tips.V.copy(setArrowVector(vp.arrowV, origin, vecV));
+
+      vp.labels.lblVDM.style.display = vdmX > 0.08 ? 'block' : 'none';
+      vp.labels.lblMA.style.display = vecMA.length() > 0.08 ? 'block' : 'none';
+
+      // Update parallelogram lines (from m*a tip to F tip, and from v*dm/dt tip to F tip)
+      const showPara = vdmX > 0.08 && vecMA.length() > 0.08;
+      vp.paraLine1.visible = showPara;
+      vp.paraLine2.visible = showPara;
+      if (showPara) {
+        vp.paraLine1.geometry.setFromPoints([vecMA, vecF]);
+        vp.paraLine1.computeLineDistances();
+        vp.paraLine2.geometry.setFromPoints([vecVDM, vecF]);
+        vp.paraLine2.computeLineDistances();
+      }
+    }
+
+    function onDynBetaSlider(val) {
+      appState.dynBeta = parseFloat(val);
+      const numEl = document.getElementById('dyn-beta-num');
+      if (numEl) numEl.value = appState.dynBeta.toFixed(3);
+      updateDynamicsPhysics();
+      scheduleStateSave();
+    }
+
+    function onDynBetaNumber(val) {
+      const v = Math.max(0, Math.min(0.99, parseFloat(val) || 0));
+      appState.dynBeta = v;
+      const slEl = document.getElementById('dyn-beta-slider');
+      if (slEl) slEl.value = v;
+      updateDynamicsPhysics();
+      scheduleStateSave();
+    }
+
+    function onDynAngleSlider(val) {
+      appState.dynAngle = parseFloat(val);
+      const numEl = document.getElementById('dyn-angle-num');
+      if (numEl) numEl.value = appState.dynAngle;
+      updateDynamicsPhysics();
+      scheduleStateSave();
+    }
+
+    function onDynAngleNumber(val) {
+      const v = Math.max(0, Math.min(90, parseFloat(val) || 0));
+      appState.dynAngle = v;
+      const slEl = document.getElementById('dyn-angle-slider');
+      if (slEl) slEl.value = v;
+      updateDynamicsPhysics();
+      scheduleStateSave();
+    }
+
+    function setDynAnglePreset(deg) {
+      appState.dynAngle = deg;
+      const slEl = document.getElementById('dyn-angle-slider');
+      const numEl = document.getElementById('dyn-angle-num');
+      if (slEl) slEl.value = deg;
+      if (numEl) numEl.value = deg;
+      updateDynamicsPhysics();
+      scheduleStateSave();
+    }
+
+    /* =========================================================================
+       MODULE 10.2: MASS-ENERGY EQUIVALENCE & KINETIC ENERGY CHART
+       ========================================================================= */
+    let energyChart = null;
+    const energyCurveBetas = [];
+    const energyCurveKRel = [];
+    const energyCurveKClass = [];
+    const energyCurveETotal = [];
+
+    (function precomputeEnergyCurves() {
+      for (let i = 0; i <= 99; i++) {
+        const b = i * 0.01;
+        const bSafe = Math.min(b, 0.993);
+        const gamma = 1 / Math.sqrt(1 - bSafe * bSafe);
+        energyCurveBetas.push(bSafe.toFixed(2));
+        energyCurveKRel.push(Number((gamma - 1).toFixed(4)));
+        energyCurveKClass.push(Number((0.5 * bSafe * bSafe).toFixed(4)));
+        energyCurveETotal.push(Number(gamma.toFixed(4)));
+      }
+      // Last extreme point at 0.995
+      const gLast = 1 / Math.sqrt(1 - 0.995 * 0.995);
+      energyCurveBetas.push('0.995');
+      energyCurveKRel.push(Number((gLast - 1).toFixed(4)));
+      energyCurveKClass.push(Number((0.5 * 0.995 * 0.995).toFixed(4)));
+      energyCurveETotal.push(Number(gLast.toFixed(4)));
+    })();
+
+    function selectDerivationStep(idx) {
+      appState.energyStep = idx;
+      for (let i = 0; i < 4; i++) {
+        const tab = document.getElementById('deriv-tab-' + i);
+        if (tab) tab.classList.toggle('active', i === idx);
+      }
+      const stage = document.getElementById('derivation-stage');
+      if (stage) {
+        const step = DERIVATION_STEPS[idx] || DERIVATION_STEPS[0];
+        stage.innerHTML =
+          `<div class="formula-tag">${step.title}</div>` +
+          `<div>${step.formula}</div>` +
+          `<div style="font-size:0.9rem; color:var(--on-surface-variant);">${step.desc}</div>`;
+        renderLatexInElement(stage);
+      }
+      scheduleStateSave();
+    }
+
+    function initEnergyChart() {
+      const canvas = document.getElementById('energy-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const cBrass = getThemeColor('--data-1');
+      const cSky = getThemeColor('--data-2');
+      const cMint = getThemeColor('--data-3');
+      const cCoral = getThemeColor('--data-4');
+      const cText = getThemeColor('--on-surface-variant');
+      const cGrid = getThemeColor('--outline-variant');
+
+      // Custom plugin to draw vertical probe line at current beta & light barrier at beta=1
+      const probePlugin = {
+        id: 'energyProbePlugin',
+        afterDraw: function (chart) {
+          const ctx = chart.ctx;
+          const xAxis = chart.scales.x;
+          const yAxis = chart.scales.y;
+          if (!xAxis || !yAxis) return;
+
+          const b = appState.energyBeta;
+          const idxFloat = b <= 0.99 ? b * 100 : 99 + (b - 0.99) / 0.005;
+          const xPos = xAxis.getPixelForValue(idxFloat);
+
+          ctx.save();
+          // Probe line
+          ctx.beginPath();
+          ctx.strokeStyle = cBrass;
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.moveTo(xPos, yAxis.top);
+          ctx.lineTo(xPos, yAxis.bottom);
+          ctx.stroke();
+
+          // Light barrier line at right edge
+          const xLight = xAxis.right;
+          ctx.beginPath();
+          ctx.strokeStyle = cCoral;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.moveTo(xLight, yAxis.top);
+          ctx.lineTo(xLight, yAxis.bottom);
+          ctx.stroke();
+          ctx.restore();
+        }
+      };
+
+      energyChart = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: energyCurveBetas,
+          datasets: [
+            {
+              label: 'K_rel / E₀ = γ − 1 (สัมพัทธภาพ)',
+              data: energyCurveKRel,
+              borderColor: cBrass,
+              backgroundColor: 'rgba(223, 170, 91, 0.10)',
+              borderWidth: 2.5,
+              pointRadius: 0,
+              fill: true,
+              tension: 0.2
+            },
+            {
+              label: 'K_class / E₀ = ½β² (นิวตัน)',
+              data: energyCurveKClass,
+              borderColor: cSky,
+              borderWidth: 2,
+              borderDash: [5, 4],
+              pointRadius: 0,
+              fill: false,
+              tension: 0.2
+            },
+            {
+              label: 'E / E₀ = γ (พลังงานรวม)',
+              data: energyCurveETotal,
+              borderColor: cMint,
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false,
+              tension: 0.2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              labels: {
+                color: cText,
+                font: { family: 'JetBrains Mono, Noto Sans Thai, sans-serif', size: 11 }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: 'อัตราเร็ว β = v/c', color: cText },
+              ticks: { color: cText, maxTicksLimit: 11 },
+              grid: { color: cGrid }
+            },
+            y: {
+              type: appState.energyScale,
+              min: appState.energyScale === 'logarithmic' ? 0.005 : 0,
+              max: 11,
+              title: { display: true, text: 'อัตราส่วนพลังงาน (E / m₀c²)', color: cText },
+              ticks: { color: cText },
+              grid: { color: cGrid }
+            }
+          }
+        },
+        plugins: [probePlugin]
+      });
+
+      updateEnergyReadouts();
+    }
+
+    function setEnergyChartScale(scaleType) {
+      appState.energyScale = scaleType;
+      const btnLin = document.getElementById('energy-scale-lin');
+      const btnLog = document.getElementById('energy-scale-log');
+      if (btnLin) btnLin.classList.toggle('active', scaleType === 'linear');
+      if (btnLog) btnLog.classList.toggle('active', scaleType === 'logarithmic');
+
+      if (energyChart) {
+        energyChart.options.scales.y.type = scaleType;
+        energyChart.options.scales.y.min = scaleType === 'logarithmic' ? 0.005 : 0;
+        energyChart.update();
+      }
+      scheduleStateSave();
+    }
+
+    function updateEnergyReadouts() {
+      const b = Math.max(0.01, Math.min(0.995, Number(appState.energyBeta)));
+      const gamma = 1 / Math.sqrt(1 - b * b);
+      const kRel = gamma - 1;
+      const kClass = 0.5 * b * b;
+      const divRatio = kRel / kClass;
+      const pctE0 = (1 / gamma) * 100;
+      const pctK = (kRel / gamma) * 100;
+
+      const elReadout = document.getElementById('energy-beta-readout');
+      const elKRel = document.getElementById('energy-k-rel');
+      const elKClass = document.getElementById('energy-k-class');
+      const elTotal = document.getElementById('energy-total-ratio');
+      const elDiv = document.getElementById('energy-div-ratio');
+      const elBarCap = document.getElementById('energy-bar-caption');
+      const elBarE0 = document.getElementById('energy-bar-e0');
+      const elBarK = document.getElementById('energy-bar-k');
+      const elNote = document.getElementById('energy-regime-note');
+
+      if (elReadout) elReadout.textContent = `${b.toFixed(3)}c`;
+      if (elKRel) elKRel.textContent = kRel.toFixed(3);
+      if (elKClass) elKClass.textContent = kClass.toFixed(4);
+      if (elTotal) elTotal.textContent = gamma.toFixed(3);
+      if (elDiv) elDiv.textContent = `${divRatio.toFixed(2)}×`;
+      if (elBarCap) elBarCap.textContent = `E₀ ${pctE0.toFixed(1)}% · K ${pctK.toFixed(1)}%`;
+      if (elBarE0) elBarE0.style.width = `${pctE0.toFixed(1)}%`;
+      if (elBarK) elBarK.style.width = `${pctK.toFixed(1)}%`;
+
+      if (elNote) {
+        if (b < 0.15) {
+          elNote.innerHTML = `ที่ $\\beta = ${b.toFixed(3)}$ ความคลาดเคลื่อนเพียง ${((divRatio - 1) * 100).toFixed(2)}\\% สูตรนิวตัน $\\frac{1}{2}m_0 v^2$ ใช้ประมาณค่าได้อย่างแม่นยำ`;
+        } else if (b < 0.85) {
+          elNote.innerHTML = `ที่ $\\beta = ${b.toFixed(3)}$ พลังงานจลน์สัมพัทธ์สูงกว่านิวตันถึง <strong>${divRatio.toFixed(2)} เท่า</strong> เพราะงานส่วนหนึ่งเพิ่มมวลยังผล $m = \\gamma m_0$`;
+        } else {
+          elNote.innerHTML = `เข้าใกล้กำแพงแสง ($\\beta = ${b.toFixed(3)}$): พลังงานจลน์คิดเป็น <strong>${pctK.toFixed(1)}%</strong> ของพลังงานรวม และสูงกว่านิวตัน <strong>${divRatio.toFixed(2)} เท่า</strong> — จึงต้องใช้พลังงานอนันต์เพื่อเร่งให้ถึง $c$`;
+        }
+        renderLatexInElement(elNote);
+      }
+
+      if (energyChart) energyChart.draw();
+    }
+
+    function onEnergyBetaSlider(val) {
+      appState.energyBeta = parseFloat(val);
+      const numEl = document.getElementById('energy-beta-num');
+      if (numEl) numEl.value = appState.energyBeta.toFixed(3);
+      updateEnergyReadouts();
+      scheduleStateSave();
+    }
+
+    function onEnergyBetaNumber(val) {
+      const v = Math.max(0.01, Math.min(0.995, parseFloat(val) || 0.01));
+      appState.energyBeta = v;
+      const slEl = document.getElementById('energy-beta-slider');
+      if (slEl) slEl.value = v;
+      updateEnergyReadouts();
+      scheduleStateSave();
+    }
+
+    /* =========================================================================
+       MODULE 10.3: ENERGY-MOMENTUM INVARIANT 3D HYPERBOLOID & TRIANGLE
+       ========================================================================= */
+    function initInvariantScene() {
+      const container = document.getElementById('well-invariant');
+      const labelLayer = document.getElementById('labels-invariant');
+      if (!container || !labelLayer || typeof THREE === 'undefined') return;
+
+      const cBrass = new THREE.Color(getThemeColor('--data-1'));
+      const cSky = new THREE.Color(getThemeColor('--data-2'));
+      const cMint = new THREE.Color(getThemeColor('--data-3'));
+      const cCoral = new THREE.Color(getThemeColor('--data-4'));
+      const cIvory = new THREE.Color(getThemeColor('--on-surface'));
+      const cOutline = new THREE.Color(getThemeColor('--outline'));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+      const renderer = makeRenderer(container);
+      const rig = createOrbitRig(container, camera, { theta: 0.62, phi: 1.05, radius: 8.2 }, { x: 0, y: 1.2, z: 0 });
+
+      scene.add(new THREE.AmbientLight(cIvory, 0.7));
+      const dLight = new THREE.DirectionalLight(cIvory, 0.85);
+      dLight.position.set(4, 7, 5);
+      scene.add(dLight);
+
+      // Base grid in px-pz (representing px c and py c)
+      const grid = new THREE.GridHelper(7.5, 14, cOutline, cOutline);
+      grid.material.transparent = true;
+      grid.material.opacity = 0.25;
+      scene.add(grid);
+
+      // E vertical axis
+      const eAxisGeom = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 4.2, 0)]);
+      const eAxis = new THREE.Line(eAxisGeom, new THREE.LineBasicMaterial({ color: cMint, transparent: true, opacity: 0.7 }));
+      scene.add(eAxis);
+
+      // Light cone (E = pc) wireframe
+      const coneGeom = new THREE.ConeGeometry(3.6, 3.6, 36, 1, true);
+      // ConeGeometry apex is at +h/2 by default; flip so apex is at (0,0,0) and opens upward
+      coneGeom.rotateX(Math.PI);
+      coneGeom.translate(0, 1.8, 0);
+      const coneMat = new THREE.MeshBasicMaterial({
+        color: cCoral,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.22
+      });
+      const lightCone = new THREE.Mesh(coneGeom, coneMat);
+      lightCone.visible = appState.invCone;
+      scene.add(lightCone);
+
+      // Mass-shell hyperboloid E = sqrt(p^2 + 1) built from LatheGeometry
+      const lathePoints = [];
+      for (let i = 0; i <= 24; i++) {
+        const r = (i / 24) * 3.5;
+        const y = Math.sqrt(r * r + 1.0);
+        lathePoints.push(new THREE.Vector2(r, y));
+      }
+      const hyperGeom = new THREE.LatheGeometry(lathePoints, 32);
+      const hyperMat = new THREE.MeshStandardMaterial({
+        color: cSky,
+        transparent: true,
+        opacity: 0.18,
+        side: THREE.DoubleSide,
+        roughness: 0.5
+      });
+      const hyperWireMat = new THREE.MeshBasicMaterial({
+        color: cSky,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.22
+      });
+      const hyperboloid = new THREE.Mesh(hyperGeom, hyperMat);
+      const hyperWire = new THREE.Mesh(hyperGeom, hyperWireMat);
+      scene.add(hyperboloid, hyperWire);
+
+      // Energy-momentum right triangle legs:
+      // 1) Base: (0,0,0) -> (px, 0, pz) [pc in sky]
+      // 2) Vertical leg: (px, 0, pz) -> (px, E, pz) OR (0,0,0)->(0, m0, 0) -> (px, E, pz)?
+      // Actually, standard textbook triangle has:
+      // Origin O=(0,0,0) -> Base P=(px, 0, pz) of length pc -> Vertical leg to Q=(px, E_leg_? No! E^2 = (pc)^2 + (m0c^2)^2)
+      // Wait: in 3D Euclidean right triangle, if base is pc (length pc) and vertical leg from P=(px,0,pz) goes up by m0c^2 to Q=(px, m0c^2, pz),
+      // then the hypotenuse O->Q has exact Euclidean length sqrt((pc)^2 + (m0c^2)^2) = E!
+      // AND at the same time, the point on the hyperboloid is at height y = E above P=(px, 0, pz)!
+      // Let's draw BOTH: the glowing 3D right triangle (base pc, vertical m0c^2, hypotenuse length E) AND a vertical dashed guide up to the hyperboloid point (px, E, pz)!
+      const triFillGeom = new THREE.BufferGeometry();
+      triFillGeom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+      const triFillMat = new THREE.MeshBasicMaterial({
+        color: cBrass,
+        transparent: true,
+        opacity: 0.16,
+        side: THREE.DoubleSide
+      });
+      const triFill = new THREE.Mesh(triFillGeom, triFillMat);
+      scene.add(triFill);
+
+      const arrowPC = createArrowMesh(cSky, 0.11, 0.24, 0.032);
+      const arrowM0 = createArrowMesh(cMint, 0.11, 0.24, 0.032);
+      const arrowE = createArrowMesh(cBrass, 0.12, 0.26, 0.038);
+      scene.add(arrowPC, arrowM0, arrowE);
+
+      const hyperDotGeom = new THREE.SphereGeometry(0.11, 20, 20);
+      const hyperDot = new THREE.Mesh(hyperDotGeom, new THREE.MeshStandardMaterial({
+        color: cBrass, emissive: cBrass, emissiveIntensity: 0.45
+      }));
+      scene.add(hyperDot);
+
+      const guideLineGeom = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+      const guideLine = new THREE.Line(guideLineGeom, new THREE.LineDashedMaterial({ color: cBrass, dashSize: 0.1, gapSize: 0.06 }));
+      scene.add(guideLine);
+
+      function makeLabel(text, cls) {
+        const el = document.createElement('div');
+        el.className = 'vec-label ' + cls;
+        el.textContent = text;
+        labelLayer.appendChild(el);
+        return el;
+      }
+      const lblPC = makeLabel('pc', 'sky');
+      const lblM0 = makeLabel('m₀c²', 'mint');
+      const lblE = makeLabel('E', 'brass');
+      const lblHyper = makeLabel('บนผิว E²−p²c²=m₀²c⁴', 'ivory');
+
+      viewports.invariant = {
+        renderer: renderer,
+        camera: camera,
+        scene: scene,
+        rig: rig,
+        container: container,
+        lightCone: lightCone,
+        hyperboloid: hyperboloid,
+        hyperWire: hyperWire,
+        triFill: triFill,
+        arrowPC: arrowPC,
+        arrowM0: arrowM0,
+        arrowE: arrowE,
+        hyperDot: hyperDot,
+        guideLine: guideLine,
+        tips: {
+          PC: new THREE.Vector3(),
+          M0: new THREE.Vector3(),
+          E: new THREE.Vector3(),
+          Hyper: new THREE.Vector3()
+        },
+        labels: { lblPC: lblPC, lblM0: lblM0, lblE: lblE, lblHyper: lblHyper }
+      };
+
+      updateInvariantScene();
+    }
+
+    function updateInvariantScene() {
+      const isPhoton = appState.invMode === 'photon';
+      const m0 = isPhoton ? 0 : 1.0;
+      const pc = Math.max(0, Math.min(3.5, Number(appState.invPc)));
+      const phiRad = (Number(appState.invPhi) || 0) * Math.PI / 180;
+      const E = Math.sqrt(pc * pc + m0 * m0);
+      const beta = E > 0 ? pc / E : 0;
+      const invSq = E * E - pc * pc;
+
+      const elE = document.getElementById('inv-e-val');
+      const elPc = document.getElementById('inv-pc-val');
+      const elPcUnit = document.getElementById('inv-pc-unit');
+      const elPhiUnit = document.getElementById('inv-phi-unit');
+      const elBeta = document.getElementById('inv-beta-val');
+      const elM0 = document.getElementById('inv-m0-val');
+      const elM0Note = document.getElementById('inv-m0-note');
+      const elCheck = document.getElementById('inv-check-val');
+
+      if (elE) elE.textContent = E.toFixed(3);
+      if (elPc) elPc.textContent = pc.toFixed(3);
+      if (elPcUnit) elPcUnit.textContent = `${pc.toFixed(2)} E₀`;
+      if (elPhiUnit) elPhiUnit.textContent = `${Number(appState.invPhi).toFixed(0)}°`;
+      if (elBeta) elBeta.textContent = beta.toFixed(3);
+      if (elM0) elM0.textContent = m0.toFixed(3);
+      if (elM0Note) elM0Note.textContent = isPhoton ? 'โฟตอนไร้ความมวล (v = c)' : 'อนุภาคมีมวล (v < c)';
+      if (elCheck) elCheck.textContent = invSq.toFixed(3);
+
+      const vp = viewports.invariant;
+      if (!vp) return;
+
+      vp.hyperboloid.visible = !isPhoton;
+      vp.hyperWire.visible = !isPhoton;
+      vp.lightCone.visible = appState.invCone || isPhoton;
+
+      const px = pc * Math.cos(phiRad);
+      const pz = pc * Math.sin(phiRad);
+
+      const origin = new THREE.Vector3(0, 0, 0);
+      const ptP = new THREE.Vector3(px, 0, pz);
+      const ptQ = new THREE.Vector3(px, m0, pz);
+      const ptHyper = new THREE.Vector3(px, E, pz);
+
+      setArrowVector(vp.arrowPC, origin, ptP);
+      setArrowVector(vp.arrowM0, ptP, new THREE.Vector3(0, m0, 0));
+      setArrowVector(vp.arrowE, origin, ptQ);
+
+      vp.hyperDot.position.copy(ptHyper);
+      vp.guideLine.geometry.setFromPoints([ptQ, ptHyper]);
+      vp.guideLine.computeLineDistances();
+      vp.guideLine.visible = !isPhoton && pc > 0.05;
+
+      // Update triangle fill vertices
+      const posAttr = vp.triFill.geometry.getAttribute('position');
+      posAttr.setXYZ(0, 0, 0, 0);
+      posAttr.setXYZ(1, px, 0, pz);
+      posAttr.setXYZ(2, px, m0, pz);
+      posAttr.needsUpdate = true;
+      vp.triFill.visible = !isPhoton && pc > 0.05;
+
+      vp.tips.PC.copy(ptP.clone().multiplyScalar(0.5));
+      vp.tips.M0.set(px, m0 * 0.5, pz);
+      vp.tips.E.copy(ptQ.clone().multiplyScalar(0.5).add(new THREE.Vector3(0, 0.25, 0)));
+      vp.tips.Hyper.copy(ptHyper.clone().add(new THREE.Vector3(0, 0.28, 0)));
+
+      vp.labels.lblM0.style.display = isPhoton ? 'none' : 'block';
+      vp.labels.lblPC.style.display = pc > 0.08 ? 'block' : 'none';
+      vp.labels.lblE.textContent = isPhoton ? `E = pc (${E.toFixed(2)})` : `E = ${E.toFixed(2)}`;
+      vp.labels.lblHyper.textContent = isPhoton ? `กรวยแสง E = pc` : `บนผิวไฮเพอร์โบลอยด์`;
+    }
+
+    function setInvariantMode(mode) {
+      appState.invMode = mode;
+      const bMass = document.getElementById('inv-mode-massive');
+      const bPhot = document.getElementById('inv-mode-photon');
+      if (bMass) bMass.classList.toggle('active', mode === 'massive');
+      if (bPhot) bPhot.classList.toggle('active', mode === 'photon');
+      updateInvariantScene();
+      scheduleStateSave();
+    }
+
+    function toggleInvariantCone() {
+      appState.invCone = !appState.invCone;
+      const btn = document.getElementById('inv-cone-btn');
+      if (btn) btn.classList.toggle('active', appState.invCone);
+      updateInvariantScene();
+      scheduleStateSave();
+    }
+
+    function onInvPcSlider(val) {
+      appState.invPc = parseFloat(val);
+      const numEl = document.getElementById('inv-pc-num');
+      if (numEl) numEl.value = appState.invPc.toFixed(2);
+      updateInvariantScene();
+      scheduleStateSave();
+    }
+
+    function onInvPcNumber(val) {
+      const v = Math.max(0, Math.min(3.5, parseFloat(val) || 0));
+      appState.invPc = v;
+      const slEl = document.getElementById('inv-pc-slider');
+      if (slEl) slEl.value = v;
+      updateInvariantScene();
+      scheduleStateSave();
+    }
+
+    function onInvPhiSlider(val) {
+      appState.invPhi = parseFloat(val);
+      const numEl = document.getElementById('inv-phi-num');
+      if (numEl) numEl.value = appState.invPhi;
+      updateInvariantScene();
+      scheduleStateSave();
+    }
+
+    function onInvPhiNumber(val) {
+      const v = Math.max(0, Math.min(360, parseFloat(val) || 0));
+      appState.invPhi = v;
+      const slEl = document.getElementById('inv-phi-slider');
+      if (slEl) slEl.value = v;
+      updateInvariantScene();
+      scheduleStateSave();
+    }
+
+    /* =========================================================================
+       MODULE 10.4: PARTICLE ACCELERATOR & CHAMBER 3D PLAYGROUND
+       ========================================================================= */
+    const chamberSim = {
+      relAngle: 0,
+      classAngle: 0,
+      linPosRel: -3.2,
+      linVelRel: 0,
+      linPosClass: -3.2,
+      linVelClass: 0
+    };
+
+    function initAcceleratorScene() {
+      const container = document.getElementById('well-accelerator');
+      const labelLayer = document.getElementById('labels-accelerator');
+      if (!container || !labelLayer || typeof THREE === 'undefined') return;
+
+      const cBrass = new THREE.Color(getThemeColor('--data-1'));
+      const cSky = new THREE.Color(getThemeColor('--data-2'));
+      const cMint = new THREE.Color(getThemeColor('--data-3'));
+      const cIvory = new THREE.Color(getThemeColor('--on-surface'));
+      const cOutline = new THREE.Color(getThemeColor('--outline'));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+      const renderer = makeRenderer(container);
+      const rig = createOrbitRig(container, camera, { theta: 0.55, phi: 0.92, radius: 9.2 }, { x: 0, y: 0, z: 0 });
+
+      scene.add(new THREE.AmbientLight(cIvory, 0.75));
+      const dLight = new THREE.DirectionalLight(cIvory, 0.9);
+      dLight.position.set(5, 8, 4);
+      scene.add(dLight);
+
+      // Chamber base grid
+      const grid = new THREE.GridHelper(8.5, 16, cOutline, cOutline);
+      grid.position.y = -0.8;
+      grid.material.transparent = true;
+      grid.material.opacity = 0.22;
+      scene.add(grid);
+
+      // Outer containment ring (accelerator chamber wall)
+      const outerRingGeom = new THREE.TorusGeometry(3.8, 0.04, 12, 64);
+      outerRingGeom.rotateX(Math.PI / 2);
+      const outerRing = new THREE.Mesh(outerRingGeom, new THREE.MeshBasicMaterial({
+        color: cOutline, transparent: true, opacity: 0.45
+      }));
+      outerRing.position.y = -0.8;
+      scene.add(outerRing);
+
+      // Field vectors group (B vertical arrows or E horizontal gap plates)
+      const bFieldGroup = new THREE.Group();
+      for (let ix = -2; ix <= 2; ix += 2) {
+        for (let iz = -2; iz <= 2; iz += 2) {
+          if (ix === 0 && iz === 0) continue;
+          const bArr = createArrowMesh(cMint, 0.07, 0.18, 0.018);
+          setArrowVector(bArr, new THREE.Vector3(ix, -0.7, iz), new THREE.Vector3(0, 1.4, 0));
+          bFieldGroup.add(bArr);
+        }
+      }
+      scene.add(bFieldGroup);
+
+      const eFieldGroup = new THREE.Group();
+      // Left and right electrode plates + horizontal E arrows
+      const plateGeom = new THREE.BoxGeometry(0.12, 2.2, 2.6);
+      const plateMat = new THREE.MeshStandardMaterial({ color: cMint, transparent: true, opacity: 0.25 });
+      const plateL = new THREE.Mesh(plateGeom, plateMat);
+      plateL.position.set(-3.6, 0, 0);
+      const plateR = new THREE.Mesh(plateGeom, plateMat);
+      plateR.position.set(3.6, 0, 0);
+      eFieldGroup.add(plateL, plateR);
+      for (let iy = -0.6; iy <= 0.6; iy += 0.6) {
+        const eArr = createArrowMesh(cMint, 0.08, 0.2, 0.02);
+        setArrowVector(eArr, new THREE.Vector3(-3.0, iy, 0), new THREE.Vector3(6.0, 0, 0));
+        eFieldGroup.add(eArr);
+      }
+      scene.add(eFieldGroup);
+
+      // Relativistic orbit ring + particle
+      const relRingGeom = new THREE.RingGeometry(0.98, 1.02, 64);
+      relRingGeom.rotateX(-Math.PI / 2);
+      const relRing = new THREE.Mesh(relRingGeom, new THREE.MeshBasicMaterial({
+        color: cBrass, side: THREE.DoubleSide, transparent: true, opacity: 0.75
+      }));
+      scene.add(relRing);
+
+      const classRingGeom = new THREE.RingGeometry(0.98, 1.02, 64);
+      classRingGeom.rotateX(-Math.PI / 2);
+      const classRing = new THREE.Mesh(classRingGeom, new THREE.MeshBasicMaterial({
+        color: cSky, side: THREE.DoubleSide, transparent: true, opacity: 0.45
+      }));
+      scene.add(classRing);
+
+      const relParticle = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 20, 20),
+        new THREE.MeshStandardMaterial({ color: cBrass, emissive: cBrass, emissiveIntensity: 0.5 })
+      );
+      const classParticle = new THREE.Mesh(
+        new THREE.SphereGeometry(0.12, 16, 16),
+        new THREE.MeshStandardMaterial({ color: cSky, transparent: true, opacity: 0.65 })
+      );
+      scene.add(relParticle, classParticle);
+
+      function makeLabel(text, cls) {
+        const el = document.createElement('div');
+        el.className = 'vec-label ' + cls;
+        el.textContent = text;
+        labelLayer.appendChild(el);
+        return el;
+      }
+      const lblRel = makeLabel('อนุภาคสัมพัทธภาพ', 'brass');
+      const lblClass = makeLabel('อนุภาคนิวตัน (m=m₀)', 'sky');
+      const lblField = makeLabel('สนามแม่เหล็ก B', 'mint');
+
+      viewports.accelerator = {
+        renderer: renderer,
+        camera: camera,
+        scene: scene,
+        rig: rig,
+        container: container,
+        bFieldGroup: bFieldGroup,
+        eFieldGroup: eFieldGroup,
+        relRing: relRing,
+        classRing: classRing,
+        relParticle: relParticle,
+        classParticle: classParticle,
+        tips: {
+          rel: new THREE.Vector3(),
+          cls: new THREE.Vector3(),
+          fld: new THREE.Vector3(2, 0.9, 2)
+        },
+        labels: { lblRel: lblRel, lblClass: lblClass, lblField: lblField }
+      };
+
+      syncAcceleratorFromBeta(appState.accBeta, true);
+    }
+
+    function getAccParticleInfo() {
+      return PARTICLES[appState.accParticle] || PARTICLES.proton;
+    }
+
+    function updateAcceleratorUI(beta, pc, K, E, gamma) {
+      const info = getAccParticleInfo();
+      const e0 = info.e0;
+      const vSI = beta * C_SI;
+      const pSI = (pc * 1e6 * EV_J) / C_SI;
+
+      // Sync sliders and numbers safely without overwriting active typing if needed
+      const bSlider = document.getElementById('acc-beta-slider');
+      const bNum = document.getElementById('acc-beta-num');
+      const pSlider = document.getElementById('acc-p-slider');
+      const pNum = document.getElementById('acc-p-num');
+      const kSlider = document.getElementById('acc-k-slider');
+      const kNum = document.getElementById('acc-k-num');
+
+      const maxSliderVal = Number((e0 * 25).toFixed(2));
+      if (pSlider) {
+        pSlider.max = maxSliderVal;
+        pSlider.step = e0 < 10 ? 0.05 : 1;
+        pSlider.value = Math.min(maxSliderVal, pc);
+      }
+      if (kSlider) {
+        kSlider.max = maxSliderVal;
+        kSlider.step = e0 < 10 ? 0.05 : 1;
+        kSlider.value = Math.min(maxSliderVal, K);
+      }
+
+      if (bSlider) bSlider.value = Math.min(0.999, beta);
+      if (bNum && document.activeElement !== bNum) bNum.value = beta.toFixed(4);
+      if (pNum && document.activeElement !== pNum) pNum.value = e0 < 10 ? pc.toFixed(3) : pc.toFixed(1);
+      if (kNum && document.activeElement !== kNum) kNum.value = e0 < 10 ? K.toFixed(3) : K.toFixed(1);
+
+      const setTxt = function (id, txt) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = txt;
+      };
+
+      const prec = e0 < 10 ? 3 : 1;
+      setTxt('acc-beta-unit', `${beta.toFixed(4)}c`);
+      setTxt('acc-p-unit', `${pc.toFixed(prec)} MeV/c`);
+      setTxt('acc-k-unit', `${K.toFixed(prec)} MeV`);
+      setTxt('acc-gamma', gamma.toFixed(3));
+      setTxt('acc-e-mev', `${E.toFixed(prec)} MeV`);
+      setTxt('acc-e0-mev', `${e0.toFixed(prec)} MeV`);
+      setTxt('acc-v-si', `${(vSI / 1e8).toFixed(3)} × 10⁸ m/s`);
+      setTxt('acc-p-si', pSI === 0 ? '0.00' : pSI.toExponential(2));
+
+      const isMag = appState.accChamber === 'magnetic';
+      setTxt('acc-inertia-ratio', isMag ? `${gamma.toFixed(2)}× R₀` : `${(Math.pow(1 - beta * beta, 1.5) * 100).toFixed(1)}% a₀`);
+      setTxt('acc-inertia-note', isMag ? 'รัศมี Larmor ขยายตาม γ' : 'ความเร่งคงเหลือ (1−β²)³/²');
+
+      setTxt('tbl-mass', `${gamma.toFixed(3)} m₀`);
+      setTxt('tbl-mom', `${pc.toFixed(prec)} MeV/c`);
+      setTxt('tbl-k', `${K.toFixed(prec)} MeV`);
+      setTxt('tbl-e', `${E.toFixed(prec)} MeV`);
+
+      const errEl = document.getElementById('acc-error-msg');
+      if (errEl) errEl.textContent = '';
+
+      const vp = viewports.accelerator;
+      if (vp) {
+        const isElectric = appState.accChamber === 'electric';
+        vp.bFieldGroup.visible = !isElectric;
+        vp.eFieldGroup.visible = isElectric;
+        vp.relRing.visible = !isElectric;
+        vp.classRing.visible = !isElectric && appState.accGhost;
+        vp.classParticle.visible = appState.accGhost;
+        vp.labels.lblClass.style.display = appState.accGhost ? 'block' : 'none';
+        vp.labels.lblField.textContent = isElectric ? 'สนามไฟฟ้า E' : 'สนามแม่เหล็ก B';
+
+        // Scale Larmor rings in magnetic mode: R_class ~ beta, R_rel ~ gamma * beta
+        const baseScale = Math.max(0.2, beta * 1.45);
+        const relScale = Math.min(3.65, baseScale * gamma);
+        vp.classRing.scale.set(baseScale, 1, baseScale);
+        vp.relRing.scale.set(relScale, 1, relScale);
+      }
+    }
+
+    function syncAcceleratorFromBeta(betaRaw, skipSave) {
+      const beta = Math.max(0, Math.min(0.9999, Number(betaRaw) || 0));
+      appState.accBeta = beta;
+      const e0 = getAccParticleInfo().e0;
+      const gamma = 1 / Math.sqrt(Math.max(1e-8, 1 - beta * beta));
+      const E = gamma * e0;
+      const K = (gamma - 1) * e0;
+      const pc = gamma * beta * e0;
+      updateAcceleratorUI(beta, pc, K, E, gamma);
+      if (!skipSave) scheduleStateSave();
+    }
+
+    function syncAcceleratorFromP(pcRaw) {
+      const pc = Math.max(0, Number(pcRaw) || 0);
+      const e0 = getAccParticleInfo().e0;
+      const E = Math.sqrt(pc * pc + e0 * e0);
+      const gamma = E / e0;
+      const beta = E > 0 ? Math.min(0.9999, pc / E) : 0;
+      const K = E - e0;
+      appState.accBeta = beta;
+      updateAcceleratorUI(beta, pc, K, E, gamma);
+      scheduleStateSave();
+    }
+
+    function syncAcceleratorFromK(kRaw) {
+      const K = Math.max(0, Number(kRaw) || 0);
+      const e0 = getAccParticleInfo().e0;
+      const E = K + e0;
+      const gamma = E / e0;
+      const beta = gamma > 1 ? Math.min(0.9999, Math.sqrt(1 - 1 / (gamma * gamma))) : 0;
+      const pc = Math.sqrt(Math.max(0, E * E - e0 * e0));
+      appState.accBeta = beta;
+      updateAcceleratorUI(beta, pc, K, E, gamma);
+      scheduleStateSave();
+    }
+
+    function onAccBetaSlider(val) { syncAcceleratorFromBeta(val); }
+    function onAccBetaNumber(val) {
+      const num = parseFloat(val);
+      const errEl = document.getElementById('acc-error-msg');
+      if (isNaN(num) || num < 0 || num >= 1) {
+        if (errEl) errEl.textContent = 'อัตราเร็ว β ต้องอยู่ระหว่าง 0.000 ถึง 0.9999 (ต้องน้อยกว่า c เสมอ)';
+        return;
+      }
+      syncAcceleratorFromBeta(num);
+    }
+
+    function onAccPSlider(val) { syncAcceleratorFromP(val); }
+    function onAccPNumber(val) {
+      const num = parseFloat(val);
+      const errEl = document.getElementById('acc-error-msg');
+      if (isNaN(num) || num < 0) {
+        if (errEl) errEl.textContent = 'โมเมนตัมต้องมีค่าไม่ติดลบ (≥ 0 MeV/c)';
+        return;
+      }
+      syncAcceleratorFromP(num);
+    }
+
+    function onAccKSlider(val) { syncAcceleratorFromK(val); }
+    function onAccKNumber(val) {
+      const num = parseFloat(val);
+      const errEl = document.getElementById('acc-error-msg');
+      if (isNaN(num) || num < 0) {
+        if (errEl) errEl.textContent = 'พลังงานจลน์ต้องมีค่าไม่ติดลบ (≥ 0 MeV)';
+        return;
+      }
+      syncAcceleratorFromK(num);
+    }
+
+    function selectParticle(kind, skipSave) {
+      appState.accParticle = kind;
+      const bP = document.getElementById('acc-part-proton');
+      const bE = document.getElementById('acc-part-electron');
+      if (bP) bP.classList.toggle('active', kind === 'proton');
+      if (bE) bE.classList.toggle('active', kind === 'electron');
+      syncAcceleratorFromBeta(appState.accBeta, skipSave);
+    }
+
+    function loadTextbookPreset(presetId) {
+      if (presetId === 'ex10_3') {
+        appState.accParticle = 'proton';
+        appState.accBeta = 0.860;
+        selectParticle('proton', true);
+        syncAcceleratorFromBeta(0.860);
+      } else if (presetId === 'ex10_4') {
+        appState.accParticle = 'electron';
+        selectParticle('electron', true);
+        syncAcceleratorFromK(10.0);
+      } else if (presetId === 'prob_10') {
+        appState.accParticle = 'electron';
+        selectParticle('electron', true);
+        syncAcceleratorFromBeta(0.850);
+      } else if (presetId === 'ex10_1') {
+        appState.accBeta = Math.sqrt(1 - 1 / 25); // 0.9798 ~ 0.98c
+        syncAcceleratorFromBeta(appState.accBeta);
+      } else if (presetId === 'ex10_2') {
+        appState.accBeta = Math.sqrt(1 - 1 / 9); // 0.9428 ~ 0.943c
+        syncAcceleratorFromBeta(appState.accBeta);
+      }
+    }
+
+    function setChamberMode(mode) {
+      appState.accChamber = mode;
+      const btnB = document.getElementById('acc-field-b');
+      const btnE = document.getElementById('acc-field-e');
+      if (btnB) btnB.classList.toggle('active', mode === 'magnetic');
+      if (btnE) btnE.classList.toggle('active', mode === 'electric');
+      const cap = document.getElementById('acc-chamber-caption');
+      if (cap) {
+        cap.innerHTML = mode === 'magnetic'
+          ? '<span>ในสนามแม่เหล็กสม่ำเสมอ รัศมีโคจรสัมพัทธภาพ $R_{\\text{rel}} = \\frac{\\gamma m_0 v}{qB}$ กว้างกว่ารัศมีนิวตันเป็น $\\gamma$ เท่า</span>'
+          : '<span>ในสนามไฟฟ้าสม่ำเสมอ แรงคงตัว $\\vec{F}$ สร้างความเร่ง $a_\\parallel = \\frac{F}{m_0}(1-\\beta^2)^{3/2}$ อนุภาคสัมพัทธภาพจึงถูกเร่งช้าลงเมื่อเข้าใกล้ $c$</span>';
+        renderLatexInElement(cap);
+      }
+      chamberSim.linPosRel = -3.2;
+      chamberSim.linPosClass = -3.2;
+      syncAcceleratorFromBeta(appState.accBeta);
+    }
+
+    function toggleClassicalGhost() {
+      appState.accGhost = !appState.accGhost;
+      const btn = document.getElementById('acc-ghost-btn');
+      if (btn) btn.classList.toggle('active', appState.accGhost);
+      syncAcceleratorFromBeta(appState.accBeta);
+    }
+
+    function toggleChamberPlay() {
+      appState.accPlaying = !appState.accPlaying;
+      const btn = document.getElementById('acc-play-btn');
+      if (btn) btn.textContent = appState.accPlaying ? 'หยุดชั่วคราว' : 'เล่นต่อ';
+      scheduleStateSave();
+    }
+
+    /* =========================================================================
+       MASTER ANIMATION & RESIZE LOOP
+       ========================================================================= */
+    let masterAnimId = null;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lastTime = performance.now();
+
+    function animateAll(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // Render Dynamics 3D
+      const vpDyn = viewports.dynamics;
+      if (vpDyn) {
+        vpDyn.renderer.render(vpDyn.scene, vpDyn.camera);
+        projectLabel(vpDyn.tips.F, vpDyn.camera, vpDyn.container, vpDyn.labels.lblF);
+        projectLabel(vpDyn.tips.MA, vpDyn.camera, vpDyn.container, vpDyn.labels.lblMA);
+        projectLabel(vpDyn.tips.VDM, vpDyn.camera, vpDyn.container, vpDyn.labels.lblVDM);
+        projectLabel(vpDyn.tips.A, vpDyn.camera, vpDyn.container, vpDyn.labels.lblA);
+        projectLabel(vpDyn.tips.V, vpDyn.camera, vpDyn.container, vpDyn.labels.lblV);
+      }
+
+      // Render Invariant 3D
+      const vpInv = viewports.invariant;
+      if (vpInv) {
+        vpInv.renderer.render(vpInv.scene, vpInv.camera);
+        projectLabel(vpInv.tips.PC, vpInv.camera, vpInv.container, vpInv.labels.lblPC);
+        projectLabel(vpInv.tips.M0, vpInv.camera, vpInv.container, vpInv.labels.lblM0);
+        projectLabel(vpInv.tips.E, vpInv.camera, vpInv.container, vpInv.labels.lblE);
+        projectLabel(vpInv.tips.Hyper, vpInv.camera, vpInv.container, vpInv.labels.lblHyper);
+      }
+
+      // Animate & Render Accelerator 3D
+      const vpAcc = viewports.accelerator;
+      if (vpAcc) {
+        const beta = Math.max(0.05, appState.accBeta);
+        const gamma = 1 / Math.sqrt(Math.max(1e-8, 1 - beta * beta));
+        const isElectric = appState.accChamber === 'electric';
+
+        if (!isElectric) {
+          const baseScale = Math.max(0.2, beta * 1.45);
+          const relScale = Math.min(3.65, baseScale * gamma);
+          if (appState.accPlaying && !prefersReducedMotion) {
+            // Cyclotron angular frequency omega = qB / (gamma * m0) -> relativistic orbits slower by 1/gamma!
+            const omegaClass = 1.65;
+            const omegaRel = omegaClass / gamma;
+            chamberSim.classAngle += omegaClass * dt;
+            chamberSim.relAngle += omegaRel * dt;
+          }
+          vpAcc.relParticle.position.set(
+            relScale * Math.cos(chamberSim.relAngle),
+            0,
+            relScale * Math.sin(chamberSim.relAngle)
+          );
+          vpAcc.classParticle.position.set(
+            baseScale * Math.cos(chamberSim.classAngle),
+            0,
+            baseScale * Math.sin(chamberSim.classAngle)
+          );
+        } else {
+          if (appState.accPlaying && !prefersReducedMotion) {
+            const accelRel = 2.4 * Math.pow(1 - beta * beta, 1.5);
+            const accelClass = 2.4;
+            chamberSim.linPosRel += (0.8 + beta * 2.2 + accelRel * 0.4) * dt;
+            chamberSim.linPosClass += (0.8 + beta * 2.2 + accelClass * 0.8) * dt;
+            if (chamberSim.linPosRel > 3.2) chamberSim.linPosRel = -3.2;
+            if (chamberSim.linPosClass > 3.2) chamberSim.linPosClass = -3.2;
+          }
+          vpAcc.relParticle.position.set(chamberSim.linPosRel, 0.25, 0);
+          vpAcc.classParticle.position.set(chamberSim.linPosClass, -0.25, 0);
+        }
+
+        vpAcc.tips.rel.copy(vpAcc.relParticle.position).add(new THREE.Vector3(0, 0.35, 0));
+        vpAcc.tips.cls.copy(vpAcc.classParticle.position).add(new THREE.Vector3(0, -0.35, 0));
+
+        vpAcc.renderer.render(vpAcc.scene, vpAcc.camera);
+        projectLabel(vpAcc.tips.rel, vpAcc.camera, vpAcc.container, vpAcc.labels.lblRel);
+        projectLabel(vpAcc.tips.cls, vpAcc.camera, vpAcc.container, vpAcc.labels.lblClass);
+        projectLabel(vpAcc.tips.fld, vpAcc.camera, vpAcc.container, vpAcc.labels.lblField);
+      }
+
+      masterAnimId = requestAnimationFrame(animateAll);
+    }
+
+    function handleResize() {
+      Object.keys(viewports).forEach(function (k) {
+        const vp = viewports[k];
+        if (!vp || !vp.container) return;
+        const w = vp.container.clientWidth;
+        const h = vp.container.clientHeight;
+        if (w > 0 && h > 0) {
+          vp.camera.aspect = w / h;
+          vp.camera.updateProjectionMatrix();
+          vp.renderer.setSize(w, h);
+        }
+      });
+    }
+
+    /* =========================================================================
+       STATE RESTORE & RESET
+       ========================================================================= */
+    function applyRestoredState(saved) {
+      if (!saved || typeof saved !== 'object') return;
+      appState = Object.assign({}, DEFAULT_STATE, saved);
+
+      // Sync UI inputs
+      const setVal = function (id, val) {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      };
+      setVal('dyn-beta-slider', appState.dynBeta);
+      setVal('dyn-beta-num', Number(appState.dynBeta).toFixed(3));
+      setVal('dyn-angle-slider', appState.dynAngle);
+      setVal('dyn-angle-num', appState.dynAngle);
+      setVal('energy-beta-slider', appState.energyBeta);
+      setVal('energy-beta-num', Number(appState.energyBeta).toFixed(3));
+      setVal('inv-pc-slider', appState.invPc);
+      setVal('inv-pc-num', Number(appState.invPc).toFixed(2));
+      setVal('inv-phi-slider', appState.invPhi);
+      setVal('inv-phi-num', appState.invPhi);
+
+      const axesBtn = document.getElementById('dyn-axes-btn');
+      if (axesBtn) axesBtn.classList.toggle('active', appState.dynAxes);
+      if (viewports.dynamics && viewports.dynamics.axesGroup) {
+        viewports.dynamics.axesGroup.visible = appState.dynAxes;
+      }
+
+      selectDerivationStep(appState.energyStep);
+      setEnergyChartScale(appState.energyScale);
+      setInvariantMode(appState.invMode);
+      const coneBtn = document.getElementById('inv-cone-btn');
+      if (coneBtn) coneBtn.classList.toggle('active', appState.invCone);
+
+      selectParticle(appState.accParticle, true);
+      setChamberMode(appState.accChamber);
+      const ghostBtn = document.getElementById('acc-ghost-btn');
+      if (ghostBtn) ghostBtn.classList.toggle('active', appState.accGhost);
+      const playBtn = document.getElementById('acc-play-btn');
+      if (playBtn) playBtn.textContent = appState.accPlaying ? 'หยุดชั่วคราว' : 'เล่นต่อ';
+
+      updateDynamicsPhysics();
+      updateEnergyReadouts();
+      updateInvariantScene();
+      syncAcceleratorFromBeta(appState.accBeta, true);
+    }
+
+    function resetAllState(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'คลิกอีกครั้งเพื่อยืนยันรีเซ็ต';
+        setTimeout(function () {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = 'คืนค่าเริ่มต้นทั้งหมด';
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = 'คืนค่าเริ่มต้นทั้งหมด';
+      }
+      applyRestoredState(DEFAULT_STATE);
+      Object.keys(viewports).forEach(function (k) {
+        if (viewports[k] && viewports[k].rig) viewports[k].rig.reset();
+      });
+      scheduleStateSave();
+    }
+
+    /* =========================================================================
+       BOOTSTRAP
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', async function () {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) appState = Object.assign({}, DEFAULT_STATE, saved);
+        } catch (err) {}
+      }
+
+      initDynamicsScene();
+      selectDerivationStep(appState.energyStep);
+      initEnergyChart();
+      initInvariantScene();
+      initAcceleratorScene();
+      applyRestoredState(appState);
+
+      renderLatexInElement(document.body);
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      window.addEventListener('resize', handleResize);
+      if (masterAnimId) cancelAnimationFrame(masterAnimId);
+      lastTime = performance.now();
+      masterAnimId = requestAnimationFrame(animateAll);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    });
+  </script>
+</body>
+</html>

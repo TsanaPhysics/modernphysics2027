@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radioactive Decay - Modern Physics</title>
+    <link rel="stylesheet" href="css/sim.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- MathJax 3 for Scientific Typography -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        .theory-toggle-btn {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            z-index: 100;
+            background: rgba(14, 20, 34, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #34d399;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .theory-toggle-btn:hover {
+            background: rgba(16, 185, 129, 0.2);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .formula-drawer {
+            display: none;
+            position: absolute;
+            top: 72px;
+            right: 24px;
+            width: 380px;
+            background: rgba(14, 20, 34, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            padding: 1.25rem;
+            z-index: 99;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            color: #fff;
+        }
+
+        .formula-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            text-align: center;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-2px);
+        }
+
+        button.action-btn {
+            background: #10b981;
+            color: #fff;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.2s;
+        }
+
+        button.action-btn:hover:not(:disabled) {
+            background: #059669;
+        }
+
+        button.action-btn:disabled {
+            background: #374151;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .stat-box {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #d1d5db;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: #fff;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/physics.js"></script>
+</head>
+
+<body>
+    <a href="../../index.html" class="back-btn">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18">
+            </path>
+        </svg>
+        Back to Hub
+    </a>
+
+    <button class="theory-toggle-btn" onclick="toggleNuclearFormula()" title="เปิดแผงสูตรฟิสิกส์">📐 กฎการสลายตัวของกัมมันตรังสี</button>
+
+    <div class="formula-drawer" id="nuclearFormulaDrawer">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <h3 style="margin: 0; font-size: 1.05rem; color: #34d399;">📐 ฟิสิกส์นิวเคลียร์ & การสลายตัว</h3>
+            <button onclick="toggleNuclearFormula()" style="background: none; border: none; color: #aaa; cursor: pointer; font-size: 1.1rem;">✕</button>
+        </div>
+        <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 0;">สมการอัตราการสลายตัว ครึ่งชีวิต และกัมมันตภาพ</p>
+        <div class="formula-card">$$N(t) = N_0 e^{-\lambda t} = N_0 \left(\frac{1}{2}\right)^{t / T_{1/2}}$$</div>
+        <div class="formula-card">$$T_{1/2} = \frac{\ln 2}{\lambda} \approx \frac{0.693}{\lambda}$$</div>
+        <div class="formula-card">$$A(t) = -\frac{dN}{dt} = \lambda N(t) = A_0 e^{-\lambda t}$$</div>
+        <div class="formula-card">$$Q = (\Delta m)c^2 = (\Sigma m_{\text{react}} - \Sigma m_{\text{prod}})c^2$$</div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <div id="ui-layer">
+        <header>
+            <h1>Radioactive Decay</h1>
+        </header>
+
+        <div class="bottom-ui">
+            <div class="controls-container">
+                <div class="stat-box">
+                    <span>Remaining Nuclei:</span>
+                    <span id="count-display" class="stat-value" style="color: #10b981;">100</span>
+                </div>
+                <div class="stat-box">
+                    <span>Time Elapsed:</span>
+                    <span id="time-display" class="stat-value">0.0 s</span>
+                </div>
+
+                <div class="control-group">
+                    <label>Half-Life (T<sub>1/2</sub>) <span id="hl-display" class="value-display">5 s</span></label>
+                    <input type="range" id="hl-slider" min="1" max="20" step="1" value="5">
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button id="start-btn" class="action-btn">Start Decay</button>
+                    <button id="reset-btn" class="action-btn" style="background: rgba(255,255,255,0.1);">Reset</button>
+                </div>
+                <button type="button" class="action-btn" style="background: linear-gradient(135deg, #0284c7, #2563eb); margin-top: 8px;" onclick="recordNuclearToWorksheet()">📡 บันทึกค่าเข้าใบงาน (Lab 6)</button>
+            </div>
+
+            <div class="graph-container">
+                <canvas id="decayGraph"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Scientific Engine & Ollama Copilot -->
+    <script src="../../../../core/engine/constants.js"></script>
+    <script src="../../../../core/engine/sound-fx.js"></script>
+    <script src="../../../../core/engine/telemetry-bridge.js"></script>
+    <script src="../../../../core/js/lab-shell.js"></script>
+    <script src="../../../../core/js/command-palette.js"></script>
+    <script src="../../../../core/js/ai-copilot.js"></script>
+
+    <!-- Main Module -->
+    <script type="module" src="js/main.js"></script>
+    <script>
+        LabShell.init({ title: 'Radioactive Decay 3D', moduleCode: '4012920' });
+        let nuclearRoundIdx = 0;
+
+        function getNuclearState() {
+            const remaining = parseInt(document.getElementById('count-display')?.textContent || '100', 10);
+            const timeSec = parseFloat(document.getElementById('time-display')?.textContent || '0');
+            const halfLife = parseFloat(document.getElementById('hl-slider')?.value || '5');
+            return { remaining, timeSec, halfLife };
+        }
+
+        function syncNuclearContext() {
+            const st = getNuclearState();
+            if (window.LabTelemetry) {
+                LabTelemetry.setContext({ lab: 'Radioactive Decay 3D (Lab 6)', remaining_nuclei: st.remaining, time_s: st.timeSec, half_life_s: st.halfLife });
+            }
+        }
+
+        function recordNuclearToWorksheet() {
+            const st = getNuclearState();
+            const rowIndex = Math.min(10, nuclearRoundIdx);
+            nuclearRoundIdx = (nuclearRoundIdx + 1) % 11;
+            if (window.QuantumAudio && QuantumAudio.playGeiger) QuantumAudio.playGeiger();
+            LabTelemetry.record('6', {
+                rowIndex,
+                values: { n: st.remaining },
+                label: `รอบที่ ${rowIndex}: เหลือนิวเคลียส N = ${st.remaining} (t = ${st.timeSec}s, T½ = ${st.halfLife}s)`
+            });
+            syncNuclearContext();
+        }
+
+        document.getElementById('hl-slider')?.addEventListener('input', syncNuclearContext);
+        document.getElementById('reset-btn')?.addEventListener('click', () => { nuclearRoundIdx = 0; syncNuclearContext(); });
+        syncNuclearContext();
+        function toggleNuclearFormula() {
+            const drawer = document.getElementById('nuclearFormulaDrawer');
+            if (drawer) {
+                const isHidden = drawer.style.display === 'none' || !drawer.style.display;
+                drawer.style.display = isHidden ? 'block' : 'none';
+                if (isHidden && window.MathJax && MathJax.typesetPromise) {
+                    MathJax.typesetPromise([drawer]);
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

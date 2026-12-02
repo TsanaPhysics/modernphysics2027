@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 6: แบบจำลองควาร์กและการประกอบอนุภาคแฮดรอน</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Sarabun', 'Inter', sans-serif;
+    background: radial-gradient(circle at 50% 0%, #0f172a 0%, #020617 100%);
+    color: #f8fafc;
+    min-height: 100vh;
+    margin: 0;
+    padding: 16px;
+  }
+  .font-scifi { font-family: 'Chakra Petch', sans-serif; }
+  .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+  .glass-panel {
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(236, 72, 153, 0.25);
+    border-radius: 16px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.5);
+  }
+  canvas {
+    background: #020617;
+    border-radius: 12px;
+    width: 100%;
+    height: 380px;
+    display: block;
+    border: 1px solid rgba(236, 72, 153, 0.3);
+  }
+  .stat-card {
+    background: rgba(2, 6, 23, 0.7);
+    padding: 14px;
+    border-radius: 12px;
+    border-left: 4px solid #ec4899;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .stat-val {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #facc15;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  select {
+    accent-color: #ec4899;
+  }
+</style>
+</head>
+<body class="flex flex-col items-center">
+
+<div class="max-w-5xl w-full flex flex-col gap-4">
+  
+  <!-- Breadcrumbs -->
+  <div class="flex flex-wrap items-center justify-between gap-2 px-2 text-xs font-mono-tech">
+    <div class="flex items-center gap-2 text-slate-400">
+      <a href="index.html" class="hover:text-pink-400 transition">&larr; คลังแบบจำลองรายบท</a>
+      <span>/</span>
+      <span class="text-pink-300 font-semibold">บทที่ 6: แบบจำลองควาร์ก &amp; แฮดรอน</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="../xr/index.html#station3" class="px-2.5 py-1 rounded-md bg-pink-500/20 text-pink-300 border border-pink-400/40 hover:bg-pink-500 hover:text-slate-950 transition flex items-center gap-1 font-semibold">
+        <span>🔬</span> 3D Quark Flux Tubes (XR)
+      </a>
+      <a href="../../index.html" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+        🏠 หน้าหลัก
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Panel -->
+  <div class="glass-panel p-5 sm:p-6 flex flex-col gap-4">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 text-xs font-mono-tech border border-pink-400/30">Ch. 6 Simulation</span>
+        <h1 class="text-xl sm:text-2xl font-bold font-scifi text-pink-400">
+          แบบจำลองควาร์กและการประกอบอนุภาคแฮดรอน (Quark Builder)
+        </h1>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300">
+        เลือกควาร์กองค์ประกอบ (Valence Quarks) เพื่อสังเคราะห์อนุภาคแฮดรอน ทั้งแบริออน (Baryon 3q) และเมซอน (Meson q<span class="border-t border-slate-400">q</span>) ตรวจสอบประจุ Q, เลขแบริออน B, ความแปลก S และท่อฟลักซ์กลูออน รายวิชา 4012920 ฟิสิกส์ยุคใหม่ — ผศ.ดร.ชีวะ ทัศนา
+      </p>
+    </div>
+
+    <!-- Controls -->
+    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700/60 grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div>
+        <label class="text-xs font-medium text-slate-200 block mb-1">ควาร์กตัวที่ 1 (q₁):</label>
+        <select id="q1" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-pink-300 font-mono-tech focus:border-pink-400 outline-none">
+          <option value="u" selected>u (up: +2/3 e, S=0)</option>
+          <option value="d">d (down: -1/3 e, S=0)</option>
+          <option value="s">s (strange: -1/3 e, S=-1)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="text-xs font-medium text-slate-200 block mb-1">ควาร์กตัวที่ 2 (q₂):</label>
+        <select id="q2" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-pink-300 font-mono-tech focus:border-pink-400 outline-none">
+          <option value="u" selected>u (up: +2/3 e, S=0)</option>
+          <option value="d">d (down: -1/3 e, S=0)</option>
+          <option value="s">s (strange: -1/3 e, S=-1)</option>
+          <option value="ubar">ū (anti-up: -2/3 e, S=0)</option>
+          <option value="dbar">d̄ (anti-down: +1/3 e, S=0)</option>
+          <option value="sbar">s̄ (anti-strange: +1/3 e, S=+1)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="text-xs font-medium text-slate-200 block mb-1">ควาร์กตัวที่ 3 (q₃ สำหรับแบริออน):</label>
+        <select id="q3" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-pink-300 font-mono-tech focus:border-pink-400 outline-none">
+          <option value="d" selected>d (down: -1/3 e, S=0) &rarr; โปรตอน uud</option>
+          <option value="u">u (up: +2/3 e, S=0)</option>
+          <option value="s">s (strange: -1/3 e, S=-1)</option>
+          <option value="none">-- ไม่มี (สังเคราะห์เมซอน 2 ตัว) --</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Canvas -->
+    <canvas id="simCanvas" width="960" height="380"></canvas>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">อนุภาคที่ประกอบได้</div>
+        <div class="stat-val" id="pName">โปรตอน (p)</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">ประจุไฟฟ้ารวม (Q)</div>
+        <div class="stat-val" id="qVal">+1 e</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">เลขแบริออน (B)</div>
+        <div class="stat-val" id="bVal">+1 (แบริออน)</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">เลขความแปลก (S)</div>
+        <div class="stat-val" id="sVal">0</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+
+const qData = {
+  u: { q: 2/3, b: 1/3, s: 0, label: 'u', color: '#ef4444', colorName: 'Red' },
+  d: { q: -1/3, b: 1/3, s: 0, label: 'd', color: '#3b82f6', colorName: 'Blue' },
+  s: { q: -1/3, b: 1/3, s: -1, label: 's', color: '#10b981', colorName: 'Green' },
+  ubar: { q: -2/3, b: -1/3, s: 0, label: 'ū', color: '#f97316', colorName: 'Anti-Red' },
+  dbar: { q: 1/3, b: -1/3, s: 0, label: 'd̄', color: '#a855f7', colorName: 'Anti-Blue' },
+  sbar: { q: 1/3, b: -1/3, s: 1, label: 's̄', color: '#eab308', colorName: 'Anti-Green' }
+};
+
+let animFrame = 0;
+
+function update() {
+  const k1 = document.getElementById('q1').value;
+  const k2 = document.getElementById('q2').value;
+  const k3 = document.getElementById('q3').value;
+  const list = k3 === 'none' ? [qData[k1], qData[k2]] : [qData[k1], qData[k2], qData[k3]];
+
+  let Q = 0, B = 0, S = 0, combo = '';
+  list.forEach(item => { Q += item.q; B += item.b; S += item.s; combo += item.label; });
+
+  const qRound = Math.round(Q);
+  const bRound = Math.round(B * 10) / 10;
+  document.getElementById('qVal').textContent = (qRound >= 0 ? '+' : '') + qRound + ' e';
+  document.getElementById('bVal').textContent = bRound === 1 ? '+1 (แบริออน)' : (bRound === 0 ? '0 (เมซอน)' : bRound + ' (ไม่เสถียร)');
+  document.getElementById('sVal').textContent = S;
+
+  const names = {
+    'uud': 'โปรตอน (Proton: p)', 'udu': 'โปรตอน (Proton: p)', 'duu': 'โปรตอน (Proton: p)',
+    'udd': 'นิวตรอน (Neutron: n)', 'dud': 'นิวตรอน (Neutron: n)', 'ddu': 'นิวตรอน (Neutron: n)',
+    'uds': 'แลมบ์ดา (Λ⁰) / ซิกมาศูนย์ (Σ⁰)', 'dsu': 'แลมบ์ดา (Λ⁰)', 'sud': 'แลมบ์ดา (Λ⁰)',
+    'uus': 'ซิกมาบวก (Σ⁺)', 'dds': 'ซิกมาลบ (Σ⁻)',
+    'uss': 'ซีศูนย์ (Ξ⁰)', 'dss': 'ซีลบ (Ξ⁻)', 'sss': 'โอเมกาลบ (Ω⁻)',
+    'uuu': 'เดลตาดับเบิลพลัส (Δ⁺⁺)', 'ddd': 'เดลตาลบ (Δ⁻)',
+    'ud̄': 'ไพออนบวก (π⁺)', 'dū': 'ไพออนลบ (π⁻)', 'us̄': 'เคออนบวก (K⁺)', 'sū': 'เคออนลบ (K⁻)',
+    'uū': 'ไพออนศูนย์ / อีตา (π⁰ / η)', 'dd̄': 'ไพออนศูนย์ (π⁰)', 'ss̄': 'อีตาไพรม์ (η\')'
+  };
+  document.getElementById('pName').textContent = (names[combo] || 'แฮดรอนไม่เสถียร') + ' [' + combo + ']';
+
+  animFrame += 0.03;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const cx = 480, cy = 190;
+
+  // Hadron bag boundary (Color confinement boundary)
+  ctx.strokeStyle = 'rgba(236, 72, 153, 0.35)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  ctx.arc(cx, cy, 140, 0, Math.PI*2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = 'rgba(148, 163, 184, 0.3)';
+  ctx.font = '12px "JetBrains Mono"';
+  ctx.fillText('COLOR CONFINEMENT BOUNDARY (V = -4/3 α_s/r + κr)', cx - 180, cy - 150);
+
+  // Gluon Flux Tubes & Quark Nodes
+  const positions = list.length === 3 
+    ? [
+        [cx + Math.sin(animFrame)*8, cy - 70 + Math.cos(animFrame)*6],
+        [cx - 75 + Math.cos(animFrame)*6, cy + 50 + Math.sin(animFrame)*7],
+        [cx + 75 - Math.cos(animFrame)*7, cy + 50 - Math.sin(animFrame)*6]
+      ]
+    : [
+        [cx - 70 + Math.cos(animFrame)*6, cy + Math.sin(animFrame)*6],
+        [cx + 70 - Math.cos(animFrame)*6, cy - Math.sin(animFrame)*6]
+      ];
+
+  // Draw Gluon Spring Flux Tubes
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth = 3;
+  if (list.length === 3) {
+    for (let i = 0; i < 3; i++) {
+      const [x1, y1] = positions[i];
+      const [x2, y2] = positions[(i + 1) % 3];
+      drawGluonSpring(x1, y1, x2, y2);
+    }
+  } else {
+    drawGluonSpring(positions[0][0], positions[0][1], positions[1][0], positions[1][1]);
+  }
+
+  // Draw Quarks
+  list.forEach((item, idx) => {
+    const [x, y] = positions[idx];
+
+    // Glow
+    ctx.shadowColor = item.color;
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = item.color;
+    ctx.beginPath(); ctx.arc(x, y, 32, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 22px "Chakra Petch", sans-serif';
+    ctx.fillText(item.label, x - 9, y + 8);
+
+    ctx.fillStyle = '#fef08a';
+    ctx.font = '10px monospace';
+    ctx.fillText((item.q > 0 ? '+' : '') + Math.round(item.q*3) + '/3 e', x - 18, y + 24);
+  });
+
+  requestAnimationFrame(update);
+}
+
+function drawGluonSpring(x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const dist = Math.hypot(dx, dy);
+  const angle = Math.atan2(dy, dx);
+  const coils = 8;
+
+  ctx.save();
+  ctx.translate(x1, y1);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  for (let i = 0; i <= dist; i += 4) {
+    const wave = Math.sin((i / dist) * Math.PI * coils) * 7;
+    ctx.lineTo(i, wave);
+  }
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.7)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+}
+
+['q1', 'q2', 'q3'].forEach(id => document.getElementById(id).onchange = update);
+update();
+</script>
+</body>
+</html>

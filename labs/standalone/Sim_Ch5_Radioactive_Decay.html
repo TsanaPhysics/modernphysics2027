@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 5: กฎการสลายตัวกัมมันตรังสีและครึ่งชีวิต</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Sarabun', 'Inter', sans-serif;
+    background: radial-gradient(circle at 50% 0%, #0f172a 0%, #020617 100%);
+    color: #f8fafc;
+    min-height: 100vh;
+    margin: 0;
+    padding: 16px;
+  }
+  .font-scifi { font-family: 'Chakra Petch', sans-serif; }
+  .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+  .glass-panel {
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(244, 63, 94, 0.25);
+    border-radius: 16px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.5);
+  }
+  canvas {
+    background: #020617;
+    border-radius: 12px;
+    width: 100%;
+    height: 380px;
+    display: block;
+    border: 1px solid rgba(244, 63, 94, 0.3);
+  }
+  .stat-card {
+    background: rgba(2, 6, 23, 0.7);
+    padding: 14px;
+    border-radius: 12px;
+    border-left: 4px solid #f43f5e;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .stat-val {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #facc15;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  input[type=range] {
+    accent-color: #f43f5e;
+  }
+</style>
+</head>
+<body class="flex flex-col items-center">
+
+<div class="max-w-5xl w-full flex flex-col gap-4">
+  
+  <!-- Breadcrumbs -->
+  <div class="flex flex-wrap items-center justify-between gap-2 px-2 text-xs font-mono-tech">
+    <div class="flex items-center gap-2 text-slate-400">
+      <a href="index.html" class="hover:text-rose-400 transition">&larr; คลังแบบจำลองรายบท</a>
+      <span>/</span>
+      <span class="text-rose-300 font-semibold">บทที่ 5: การสลายตัวกัมมันตรังสี</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="../3d-lab/modules/nuclear/index.html" class="px-2.5 py-1 rounded-md bg-rose-500/20 text-rose-300 border border-rose-400/40 hover:bg-rose-500 hover:text-white transition flex items-center gap-1 font-semibold">
+        <span>☢️</span> เปิดห้องทดลอง 3D Stochastic Nuclear Lab
+      </a>
+      <a href="../../index.html" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+        🏠 หน้าหลัก
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Panel -->
+  <div class="glass-panel p-5 sm:p-6 flex flex-col gap-4">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-xs font-mono-tech border border-rose-400/30">Ch. 5 Simulation</span>
+        <h1 class="text-xl sm:text-2xl font-bold font-scifi text-rose-400">
+          กฎการสลายตัวของสารกัมมันตรังสีและครึ่งชีวิต
+        </h1>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300">
+        จำลองการสลายตัวแบบเอกซ์โพเนนเชียล N(t) = N₀ e<sup>-&lambda;t</sup>, กัมมันตภาพ (Activity A = &lambda;N), และการกระจายตัวมอนติคาร์โลของประชากรนิวเคลียส รายวิชา 4012920 ฟิสิกส์ยุคใหม่ — ผศ.ดร.ชีวะ ทัศนา
+      </p>
+    </div>
+
+    <!-- Controls -->
+    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700/60 grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div>
+        <label class="text-xs font-medium text-slate-200 block mb-1">เลือกไอโซโทปกัมมันตรังสี:</label>
+        <select id="isoSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-rose-300 font-mono-tech focus:border-rose-400 outline-none">
+          <option value="8.02,วัน,I-131 (การแพทย์)">ไอโอดีน-131 (T₁/₂ = 8.02 วัน)</option>
+          <option value="5.27,ปี,Co-60 (อุตสาหกรรม)">โคบอลต์-60 (T₁/₂ = 5.27 ปี)</option>
+          <option value="30.17,ปี,Cs-137 (การเกษตร)">ซีเซียม-137 (T₁/₂ = 30.17 ปี)</option>
+          <option value="5730,ปี,C-14 (โบราณคดี)" selected>คาร์บอน-14 (T₁/₂ = 5,730 ปี)</option>
+          <option value="4.468,พันล้านปี,U-238 (ธรณีวิทยา)">ยูเรเนียม-238 (T₁/₂ = 4.47 พันล้านปี)</option>
+        </select>
+      </div>
+
+      <div class="sm:col-span-2">
+        <label class="text-xs font-medium text-slate-200 block mb-1">
+          เวลาที่ผ่านไปในหน่วยครึ่งชีวิต (t / T₁/₂): <strong id="tRatioLabel" class="text-rose-400 font-mono-tech">1.00</strong> เท่า
+        </label>
+        <input type="range" id="tSlider" min="0" max="5.0" step="0.05" value="1.0" class="w-full cursor-pointer mt-1">
+      </div>
+    </div>
+
+    <!-- Canvas -->
+    <canvas id="simCanvas" width="960" height="380"></canvas>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">เวลาจริงที่ผ่านไป (t)</div>
+        <div class="stat-val" id="timeVal">5730.0 ปี</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">นิวเคลียสตั้งต้นคงเหลือ (N)</div>
+        <div class="stat-val" id="remVal">50.00%</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">นิวเคลียสลูกที่เกิดขึ้น (D)</div>
+        <div class="stat-val" id="dauVal">50.00%</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">ค่าคงตัวการสลาย (&lambda;)</div>
+        <div class="stat-val" id="lamVal">1.210e-4 /ปี</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+const isoSelect = document.getElementById('isoSelect');
+const tSlider = document.getElementById('tSlider');
+
+function update() {
+  const parts = isoSelect.value.split(',');
+  const thalf = parseFloat(parts[0]);
+  const unit = parts[1];
+  const ratio = parseFloat(tSlider.value);
+  document.getElementById('tRatioLabel').textContent = ratio.toFixed(2);
+
+  const tActual = thalf * ratio;
+  const rem = Math.pow(0.5, ratio) * 100;
+  const dau = 100 - rem;
+  const lam = 0.693147 / thalf;
+
+  document.getElementById('timeVal').textContent = tActual.toLocaleString(undefined, {maximumFractionDigits: 1}) + ' ' + unit;
+  document.getElementById('remVal').textContent = rem.toFixed(2) + '%';
+  document.getElementById('dauVal').textContent = dau.toFixed(2) + '%';
+  document.getElementById('lamVal').textContent = lam.toExponential(3) + ' /' + unit;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Left Viewport: Exponential Decay Curve
+  const ox = 90, oy = 320, w = 480, h = 260;
+
+  // Axes
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(ox, 40);
+  ctx.lineTo(ox, oy);
+  ctx.lineTo(ox + w, oy);
+  ctx.stroke();
+
+  // Grid tick lines
+  ctx.strokeStyle = '#1e293b';
+  ctx.setLineDash([3, 3]);
+  for (let k = 1; k <= 5; k++) {
+    const kx = ox + (k / 5) * w;
+    ctx.beginPath(); ctx.moveTo(kx, 40); ctx.lineTo(kx, oy); ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.font = '11px "JetBrains Mono"';
+    ctx.fillText(k + ' T½', kx - 12, oy + 18);
+  }
+  ctx.setLineDash([]);
+
+  // Decay Curve N(t)
+  ctx.strokeStyle = '#f43f5e';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i <= w; i++) {
+    const r = (i / w) * 5;
+    const y = oy - Math.pow(0.5, r) * h;
+    if (i === 0) ctx.moveTo(ox + i, y);
+    else ctx.lineTo(ox + i, y);
+  }
+  ctx.stroke();
+
+  // Current Point on Curve
+  const cx = ox + (ratio / 5) * w;
+  const cy = oy - (rem / 100) * h;
+  ctx.shadowColor = '#facc15';
+  ctx.shadowBlur = 12;
+  ctx.fillStyle = '#facc15';
+  ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = '#facc15';
+  ctx.font = 'bold 12px "JetBrains Mono"';
+  ctx.fillText('N(t) = ' + rem.toFixed(1) + '%', Math.min(ox + w - 90, cx + 12), cy - 10);
+
+  // Axis Labels
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = 'bold 12px "Chakra Petch", sans-serif';
+  ctx.fillText('N / N₀ (%)', ox - 20, 32);
+  ctx.fillText('เวลา (t / T₁/₂)', ox + w - 40, oy + 32);
+
+  // Right Viewport: 100 Stochastic Nuclei Grid
+  const gx = 650, gy = 70;
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = 'bold 13px "Chakra Petch", sans-serif';
+  ctx.fillText('⚛️ มอนติคาร์โล: นิวเคลียส 100 ตัว', gx - 10, 42);
+
+  const remCount = Math.round(rem);
+  for (let idx = 0; idx < 100; idx++) {
+    const row = Math.floor(idx / 10), col = idx % 10;
+    const isParent = idx < remCount;
+    
+    ctx.fillStyle = isParent ? '#f43f5e' : '#334155';
+    ctx.beginPath();
+    ctx.arc(gx + col * 26, gy + row * 26, 9, 0, Math.PI*2);
+    ctx.fill();
+
+    if (isParent) {
+      ctx.strokeStyle = '#fda4af';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+
+  // Legend
+  ctx.fillStyle = '#f43f5e';
+  ctx.beginPath(); ctx.arc(gx, 345, 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = '12px sans-serif';
+  ctx.fillText('นิวเคลียสแม่ตั้งต้น: ' + remCount + ' ตัว', gx + 14, 349);
+
+  ctx.fillStyle = '#334155';
+  ctx.beginPath(); ctx.arc(gx + 160, 345, 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillText('สลายแล้ว (นิวเคลียสลูก): ' + (100 - remCount) + ' ตัว', gx + 174, 349);
+}
+
+isoSelect.onchange = update;
+tSlider.oninput = update;
+update();
+</script>
+</body>
+</html>

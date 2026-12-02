@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ศูนย์รวมชุดจำลองการทดลองรายบท | Standalone Simulations Hub — Modern Physics 2027</title>
+  
+  <!-- CSS Framework & Fonts -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Sarabun', 'Inter', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #0f172a 0%, #020617 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+    .font-scifi { font-family: 'Chakra Petch', sans-serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-card:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px -8px rgba(14, 165, 233, 0.25);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="border-b border-cyan-500/20 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="../../index.html" class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-700 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-white font-bold text-lg hover:scale-105 transition">
+          ⚛️
+        </a>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold font-scifi tracking-wide text-white flex items-center gap-2">
+            STANDALONE SIMULATIONS <span class="text-cyan-400">CHAPTER SUITE</span>
+            <span class="text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+              Ch. 1 - 7
+            </span>
+          </h1>
+          <p class="text-xs text-slate-400">
+            วิชา 4012920 ฟิสิกส์ยุคใหม่ (Modern Physics) — ผศ.ดร.ชีวะ ทัศนา (มรภ.รำไพพรรณี)
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Portals Switcher -->
+      <nav class="flex items-center gap-2">
+        <a href="../3d-lab/index.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500/10 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition flex items-center gap-1.5">
+          <span>🔬</span> Modern 3D Lab Hub
+        </a>
+        <a href="../xr/index.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-500/10 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 transition flex items-center gap-1.5">
+          <span>🚀</span> Spatial WebXR Studio
+        </a>
+        <a href="../ar-relativity/index.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/10 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition flex items-center gap-1.5">
+          <span>🖐️</span> Touchless AR Lab
+        </a>
+        <a href="../../index.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          🏠 หน้าหลักรายวิชา
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="max-w-7xl mx-auto px-4 py-8 w-full text-center sm:text-left">
+    <div class="glass-card p-6 rounded-2xl relative overflow-hidden border-cyan-500/30">
+      <div class="relative z-10 max-w-3xl">
+        <span class="inline-block text-xs font-mono-tech uppercase px-2.5 py-1 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 mb-2">
+          Interactive Pedagogy • Instant Browser Execution
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-bold font-scifi text-white mb-2">
+          ศูนย์รวมชุดจำลองการทดลองรายบท (Ch 1 - Ch 7)
+        </h2>
+        <p class="text-sm text-slate-300 leading-relaxed mb-4">
+          ชุดจำลองการคำนวณฟิสิกส์แบบ Interactive 2D Canvas และ 3D WebGL รองรับอุปกรณ์ทั้งมือถือและคอมพิวเตอร์ ทำงานด้วยอัลกอริทึมคำนวณเชิงตัวเลขแม่นยำสูง อิงค่าคงที่สากล CODATA 2026 พร้อมปุ่มสลับเชื่อมโยงไปยังห้องปฏิบัติการ 3 มิติความละเอียดสูง (3D WebGL / XR) ทันที
+        </p>
+        <div class="flex flex-wrap gap-2 text-xs font-mono-tech text-slate-400">
+          <span class="px-2 py-1 rounded bg-slate-800/80">⚡ 60 FPS Canvas Simulation</span>
+          <span class="px-2 py-1 rounded bg-slate-800/80">📐 SI &amp; CODATA 2026 Units</span>
+          <span class="px-2 py-1 rounded bg-slate-800/80">🌐 Dual-Mode 2D/3D Fast Switch</span>
+        </div>
+      </div>
+      <div class="absolute -right-12 -bottom-12 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    </div>
+  </section>
+
+  <!-- SIMULATION CARDS GRID (7 CHAPTERS) -->
+  <main class="max-w-7xl mx-auto px-4 pb-12 w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+    <!-- Card 1: Ch 1 Relativity -->
+    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between border-l-4 border-l-sky-400">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-mono-tech px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">บทที่ 1</span>
+          <span class="text-xl">🚀</span>
+        </div>
+        <h3 class="text-lg font-bold text-white font-scifi mb-1">ทฤษฎีสัมพัทธภาพพิเศษ</h3>
+        <p class="text-xs text-sky-300 font-mono-tech mb-2">Special Relativity &amp; Light Clock</p>
+        <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+          จำลองการยืดของเวลา (&Delta;t = &gamma;&Delta;t₀), การหดสั้นของความยาว (L = L₀/&gamma;) และวิถีโฟตอนในนาฬิกาแสงของยานอวกาศความเร็วสูง
+        </p>
+        <div class="bg-slate-950/70 p-2.5 rounded-lg text-[11px] font-mono-tech text-slate-300 mb-4 border border-slate-800">
+          &gamma; = 1 / &radic;(1 - v&sup2;/c&sup2;) &bull; L = L₀ / &gamma;
+        </div>
+      </div>
+      <div class="flex flex-col gap-2 pt-2 border-t border-slate-800">
+        <a href="../special-relativity/index.html" class="w-full py-2 px-3 rounded-lg text-xs font-bold bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 text-center hover:opacity-90 transition flex items-center justify-center gap-1.5 shadow">
+          <span>🚀</span> Special Relativity 3D Suite (6 สถานี)
+        </a>
+        <a href="Sim_Ch1_Special_Relativity.html" class="w-full py-1.5 px-3 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-center transition flex items-center justify-center gap-1.5">
+          <span>⚡</span> เปิดแบบจำลอง 2D Canvas
+        </a>
+        <a href="../3d-lab/modules/relativity/index.html" class="w-full py-1.5 px-3 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 text-center transition flex items-center justify-center gap-1.5">
+          <span>🌌</span> 3D WebGL Space Warp Lab &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Card 2: Ch 2 Photoelectric & de Broglie -->
+    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between border-l-4 border-l-amber-400">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-mono-tech px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">บทที่ 2</span>
+          <span class="text-xl">💡</span>
+        </div>
+        <h3 class="text-lg font-bold text-white font-scifi mb-1">โฟโตอิเล็กทริก &amp; เดอบรอยล์</h3>
+        <p class="text-xs text-amber-300 font-mono-tech mb-2">Photoelectric Effect &amp; de Broglie Waves</p>
+        <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+          วัดพลังงานโฟตอน ความยาวคลื่นขีดเริ่ม ศักย์หยุดยั้ง (V_s) เวิร์กฟังก์ชันของโลหะ 5 ชนิด และความยาวคลื่นเดอบรอยล์ของอิเล็กตรอนหลุด
+        </p>
+        <div class="bg-slate-950/70 p-2.5 rounded-lg text-[11px] font-mono-tech text-slate-300 mb-4 border border-slate-800">
+          K_max = hf - &Phi; = e V_s &bull; &lambda; = h / p
+        </div>
+      </div>
+      <div class="flex flex-col gap-2 pt-2 border-t border-slate-800">
+        <a href="../intro-quantum/index.html" class="w-full py-2 px-3 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 text-center hover:opacity-90 transition flex items-center justify-center gap-1.5 shadow">
+          <span>💡</span> Quantum Theory of Light 3D Suite (5 สถานี)
+        </a>
+        <a href="Sim_Ch2_Photoelectric_deBroglie.html" class="w-full py-1.5 px-3 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-center transition flex items-center justify-center gap-1.5">
+          <span>⚡</span> เปิดแบบจำลอง 2D Canvas
+        </a>
+        <a href="../3d-lab/modules/photoelectric/index.html" class="w-full py-1.5 px-3 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 text-center transition flex items-center justify-center gap-1.5">
+          <span>💡</span> 3D Millikan Phototube Lab &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Card 3: Ch 3 Schrodinger Potential Well -->
+    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between border-l-4 border-l-emerald-400">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-mono-tech px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">บทที่ 3</span>
+          <span class="text-xl">🌊</span>
+        </div>
+        <h3 class="text-lg font-bold text-white font-scifi mb-1">สมการชเรอดิงเงอร์ &amp; บ่อศักย์</h3>
+        <p class="text-xs text-emerald-300 font-mono-tech mb-2">Infinite Well &amp; Quantum States</p>
+        <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+          คำนวณฟังก์ชันคลื่น Re[&Psi;_n(x,t)], ความหนาแน่นความน่าจะเป็น |&psi;_n(x)|&sup2; จุดบัพ (nodes) และระดับพลังงานควอนไทซ์ En
+        </p>
+        <div class="bg-slate-950/70 p-2.5 rounded-lg text-[11px] font-mono-tech text-slate-300 mb-4 border border-slate-800">
+          E_n = n&sup2; h&sup2; / (8 m L&sup2;) &bull; &psi;_n = &radic;(2/L) sin(n&pi;x/L)
+        </div>
+      </div>
+      <div class="flex flex-col gap-2 pt-2 border-t border-slate-800">
+        <a href="Sim_Ch3_Schrodinger_Potential_Well.html" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950 text-center hover:bg-emerald-400 transition flex items-center justify-center gap-1.5 shadow">
+          <span>⚡</span> เปิดแบบจำลอง 2D Canvas
+        </a>
+        <a href="../3d-lab/modules/quantum/index.html" class="w-full py-1.5 px-3 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 text-center transition flex items-center justify-center gap-1.5">
+          <span>🌀</span> 3D Wave Helix &amp; Tunneling &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Card 4: Ch 4 Bohr Atom & Hydrogen Spectra -->
+    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between border-l-4 border-l-purple-400">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-mono-tech px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-400/30">บทที่ 4</span>
+          <span class="text-xl">⚛️</span>
+        </div>
+        <h3 class="text-lg font-bold text-white font-scifi mb-1">แบบจำลองอะตอมของโบร์</h3>
+        <p class="text-xs text-purple-300 font-mono-tech mb-2">Bohr Hydrogen Atom &amp; Spectra</p>
+        <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+          จำลองการเปลี่ยนระดับพลังงานอิเล็กตรอน (n_i &rarr; n_f) พร้อมคำนวณความยาวคลื่นโฟตอนตามสมการริดเบิร์ก (ไลมาน, บาลเมอร์, พาสเชน)
+        </p>
+        <div class="bg-slate-950/70 p-2.5 rounded-lg text-[11px] font-mono-tech text-slate-300 mb-4 border border-slate-800">
+          1/&lambda; = R_H (1/n_f&sup2; - 1/n_i&sup2;) &bull; E_n = -13.6/n&sup2; eV
+        </div>
+      </div>
+      <div class="flex flex-col gap-2 pt-2 border-t border-slate-800">
+        <a href="Sim_Ch4_Bohr_Atom_Spectra.html" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-purple-500 text-slate-950 text-center hover:bg-purple-400 transition flex items-center justify-center gap-1.5 shadow">
+          <span>⚡</span> เปิดแบบจำลอง 2D Canvas
+        </a>
+        <a href="../3d-lab/modules/hydrogen/index.html" class="w-full py-1.5 px-3 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-purple-300 border border-purple-500/30 text-center transition flex items-center justify-center gap-1.5">
+          <span>⚛️</span> 3D Hydrogen Orbitals Cloud &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Card 5: Ch 5 Radioactive Decay -->
+    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between border-l-4 border-l-rose-400">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-mono-tech px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/30">บทที่ 5</span>
+          <span class="text-xl">☢️</span>
+        </div>
+        <h3 class="text-lg font-bold text-white font-scifi mb-1">การสลายตัวกัมมันตรังสี</h3>
+        <p class="text-xs text-rose-300 font-mono-tech mb-2">Radioactive Decay &amp; Half-Life</p>
+        <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+          จำลองการสลายตัวเอกซ์โพเนนเชียล กราฟครึ่งชีวิต (T_1/2) ค่าคงตัวการสลาย (&lambda;) และมอนติคาร์โลนิวเคลียส 100 ตัว
+        </p>
+        <div class="bg-slate-950/70 p-2.5 rounded-lg text-[11px] font-mono-tech text-slate-300 mb-4 border border-slate-800">
+          N(t) = N₀ e^(-&lambda;t) &bull; T_1/2 = ln(2) / &lambda;
+        </div>
+      </div>
+      <div class="flex flex-col gap-2 pt-2 border-t border-slate-800">
+        <a href="Sim_Ch5_Radioactive_Decay.html" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-rose-500 text-slate-950 text-center hover:bg-rose-400 transition flex items-center justify-center gap-1.5 shadow">
+          <span>⚡</span> เปิดแบบจำลอง 2D Canvas
+        </a>
+        <a href="../3d-lab/modules/nuclear/index.html" class="w-full py-1.5 px-3 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/30 text-center transition flex items-center justify-center gap-1.5">
+          <span>☢️</span> 3D Stochastic Nuclear Lab &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Card 6: Ch 6 Quark Builder -->
+    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between border-l-4 border-l-pink-400">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-mono-tech px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-400/30">บทที่ 6</span>
+          <span class="text-xl">🔬</span>
+        </div>
+        <h3 class="text-lg font-bold text-white font-scifi mb-1">แบบจำลองควาร์ก &amp; แฮดรอน</h3>
+        <p class="text-xs text-pink-300 font-mono-tech mb-2">Quark Builder &amp; Particle Assembly</p>
+        <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+          ประกอบอนุภาคแฮดรอน (โปรตอน, นิวตรอน, ไพออน, ซิกมา) จากควาร์กและแอนติควาร์ก ตรวจสอบประจุ Q, แบริออน B และความแปลก S
+        </p>
+        <div class="bg-slate-950/70 p-2.5 rounded-lg text-[11px] font-mono-tech text-slate-300 mb-4 border border-slate-800">
+          Q = &Sigma; q_i &bull; B = &Sigma; b_i &bull; S = &Sigma; s_i
+        </div>
+      </div>
+      <div class="flex flex-col gap-2 pt-2 border-t border-slate-800">
+        <a href="Sim_Ch6_Quark_Builder.html" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-pink-500 text-slate-950 text-center hover:bg-pink-400 transition flex items-center justify-center gap-1.5 shadow">
+          <span>⚡</span> เปิดแบบจำลอง 2D Canvas
+        </a>
+        <a href="../xr/index.html#station3" class="w-full py-1.5 px-3 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-pink-300 border border-pink-500/30 text-center transition flex items-center justify-center gap-1.5">
+          <span>🔬</span> 3D Quark Flux Tubes (XR) &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Card 7: Ch 7 Hubble Redshift -->
+    <div class="glass-card rounded-2xl p-5 flex flex-col justify-between border-l-4 border-l-orange-400 md:col-span-2 lg:col-span-1">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-mono-tech px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-400/30">บทที่ 7</span>
+          <span class="text-xl">🌌</span>
+        </div>
+        <h3 class="text-lg font-bold text-white font-scifi mb-1">กฎของฮับเบิล &amp; การเลื่อนทางแดง</h3>
+        <p class="text-xs text-orange-300 font-mono-tech mb-2">Hubble's Law &amp; Cosmological Redshift</p>
+        <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+          จำลองการเลื่อนไปทางแดงของเส้นสเปกตรัมไฮโดรเจน H_&alpha; (&lambda;₀ = 656.3 nm) ตามระยะทางดาราจักร และคำนวณอายุเอกภพ
+        </p>
+        <div class="bg-slate-950/70 p-2.5 rounded-lg text-[11px] font-mono-tech text-slate-300 mb-4 border border-slate-800">
+          v = H₀ d &bull; z = &Delta;&lambda; / &lambda;₀ &bull; t_H &asymp; 1 / H₀
+        </div>
+      </div>
+      <div class="flex flex-col gap-2 pt-2 border-t border-slate-800">
+        <a href="Sim_Ch7_Hubble_Redshift.html" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-orange-500 text-slate-950 text-center hover:bg-orange-400 transition flex items-center justify-center gap-1.5 shadow">
+          <span>⚡</span> เปิดแบบจำลอง 2D Canvas
+        </a>
+        <a href="../3d-lab/modules/cosmology/index.html" class="w-full py-1.5 px-3 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-orange-300 border border-orange-500/30 text-center transition flex items-center justify-center gap-1.5">
+          <span>🌌</span> 3D Cosmic Expansion Lab &rarr;
+        </a>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="mt-auto border-t border-slate-800/80 bg-slate-950/90 py-6 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p>&copy; 2026-2027 ภาควิชาฟิสิกส์ คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี</p>
+      <div class="flex items-center gap-4 text-slate-300 font-medium">
+        <a href="../../index.html" class="hover:text-cyan-400 transition">หน้าแรก</a>
+        <a href="../3d-lab/index.html" class="hover:text-cyan-400 transition">3D Lab Hub</a>
+        <a href="../xr/index.html" class="hover:text-cyan-400 transition">Spatial XR</a>
+        <a href="../ar-relativity/index.html" class="hover:text-cyan-400 transition">Touchless AR</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

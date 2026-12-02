@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 1: ทฤษฎีสัมพัทธภาพพิเศษ - นาฬิกาแสงและการหดสั้นของความยาว</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Sarabun', 'Inter', sans-serif;
+    background: radial-gradient(circle at 50% 0%, #0f172a 0%, #020617 100%);
+    color: #f8fafc;
+    min-height: 100vh;
+    margin: 0;
+    padding: 16px;
+  }
+  .font-scifi { font-family: 'Chakra Petch', sans-serif; }
+  .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+  .glass-panel {
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 16px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.5);
+  }
+  canvas {
+    background: #020617;
+    border-radius: 12px;
+    width: 100%;
+    height: 380px;
+    display: block;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .stat-card {
+    background: rgba(2, 6, 23, 0.7);
+    padding: 14px;
+    border-radius: 12px;
+    border-left: 4px solid #38bdf8;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .stat-val {
+    font-size: 1.35rem;
+    font-weight: bold;
+    color: #facc15;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  input[type=range] {
+    accent-color: #38bdf8;
+  }
+</style>
+</head>
+<body class="flex flex-col items-center">
+
+<div class="max-w-5xl w-full flex flex-col gap-4">
+  
+  <!-- Breadcrumb Navigation -->
+  <div class="flex flex-wrap items-center justify-between gap-2 px-2 text-xs font-mono-tech">
+    <div class="flex items-center gap-2 text-slate-400">
+      <a href="index.html" class="hover:text-cyan-400 transition">&larr; คลังแบบจำลองรายบท</a>
+      <span>/</span>
+      <span class="text-cyan-300 font-semibold">บทที่ 1: สัมพัทธภาพพิเศษ</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="../3d-lab/modules/relativity/index.html" class="px-2.5 py-1 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 hover:bg-cyan-500 hover:text-slate-950 transition flex items-center gap-1 font-semibold">
+        <span>🌌</span> เปิดห้องทดลอง 3D Relativity
+      </a>
+      <a href="../xr/index.html" class="px-2.5 py-1 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-400/40 hover:bg-indigo-500 hover:text-white transition flex items-center gap-1">
+        <span>🚀</span> Spatial WebXR Studio
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="glass-panel p-5 sm:p-6 flex flex-col gap-4">
+    
+    <!-- Title & Description -->
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-xs font-mono-tech border border-sky-400/30">Ch. 1 Simulation</span>
+        <h1 class="text-xl sm:text-2xl font-bold font-scifi text-sky-400">
+          ทฤษฎีสัมพัทธภาพพิเศษ (Special Relativity Simulation)
+        </h1>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300">
+        จำลองเปรียบเทียบ <strong>นาฬิกาแสง (Light Clock)</strong> และ <strong>การหดสั้นของความยาว (Length Contraction)</strong> ของยานอวกาศความเร็วสูงตามกรอบอ้างอิงเฉื่อย (Inertial Frames) รายวิชา 4012920 ฟิสิกส์ยุคใหม่ — ผศ.ดร.ชีวะ ทัศนา
+      </p>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700/60 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <label class="text-xs sm:text-sm font-medium text-slate-200">
+          ความเร็วยาน (v/c): <strong id="vLabel" class="text-cyan-400 font-mono-tech text-base">0.60</strong> c
+        </label>
+        <input type="range" id="vSlider" min="0" max="0.98" step="0.01" value="0.60" class="w-36 sm:w-56 cursor-pointer">
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="toggleBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition shadow">
+          ⏸️ หยุด / เล่นต่อ
+        </button>
+        <button id="resetBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          🔄 รีเซ็ตเวลา
+        </button>
+      </div>
+    </div>
+
+    <!-- Canvas Simulation Viewport -->
+    <canvas id="simCanvas" width="960" height="380"></canvas>
+
+    <!-- Numerical Real-Time Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">แฟกเตอร์โลเร็นตซ์ (&gamma;)</div>
+        <div class="stat-val" id="gammaVal">1.250</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">เวลาแท้จริงในยาน (t₀)</div>
+        <div class="stat-val" id="t0Val">0.00 &mu;s</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">เวลาวัดบนโลก (t = &gamma;t₀)</div>
+        <div class="stat-val" id="tVal">0.00 &mu;s</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">ความยาววัดบนโลก (L)</div>
+        <div class="stat-val" id="lVal">80.0 m</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+const vSlider = document.getElementById('vSlider');
+let v = 0.60, running = true, tEarth = 0, L0 = 120;
+
+vSlider.oninput = () => {
+  v = parseFloat(vSlider.value);
+  document.getElementById('vLabel').textContent = v.toFixed(2);
+};
+document.getElementById('toggleBtn').onclick = () => running = !running;
+document.getElementById('resetBtn').onclick = () => { tEarth = 0; };
+
+function draw() {
+  const gamma = 1 / Math.sqrt(Math.max(0.0001, 1 - v*v));
+  const L = L0 / gamma;
+  document.getElementById('gammaVal').textContent = gamma.toFixed(3);
+  document.getElementById('lVal').textContent = L.toFixed(1) + ' m (L₀=' + L0 + 'm)';
+
+  if (running) {
+    tEarth += 0.02;
+  }
+  const tProper = tEarth / gamma;
+  document.getElementById('tVal').textContent = tEarth.toFixed(2) + ' μs';
+  document.getElementById('t0Val').textContent = tProper.toFixed(2) + ' μs';
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Background Grid Line
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < canvas.width; x += 40) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+  }
+
+  // Center Divider
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, 190); ctx.lineTo(canvas.width, 190); ctx.stroke();
+
+  // Top Frame: Stationary Ship (Proper Frame)
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 14px "Chakra Petch", sans-serif';
+  ctx.fillText('🚀 กรอบอ้างอิงในยาน (Rest Frame / Proper Frame): ความยาวแท้จริง L₀ = ' + L0 + ' m', 24, 30);
+  
+  const shipX0 = 480;
+  // Ship hull
+  ctx.fillStyle = 'rgba(2, 132, 199, 0.45)';
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(shipX0 - L0, 55, L0*2, 105, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  // Mirrors
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(shipX0 - 30, 57, 60, 8);
+  ctx.fillRect(shipX0 - 30, 150, 60, 8);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '11px monospace';
+  ctx.fillText('กระจกบน', shipX0 - 24, 52);
+  ctx.fillText('กระจกล่าง', shipX0 - 26, 172);
+
+  // Photon in proper frame (vertical bounce)
+  const bounceH0 = 85;
+  const cycle0 = (tProper * 140) % (bounceH0 * 2);
+  const py0 = cycle0 <= bounceH0 ? (65 + cycle0) : (65 + bounceH0 * 2 - cycle0);
+  
+  // Photon vertical path trace
+  ctx.strokeStyle = 'rgba(250, 204, 21, 0.3)';
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(shipX0, 65); ctx.lineTo(shipX0, 65 + bounceH0); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Glowing photon
+  ctx.shadowColor = '#facc15';
+  ctx.shadowBlur = 15;
+  ctx.beginPath(); ctx.arc(shipX0, py0, 7, 0, Math.PI*2);
+  ctx.fillStyle = '#fef08a'; ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Bottom Frame: Moving Ship (Earth Observer Frame)
+  ctx.fillStyle = '#f87171';
+  ctx.font = 'bold 14px "Chakra Petch", sans-serif';
+  ctx.fillText('🌍 กรอบอ้างอิงของผู้สังเกตบนโลก (Laboratory Frame): ยานเคลื่อนที่ v = ' + v.toFixed(2) + 'c, ความยาวหดสั้น L = ' + L.toFixed(1) + ' m', 24, 220);
+
+  const shipX = ((tEarth * v * 180) % (canvas.width + L*2)) - L;
+  
+  // Moving Ship hull
+  ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+  ctx.strokeStyle = '#f87171';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(shipX - L, 245, L*2, 105, 8);
+  ctx.fill();
+  ctx.stroke();
+
+  // Ion thruster trail
+  if (v > 0.05) {
+    const flameGrad = ctx.createLinearGradient(shipX - L - 40, 297, shipX - L, 297);
+    flameGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+    flameGrad.addColorStop(1, 'rgba(56, 189, 248, 0.8)');
+    ctx.fillStyle = flameGrad;
+    ctx.beginPath();
+    ctx.moveTo(shipX - L, 285);
+    ctx.lineTo(shipX - L - 40 * v, 297);
+    ctx.lineTo(shipX - L, 310);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Mirrors in contracted ship
+  const mirrorW = Math.max(16, 60 / gamma);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(shipX - mirrorW/2, 247, mirrorW, 8);
+  ctx.fillRect(shipX - mirrorW/2, 340, mirrorW, 8);
+
+  // Photon in Earth frame (diagonal zig-zag path)
+  const pyEarth = cycle0 <= bounceH0 ? (255 + cycle0) : (255 + bounceH0 * 2 - cycle0);
+  ctx.shadowColor = '#facc15';
+  ctx.shadowBlur = 15;
+  ctx.beginPath(); ctx.arc(shipX, pyEarth, 7, 0, Math.PI*2);
+  ctx.fillStyle = '#fef08a'; ctx.fill();
+  ctx.shadowBlur = 0;
+
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>

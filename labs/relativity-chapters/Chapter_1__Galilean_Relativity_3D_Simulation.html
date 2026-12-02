@@ -1,0 +1,2653 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>สัมพัทธภาพกาลิเลียน 3 มิติ — บทที่ 1 ฟิสิกส์สัมพัทธภาพพิเศษ</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+Thai:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps (Nocturne) */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'Noto Serif Thai', 'EB Garamond', serif;
+      --font-body: 'Noto Sans Thai', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', 'Noto Sans Thai', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: 0;
+      --label-tracking: 0.04em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+      --overlay-scrim: color-mix(in srgb, var(--background) 84%, transparent);
+
+      /* Shared semantic tokens */
+      --positive: #52d19c;
+      --warning: #e07a5f;
+      --focus: #dfaa5b;
+
+      /* Type scale: Focused Tool */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.45vw, 1.45rem);
+      --subhead-size: clamp(1.02rem, 0.96rem + 0.22vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1360px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .title-accent {
+      font-style: italic;
+      font-weight: 500;
+      color: var(--primary);
+    }
+
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--primary);
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    .hero-lede {
+      color: var(--on-surface-variant);
+      max-width: 72ch;
+      margin: var(--space-xs) 0 0 0;
+      font-size: var(--body-size);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Scenario Selector Strip */
+    .scenario-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .scenario-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .scenario-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+
+    .scenario-btn.is-active {
+      background: var(--surface-container);
+      border-color: var(--primary);
+      box-shadow: var(--panel-highlight), 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+
+    .scenario-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    .scenario-btn.is-active .scenario-code {
+      color: var(--primary);
+    }
+
+    .scenario-name {
+      font-weight: 600;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      line-height: 1.3;
+    }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .sim-column {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .telemetry-column {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Midnight Panels */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+
+    .panel-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      margin: 0;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    /* 3D Observation Well */
+    .sim-panel {
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .sim-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .perspective-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+
+    .btn-sky.is-active {
+      background: var(--sky-tint);
+      border-color: var(--tertiary);
+      color: var(--tertiary);
+    }
+
+    .btn-brass.is-active {
+      background: var(--brass-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-neutral.is-active {
+      background: var(--surface-container-high);
+      border-color: var(--on-surface-variant);
+      color: var(--on-surface);
+    }
+
+    .observation-well {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      min-height: 440px;
+      height: clamp(420px, 52vh, 560px);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #three-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hud-labels-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .hud-tag {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--overlay-scrim);
+      border: var(--hairline);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      line-height: 1.3;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+
+    .hud-tag--o {
+      color: var(--tertiary);
+      border-color: color-mix(in srgb, var(--tertiary) 45%, transparent);
+    }
+
+    .hud-tag--op {
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+    }
+
+    .hud-tag--obj {
+      color: var(--data-3);
+      border-color: color-mix(in srgb, var(--data-3) 45%, transparent);
+    }
+
+    .hud-tag--acc {
+      color: var(--data-4);
+      border-color: color-mix(in srgb, var(--data-4) 45%, transparent);
+    }
+
+    .hud-overlay-top {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: var(--overlay-scrim);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      backdrop-filter: blur(6px);
+    }
+
+    .hud-legend {
+      position: absolute;
+      bottom: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      pointer-events: none;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      background: var(--overlay-scrim);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      color: var(--on-surface);
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .swatch--o { background: var(--tertiary); }
+    .swatch--op { background: var(--primary); }
+    .swatch--obj { background: var(--data-3); }
+    .swatch--acc { background: var(--data-4); }
+
+    .webgl-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: var(--space-lg);
+      text-align: center;
+      color: var(--on-surface-variant);
+    }
+
+    /* Transport Bar */
+    .transport-bar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .transport-buttons {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .scrubber-wrap {
+      display: grid;
+      gap: 2px;
+    }
+
+    .scrubber-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .clock-readout {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      text-align: right;
+      min-width: 138px;
+    }
+
+    .clock-value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .clock-note {
+      font-size: 0.7rem;
+      color: var(--tertiary);
+    }
+
+    /* Sliders and Inputs */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--outline-variant);
+      border-radius: var(--rounded-full);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--on-primary);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--on-primary);
+      cursor: pointer;
+    }
+
+    .controls-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    .control-unit {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .slider-number-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .num-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      color: var(--on-surface);
+    }
+
+    .num-input:focus {
+      border-color: var(--primary);
+    }
+
+    .inline-status {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.85rem;
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+    }
+
+    .inline-status--warn {
+      background: var(--coral-tint);
+      border-color: color-mix(in srgb, var(--data-4) 45%, transparent);
+      color: var(--on-surface);
+    }
+
+    /* Comparison Table */
+    .telemetry-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .telemetry-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: var(--hairline-strong);
+    }
+
+    .telemetry-table th.col-num,
+    .telemetry-table td.col-num {
+      text-align: right;
+      font-family: var(--font-label);
+    }
+
+    .telemetry-table td {
+      padding: var(--space-sm);
+      border-bottom: var(--hairline);
+      font-size: 0.875rem;
+      vertical-align: middle;
+    }
+
+    .telemetry-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .val-o { color: var(--tertiary); font-weight: 600; }
+    .val-op { color: var(--primary); font-weight: 600; }
+    .val-invariant { color: var(--data-3); font-weight: 600; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    .badge--brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+
+    .badge--mint {
+      background: var(--mint-tint);
+      color: var(--data-3);
+      border-color: color-mix(in srgb, var(--data-3) 35%, transparent);
+    }
+
+    /* Equations Panel */
+    .equation-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .eq-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .eq-live {
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      overflow-x: auto;
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .chart-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .chart-box {
+      position: relative;
+      min-height: 230px;
+      height: 230px;
+      width: 100%;
+    }
+
+    /* Bottom Concept Cards */
+    .concepts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .concept-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+
+    .concept-card h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .concept-card p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    .formula-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      overflow-x: auto;
+      text-align: center;
+      color: var(--on-surface);
+    }
+
+    /* Interactive Mini-Check */
+    .quiz-panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .quiz-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      text-align: left;
+      cursor: pointer;
+      color: var(--on-surface);
+      font-size: 0.9rem;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .quiz-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    .quiz-btn.is-correct {
+      background: var(--mint-tint);
+      border-color: var(--data-3);
+      color: var(--on-surface);
+    }
+
+    .quiz-btn.is-wrong {
+      background: var(--coral-tint);
+      border-color: var(--data-4);
+      color: var(--on-surface);
+    }
+
+    .source-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .transport-bar {
+        grid-template-columns: 1fr;
+      }
+      .clock-readout {
+        text-align: left;
+      }
+      .observation-well {
+        min-height: 340px;
+        height: 360px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Hero Header -->
+    <header class="hero-header">
+      <div class="hero-top">
+        <div>
+          <h1 class="title">
+            สัมพัทธภาพกาลิเลียน <span class="title-accent">3 มิติ</span>
+          </h1>
+          <p class="deck-brass">บทที่ 1 · การแปลงพิกัด ความเร็วสัมพัทธ์ ความไม่แปรเปลี่ยนของความยาวและกฎของนิวตัน</p>
+          <p class="hero-lede">
+            สำรวจเหตุการณ์เดียวกันจากสองกรอบอ้างอิงเฉื่อย — กรอบ <strong class="val-o">O</strong> ที่หยุดนิ่งบนพื้นถนน และกรอบ <strong class="val-op">O′</strong> ที่เคลื่อนที่ด้วยความเร็วคงตัว <em>u</em> ตามแนวแกน <em>x</em> พร้อมสลับมุมมองกล้องและสังเกตค่าพิกัดแบบเรียลไทม์
+          </p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn" id="btn-reset-defaults" onclick="resetAllDefaults()">
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            คืนค่าเริ่มต้น
+          </button>
+        </div>
+      </div>
+
+      <!-- Scenario Presets -->
+      <nav aria-label="เลือกบทเรียนจำลอง" class="scenario-strip">
+        <button type="button" class="scenario-btn is-active" id="scen-coords" onclick="selectScenario('coords')">
+          <span class="scenario-code">ภาพที่ 1.1 – 1.2</span>
+          <span class="scenario-name">การแปลงพิกัด 3 มิติ &amp; เวลาสากล</span>
+        </button>
+        <button type="button" class="scenario-btn" id="scen-cars" onclick="selectScenario('cars')">
+          <span class="scenario-code">ตัวอย่างที่ 1.2 · ภาพที่ 1.3</span>
+          <span class="scenario-name">รถยนต์ A และ B บนถนน</span>
+        </button>
+        <button type="button" class="scenario-btn" id="scen-invariance" onclick="selectScenario('invariance')">
+          <span class="scenario-code">สมการ (1.3) &amp; ความยาว</span>
+          <span class="scenario-name">ความคงตัวของความยาว L′ = L และ a′ = a</span>
+        </button>
+        <button type="button" class="scenario-btn" id="scen-momentum" onclick="selectScenario('momentum')">
+          <span class="scenario-code">ตัวอย่างที่ 1.1</span>
+          <span class="scenario-name">การชนยืดหยุ่น &amp; อนุรักษ์โมเมนตัม</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Primary Interactive Workspace -->
+    <section class="workspace-grid" aria-label="ห้องทดลองจำลอง 3 มิติและข้อมูลเชิงปริมาณ">
+      <!-- Left Column: 3D Simulation + Transport + Graphs -->
+      <div class="sim-column">
+        <div class="panel sim-panel">
+          <div class="sim-toolbar">
+            <div class="perspective-group" role="group" aria-label="สลับมุมมองกรอบอ้างอิง">
+              <button type="button" class="btn btn-sky is-active" id="cam-O" onclick="setCameraMode('O')">
+                <i data-lucide="eye" aria-hidden="true"></i>
+                มุมมองกรอบ O (หยุดนิ่ง)
+              </button>
+              <button type="button" class="btn btn-brass" id="cam-Op" onclick="setCameraMode('Op')">
+                <i data-lucide="navigation" aria-hidden="true"></i>
+                มุมมองกรอบ O′ (เคลื่อนที่ u)
+              </button>
+              <button type="button" class="btn btn-neutral" id="cam-free" onclick="setCameraMode('free')">
+                <i data-lucide="box" aria-hidden="true"></i>
+                มุมมองอิสระ 3D
+              </button>
+            </div>
+            <button type="button" class="btn" id="btn-reset-cam" onclick="resetCameraAngle()">
+              <i data-lucide="compass" aria-hidden="true"></i>
+              จัดมุมกล้อง
+            </button>
+          </div>
+
+          <!-- Recessed 3D Observation Well -->
+          <div class="observation-well" id="sim-container">
+            <canvas id="three-canvas"></canvas>
+            <div class="hud-labels-layer" id="hud-labels"></div>
+
+            <div class="hud-overlay-top">
+              <div class="hud-pill" id="hud-mode-badge">
+                กำลังสังเกตจาก: <strong class="val-o">กรอบเฉื่อย O</strong> (ลากเพื่อหมุน · เลื่อนลูกกลิ้งเพื่อซูม)
+              </div>
+              <div class="hud-pill" id="hud-ut-badge">
+                ระยะห่างระหว่างจุดกำเนิด ut = 0.00 m
+              </div>
+            </div>
+
+            <div class="hud-legend">
+              <div class="legend-items">
+                <span class="legend-item"><span class="swatch swatch--o" aria-hidden="true"></span>กรอบ O (x, y, z)</span>
+                <span class="legend-item"><span class="swatch swatch--op" aria-hidden="true"></span>กรอบ O′ (x′, y′, z′)</span>
+                <span class="legend-item"><span class="swatch swatch--obj" aria-hidden="true"></span><span id="legend-obj-text">วัตถุ P / รถ A</span></span>
+                <span class="legend-item" id="legend-acc-wrap"><span class="swatch swatch--acc" aria-hidden="true"></span><span id="legend-acc-text">ความเร่ง a / มวล m₂</span></span>
+              </div>
+            </div>
+
+            <div class="webgl-fallback" id="webgl-fallback">
+              <div>
+                <p>เบราว์เซอร์หรือสภาพแวดล้อมนี้ไม่รองรับ WebGL 3D กรุณาใช้ตารางและกราฟด้านล่างเพื่อวิเคราะห์ผลการแปลงกาลิเลียน</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Time Transport Controls -->
+          <div class="transport-bar">
+            <div class="transport-buttons">
+              <button type="button" class="btn btn-primary" id="btn-play-pause" onclick="togglePlay()">
+                <i data-lucide="pause" id="icon-play-pause" aria-hidden="true"></i>
+                <span id="label-play-pause">หยุดชั่วคราว</span>
+              </button>
+              <button type="button" class="btn" id="btn-step-reset" onclick="resetTime()">
+                <i data-lucide="skip-back" aria-hidden="true"></i>
+                t = 0
+              </button>
+            </div>
+
+            <div class="scrubber-wrap">
+              <div class="scrubber-label-row">
+                <label for="time-scrubber">แถบเลื่อนเวลา (Time Scrubber)</label>
+                <span id="time-range-label">0.00 – 10.00 s</span>
+              </div>
+              <input type="range" id="time-scrubber" min="0" max="10" step="0.02" value="0" oninput="scrubTime(this.value)">
+            </div>
+
+            <div class="clock-readout" aria-live="polite">
+              <div class="clock-value" id="clock-display">t = t′ = 0.00 s</div>
+              <div class="clock-note">เวลาสัมบูรณ์เท่ากันทุกกรอบ</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparison Charts -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="panel-header" style="margin-bottom: 0;">
+              <h2 class="panel-title" style="font-size: var(--subhead-size);">กราฟตำแหน่งเทียบเวลา: x(t) และ x′(t)</h2>
+              <span class="coord-label" id="chart-pos-formula">x − x′ = ut</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="chart-position"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="panel-header" style="margin-bottom: 0;">
+              <h2 class="panel-title" style="font-size: var(--subhead-size);">กราฟความเร็วเทียบเวลา: vₓ(t) และ v′ₓ(t)</h2>
+              <span class="coord-label" id="chart-vel-formula">vₓ − v′ₓ = u · ความชันเท่ากัน (a = a′)</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="chart-velocity"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Controls, Real-Time Readouts & Live Equations -->
+      <aside class="telemetry-column" aria-label="แผงควบคุมและตารางเปรียบเทียบค่า">
+        <!-- Parameter Controls -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">พารามิเตอร์การทดลอง</h2>
+            <span class="badge badge--brass" id="unit-badge">หน่วย SI (m, s)</span>
+          </div>
+
+          <div class="controls-stack">
+            <!-- Frame Velocity u -->
+            <div class="control-group">
+              <label class="control-label" for="slider-u">
+                <span id="label-u-text">ความเร็วกรอบ O′ สัมพัทธ์กับ O (u)</span>
+                <span class="control-unit" id="unit-u">m/s</span>
+              </label>
+              <div class="slider-number-row">
+                <input type="range" id="slider-u" min="-15" max="15" step="0.5" value="4" oninput="syncParamFromSlider('u', this.value)">
+                <input type="number" class="num-input" id="num-u" min="-15" max="15" step="0.5" value="4" oninput="syncParamFromNumber('u', this.value)">
+              </div>
+            </div>
+
+            <!-- Object Velocity vx (used in coords, cars, invariance) -->
+            <div class="control-group" id="group-vx">
+              <label class="control-label" for="slider-vx">
+                <span id="label-vx-text">ความเร็วเริ่มต้นวัตถุ P ในกรอบ O (vₓ)</span>
+                <span class="control-unit" id="unit-vx">m/s</span>
+              </label>
+              <div class="slider-number-row">
+                <input type="range" id="slider-vx" min="-15" max="20" step="0.5" value="7" oninput="syncParamFromSlider('vx', this.value)">
+                <input type="number" class="num-input" id="num-vx" min="-15" max="20" step="0.5" value="7" oninput="syncParamFromNumber('vx', this.value)">
+              </div>
+            </div>
+
+            <!-- Acceleration ax (coords, invariance) -->
+            <div class="control-group" id="group-ax">
+              <label class="control-label" for="slider-ax">
+                <span>ความเร่งคงตัวตามแกน x (aₓ)</span>
+                <span class="control-unit">m/s²</span>
+              </label>
+              <div class="slider-number-row">
+                <input type="range" id="slider-ax" min="-4" max="4" step="0.25" value="0" oninput="syncParamFromSlider('ax', this.value)">
+                <input type="number" class="num-input" id="num-ax" min="-4" max="4" step="0.25" value="0" oninput="syncParamFromNumber('ax', this.value)">
+              </div>
+            </div>
+
+            <!-- 3D Coordinates y0, z0 (coords only) -->
+            <div class="control-group" id="group-yz">
+              <label class="control-label" for="slider-y0">
+                <span>พิกัดแนวตั้งฉาก y (= y′) และ z (= z′)</span>
+                <span class="control-unit">m</span>
+              </label>
+              <div class="slider-number-row">
+                <input type="range" id="slider-y0" min="0" max="6" step="0.5" value="2.5" oninput="syncParamFromSlider('y0', this.value)">
+                <input type="number" class="num-input" id="num-y0" min="0" max="6" step="0.5" value="2.5" oninput="syncParamFromNumber('y0', this.value)">
+              </div>
+              <div class="slider-number-row" style="margin-top: var(--space-xs);">
+                <input type="range" id="slider-z0" min="-4" max="4" step="0.5" value="1.5" oninput="syncParamFromSlider('z0', this.value)" aria-label="พิกัดแกน z">
+                <input type="number" class="num-input" id="num-z0" min="-4" max="4" step="0.5" value="1.5" oninput="syncParamFromNumber('z0', this.value)" aria-label="ค่าพิกัดแกน z">
+              </div>
+            </div>
+
+            <!-- Rod Length L (invariance only) -->
+            <div class="control-group hidden" id="group-rodL">
+              <label class="control-label" for="slider-rodL">
+                <span>ความยาวแท่งวัด ℓ = x₂ − x₁</span>
+                <span class="control-unit">m</span>
+              </label>
+              <div class="slider-number-row">
+                <input type="range" id="slider-rodL" min="2" max="12" step="0.5" value="6" oninput="syncParamFromSlider('rodL', this.value)">
+                <input type="number" class="num-input" id="num-rodL" min="2" max="12" step="0.5" value="6" oninput="syncParamFromNumber('rodL', this.value)">
+              </div>
+            </div>
+
+            <!-- Momentum Collision Parameters (momentum only) -->
+            <div class="controls-stack hidden" id="group-momentum">
+              <div class="control-group">
+                <label class="control-label" for="slider-m1">
+                  <span>มวล m₁ (สีเขียว)</span>
+                  <span class="control-unit">kg</span>
+                </label>
+                <div class="slider-number-row">
+                  <input type="range" id="slider-m1" min="1" max="8" step="0.5" value="2" oninput="syncParamFromSlider('m1', this.value)">
+                  <input type="number" class="num-input" id="num-m1" min="1" max="8" step="0.5" value="2" oninput="syncParamFromNumber('m1', this.value)">
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label class="control-label" for="slider-u1">
+                  <span>ความเร็วก่อนชน u₁ ในกรอบ O</span>
+                  <span class="control-unit">m/s</span>
+                </label>
+                <div class="slider-number-row">
+                  <input type="range" id="slider-u1" min="1" max="12" step="0.5" value="6" oninput="syncParamFromSlider('u1', this.value)">
+                  <input type="number" class="num-input" id="num-u1" min="1" max="12" step="0.5" value="6" oninput="syncParamFromNumber('u1', this.value)">
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label class="control-label" for="slider-m2">
+                  <span>มวล m₂ (สีส้มแดง)</span>
+                  <span class="control-unit">kg</span>
+                </label>
+                <div class="slider-number-row">
+                  <input type="range" id="slider-m2" min="1" max="8" step="0.5" value="3" oninput="syncParamFromSlider('m2', this.value)">
+                  <input type="number" class="num-input" id="num-m2" min="1" max="8" step="0.5" value="3" oninput="syncParamFromNumber('m2', this.value)">
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label class="control-label" for="slider-u2">
+                  <span>ความเร็วก่อนชน u₂ ในกรอบ O</span>
+                  <span class="control-unit">m/s</span>
+                </label>
+                <div class="slider-number-row">
+                  <input type="range" id="slider-u2" min="-6" max="8" step="0.5" value="1" oninput="syncParamFromSlider('u2', this.value)">
+                  <input type="number" class="num-input" id="num-u2" min="-6" max="8" step="0.5" value="1" oninput="syncParamFromNumber('u2', this.value)">
+                </div>
+              </div>
+
+              <div class="inline-status" id="collision-status">
+                สถานะการชน: มวล m₁ กำลังไล่ตามมวล m₂
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-Time Readouts Comparison Table -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">ค่าที่วัดได้จริงในสองกรอบ</h2>
+            <span class="badge badge--mint" id="invariant-badge">L′ = L · a′ = a</span>
+          </div>
+
+          <table class="telemetry-table">
+            <thead>
+              <tr>
+                <th>ปริมาณทางฟิสิกส์</th>
+                <th class="col-num">กรอบ O (นิ่ง)</th>
+                <th class="col-num">กรอบ O′ (เคลื่อนที่)</th>
+              </tr>
+            </thead>
+            <tbody id="telemetry-tbody">
+              <tr>
+                <td>เวลา (t, t′)</td>
+                <td class="col-num val-o" id="val-t">0.00 s</td>
+                <td class="col-num val-op" id="val-tp">0.00 s</td>
+              </tr>
+              <tr>
+                <td id="row-label-x">พิกัดแกน x</td>
+                <td class="col-num val-o" id="val-x">4.00 m</td>
+                <td class="col-num val-op" id="val-xp">4.00 m</td>
+              </tr>
+              <tr>
+                <td id="row-label-yz">พิกัด (y, z)</td>
+                <td class="col-num val-o" id="val-yz">(2.5, 1.5)</td>
+                <td class="col-num val-op" id="val-yzp">(2.5, 1.5)</td>
+              </tr>
+              <tr>
+                <td id="row-label-v">ความเร็ว (vₓ, v′ₓ)</td>
+                <td class="col-num val-o" id="val-vx">7.00 m/s</td>
+                <td class="col-num val-op" id="val-vxp">3.00 m/s</td>
+              </tr>
+              <tr>
+                <td id="row-label-a">ความเร่ง (aₓ, a′ₓ)</td>
+                <td class="col-num val-invariant" id="val-ax">0.00 m/s²</td>
+                <td class="col-num val-invariant" id="val-axp">0.00 m/s²</td>
+              </tr>
+              <tr id="row-extra">
+                <td id="row-label-extra">ระยะห่างจุดกำเนิด ut</td>
+                <td class="col-num" colspan="2" id="val-extra">0.00 m</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Live Substituted Equations -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">สมการและการแทนค่าแบบเรียลไทม์</h2>
+            <span class="coord-label">สมการ (1.1)–(1.3)</span>
+          </div>
+
+          <div class="controls-stack">
+            <div class="equation-card">
+              <div class="eq-label">
+                <span>การแปลงพิกัดกาลิเลียน (1.1)</span>
+                <span class="coord-label">x′ = x − ut</span>
+              </div>
+              <div class="eq-live" id="live-eq-coord">x′ = 4.00 − (4.00)(0.00) = 4.00 m</div>
+            </div>
+
+            <div class="equation-card">
+              <div class="eq-label">
+                <span>การแปลงความเร็วกาลิเลียน (1.2)</span>
+                <span class="coord-label">v′ₓ = vₓ − u</span>
+              </div>
+              <div class="eq-live" id="live-eq-vel">v′ₓ = 7.00 − 4.00 = 3.00 m/s</div>
+            </div>
+
+            <div class="equation-card">
+              <div class="eq-label">
+                <span id="live-eq-3-title">ความไม่แปรเปลี่ยนของความเร่ง (1.3)</span>
+                <span class="coord-label" id="live-eq-3-formula">a′ₓ = aₓ</span>
+              </div>
+              <div class="eq-live" id="live-eq-3">a′ₓ = aₓ = 0.00 m/s² ⇒ F′ = F = ma</div>
+            </div>
+
+            <div class="inline-status" id="scenario-insight">
+              ผู้สังเกตการณ์ในกรอบ O′ เห็นจุดกำเนิด O และต้นไม้ข้างทางเคลื่อนที่ถอยหลังด้วยความเร็ว −u ในขณะที่ความสัมพันธ์ x = x′ + ut เป็นจริงเสมอ ณ ทุกขณะเวลา
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Bottom Textbook Summary & Self-Check -->
+    <section aria-label="สรุปหลักการจากตำราและแบบทดสอบความเข้าใจ" style="display: grid; gap: var(--space-lg);">
+      <div class="concepts-grid">
+        <article class="concept-card">
+          <h3>1. กรอบเฉื่อยและการแปลงพิกัด</h3>
+          <p>
+            กรอบเฉื่อย (Inertial Frame) คือกรอบอ้างอิงที่กฎข้อที่หนึ่งของนิวตันเป็นจริง เมื่อกรอบ O′ เคลื่อนที่สัมพัทธ์กับกรอบ O ด้วยความเร็วคงตัว <em>u</em> ตามแนวแกน <em>x</em> โดยเริ่มจับเวลาที่ <em>t</em> = <em>t′</em> = 0 ภายใต้สมมติฐานเวลาสากล <em>t′</em> = <em>t</em>
+          </p>
+          <div class="formula-box">
+            $$x' = x - ut, \quad y' = y, \quad z' = z, \quad t' = t$$
+          </div>
+        </article>
+
+        <article class="concept-card">
+          <h3>2. การแปลงความเร็วและความเร่ง</h3>
+          <p>
+            เมื่ออนุพันธ์สมการพิกัดเทียบกับเวลา <em>t</em> จะได้ความเร็วสัมพัทธ์ และเมื่ออนุพันธ์อีกครั้งหนึ่ง ความเร็วคงตัว <em>u</em> จะกลายเป็นศูนย์ ทำให้ความเร่งที่วัดได้ในทุกกรอบเฉื่อยมีค่าเท่ากัน และกฎการเคลื่อนที่ของนิวตันมีรูปแบบคงเดิม
+          </p>
+          <div class="formula-box">
+            $$v'_x = v_x - u \qquad \Rightarrow \qquad a'_x = a_x$$
+          </div>
+        </article>
+
+        <article class="concept-card">
+          <h3>3. ความคงตัวของความยาวและโมเมนตัม</h3>
+          <p>
+            การวัดความยาวของวัตถุพร้อมกันในแต่ละกรอบให้ผลเท่ากันเสมอ ($\ell' = x'_2 - x'_1 = (x_2 - ut) - (x_1 - ut) = \ell$) และในการชนกันของมวล $m_1, m_2$ กฎการอนุรักษ์โมเมนตัมยังคงเป็นจริงในทุกกรอบเฉื่อย
+          </p>
+          <div class="formula-box">
+            $$\ell' = \ell \quad \text{และ} \quad m_1 u'_1 + m_2 u'_2 = m_1 v'_1 + m_2 v'_2$$
+          </div>
+        </article>
+      </div>
+
+      <!-- Quick Interactive Check -->
+      <div class="quiz-panel">
+        <div class="panel-header" style="margin-bottom: 0;">
+          <div>
+            <h2 class="panel-title" style="font-size: var(--subhead-size);">ตรวจสอบความเข้าใจ (จากตัวอย่างบทที่ 1)</h2>
+            <p class="coord-label" id="quiz-progress" style="margin: var(--space-xs) 0 0 0;">คำถามที่ 1 / 3</p>
+          </div>
+          <button type="button" class="btn" id="btn-next-quiz" onclick="nextQuizQuestion()">
+            คำถามถัดไป
+            <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <p id="quiz-question" style="margin: 0; font-weight: 500;">
+          จากตัวอย่างที่ 1.2: รถยนต์ A เคลื่อนที่ด้วยอัตราเร็ว 60 km/h และรถยนต์ B (กรอบ O′) เคลื่อนที่ไปทางเดียวกันด้วยอัตราเร็ว 40 km/h เทียบกับพื้นถนน ผู้สังเกตในรถยนต์ B จะวัดความเร็วของรถยนต์ A ได้เท่าใด?
+        </p>
+
+        <div class="quiz-options" id="quiz-options"></div>
+
+        <div class="inline-status hidden" id="quiz-feedback" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span>อ้างอิงเนื้อหา: หนังสือ <em>สัมพัทธภาพพิเศษ (Special Relativity)</em> บทที่ 1 สัมพัทธภาพกาลิเลียน — ชีวะ ทัศนา (คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี, 2557) และ Kenneth Krane (2012)</span>
+      <span class="coord-label">GALILEAN_RELATIVITY_LAB · CH.01</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // 1. State & Scenario Definitions (Grounded in Chapter 1 Textbook)
+    // =========================================================================
+    const SCENARIOS = {
+      coords: {
+        id: 'coords',
+        unitDist: 'm',
+        unitTime: 's',
+        unitVel: 'm/s',
+        maxTime: 10,
+        simRate: 1.0,
+        defaults: { u: 4.0, vx: 7.0, ax: 0.0, x0: 4.0, y0: 2.5, z0: 1.5, rodL: 6.0, m1: 2.0, u1: 6.0, m2: 3.0, u2: 1.0 },
+        insight: `ผู้สังเกตการณ์ในกรอบ O′ เห็นจุดกำเนิด O และต้นไม้ข้างทางเคลื่อนที่ถอยหลังด้วยความเร็ว −u ในขณะที่ความสัมพันธ์ x = x′ + ut เป็นจริงเสมอ ณ ทุกขณะเวลา`
+      },
+      cars: {
+        id: 'cars',
+        unitDist: 'km',
+        unitTime: 'h',
+        unitVel: 'km/h',
+        maxTime: 1.0,
+        simRate: 0.08,
+        defaults: { u: 40, vx: 60, ax: 0, x0: 0, y0: 0, z0: 0, rodL: 6.0, m1: 2.0, u1: 6.0, m2: 3.0, u2: 1.0 },
+        insight: `ตัวอย่างที่ 1.2: ผู้สังเกต O ริมถนนวัดรถ A ได้ 60 km/h และรถ B ได้ 40 km/h ดังนั้นในกรอบ O′ (รถ B) จะวัดความเร็วรถ A ได้ v′ₓ = 60 − 40 = 20 km/h สอดคล้องกับภาพที่ 1.3`
+      },
+      invariance: {
+        id: 'invariance',
+        unitDist: 'm',
+        unitTime: 's',
+        unitVel: 'm/s',
+        maxTime: 10,
+        simRate: 1.0,
+        defaults: { u: 5.0, vx: 2.0, ax: 1.5, x0: 2.0, y0: 0.8, z0: 0, rodL: 6.0, m1: 2.0, u1: 6.0, m2: 3.0, u2: 1.0 },
+        insight: `แม้กรอบ O′ จะเคลื่อนที่สัมพัทธ์ด้วยความเร็ว u แต่ความยาวที่วัดพร้อมกัน ℓ′ = x′₂ − x′₁ = x₂ − x₁ = ℓ ยังคงเท่าเดิม และความเร่ง a′ₓ = aₓ เท่ากันทุกกรอบเฉื่อย`
+      },
+      momentum: {
+        id: 'momentum',
+        unitDist: 'm',
+        unitTime: 's',
+        unitVel: 'm/s',
+        maxTime: 10,
+        simRate: 1.0,
+        defaults: { u: 3.0, vx: 6.0, ax: 0, x0: 2.0, y0: 1.0, z0: 0, rodL: 6.0, m1: 2.0, u1: 6.0, m2: 3.0, u2: 1.0 },
+        insight: `ตัวอย่างที่ 1.1: ผลรวมโมเมนตัมก่อนชนและหลังชนเท่ากันทั้งในกรอบ O (m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂) และในกรอบ O′ (m₁u′₁ + m₂u′₂ = m₁v′₁ + m₂v′₂)`
+      }
+    };
+
+    const QUIZ_QUESTIONS = [
+      {
+        question: `จากตัวอย่างที่ 1.2: รถยนต์ A เคลื่อนที่ด้วยอัตราเร็ว 60 km/h และรถยนต์ B (กรอบ O′) เคลื่อนที่ไปทางเดียวกันด้วยอัตราเร็ว 40 km/h เทียบกับพื้นถนน ผู้สังเกตในรถยนต์ B จะวัดความเร็วของรถยนต์ A ได้เท่าใด?`,
+        options: [
+          `100 km/h`,
+          `20 km/h`,
+          `−20 km/h`,
+          `40 km/h`
+        ],
+        correct: 1,
+        explanation: `ถูกต้อง! จากสมการ (1.2) v′ₓ = vₓ − u = 60 − 40 = 20 km/h รถยนต์ A จึงเคลื่อนที่นำหน้ารถยนต์ B ด้วยความเร็วสัมพัทธ์ 20 km/h`
+      },
+      {
+        question: `ถ้าวัตถุมีความเร่ง aₓ = 3.0 m/s² ในกรอบเฉื่อย O และกรอบเฉื่อย O′ กำลังเคลื่อนที่ด้วยความเร็วคงตัว u = 10 m/s ตามแนวแกน x ผู้สังเกตในกรอบ O′ จะวัดความเร่งของวัตถุนี้ได้เท่าใด?`,
+        options: [
+          `−7.0 m/s²`,
+          `13.0 m/s²`,
+          `3.0 m/s² (เท่าเดิม)`,
+          `0 m/s²`
+        ],
+        correct: 2,
+        explanation: `ถูกต้อง! จากสมการ (1.3) a′ₓ = dv′ₓ/dt = d(vₓ − u)/dt = aₓ เนื่องจาก u เป็นค่าคงตัว กฎข้อที่สองของนิวตันจึงใช้ได้เหมือนกันในทุกกรอบเฉื่อย`
+      },
+      {
+        question: `ไม้บรรทัดยาว ℓ = 5.0 m วางอยู่ในกรอบ O′ ซึ่งเคลื่อนที่ด้วยความเร็ว u = 8.0 m/s ภายใต้การแปลงกาลิเลียน (t′ = t) ผู้สังเกตในกรอบ O ที่วัดตำแหน่งปลายทั้งสองพร้อมกันจะวัดความยาวได้เท่าใด?`,
+        options: [
+          `5.0 m (เท่าเดิม)`,
+          `น้อยกว่า 5.0 m`,
+          `มากกว่า 5.0 m`,
+          `ขึ้นอยู่กับเวลา t`
+        ],
+        correct: 0,
+        explanation: `ถูกต้อง! ภายใต้การแปลงกาลิเลียน ℓ′ = (x₂ − ut) − (x₁ − ut) = x₂ − x₁ = ℓ ความยาวของวัตถุจึงมีค่าเท่ากันในทุกกรอบเฉื่อย`
+      }
+    ];
+
+    let appState = {
+      scenario: 'coords',
+      cameraMode: 'O',
+      playing: true,
+      t: 0,
+      params: { ...SCENARIOS.coords.defaults },
+      quizIdx: 0,
+      quizAnswered: null
+    };
+
+    let persistTimer = null;
+    let lastFrameTimestamp = null;
+    let animFrameId = null;
+
+    // Color tokens read from :root
+    const COLORS = {
+      bg: '#0a101d',
+      surface: '#111b2e',
+      outlineVariant: '#21304d',
+      onSurface: '#f2ece1',
+      onSurfaceVariant: '#9ba8bf',
+      primary: '#dfaa5b',
+      tertiary: '#7cc4e8',
+      mint: '#52d19c',
+      coral: '#e07a5f',
+      context: '#4a5d80'
+    };
+
+    function loadTokensFromCSS() {
+      const st = getComputedStyle(document.documentElement);
+      const read = (name, fb) => (st.getPropertyValue(name).trim() || fb);
+      COLORS.bg = read('--background', COLORS.bg);
+      COLORS.surface = read('--surface-container', COLORS.surface);
+      COLORS.outlineVariant = read('--outline-variant', COLORS.outlineVariant);
+      COLORS.onSurface = read('--on-surface', COLORS.onSurface);
+      COLORS.onSurfaceVariant = read('--on-surface-variant', COLORS.onSurfaceVariant);
+      COLORS.primary = read('--primary', COLORS.primary);
+      COLORS.tertiary = read('--tertiary', COLORS.tertiary);
+      COLORS.mint = read('--data-3', COLORS.mint);
+      COLORS.coral = read('--data-4', COLORS.coral);
+      COLORS.context = read('--data-context', COLORS.context);
+    }
+
+    // =========================================================================
+    // 2. Physics Engine (Galilean Relativity Chapter 1)
+    // =========================================================================
+    function computePhysicsAt(tVal) {
+      const sc = SCENARIOS[appState.scenario];
+      const p = appState.params;
+      const u = p.u;
+      const xOpOrigin = u * tVal;
+
+      if (appState.scenario === 'coords') {
+        const x = p.x0 + p.vx * tVal + 0.5 * p.ax * tVal * tVal;
+        const y = p.y0;
+        const z = p.z0;
+        const xp = x - u * tVal;
+        const vx = p.vx + p.ax * tVal;
+        const vxp = vx - u;
+        return {
+          t: tVal, tp: tVal,
+          x, y, z, xp, yp: y, zp: z,
+          vx, vxp, ax: p.ax, axp: p.ax,
+          xOpOrigin, extraLabel: `ระยะห่างจุดกำเนิด ut`, extraVal: `${xOpOrigin.toFixed(2)} m`
+        };
+      }
+
+      if (appState.scenario === 'cars') {
+        // vA = p.vx (km/h), u = vB (km/h), time in hours
+        const xA = p.vx * tVal;
+        const xB = u * tVal;
+        const xAp = xA - xB;
+        const vAp = p.vx - u;
+        return {
+          t: tVal, tp: tVal,
+          x: xA, y: 0.45, z: -1.4,
+          xp: xAp, yp: 0.45, zp: -1.4,
+          vx: p.vx, vxp: vAp, ax: 0, axp: 0,
+          xOpOrigin: xB,
+          extraLabel: `ตำแหน่งรถ B (จุดกำเนิด O′)`,
+          extraVal: `${xB.toFixed(2)} km`
+        };
+      }
+
+      if (appState.scenario === 'invariance') {
+        const x1 = p.x0 + p.vx * tVal + 0.5 * p.ax * tVal * tVal;
+        const x2 = x1 + p.rodL;
+        const x1p = x1 - u * tVal;
+        const x2p = x2 - u * tVal;
+        const L = x2 - x1;
+        const Lp = x2p - x1p;
+        const vx = p.vx + p.ax * tVal;
+        const vxp = vx - u;
+        return {
+          t: tVal, tp: tVal,
+          x: x1, x2, y: p.y0, z: 0,
+          xp: x1p, x2p, yp: p.y0, zp: 0,
+          L, Lp,
+          vx, vxp, ax: p.ax, axp: p.ax,
+          xOpOrigin,
+          extraLabel: `ความยาวแท่งวัด (ℓ, ℓ′)`,
+          extraVal: `ℓ = ${L.toFixed(2)} m · ℓ′ = ${Lp.toFixed(2)} m`
+        };
+      }
+
+      // momentum (Example 1.1: 1D Elastic Collision)
+      const x10 = 2.0;
+      const x20 = 14.0;
+      const relApproach = p.u1 - p.u2;
+      const canCollide = relApproach > 0.05;
+      const tCol = canCollide ? (x20 - x10) / relApproach : Infinity;
+
+      const v1After = ((p.m1 - p.m2) * p.u1 + 2 * p.m2 * p.u2) / (p.m1 + p.m2);
+      const v2After = ((p.m2 - p.m1) * p.u2 + 2 * p.m1 * p.u1) / (p.m1 + p.m2);
+
+      let x1, x2, vel1, vel2;
+      if (tVal <= tCol) {
+        x1 = x10 + p.u1 * tVal;
+        x2 = x20 + p.u2 * tVal;
+        vel1 = p.u1;
+        vel2 = p.u2;
+      } else {
+        const xCol = x10 + p.u1 * tCol;
+        const dt = tVal - tCol;
+        x1 = xCol + v1After * dt;
+        x2 = xCol + v2After * dt;
+        vel1 = v1After;
+        vel2 = v2After;
+      }
+
+      const x1p = x1 - u * tVal;
+      const x2p = x2 - u * tVal;
+      const v1p = vel1 - u;
+      const v2p = vel2 - u;
+      const pTotalO = p.m1 * vel1 + p.m2 * vel2;
+      const pTotalOp = p.m1 * v1p + p.m2 * v2p;
+
+      return {
+        t: tVal, tp: tVal,
+        x: x1, x2, y: 1.0, z: 0,
+        xp: x1p, x2p, yp: 1.0, zp: 0,
+        vx: vel1, vxp: v1p, v2: vel2, v2p,
+        ax: 0, axp: 0,
+        canCollide, tCol, collided: tVal > tCol,
+        pTotalO, pTotalOp,
+        xOpOrigin,
+        extraLabel: `โมเมนตัมรวม (Σp, Σp′)`,
+        extraVal: `${pTotalO.toFixed(1)} | ${pTotalOp.toFixed(1)} kg·m/s`
+      };
+    }
+
+    // =========================================================================
+    // 3. Three.js 3D Scene + Custom Orbit Camera
+    // =========================================================================
+    let scene, camera, renderer, hasWebGL = false;
+    let frameOGroup, frameOpGroup, worldRoadGroup;
+    let objPMesh, projOLines, projOpLines, utBracketGroup;
+    let carAMesh, carBMesh, observerOMesh, treeGroup;
+    let rodGroup, forceArrowMesh;
+    let mass1Mesh, mass2Mesh, vel1Arrow, vel2Arrow;
+    let objPArrowO, objPArrowOp, uArrowOp;
+
+    // Camera spherical orbit state
+    const camOrbit = {
+      theta: -0.65,
+      phi: 1.08,
+      radius: 26,
+      targetOffset: new THREE.Vector3(6, 1.2, 0),
+      dragging: false,
+      lastX: 0,
+      lastY: 0
+    };
+
+    // Scale factor for Car mode (km -> scene meters)
+    function worldX(physX) {
+      return appState.scenario === 'cars' ? physX * 0.65 : physX;
+    }
+
+    function createAxesRig(colorHex, length = 5.5) {
+      const group = new THREE.Group();
+      const mat = new THREE.LineBasicMaterial({ color: colorHex });
+      const cylMat = new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.35, roughness: 0.4 });
+
+      const makeAxis = (dir, len) => {
+        const g = new THREE.Group();
+        const shaftGeo = new THREE.CylinderGeometry(0.05, 0.05, len, 10);
+        const shaft = new THREE.Mesh(shaftGeo, cylMat);
+        shaft.position.y = len / 2;
+        const coneGeo = new THREE.ConeGeometry(0.18, 0.45, 12);
+        const cone = new THREE.Mesh(coneGeo, cylMat);
+        cone.position.y = len + 0.2;
+        g.add(shaft, cone);
+        if (dir === 'x') g.rotation.z = -Math.PI / 2;
+        if (dir === 'z') g.rotation.x = Math.PI / 2;
+        return g;
+      };
+
+      group.add(makeAxis('x', length));
+      group.add(makeAxis('y', length * 0.72));
+      group.add(makeAxis('z', length * 0.72));
+
+      // Origin sphere
+      const originSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 16, 16),
+        cylMat
+      );
+      group.add(originSphere);
+
+      return group;
+    }
+
+    function createStylizedCar(bodyColorHex) {
+      const car = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColorHex, roughness: 0.35, metalness: 0.25 });
+      const cabinMat = new THREE.MeshStandardMaterial({ color: COLORS.surface, roughness: 0.2, metalness: 0.4 });
+      const wheelMat = new THREE.MeshStandardMaterial({ color: COLORS.context, roughness: 0.7 });
+
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.62, 1.3), bodyMat);
+      chassis.position.y = 0.5;
+      car.add(chassis);
+
+      const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.52, 1.1), cabinMat);
+      cabin.position.set(-0.15, 1.02, 0);
+      car.add(cabin);
+
+      const wheelGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.22, 16);
+      wheelGeo.rotateX(Math.PI / 2);
+      const wheelPositions = [
+        [-0.8, 0.28, 0.68], [0.8, 0.28, 0.68],
+        [-0.8, 0.28, -0.68], [0.8, 0.28, -0.68]
+      ];
+      wheelPositions.forEach(([wx, wy, wz]) => {
+        const w = new THREE.Mesh(wheelGeo, wheelMat);
+        w.position.set(wx, wy, wz);
+        car.add(w);
+      });
+
+      return car;
+    }
+
+    function createTree(xPos, zPos) {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.26, 1.8, 10),
+        new THREE.MeshStandardMaterial({ color: COLORS.context, roughness: 0.9 })
+      );
+      trunk.position.y = 0.9;
+      const canopy = new THREE.Mesh(
+        new THREE.ConeGeometry(1.25, 2.5, 12),
+        new THREE.MeshStandardMaterial({ color: COLORS.mint, roughness: 0.8 })
+      );
+      canopy.position.y = 2.6;
+      tree.add(trunk, canopy);
+      tree.position.set(xPos, 0, zPos);
+      return tree;
+    }
+
+    function createObserverFigure(colorHex) {
+      const fig = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.5 });
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 1.0, 12), mat);
+      body.position.y = 0.6;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 14), mat);
+      head.position.y = 1.32;
+      fig.add(body, head);
+      return fig;
+    }
+
+    function createVectorArrow(colorHex) {
+      const dir = new THREE.Vector3(1, 0, 0);
+      const origin = new THREE.Vector3(0, 0, 0);
+      return new THREE.ArrowHelper(dir, origin, 2, colorHex, 0.45, 0.26);
+    }
+
+    function initThree() {
+      const canvas = document.getElementById('three-canvas');
+      const container = document.getElementById('sim-container');
+      const fallback = document.getElementById('webgl-fallback');
+      if (!canvas || !container || typeof THREE === 'undefined') {
+        if (fallback) fallback.style.display = 'grid';
+        return;
+      }
+
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        hasWebGL = true;
+      } catch (err) {
+        if (fallback) fallback.style.display = 'grid';
+        return;
+      }
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(COLORS.bg);
+      scene.fog = new THREE.FogExp2(COLORS.bg, 0.0085);
+
+      camera = new THREE.PerspectiveCamera(44, container.clientWidth / Math.max(container.clientHeight, 1), 0.1, 300);
+
+      // Lights
+      const hemi = new THREE.HemisphereLight(COLORS.onSurface, COLORS.bg, 0.9);
+      scene.add(hemi);
+      const dirLight = new THREE.DirectionalLight(COLORS.onSurface, 1.15);
+      dirLight.position.set(16, 28, 18);
+      scene.add(dirLight);
+
+      // Ground Road & Distance Pylons (Fixed in Frame O)
+      worldRoadGroup = new THREE.Group();
+      const grid = new THREE.GridHelper(240, 60, COLORS.outlineVariant, COLORS.outlineVariant);
+      grid.position.y = -0.02;
+      worldRoadGroup.add(grid);
+
+      // Road strip along X
+      const roadGeo = new THREE.PlaneGeometry(240, 6.2);
+      roadGeo.rotateX(-Math.PI / 2);
+      const roadMat = new THREE.MeshStandardMaterial({ color: COLORS.surface, roughness: 0.9 });
+      const roadMesh = new THREE.Mesh(roadGeo, roadMat);
+      roadMesh.position.y = 0.0;
+      worldRoadGroup.add(roadMesh);
+
+      // Center dashed road markings & stationary trees/milestones in O
+      const dashMat = new THREE.MeshBasicMaterial({ color: COLORS.context });
+      for (let x = -80; x <= 140; x += 4) {
+        const dash = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.16), dashMat);
+        dash.rotation.x = -Math.PI / 2;
+        dash.position.set(x, 0.015, 0);
+        worldRoadGroup.add(dash);
+      }
+
+      treeGroup = new THREE.Group();
+      for (let x = -40; x <= 120; x += 14) {
+        treeGroup.add(createTree(x, -4.5));
+        if (x !== 0) {
+          const post = new THREE.Mesh(
+            new THREE.BoxGeometry(0.14, 0.8, 0.14),
+            new THREE.MeshStandardMaterial({ color: COLORS.tertiary, emissive: COLORS.tertiary, emissiveIntensity: 0.2 })
+          );
+          post.position.set(x, 0.4, 3.4);
+          treeGroup.add(post);
+        }
+      }
+      worldRoadGroup.add(treeGroup);
+      scene.add(worldRoadGroup);
+
+      // Frame O Rig (Stationary)
+      frameOGroup = createAxesRig(COLORS.tertiary, 5.5);
+      observerOMesh = createObserverFigure(COLORS.tertiary);
+      observerOMesh.position.set(-0.6, 0, 3.5);
+      frameOGroup.add(observerOMesh);
+      scene.add(frameOGroup);
+
+      // Frame O' Rig (Moving with velocity u)
+      frameOpGroup = createAxesRig(COLORS.primary, 5.0);
+      const platformGeo = new THREE.BoxGeometry(5.5, 0.08, 4.4);
+      const platformMat = new THREE.MeshStandardMaterial({
+        color: COLORS.primary,
+        transparent: true,
+        opacity: 0.14,
+        roughness: 0.4
+      });
+      const platform = new THREE.Mesh(platformGeo, platformMat);
+      platform.position.set(2.2, 0.04, 0);
+      frameOpGroup.add(platform);
+
+      const platformEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(platformGeo),
+        new THREE.LineBasicMaterial({ color: COLORS.primary, transparent: true, opacity: 0.65 })
+      );
+      platformEdges.position.copy(platform.position);
+      frameOpGroup.add(platformEdges);
+
+      uArrowOp = createVectorArrow(COLORS.primary);
+      uArrowOp.position.set(0, 1.3, 0);
+      frameOpGroup.add(uArrowOp);
+      scene.add(frameOpGroup);
+
+      // Mode 1: Object P + projection lines
+      objPMesh = new THREE.Group();
+      const sphereP = new THREE.Mesh(
+        new THREE.SphereGeometry(0.42, 24, 24),
+        new THREE.MeshStandardMaterial({ color: COLORS.mint, emissive: COLORS.mint, emissiveIntensity: 0.4, roughness: 0.25 })
+      );
+      objPMesh.add(sphereP);
+      objPArrowO = createVectorArrow(COLORS.mint);
+      objPArrowOp = createVectorArrow(COLORS.primary);
+      objPMesh.add(objPArrowO);
+      scene.add(objPMesh);
+
+      const dashedLineMatO = new THREE.LineDashedMaterial({ color: COLORS.tertiary, dashSize: 0.3, gapSize: 0.2 });
+      const dashedLineMatOp = new THREE.LineDashedMaterial({ color: COLORS.primary, dashSize: 0.3, gapSize: 0.2 });
+      projOLines = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), dashedLineMatO);
+      projOpLines = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), dashedLineMatOp);
+      scene.add(projOLines, projOpLines);
+
+      // ut separation bracket bar along x-axis
+      utBracketGroup = new THREE.Group();
+      const utLineMat = new THREE.LineBasicMaterial({ color: COLORS.primary });
+      const utBar = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.12, 2.6), new THREE.Vector3(0, 0.12, 2.6)]), utLineMat);
+      utBracketGroup.add(utBar);
+      utBracketGroup.userData.line = utBar;
+      scene.add(utBracketGroup);
+
+      // Mode 2: Cars A & B
+      carAMesh = createStylizedCar(COLORS.mint);
+      carAMesh.position.set(0, 0, -1.35);
+      carBMesh = createStylizedCar(COLORS.primary);
+      carBMesh.position.set(0, 0, 1.35);
+      scene.add(carAMesh, carBMesh);
+
+      // Mode 3: Measuring Rod + Force Vector
+      rodGroup = new THREE.Group();
+      const rodBar = new THREE.Mesh(
+        new THREE.BoxGeometry(1, 0.28, 0.28),
+        new THREE.MeshStandardMaterial({ color: COLORS.mint, emissive: COLORS.mint, emissiveIntensity: 0.2, roughness: 0.3 })
+      );
+      rodGroup.userData.bar = rodBar;
+      const cap1 = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.6, 14), new THREE.MeshStandardMaterial({ color: COLORS.onSurface }));
+      const cap2 = cap1.clone();
+      rodGroup.userData.cap1 = cap1;
+      rodGroup.userData.cap2 = cap2;
+      forceArrowMesh = createVectorArrow(COLORS.coral);
+      rodGroup.add(rodBar, cap1, cap2, forceArrowMesh);
+      scene.add(rodGroup);
+
+      // Mode 4: Momentum Spheres
+      mass1Mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.65, 24, 24),
+        new THREE.MeshStandardMaterial({ color: COLORS.mint, emissive: COLORS.mint, emissiveIntensity: 0.3, roughness: 0.3 })
+      );
+      mass2Mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.75, 24, 24),
+        new THREE.MeshStandardMaterial({ color: COLORS.coral, emissive: COLORS.coral, emissiveIntensity: 0.3, roughness: 0.3 })
+      );
+      vel1Arrow = createVectorArrow(COLORS.mint);
+      vel2Arrow = createVectorArrow(COLORS.coral);
+      mass1Mesh.add(vel1Arrow);
+      mass2Mesh.add(vel2Arrow);
+      scene.add(mass1Mesh, mass2Mesh);
+
+      resizeThree();
+      bindCanvasEvents(canvas);
+      new ResizeObserver(resizeThree).observe(container);
+    }
+
+    function resizeThree() {
+      if (!hasWebGL || !renderer || !camera) return;
+      const container = document.getElementById('sim-container');
+      if (!container) return;
+      const w = container.clientWidth;
+      const h = Math.max(container.clientHeight, 1);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+
+    function bindCanvasEvents(canvas) {
+      canvas.addEventListener('pointerdown', (e) => {
+        camOrbit.dragging = true;
+        camOrbit.lastX = e.clientX;
+        camOrbit.lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!camOrbit.dragging) return;
+        const dx = e.clientX - camOrbit.lastX;
+        const dy = e.clientY - camOrbit.lastY;
+        camOrbit.lastX = e.clientX;
+        camOrbit.lastY = e.clientY;
+        camOrbit.theta -= dx * 0.007;
+        camOrbit.phi = Math.max(0.22, Math.min(1.48, camOrbit.phi - dy * 0.007));
+      });
+      canvas.addEventListener('pointerup', (e) => {
+        camOrbit.dragging = false;
+        if (canvas.hasPointerCapture(e.pointerId)) {
+          canvas.releasePointerCapture(e.pointerId);
+        }
+      });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camOrbit.radius = Math.max(8, Math.min(60, camOrbit.radius + e.deltaY * 0.02));
+      }, { passive: false });
+    }
+
+    function projectLabel(id, text, worldPos, cls) {
+      const layer = document.getElementById('hud-labels');
+      if (!layer || !camera || !hasWebGL) return;
+      let el = document.getElementById(id);
+      if (!el) {
+        el = document.createElement('div');
+        el.id = id;
+        layer.appendChild(el);
+      }
+      el.className = `hud-tag ${cls}`;
+      el.textContent = text;
+
+      const v = worldPos.clone().project(camera);
+      if (v.z > 1 || v.z < -1) {
+        el.style.opacity = '0';
+        return;
+      }
+      const w = layer.clientWidth;
+      const h = layer.clientHeight;
+      const sx = (v.x * 0.5 + 0.5) * w;
+      const sy = (-v.y * 0.5 + 0.5) * h;
+
+      if (sx < -40 || sx > w + 40 || sy < -20 || sy > h + 20) {
+        el.style.opacity = '0';
+        return;
+      }
+      el.style.opacity = '1';
+      el.style.left = `${sx.toFixed(1)}px`;
+      el.style.top = `${sy.toFixed(1)}px`;
+    }
+
+    function hideLabel(id) {
+      const el = document.getElementById(id);
+      if (el) el.style.opacity = '0';
+    }
+
+    function updateThreeScene(phys) {
+      if (!hasWebGL || !renderer || !scene || !camera) return;
+
+      const u = appState.params.u;
+      const wxOp = worldX(phys.xOpOrigin);
+      frameOpGroup.position.set(wxOp, 0, 0);
+
+      // Set u arrow on O'
+      const uScaled = appState.scenario === 'cars' ? u * 0.08 : u * 0.35;
+      if (Math.abs(uScaled) > 0.08) {
+        uArrowOp.visible = true;
+        uArrowOp.setDirection(new THREE.Vector3(Math.sign(uScaled), 0, 0));
+        uArrowOp.setLength(Math.min(6, Math.abs(uScaled)), 0.45, 0.26);
+      } else {
+        uArrowOp.visible = false;
+      }
+
+      // Update ut bracket
+      const utLine = utBracketGroup.userData.line;
+      if (Math.abs(wxOp) > 0.15) {
+        utBracketGroup.visible = true;
+        utLine.geometry.setFromPoints([
+          new THREE.Vector3(0, 0.12, 2.75),
+          new THREE.Vector3(wxOp, 0.12, 2.75)
+        ]);
+      } else {
+        utBracketGroup.visible = false;
+      }
+
+      // Visibility toggles by mode
+      const isCoords = appState.scenario === 'coords';
+      const isCars = appState.scenario === 'cars';
+      const isInv = appState.scenario === 'invariance';
+      const isMom = appState.scenario === 'momentum';
+
+      objPMesh.visible = isCoords;
+      projOLines.visible = isCoords;
+      projOpLines.visible = isCoords;
+      carAMesh.visible = isCars;
+      carBMesh.visible = isCars;
+      rodGroup.visible = isInv;
+      mass1Mesh.visible = isMom;
+      mass2Mesh.visible = isMom;
+
+      if (isCoords) {
+        const wx = worldX(phys.x);
+        objPMesh.position.set(wx, phys.y, phys.z);
+        const vShow = appState.cameraMode === 'Op' ? phys.vxp : phys.vx;
+        if (Math.abs(vShow) > 0.15) {
+          objPArrowO.visible = true;
+          objPArrowO.setDirection(new THREE.Vector3(Math.sign(vShow), 0, 0));
+          objPArrowO.setLength(Math.min(5.5, Math.abs(vShow) * 0.35), 0.4, 0.24);
+        } else {
+          objPArrowO.visible = false;
+        }
+        projOLines.geometry.setFromPoints([
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(wx, 0, 0),
+          new THREE.Vector3(wx, phys.y, 0),
+          new THREE.Vector3(wx, phys.y, phys.z)
+        ]);
+        projOLines.computeLineDistances();
+        projOpLines.geometry.setFromPoints([
+          new THREE.Vector3(wxOp, 0, 0),
+          new THREE.Vector3(wx, 0, 0),
+          new THREE.Vector3(wx, phys.y, 0),
+          new THREE.Vector3(wx, phys.y, phys.z)
+        ]);
+        projOpLines.computeLineDistances();
+
+        projectLabel('lbl-p', `P (${phys.x.toFixed(1)}, ${phys.y.toFixed(1)}, ${phys.z.toFixed(1)})`, new THREE.Vector3(wx, phys.y + 0.9, phys.z), 'hud-tag--obj');
+        hideLabel('lbl-carA');
+        hideLabel('lbl-carB');
+        hideLabel('lbl-rod');
+        hideLabel('lbl-m1');
+        hideLabel('lbl-m2');
+      } else if (isCars) {
+        const wxA = worldX(phys.x);
+        carAMesh.position.set(wxA, 0, -1.4);
+        carBMesh.position.set(wxOp, 0, 1.4);
+
+        const unit = 'km/h';
+        const vLabelA = appState.cameraMode === 'Op' ? `รถ A: v′=${phys.vxp.toFixed(0)} ${unit}` : `รถ A: v=${phys.vx.toFixed(0)} ${unit}`;
+        const vLabelB = appState.cameraMode === 'Op' ? `รถ B (O′): หยุดนิ่งในกรอบนี้` : `รถ B (O′): u=${u.toFixed(0)} ${unit}`;
+        projectLabel('lbl-carA', vLabelA, new THREE.Vector3(wxA, 1.8, -1.4), 'hud-tag--obj');
+        projectLabel('lbl-carB', vLabelB, new THREE.Vector3(wxOp, 1.8, 1.4), 'hud-tag--op');
+        hideLabel('lbl-p');
+        hideLabel('lbl-rod');
+        hideLabel('lbl-m1');
+        hideLabel('lbl-m2');
+      } else if (isInv) {
+        const len = phys.L;
+        rodGroup.position.set(phys.x + len / 2, phys.y, 0);
+        rodGroup.userData.bar.scale.set(len, 1, 1);
+        rodGroup.userData.cap1.position.set(-len / 2, 0, 0);
+        rodGroup.userData.cap2.position.set(len / 2, 0, 0);
+        if (Math.abs(phys.ax) > 0.05) {
+          forceArrowMesh.visible = true;
+          forceArrowMesh.position.set(len / 2 * Math.sign(phys.ax), 0.7, 0);
+          forceArrowMesh.setDirection(new THREE.Vector3(Math.sign(phys.ax), 0, 0));
+          forceArrowMesh.setLength(Math.min(4.5, Math.abs(phys.ax) * 1.1), 0.4, 0.24);
+        } else {
+          forceArrowMesh.visible = false;
+        }
+        projectLabel('lbl-rod', `ℓ = ℓ′ = ${len.toFixed(1)} m · a = a′ = ${phys.ax.toFixed(2)} m/s²`, new THREE.Vector3(phys.x + len / 2, phys.y + 1.35, 0), 'hud-tag--obj');
+        hideLabel('lbl-p');
+        hideLabel('lbl-carA');
+        hideLabel('lbl-carB');
+        hideLabel('lbl-m1');
+        hideLabel('lbl-m2');
+      } else if (isMom) {
+        const s1 = 0.45 + 0.06 * appState.params.m1;
+        const s2 = 0.45 + 0.06 * appState.params.m2;
+        mass1Mesh.scale.setScalar(s1);
+        mass2Mesh.scale.setScalar(s2);
+        mass1Mesh.position.set(phys.x, 0.85, 0);
+        mass2Mesh.position.set(phys.x2, 0.85, 0);
+
+        const v1Show = appState.cameraMode === 'Op' ? phys.vxp : phys.vx;
+        const v2Show = appState.cameraMode === 'Op' ? phys.v2p : phys.v2;
+        if (Math.abs(v1Show) > 0.1) {
+          vel1Arrow.visible = true;
+          vel1Arrow.setDirection(new THREE.Vector3(Math.sign(v1Show), 0, 0));
+          vel1Arrow.setLength(Math.min(5, Math.abs(v1Show) * 0.45), 0.45, 0.25);
+        } else vel1Arrow.visible = false;
+
+        if (Math.abs(v2Show) > 0.1) {
+          vel2Arrow.visible = true;
+          vel2Arrow.setDirection(new THREE.Vector3(Math.sign(v2Show), 0, 0));
+          vel2Arrow.setLength(Math.min(5, Math.abs(v2Show) * 0.45), 0.45, 0.25);
+        } else vel2Arrow.visible = false;
+
+        projectLabel('lbl-m1', `m₁=${appState.params.m1}kg (${v1Show.toFixed(1)} m/s)`, new THREE.Vector3(phys.x, 1.9, 0), 'hud-tag--obj');
+        projectLabel('lbl-m2', `m₂=${appState.params.m2}kg (${v2Show.toFixed(1)} m/s)`, new THREE.Vector3(phys.x2, 1.9, 0), 'hud-tag--acc');
+        hideLabel('lbl-p');
+        hideLabel('lbl-carA');
+        hideLabel('lbl-carB');
+        hideLabel('lbl-rod');
+      }
+
+      // Camera target based on perspective
+      const target = new THREE.Vector3().copy(camOrbit.targetOffset);
+      if (appState.cameraMode === 'Op') {
+        target.x = wxOp + 2.5;
+      } else if (appState.cameraMode === 'O') {
+        target.x = 6.0;
+      }
+
+      const sinPhi = Math.sin(camOrbit.phi);
+      const cx = target.x + camOrbit.radius * sinPhi * Math.sin(camOrbit.theta);
+      const cy = target.y + camOrbit.radius * Math.cos(camOrbit.phi);
+      const cz = target.z + camOrbit.radius * sinPhi * Math.cos(camOrbit.theta);
+
+      camera.position.set(cx, Math.max(1.2, cy), cz);
+      camera.lookAt(target);
+
+      // Project origin labels
+      projectLabel('lbl-o', `O (0, 0, 0)`, new THREE.Vector3(0, 4.3, 0), 'hud-tag--o');
+      projectLabel('lbl-op', `O′ (u=${u})`, new THREE.Vector3(wxOp, 4.1, 0), 'hud-tag--op');
+      if (Math.abs(wxOp) > 1.2) {
+        projectLabel('lbl-ut', `ut = ${phys.xOpOrigin.toFixed(1)} ${SCENARIOS[appState.scenario].unitDist}`, new THREE.Vector3(wxOp / 2, 0.55, 2.75), 'hud-tag--op');
+      } else {
+        hideLabel('lbl-ut');
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // 4. Chart.js Comparison Graphs (x vs t, vx vs t)
+    // =========================================================================
+    let posChart = null;
+    let velChart = null;
+
+    function initCharts() {
+      if (typeof Chart === 'undefined') return;
+      const commonOpts = {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        plugins: {
+          legend: {
+            labels: {
+              color: COLORS.onSurface,
+              font: { family: `'Noto Sans Thai', 'JetBrains Mono', sans-serif`, size: 11 }
+            }
+          }
+        },
+        scales: {
+          x: {
+            type: 'linear',
+            grid: { color: COLORS.outlineVariant },
+            ticks: { color: COLORS.onSurfaceVariant, font: { family: `'JetBrains Mono', monospace`, size: 10 } }
+          },
+          y: {
+            grid: { color: COLORS.outlineVariant },
+            ticks: { color: COLORS.onSurfaceVariant, font: { family: `'JetBrains Mono', monospace`, size: 10 } }
+          }
+        }
+      };
+
+      const posCanvas = document.getElementById('chart-position');
+      if (posCanvas) {
+        posChart = new Chart(posCanvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            datasets: [
+              { label: 'x(t) ในกรอบ O', data: [], borderColor: COLORS.tertiary, borderWidth: 2, pointRadius: 0, tension: 0 },
+              { label: 'x′(t) ในกรอบ O′', data: [], borderColor: COLORS.primary, borderWidth: 2, pointRadius: 0, tension: 0 },
+              { label: 'จุดเวลาปัจจุบัน', data: [], borderColor: COLORS.mint, backgroundColor: COLORS.mint, pointRadius: 5, showLine: false }
+            ]
+          },
+          options: commonOpts
+        });
+      }
+
+      const velCanvas = document.getElementById('chart-velocity');
+      if (velCanvas) {
+        velChart = new Chart(velCanvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            datasets: [
+              { label: 'vₓ(t) ในกรอบ O', data: [], borderColor: COLORS.tertiary, borderWidth: 2, pointRadius: 0, tension: 0 },
+              { label: 'v′ₓ(t) ในกรอบ O′', data: [], borderColor: COLORS.primary, borderWidth: 2, pointRadius: 0, tension: 0 },
+              { label: 'จุดเวลาปัจจุบัน', data: [], borderColor: COLORS.mint, backgroundColor: COLORS.mint, pointRadius: 5, showLine: false }
+            ]
+          },
+          options: commonOpts
+        });
+      }
+    }
+
+    function updateCharts(currPhys) {
+      if (!posChart || !velChart) return;
+      const sc = SCENARIOS[appState.scenario];
+      const maxT = sc.maxTime;
+      const steps = 40;
+      const posO = [], posOp = [], velO = [], velOp = [];
+
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * maxT;
+        const ph = computePhysicsAt(t);
+        posO.push({ x: t, y: ph.x });
+        posOp.push({ x: t, y: ph.xp });
+        velO.push({ x: t, y: ph.vx });
+        velOp.push({ x: t, y: ph.vxp });
+      }
+
+      posChart.data.datasets[0].data = posO;
+      posChart.data.datasets[1].data = posOp;
+      posChart.data.datasets[2].data = [{ x: currPhys.t, y: currPhys.x }, { x: currPhys.t, y: currPhys.xp }];
+      posChart.options.scales.x.max = maxT;
+      posChart.options.scales.x.title = { display: true, text: `เวลา t (${sc.unitTime})`, color: COLORS.onSurfaceVariant };
+      posChart.options.scales.y.title = { display: true, text: `ตำแหน่ง (${sc.unitDist})`, color: COLORS.onSurfaceVariant };
+      posChart.update('none');
+
+      velChart.data.datasets[0].data = velO;
+      velChart.data.datasets[1].data = velOp;
+      velChart.data.datasets[2].data = [{ x: currPhys.t, y: currPhys.vx }, { x: currPhys.t, y: currPhys.vxp }];
+      velChart.options.scales.x.max = maxT;
+      velChart.options.scales.x.title = { display: true, text: `เวลา t (${sc.unitTime})`, color: COLORS.onSurfaceVariant };
+      velChart.options.scales.y.title = { display: true, text: `ความเร็ว (${sc.unitVel})`, color: COLORS.onSurfaceVariant };
+      velChart.update('none');
+    }
+
+    // =========================================================================
+    // 5. UI Updates & Equation Substitution
+    // =========================================================================
+    function setText(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
+    function updateReadouts(phys) {
+      const sc = SCENARIOS[appState.scenario];
+      const u = appState.params.u;
+      const dU = sc.unitDist;
+      const tU = sc.unitTime;
+      const vU = sc.unitVel;
+
+      setText('clock-display', `t = t′ = ${phys.t.toFixed(2)} ${tU}`);
+      setText('hud-ut-badge', `ระยะห่างระหว่างจุดกำเนิด ut = ${phys.xOpOrigin.toFixed(2)} ${dU}`);
+
+      const scrubber = document.getElementById('time-scrubber');
+      if (scrubber) scrubber.value = phys.t;
+
+      // Telemetry Table
+      setText('val-t', `${phys.t.toFixed(2)} ${tU}`);
+      setText('val-tp', `${phys.tp.toFixed(2)} ${tU}`);
+      setText('val-x', `${phys.x.toFixed(2)} ${dU}`);
+      setText('val-xp', `${phys.xp.toFixed(2)} ${dU}`);
+      setText('val-yz', `(${phys.y.toFixed(1)}, ${phys.z.toFixed(1)})`);
+      setText('val-yzp', `(${phys.yp.toFixed(1)}, ${phys.zp.toFixed(1)})`);
+      setText('val-vx', `${phys.vx.toFixed(2)} ${vU}`);
+      setText('val-vxp', `${phys.vxp.toFixed(2)} ${vU}`);
+      setText('val-ax', `${phys.ax.toFixed(2)} m/s²`);
+      setText('val-axp', `${phys.axp.toFixed(2)} m/s²`);
+      setText('row-label-extra', phys.extraLabel);
+      setText('val-extra', phys.extraVal);
+
+      // Live Equations
+      setText('live-eq-coord', `x′ = ${phys.x.toFixed(2)} − (${u.toFixed(1)})(${phys.t.toFixed(2)}) = ${phys.xp.toFixed(2)} ${dU}`);
+      setText('live-eq-vel', `v′ₓ = ${phys.vx.toFixed(2)} − (${u.toFixed(1)}) = ${phys.vxp.toFixed(2)} ${vU}`);
+
+      if (appState.scenario === 'invariance' && typeof phys.x2p === 'number' && typeof phys.xp === 'number' && typeof phys.Lp === 'number') {
+        setText('live-eq-3-title', `ความคงตัวของความยาวและกฎนิวตัน`);
+        setText('live-eq-3-formula', `ℓ′ = ℓ · a′ₓ = aₓ`);
+        setText('live-eq-3', `ℓ′ = ${phys.x2p.toFixed(2)} − ${phys.xp.toFixed(2)} = ${phys.Lp.toFixed(2)} m = ℓ | a′ₓ = aₓ = ${phys.ax.toFixed(2)} m/s²`);
+      } else if (appState.scenario === 'momentum' && typeof phys.pTotalO === 'number') {
+        setText('live-eq-3-title', `การอนุรักษ์โมเมนตัมในสองกรอบ`);
+        setText('live-eq-3-formula', `Σp = คงตัว, Σp′ = คงตัว`);
+        const phase = phys.collided ? `หลังชน` : `ก่อนชน`;
+        setText('live-eq-3', `${phase}: Σp(O) = ${phys.pTotalO.toFixed(2)} | Σp′(O′) = ${phys.pTotalOp.toFixed(2)} kg·m/s`);
+
+        const colStatus = document.getElementById('collision-status');
+        if (colStatus) {
+          if (!phys.canCollide) {
+            colStatus.className = 'inline-status inline-status--warn';
+            colStatus.textContent = `มวล m₁ (${appState.params.u1} m/s) ช้ากว่า m₂ (${appState.params.u2} m/s) จึงไม่เกิดการชน — ลองเพิ่ม u₁`;
+          } else if (!phys.collided) {
+            colStatus.className = 'inline-status';
+            colStatus.textContent = `กำลังจะชนกันที่เวลา t = ${phys.tCol.toFixed(2)} s (ดูค่าโมเมนตัมรวมก่อน/หลังชนได้)`;
+          } else {
+            colStatus.className = 'inline-status';
+            colStatus.textContent = `ชนแบบยืดหยุ่นแล้วเมื่อ t = ${phys.tCol.toFixed(2)} s — ผลรวมโมเมนตัมยังคงเดิมทั้งในกรอบ O และ O′`;
+          }
+        }
+      } else {
+        setText('live-eq-3-title', `ความไม่แปรเปลี่ยนของความเร่ง (1.3)`);
+        setText('live-eq-3-formula', `a′ₓ = aₓ`);
+        setText('live-eq-3', `a′ₓ = aₓ = ${phys.ax.toFixed(2)} m/s² ⇒ กฎของนิวตัน F = ma คงเดิม`);
+      }
+    }
+
+    // =========================================================================
+    // 6. Interactive Handlers (Hoisted function declarations)
+    // =========================================================================
+    function syncControlDOM(key, value) {
+      const s = document.getElementById(`slider-${key}`);
+      const n = document.getElementById(`num-${key}`);
+      if (s) s.value = value;
+      if (n) n.value = value;
+    }
+
+    function syncParamFromSlider(key, rawVal) {
+      const val = parseFloat(rawVal);
+      if (Number.isNaN(val)) return;
+      appState.params[key] = val;
+      const n = document.getElementById(`num-${key}`);
+      if (n) n.value = val;
+      onParamsChanged();
+    }
+
+    function syncParamFromNumber(key, rawVal) {
+      const val = parseFloat(rawVal);
+      if (Number.isNaN(val)) return;
+      const s = document.getElementById(`slider-${key}`);
+      let clamped = val;
+      if (s) {
+        const min = parseFloat(s.min);
+        const max = parseFloat(s.max);
+        clamped = Math.max(min, Math.min(max, val));
+        s.value = clamped;
+      }
+      appState.params[key] = clamped;
+      onParamsChanged();
+    }
+
+    function onParamsChanged() {
+      const phys = computePhysicsAt(appState.t);
+      updateReadouts(phys);
+      updateCharts(phys);
+      updateThreeScene(phys);
+      schedulePersist();
+    }
+
+    function applyScenarioUI(scenId) {
+      const sc = SCENARIOS[scenId];
+      if (!sc) return;
+
+      document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('is-active'));
+      const activeBtn = document.getElementById(`scen-${scenId}`);
+      if (activeBtn) activeBtn.classList.add('is-active');
+
+      // Show/hide scenario-specific parameter groups
+      const grpVx = document.getElementById('group-vx');
+      const grpAx = document.getElementById('group-ax');
+      const grpYz = document.getElementById('group-yz');
+      const grpRod = document.getElementById('group-rodL');
+      const grpMom = document.getElementById('group-momentum');
+
+      if (grpVx) grpVx.classList.toggle('hidden', scenId === 'momentum');
+      if (grpAx) grpAx.classList.toggle('hidden', scenId === 'cars' || scenId === 'momentum');
+      if (grpYz) grpYz.classList.toggle('hidden', scenId !== 'coords');
+      if (grpRod) grpRod.classList.toggle('hidden', scenId !== 'invariance');
+      if (grpMom) grpMom.classList.toggle('hidden', scenId !== 'momentum');
+
+      // Update slider ranges and labels for Cars mode vs SI modes
+      const sliderU = document.getElementById('slider-u');
+      const numU = document.getElementById('num-u');
+      const sliderVx = document.getElementById('slider-vx');
+      const numVx = document.getElementById('num-vx');
+
+      if (scenId === 'cars') {
+        if (sliderU) { sliderU.min = -80; sliderU.max = 100; sliderU.step = 5; }
+        if (numU) { numU.min = -80; numU.max = 100; numU.step = 5; }
+        if (sliderVx) { sliderVx.min = -80; sliderVx.max = 120; sliderVx.step = 5; }
+        if (numVx) { numVx.min = -80; numVx.max = 120; numVx.step = 5; }
+        setText('label-u-text', `ความเร็วรถยนต์ B (กรอบ O′) เทียบกับถนน (u)`);
+        setText('label-vx-text', `ความเร็วรถยนต์ A เทียบกับถนน (vₓ)`);
+        setText('unit-u', 'km/h');
+        setText('unit-vx', 'km/h');
+        setText('unit-badge', 'หน่วยตัวอย่าง 1.2 (km, h)');
+        setText('legend-obj-text', 'รถยนต์ A');
+        const accWrap = document.getElementById('legend-acc-wrap');
+        if (accWrap) accWrap.classList.add('hidden');
+      } else {
+        if (sliderU) { sliderU.min = -15; sliderU.max = 15; sliderU.step = 0.5; }
+        if (numU) { numU.min = -15; numU.max = 15; numU.step = 0.5; }
+        if (sliderVx) { sliderVx.min = -15; sliderVx.max = 20; sliderVx.step = 0.5; }
+        if (numVx) { numVx.min = -15; numVx.max = 20; numVx.step = 0.5; }
+        setText('label-u-text', `ความเร็วกรอบ O′ สัมพัทธ์กับ O (u)`);
+        setText('label-vx-text', scenId === 'invariance' ? `ความเร็วเริ่มต้นแท่งวัดในกรอบ O (vₓ)` : `ความเร็วเริ่มต้นวัตถุ P ในกรอบ O (vₓ)`);
+        setText('unit-u', 'm/s');
+        setText('unit-vx', 'm/s');
+        setText('unit-badge', 'หน่วย SI (m, s)');
+        setText('legend-obj-text', scenId === 'invariance' ? 'แท่งวัดความยาว ℓ' : (scenId === 'momentum' ? 'มวล m₁' : 'วัตถุ P'));
+        const accWrap = document.getElementById('legend-acc-wrap');
+        if (accWrap) accWrap.classList.remove('hidden');
+        setText('legend-acc-text', scenId === 'momentum' ? 'มวล m₂' : 'เวกเตอร์แรง / ความเร่ง a');
+      }
+
+      if (appState.t > sc.maxTime) appState.t = 0;
+
+      // Update scrubber limits
+      const scrubber = document.getElementById('time-scrubber');
+      if (scrubber) {
+        scrubber.max = sc.maxTime;
+        scrubber.step = sc.maxTime / 200;
+      }
+      setText('time-range-label', `0.00 – ${sc.maxTime.toFixed(2)} ${sc.unitTime}`);
+      setText('scenario-insight', sc.insight);
+
+      if (typeof appState.t !== 'number' || Number.isNaN(appState.t)) appState.t = 0;
+
+      // Sync all control values
+      Object.keys(appState.params).forEach(k => syncControlDOM(k, appState.params[k]));
+    }
+
+    function selectScenario(scenId) {
+      if (!SCENARIOS[scenId]) return;
+      appState.scenario = scenId;
+      appState.params = { ...SCENARIOS[scenId].defaults };
+      appState.t = 0;
+      appState.playing = true;
+      updatePlayButtonUI();
+      applyScenarioUI(scenId);
+      onParamsChanged();
+    }
+
+    function setCameraMode(mode) {
+      appState.cameraMode = mode;
+      ['O', 'Op', 'free'].forEach(m => {
+        const b = document.getElementById(`cam-${m}`);
+        if (b) b.classList.toggle('is-active', m === mode);
+      });
+
+      const badge = document.getElementById('hud-mode-badge');
+      if (badge) {
+        if (mode === 'O') {
+          badge.innerHTML = `กำลังสังเกตจาก: <strong class="val-o">กรอบเฉื่อย O (หยุดนิ่ง)</strong> · ต้นไม้และถนนอยู่นิ่ง`;
+        } else if (mode === 'Op') {
+          badge.innerHTML = `กำลังสังเกตจาก: <strong class="val-op">กรอบเฉื่อย O′ (เคลื่อนที่ u)</strong> · ถนนและ O วิ่งถอยหลัง −u`;
+        } else {
+          badge.innerHTML = `มุมมองอิสระ 3D · ลากเพื่อหมุน · เลื่อนลูกกลิ้งเพื่อซูม`;
+        }
+      }
+      const phys = computePhysicsAt(appState.t);
+      updateThreeScene(phys);
+      schedulePersist();
+    }
+
+    function resetCameraAngle() {
+      camOrbit.theta = -0.65;
+      camOrbit.phi = 1.08;
+      camOrbit.radius = 26;
+      const phys = computePhysicsAt(appState.t);
+      updateThreeScene(phys);
+    }
+
+    function updatePlayButtonUI() {
+      const lbl = document.getElementById('label-play-pause');
+      const btn = document.getElementById('btn-play-pause');
+      if (lbl) lbl.textContent = appState.playing ? 'หยุดชั่วคราว' : 'เล่นต่อ';
+      if (btn) {
+        const oldIcon = btn.querySelector('svg, i');
+        if (oldIcon) {
+          const fresh = document.createElement('i');
+          fresh.id = 'icon-play-pause';
+          fresh.setAttribute('data-lucide', appState.playing ? 'pause' : 'play');
+          fresh.setAttribute('aria-hidden', 'true');
+          oldIcon.replaceWith(fresh);
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+      }
+    }
+
+    function togglePlay() {
+      appState.playing = !appState.playing;
+      if (appState.playing && appState.t >= SCENARIOS[appState.scenario].maxTime) {
+        appState.t = 0;
+      }
+      updatePlayButtonUI();
+      schedulePersist();
+    }
+
+    function resetTime() {
+      appState.t = 0;
+      onParamsChanged();
+    }
+
+    function scrubTime(rawVal) {
+      const val = parseFloat(rawVal);
+      if (Number.isNaN(val)) return;
+      appState.playing = false;
+      appState.t = val;
+      updatePlayButtonUI();
+      onParamsChanged();
+    }
+
+    function resetAllDefaults() {
+      appState.params = { ...SCENARIOS[appState.scenario].defaults };
+      appState.t = 0;
+      appState.playing = true;
+      appState.cameraMode = 'O';
+      resetCameraAngle();
+      updatePlayButtonUI();
+      applyScenarioUI(appState.scenario);
+      setCameraMode('O');
+      onParamsChanged();
+    }
+
+    // =========================================================================
+    // 7. Quiz Interactions
+    // =========================================================================
+    function renderQuiz() {
+      const q = QUIZ_QUESTIONS[appState.quizIdx];
+      setText('quiz-progress', `คำถามที่ ${appState.quizIdx + 1} / ${QUIZ_QUESTIONS.length}`);
+      setText('quiz-question', q.question);
+
+      const optsEl = document.getElementById('quiz-options');
+      const fbEl = document.getElementById('quiz-feedback');
+      if (!optsEl || !fbEl) return;
+
+      optsEl.innerHTML = '';
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-btn';
+        btn.textContent = optText;
+        if (appState.quizAnswered !== null) {
+          if (idx === q.correct) btn.classList.add('is-correct');
+          else if (idx === appState.quizAnswered) btn.classList.add('is-wrong');
+        }
+        btn.onclick = function() { answerQuiz(idx); };
+        optsEl.appendChild(btn);
+      });
+
+      if (appState.quizAnswered !== null) {
+        fbEl.classList.remove('hidden');
+        fbEl.textContent = appState.quizAnswered === q.correct
+          ? q.explanation
+          : `ยังไม่ถูกต้อง — ${q.explanation}`;
+      } else {
+        fbEl.classList.add('hidden');
+      }
+    }
+
+    function answerQuiz(idx) {
+      appState.quizAnswered = idx;
+      renderQuiz();
+      schedulePersist();
+    }
+
+    function nextQuizQuestion() {
+      appState.quizIdx = (appState.quizIdx + 1) % QUIZ_QUESTIONS.length;
+      appState.quizAnswered = null;
+      renderQuiz();
+      schedulePersist();
+    }
+
+    // =========================================================================
+    // 8. Animation Loop & State Persistence
+    // =========================================================================
+    function animate(timestamp) {
+      if (lastFrameTimestamp === null) lastFrameTimestamp = timestamp;
+      const dtSec = Math.min(0.05, (timestamp - lastFrameTimestamp) / 1000);
+      lastFrameTimestamp = timestamp;
+
+      const sc = SCENARIOS[appState.scenario];
+      if (appState.playing) {
+        appState.t += dtSec * sc.simRate;
+        if (appState.t > sc.maxTime) {
+          appState.t = 0;
+        }
+        const phys = computePhysicsAt(appState.t);
+        updateReadouts(phys);
+        updateCharts(phys);
+        updateThreeScene(phys);
+      } else {
+        // Still update Three scene so orbit dragging stays fluid while paused
+        const phys = computePhysicsAt(appState.t);
+        updateThreeScene(phys);
+      }
+
+      animFrameId = requestAnimationFrame(animate);
+    }
+
+    function schedulePersist() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      clearTimeout(persistTimer);
+      persistTimer = setTimeout(async () => {
+        try {
+          await window.notebookAppApi.setAppState({
+            scenario: appState.scenario,
+            cameraMode: appState.cameraMode,
+            playing: appState.playing,
+            t: Number(appState.t.toFixed(3)),
+            params: appState.params,
+            quizIdx: appState.quizIdx,
+            quizAnswered: appState.quizAnswered
+          });
+        } catch (err) {
+          // Ignore persistence errors silently
+        }
+      }, 250);
+    }
+
+    async function initApp() {
+      loadTokensFromCSS();
+
+      // Restore state if available
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.scenario && SCENARIOS[saved.scenario]) appState.scenario = saved.scenario;
+            if (saved.cameraMode) appState.cameraMode = saved.cameraMode;
+            if (typeof saved.playing === 'boolean') appState.playing = saved.playing;
+            if (typeof saved.t === 'number') appState.t = saved.t;
+            if (saved.params && typeof saved.params === 'object') {
+              appState.params = { ...SCENARIOS[appState.scenario].defaults, ...saved.params };
+            }
+            if (typeof saved.quizIdx === 'number') appState.quizIdx = saved.quizIdx % QUIZ_QUESTIONS.length;
+            if (saved.quizAnswered !== undefined) appState.quizAnswered = saved.quizAnswered;
+          }
+        } catch (err) {
+          // Proceed with defaults
+        }
+      }
+
+      initThree();
+      initCharts();
+      applyScenarioUI(appState.scenario);
+      setCameraMode(appState.cameraMode);
+      updatePlayButtonUI();
+      renderQuiz();
+
+      const phys = computePhysicsAt(appState.t);
+      updateReadouts(phys);
+      updateCharts(phys);
+      updateThreeScene(phys);
+
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(animate);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

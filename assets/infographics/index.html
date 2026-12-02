@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คลังอินโฟกราฟิกฟิสิกส์ยุคใหม่ | Modern Physics 2027</title>
+    <link rel="stylesheet" href="../../core/css/theme.css">
+    <style>
+        .gallery-wrap { max-width: 1400px; margin: 1.5rem auto 4rem; padding: 0 1.5rem; }
+        .gallery-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+        .gallery-search { background: rgba(255,255,255,0.05); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px 14px; color: var(--text-primary); min-width: 260px; }
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
+        .img-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform .2s, border-color .2s; }
+        .img-card:hover { transform: translateY(-4px); border-color: var(--accent-cyan); }
+        .img-card img { width: 100%; height: 210px; object-fit: cover; display: block; background: #0b1120; }
+        .img-card .cap { padding: 0.85rem 1rem; font-size: 0.9rem; color: var(--text-primary); line-height: 1.45; }
+        .lightbox { position: fixed; inset: 0; background: rgba(4, 7, 15, 0.92); display: none; align-items: center; justify-content: center; flex-direction: column; padding: 1.5rem; z-index: 9999; }
+        .lightbox.open { display: flex; }
+        .lightbox img { max-width: 94vw; max-height: 82vh; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.7); }
+        .lightbox-bar { margin-top: 1rem; display: flex; align-items: center; gap: 1rem; color: #e2e8f0; }
+    </style>
+</head>
+<body>
+    <header class="lab-header">
+        <div class="lab-breadcrumb">
+            <a href="../../index.html" style="color: var(--accent-cyan); text-decoration: none;">← กลับหน้าหลัก</a>
+            <span class="separator">/</span>
+            <span class="current">คลังอินโฟกราฟิก (25 ภาพ)</span>
+        </div>
+        <div class="header-tools">
+            <button class="cmd-k-trigger" onclick="openCommandPalette()"><span>🔍 ค้นหาด่วน</span><span class="kbd-badge">⌘K</span></button>
+            <button class="btn-tool" onclick="LabShell.toggleTheme()">🌓 สลับโหมด</button>
+        </div>
+    </header>
+
+    <main class="gallery-wrap">
+        <div class="gallery-top">
+            <div>
+                <h1 style="margin:0; font-family: var(--font-heading); font-size: 1.7rem;">🖼️ คลังอินโฟกราฟิกฟิสิกส์ยุคใหม่</h1>
+                <p style="margin:0.35rem 0 0; color: var(--text-muted);">คลิกที่ภาพเพื่อขยายเต็มจอหรือดาวน์โหลดความละเอียดสูง</p>
+            </div>
+            <input type="search" id="searchBox" class="gallery-search" placeholder="ค้นหาชื่อบทหรือหัวข้อ...">
+        </div>
+        <div class="gallery-grid" id="grid"></div>
+    </main>
+
+    <div class="lightbox" id="lightbox" onclick="if(event.target===this) closeBox()">
+        <img id="lbImg" src="" alt="">
+        <div class="lightbox-bar">
+            <span id="lbTitle"></span>
+            <a id="lbDl" class="btn-tool primary" download>ดาวน์โหลดภาพ</a>
+            <button class="btn-tool" onclick="closeBox()">ปิด (Esc)</button>
+        </div>
+    </div>
+
+    <script src="../../core/js/lab-shell.js"></script>
+    <script src="../../core/js/command-palette.js"></script>
+    <script>
+        LabShell.init({ title: 'Infographics Gallery' });
+        const ITEMS = [
+  {
+    "file": "บทที่ 1_ทฤษฎีสัมพัทธภาพพิเศษ_ภาพรวม.jpg",
+    "title": "บทที่ 1 ทฤษฎีสัมพัทธภาพพิเศษ ภาพรวม"
+  },
+  {
+    "file": "บทที่ 2_สมบัติเชิงอนุภาคและเชิงคลื่นของสสาร_ภาพรวม.jpg",
+    "title": "บทที่ 2 สมบัติเชิงอนุภาคและเชิงคลื่นของสสาร ภาพรวม"
+  },
+  {
+    "file": "บทที่ 3_ฟิสิกส์ควอนตัมเบื้องต้น_ภาพรวม.jpg",
+    "title": "บทที่ 3 ฟิสิกส์ควอนตัมเบื้องต้น ภาพรวม"
+  },
+  {
+    "file": "บทที่ 4_ทฤษฎีอะตอมและสเปกตรัม_ภาพรวม.jpg",
+    "title": "บทที่ 4 ทฤษฎีอะตอมและสเปกตรัม ภาพรวม"
+  },
+  {
+    "file": "บทที่ 5.1_กลไกการเกิดรังสีเอ็กซ์.jpg",
+    "title": "บทที่ 5.1 กลไกการเกิดรังสีเอ็กซ์"
+  },
+  {
+    "file": "บทที่ 5.2_การเลี้ยวเบนรังสีเอ็กซ์ตามกฎของแบรกก์.jpg",
+    "title": "บทที่ 5.2 การเลี้ยวเบนรังสีเอ็กซ์ตามกฎของแบรกก์"
+  },
+  {
+    "file": "บทที่ 5.3_มวลพร่องและพลังงานยึดเหนี่ยว.jpg",
+    "title": "บทที่ 5.3 มวลพร่องและพลังงานยึดเหนี่ยว"
+  },
+  {
+    "file": "บทที่ 5.4_กฎการสลายตัวและครึ่งชีวิต.jpg",
+    "title": "บทที่ 5.4 กฎการสลายตัวและครึ่งชีวิต"
+  },
+  {
+    "file": "บทที่ 5.5_ปฏิกิริยานิวเคลียร์ฟิชชันและปฏิกิริยาลูกโซ่.jpg",
+    "title": "บทที่ 5.5 ปฏิกิริยานิวเคลียร์ฟิชชันและปฏิกิริยาลูกโซ่"
+  },
+  {
+    "file": "บทที่ 5_เอกซ์เรย์และฟิสิกส์นิวเคลียร์_ภาพรวม.jpg",
+    "title": "บทที่ 5 เอกซ์เรย์และฟิสิกส์นิวเคลียร์ ภาพรวม"
+  },
+  {
+    "file": "บทที่ 6.1_แรงพื้นฐานทั้งสี่ในธรรมชาติ.jpg",
+    "title": "บทที่ 6.1 แรงพื้นฐานทั้งสี่ในธรรมชาติ"
+  },
+  {
+    "file": "บทที่ 6.2_การผลิตคู่และการประลัยคู่.jpg",
+    "title": "บทที่ 6.2 การผลิตคู่และการประลัยคู่"
+  },
+  {
+    "file": "บทที่ 6.3_การจำแนกชนิดของแฮดรอน.jpg",
+    "title": "บทที่ 6.3 การจำแนกชนิดของแฮดรอน"
+  },
+  {
+    "file": "บทที่ 6.4_ควาร์กทั้งหกชนิด.jpg",
+    "title": "บทที่ 6.4 ควาร์กทั้งหกชนิด"
+  },
+  {
+    "file": "บทที่ 6.5_แบบจำลองมาตรฐานของฟิสิกส์อนุภาค.jpg",
+    "title": "บทที่ 6.5 แบบจำลองมาตรฐานของฟิสิกส์อนุภาค"
+  },
+  {
+    "file": "บทที่ 6_อนุภาคมูลฐาน_ภาพรวม.jpg",
+    "title": "บทที่ 6 อนุภาคมูลฐาน ภาพรวม"
+  },
+  {
+    "file": "บทที่ 7_จักรวาลวิทยาเบื้องต้น_ภาพรวม.jpg",
+    "title": "บทที่ 7 จักรวาลวิทยาเบื้องต้น ภาพรวม"
+  },
+  {
+    "file": "อินโฟกราฟิกจักรวาลวิทยาฟิสิกส์ยุคใหม่.png",
+    "title": "อินโฟกราฟิกจักรวาลวิทยาฟิสิกส์ยุคใหม่"
+  },
+  {
+    "file": "อินโฟกราฟิกทฤษฎีอะตอมและสเปกตรัม.png",
+    "title": "อินโฟกราฟิกทฤษฎีอะตอมและสเปกตรัม"
+  },
+  {
+    "file": "อินโฟกราฟิกฟิสิกส์ยุคใหม่ PhARxAI.png",
+    "title": "อินโฟกราฟิกฟิสิกส์ยุคใหม่ PhARxAI"
+  },
+  {
+    "file": "อินโฟกราฟิกฟิสิกส์ยุคใหม่_ คู่คลื่น–อนุภาค.png",
+    "title": "อินโฟกราฟิกฟิสิกส์ยุคใหม่  คู่คลื่น–อนุภาค"
+  },
+  {
+    "file": "อินโฟกราฟิกฟิสิกส์ยุคใหม่_ รังสีเอกซ์และนิวเคลียร์.png",
+    "title": "อินโฟกราฟิกฟิสิกส์ยุคใหม่  รังสีเอกซ์และนิวเคลียร์"
+  },
+  {
+    "file": "อินโฟกราฟิกฟิสิกส์อนุภาคมูลฐานแห่งจักรวาล.png",
+    "title": "อินโฟกราฟิกฟิสิกส์อนุภาคมูลฐานแห่งจักรวาล"
+  },
+  {
+    "file": "อินโฟกราฟิกสมการชเรอดิงเงอร์ยุคควอนตัม.png",
+    "title": "อินโฟกราฟิกสมการชเรอดิงเงอร์ยุคควอนตัม"
+  },
+  {
+    "file": "อินโฟกราฟิกสัมพัทธภาพพิเศษแห่งอนาคต.png",
+    "title": "อินโฟกราฟิกสัมพัทธภาพพิเศษแห่งอนาคต"
+  }
+];
+        const grid = document.getElementById('grid');
+
+        function render(q = '') {
+            const query = q.toLowerCase().trim();
+            const list = ITEMS.filter(it => !query || it.title.toLowerCase().includes(query));
+            grid.innerHTML = list.map(it => `
+                <article class="img-card" onclick="openBox('${encodeURIComponent(it.file)}', '${it.title.replace(/'/g, "\\'")}')">
+                    <img src="${encodeURIComponent(it.file)}" alt="${it.title}" loading="lazy">
+                    <div class="cap">${it.title}</div>
+                </article>
+            `).join('');
+        }
+
+        function openBox(fileEnc, title) {
+            document.getElementById('lbImg').src = fileEnc;
+            document.getElementById('lbTitle').textContent = title;
+            document.getElementById('lbDl').href = fileEnc;
+            document.getElementById('lightbox').classList.add('open');
+        }
+        function closeBox() { document.getElementById('lightbox').classList.remove('open'); }
+        window.addEventListener('keydown', e => { if (e.key === 'Escape') closeBox(); });
+        document.getElementById('searchBox').addEventListener('input', e => render(e.target.value));
+        render();
+    </script>
+</body>
+</html>

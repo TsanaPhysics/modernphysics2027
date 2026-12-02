@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Physics 3D Lab | ห้องปฏิบัติการฟิสิกส์ยุคใหม่ 3 มิติ</title>
+    <link rel="stylesheet" href="../../core/css/theme.css">
+    <link rel="stylesheet" href="css/n8n.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Sarabun:wght@300;400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .hub-banner {
+            max-width: 1200px;
+            margin: -40px auto 40px;
+            padding: 20px 24px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .hub-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .hub-nav-btn.primary {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+        }
+        .hub-nav-btn.secondary {
+            background: rgba(30, 41, 59, 0.8);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+        .hub-nav-btn.emerald {
+            background: rgba(6, 78, 59, 0.6);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.3);
+        }
+        .hub-nav-btn.amber {
+            background: rgba(120, 53, 15, 0.6);
+            color: #fcd34d;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+        .hub-nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Unified Quantum Obsidian Top Bar -->
+    <nav class="lab-header" aria-label="แถบนำทางหลัก">
+        <div class="lab-breadcrumb">
+            <a href="../../index.html">⚛️ MODERN PHYSICS 2027</a>
+            <span class="separator">/</span>
+            <span class="current">3D VIRTUAL LAB HUB</span>
+        </div>
+        <div class="header-tools">
+            <button class="cmd-k-trigger" onclick="openCommandPalette()">
+                <span>🔍 ค้นหาด่วน</span>
+                <span class="kbd-badge">⌘K</span>
+            </button>
+            <button class="btn-tool" onclick="LabShell.toggleTheme()">🌓 สลับโหมด</button>
+            <button class="btn-tool primary" onclick="LabShell.toggleFullscreen()">⛶ เต็มจอ</button>
+        </div>
+    </nav>
+
+    <header>
+        <div class="container">
+            <h1 style="font-family: 'Chakra Petch', sans-serif;">Modern Physics 3D Lab</h1>
+            <p>ห้องปฏิบัติการเสมือนจริง 3 มิติความละเอียดสูง (WebGL PBR &amp; OrbitControls) รายวิชา 4012920 ฟิสิกส์ยุคใหม่ — ผศ.ดร.ชีวะ ทัศนา</p>
+        </div>
+    </header>
+
+    <!-- Unified Hub Quick-Bar -->
+    <div class="hub-banner">
+        <div>
+            <div style="font-size: 0.8rem; color: #94a3b8; font-family: monospace;">CENTRAL 3D LAB &amp; XR ECOSYSTEM</div>
+            <div style="font-size: 1.1rem; font-weight: 700; color: #ffffff;">สลับโหมดห้องปฏิบัติการเสมือนจริง</div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <a href="../xr/index.html" class="hub-nav-btn primary">
+                <span>🚀</span> Spatial WebXR Studio (5 สถานี 3D + มือ)
+            </a>
+            <a href="../ar-relativity/index.html" class="hub-nav-btn emerald">
+                <span>🖐️</span> Touchless AR Lab (เข็มอนาล็อกสปริงหน่วง)
+            </a>
+            <a href="../standalone/index.html" class="hub-nav-btn amber">
+                <span>⚡</span> Standalone Simulations (รายบท 1-7)
+            </a>
+            <a href="../../index.html" class="hub-nav-btn secondary">
+                <span>🏠</span> Modern Physics Portal
+            </a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="section-header">
+            <h2 style="font-family: 'Chakra Petch', sans-serif;">Experimental Modules (ชุดการทดลอง 3 มิติ)</h2>
+            <p style="color: #64748b; font-size: 0.95rem;">ทุกโมดูลได้รับการอัปเกรดเป็น Three.js WebGL พร้อมระบบหมุนมุมกล้องอิสระ OrbitControls และวัสดุ PBR เต็มรูปแบบ</p>
+        </div>
+
+        <div class="grid">
+            <!-- Photoelectric Effect -->
+            <a href="modules/photoelectric/index.html" class="card">
+                <div class="card-image-wrapper">
+                    <span class="badge interactive">3D Interactive</span>
+                    <img src="assets/menu_photoelectric.png" alt="Photoelectric Effect" class="card-image"
+                        onerror="this.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';">
+                </div>
+                <div class="card-body">
+                    <div class="card-icon" style="display:none;">💡</div>
+                    <h3 class="card-title">ปรากฏการณ์โฟโตอิเล็กทริก (Photoelectric Effect)</h3>
+                    <p class="card-desc">ชุดหลอดควอตซ์สุญญากาศมิลลิแกนบนรางแสง 3D ปรับความถี่และความเข้มแสงเพื่อปล่อยโฟโตอิเล็กตรอนและวัดศักย์หยุดยั้ง</p>
+                </div>
+                <div class="card-footer">
+                    เข้าสู่ห้องทดลอง <span>→</span>
+                </div>
+            </a>
+
+            <!-- Hydrogen Spectrum -->
+            <a href="modules/hydrogen/index.html" class="card">
+                <div class="card-image-wrapper">
+                    <span class="badge interactive">3D Interactive</span>
+                    <img src="assets/menu_hydrogen.png" alt="Hydrogen Spectrum" class="card-image"
+                        onerror="this.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';">
+                </div>
+                <div class="card-body">
+                    <div class="card-icon" style="display:none;">⚛️</div>
+                    <h3 class="card-title">สเปกตรัมอะตอมไฮโดรเจน (Hydrogen Spectrum)</h3>
+                    <p class="card-desc">แบบจำลองอะตอมของโบร์ 3 มิติ การเปลี่ยนวงโคจรควอนตัม n=1 ถึง n=6 และการเปล่งสเปกตรัมตามสมการริดเบิร์ก</p>
+                </div>
+                <div class="card-footer">
+                    เข้าสู่ห้องทดลอง <span>→</span>
+                </div>
+            </a>
+
+            <!-- Wave-Particle Duality -->
+            <a href="modules/duality/index.html" class="card">
+                <div class="card-image-wrapper">
+                    <span class="badge new">3D Upgraded</span>
+                    <img src="assets/menu_duality.png" alt="Wave-Particle Duality" class="card-image"
+                        onerror="this.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';">
+                </div>
+                <div class="card-body">
+                    <div class="card-icon" style="display:none;">🌊</div>
+                    <h3 class="card-title">ทวิภาวะคลื่น-อนุภาค (Wave-Particle Duality)</h3>
+                    <p class="card-desc">การทดลองสลิตคู่ของยังและเดอบรอยล์ 3 มิติ สลับโหมดคลื่นแทรกสอดและการกระเจิงอนุภาคบนฉากเรืองแสง</p>
+                </div>
+                <div class="card-footer">
+                    เข้าสู่ห้องทดลอง <span>→</span>
+                </div>
+            </a>
+
+            <!-- Black Body Radiation -->
+            <a href="modules/blackbody/index.html" class="card">
+                <div class="card-image-wrapper">
+                    <span class="badge new">3D Upgraded</span>
+                    <img src="assets/menu_blackbody.png" alt="Black Body Radiation" class="card-image"
+                        onerror="this.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';">
+                </div>
+                <div class="card-body">
+                    <div class="card-icon" style="display:none;">🔥</div>
+                    <h3 class="card-title">การแผ่รังสีวัตถุดำ (Black Body Radiation)</h3>
+                    <p class="card-desc">เตาหลอมสุญญากาศลุมเมอร์-พริงส์ไฮม์ 3 มิติ ปรับอุณหภูมิ 1000K-8000K ตรวจสอบกฎการกระจัดของวีนและกฎของพลังค์</p>
+                </div>
+                <div class="card-footer">
+                    เข้าสู่ห้องทดลอง <span>→</span>
+                </div>
+            </a>
+
+            <!-- Special Relativity -->
+            <a href="modules/relativity/index.html" class="card">
+                <div class="card-image-wrapper">
+                    <span class="badge new">3D Upgraded</span>
+                    <img src="assets/menu_relativity.png" alt="Special Relativity" class="card-image"
+                        onerror="this.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';">
+                </div>
+                <div class="card-body">
+                    <div class="card-icon" style="display:none;">⏳</div>
+                    <h3 class="card-title">ทฤษฎีสัมพัทธภาพพิเศษ (Special Relativity)</h3>
+                    <p class="card-desc">จำลองยานอวกาศความเร็วแสง 3 มิติ การยืดของเวลา การหดสั้นของความยาว และการเลื่อนดอปเปลอร์เชิงสัมพัทธ์</p>
+                </div>
+                <div class="card-footer">
+                    เข้าสู่ห้องทดลอง <span>→</span>
+                </div>
+            </a>
+
+            <!-- Nuclear Physics -->
+            <a href="modules/nuclear/index.html" class="card">
+                <div class="card-image-wrapper">
+                    <span class="badge new">3D Upgraded</span>
+                    <img src="assets/menu_nuclear.png" alt="Nuclear Physics" class="card-image"
+                        onerror="this.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';">
+                </div>
+                <div class="card-body">
+                    <div class="card-icon" style="display:none;">☢️</div>
+                    <h3 class="card-title">ฟิสิกส์นิวเคลียร์ (Nuclear Physics &amp; Decay)</h3>
+                    <p class="card-desc">การจำลองสลายตัวกัมมันตรังสีแบบสุ่มมอนติคาร์โล 3 มิติ ตรวจจับอนุภาคแอลฟา บีตา แกมมา พร้อมกราฟครึ่งชีวิต</p>
+                </div>
+                <div class="card-footer">
+                    เข้าสู่ห้องทดลอง <span>→</span>
+                </div>
+            </a>
+
+            <!-- Cosmology -->
+            <a href="modules/cosmology/index.html" class="card">
+                <div class="card-image-wrapper">
+                    <span class="badge new">3D Upgraded</span>
+                    <img src="assets/menu_cosmology.png" alt="Cosmology" class="card-image"
+                        onerror="this.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';">
+                </div>
+                <div class="card-body">
+                    <div class="card-icon" style="display:none;">🌌</div>
+                    <h3 class="card-title">จักรวาลวิทยาเบื้องต้น (Cosmology &amp; Expansion)</h3>
+                    <p class="card-desc">จำลองการขยายตัวของเอกภพ 3 มิติ ดาราจักรนับร้อยดวง การเลื่อนไปทางแดงตามกฎของฮับเบิล และการประมาณอายุเอกภพ</p>
+                </div>
+                <div class="card-footer">
+                    เข้าสู่ห้องทดลอง <span>→</span>
+                </div>
+            </a>
+
+            <!-- Quantum Tunneling -->
+            <a href="modules/quantum/index.html" class="card">
+                <div class="card-image-wrapper">
+                    <span class="badge new">3D WebGL Helix</span>
+                    <img src="assets/menu_quantum.png" alt="Quantum Tunneling" class="card-image"
+                        onerror="this.style.display='none'; this.parentElement.nextElementSibling.style.display='flex';">
+                </div>
+                <div class="card-body">
+                    <div class="card-icon" style="display:none;">👻</div>
+                    <h3 class="card-title">กลศาสตร์ควอนตัม &amp; การทะลุผ่าน (Quantum Tunneling)</h3>
+                    <p class="card-desc">เรนเดอร์ฟังก์ชันคลื่นเกลียว 3 มิติ (Complex Wavefunction Helix) ทะลุแนวกำแพงศักย์แก้วโปร่งแสงในสามมิติ</p>
+                </div>
+                <div class="card-footer">
+                    เข้าสู่ห้องทดลอง <span>→</span>
+                </div>
+            </a>
+
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026-2027 Modern Physics 3D Lab. ภาควิชาฟิสิกส์ คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี (ผศ.ดร.ชีวะ ทัศนา)</p>
+    </footer>
+
+    <!-- Core Quantum Obsidian Engine & Ollama Socratic Copilot -->
+    <script src="../../core/engine/constants.js"></script>
+    <script src="../../core/engine/sound-fx.js"></script>
+    <script src="../../core/js/lab-shell.js"></script>
+    <script src="../../core/js/command-palette.js"></script>
+    <script src="../../core/js/ai-copilot.js"></script>
+    <script>
+        window.MP_LAB_CONTEXT = { hub: 'Modern Physics 3D Lab', modules: 8 };
+        LabShell.init({ title: 'Modern Physics 3D Lab Hub', moduleCode: '4012920' });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 3: สมการชเรอดิงเงอร์ในบ่อศักย์อนันต์ 1 มิติ</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Sarabun', 'Inter', sans-serif;
+    background: radial-gradient(circle at 50% 0%, #0f172a 0%, #020617 100%);
+    color: #f8fafc;
+    min-height: 100vh;
+    margin: 0;
+    padding: 16px;
+  }
+  .font-scifi { font-family: 'Chakra Petch', sans-serif; }
+  .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+  .glass-panel {
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    border-radius: 16px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.5);
+  }
+  canvas {
+    background: #020617;
+    border-radius: 12px;
+    width: 100%;
+    height: 380px;
+    display: block;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+  .stat-card {
+    background: rgba(2, 6, 23, 0.7);
+    padding: 14px;
+    border-radius: 12px;
+    border-left: 4px solid #10b981;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .stat-val {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #facc15;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  input[type=range] {
+    accent-color: #10b981;
+  }
+</style>
+</head>
+<body class="flex flex-col items-center">
+
+<div class="max-w-5xl w-full flex flex-col gap-4">
+  
+  <!-- Breadcrumbs -->
+  <div class="flex flex-wrap items-center justify-between gap-2 px-2 text-xs font-mono-tech">
+    <div class="flex items-center gap-2 text-slate-400">
+      <a href="index.html" class="hover:text-emerald-400 transition">&larr; คลังแบบจำลองรายบท</a>
+      <span>/</span>
+      <span class="text-emerald-300 font-semibold">บทที่ 3: สมการชเรอดิงเงอร์ &amp; บ่อศักย์</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="../3d-lab/modules/quantum/index.html" class="px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500 hover:text-slate-950 transition flex items-center gap-1 font-semibold">
+        <span>🌀</span> เปิดห้องทดลอง 3D Wave Helix &amp; Tunneling
+      </a>
+      <a href="../ar-relativity/index.html" class="px-2.5 py-1 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 hover:bg-cyan-500 hover:text-slate-950 transition flex items-center gap-1">
+        <span>🖐️</span> Touchless AR Lab
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Panel -->
+  <div class="glass-panel p-5 sm:p-6 flex flex-col gap-4">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs font-mono-tech border border-emerald-400/30">Ch. 3 Simulation</span>
+        <h1 class="text-xl sm:text-2xl font-bold font-scifi text-emerald-400">
+          สมการชเรอดิงเงอร์ — อนุภาคในบ่อศักย์อนันต์ 1 มิติ
+        </h1>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300">
+        จำลองวิวัฒนาการตามเวลาของฟังก์ชันคลื่นเชิงซ้อน &Psi;<sub>n</sub>(x,t) และความหนาแน่นความน่าจะเป็น |&psi;<sub>n</sub>(x)|&sup2; ในบ่อศักย์ลึกอนันต์ (Infinite Potential Well) รายวิชา 4012920 ฟิสิกส์ยุคใหม่ — ผศ.ดร.ชีวะ ทัศนา
+      </p>
+    </div>
+
+    <!-- Controls -->
+    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700/60 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <label class="text-xs sm:text-sm font-medium text-slate-200">
+          ระดับพลังงาน (n): <strong id="nLabel" class="text-emerald-400 font-mono-tech text-base">1</strong>
+        </label>
+        <input type="range" id="nSlider" min="1" max="6" step="1" value="1" class="w-32 cursor-pointer">
+      </div>
+
+      <div class="flex items-center gap-3">
+        <label class="text-xs sm:text-sm font-medium text-slate-200">
+          ความกว้างบ่อศักย์ (L): <strong id="lLabel" class="text-emerald-400 font-mono-tech text-base">0.50</strong> nm
+        </label>
+        <input type="range" id="lSlider" min="0.20" max="1.20" step="0.05" value="0.50" class="w-36 cursor-pointer">
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="toggleBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow">
+          ⏸️ หยุด / เล่นต่อ
+        </button>
+      </div>
+    </div>
+
+    <!-- Canvas -->
+    <canvas id="simCanvas" width="960" height="380"></canvas>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">ระดับพลังงานควอนไทซ์ (E<sub>n</sub>)</div>
+        <div class="stat-val" id="enVal">1.50 eV</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">จำนวนจุดบัพ (Nodes: n - 1)</div>
+        <div class="stat-val" id="nodeVal">0 จุด</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">ความยาวคลื่นเดอบรอยล์ (&lambda;<sub>n</sub>)</div>
+        <div class="stat-val" id="lamVal">1.000 nm</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">ค่าคาดหมายตำแหน่ง &lang;x&rang;</div>
+        <div class="stat-val" id="xExpVal">0.250 nm</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+const nSlider = document.getElementById('nSlider');
+const lSlider = document.getElementById('lSlider');
+const toggleBtn = document.getElementById('toggleBtn');
+
+let t = 0;
+let running = true;
+
+toggleBtn.onclick = () => { running = !running; };
+
+function draw() {
+  const n = parseInt(nSlider.value);
+  const L = parseFloat(lSlider.value);
+  document.getElementById('nLabel').textContent = n;
+  document.getElementById('lLabel').textContent = L.toFixed(2);
+
+  // En = (h^2 / 8 m_e L^2) * n^2 = (0.3760 / L^2) * n^2 (L in nm)
+  const E1 = 0.3760 / (L * L);
+  const En = n * n * E1;
+  document.getElementById('enVal').textContent = En.toFixed(2) + ' eV';
+  document.getElementById('nodeVal').textContent = (n - 1) + ' จุด';
+  document.getElementById('lamVal').textContent = (2 * L / n).toFixed(3) + ' nm';
+  document.getElementById('xExpVal').textContent = (L / 2).toFixed(3) + ' nm (สมมาตร)';
+
+  if (running) {
+    t += 0.03 * Math.sqrt(n);
+  }
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const leftX = 140, rightX = 820, widthX = rightX - leftX;
+
+  // Potential Walls U = infinity
+  const wallGradL = ctx.createLinearGradient(40, 0, leftX, 0);
+  wallGradL.addColorStop(0, '#1e293b');
+  wallGradL.addColorStop(1, '#0f172a');
+  ctx.fillStyle = wallGradL;
+  ctx.fillRect(40, 30, leftX - 40, 320);
+
+  const wallGradR = ctx.createLinearGradient(rightX, 0, canvas.width - 40, 0);
+  wallGradR.addColorStop(0, '#0f172a');
+  wallGradR.addColorStop(1, '#1e293b');
+  ctx.fillStyle = wallGradR;
+  ctx.fillRect(rightX, 30, canvas.width - 40 - rightX, 320);
+
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(leftX, 30, widthX, 320);
+
+  // Dash Baselines
+  ctx.strokeStyle = '#334155';
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(leftX, 125); ctx.lineTo(rightX, 125);
+  ctx.moveTo(leftX, 290); ctx.lineTo(rightX, 290);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Draw Re[Psi(x,t)]
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let i = 0; i <= widthX; i++) {
+    const xRatio = i / widthX;
+    const psi = Math.sin(n * Math.PI * xRatio) * Math.cos(t);
+    const py = 125 - psi * 70;
+    if (i === 0) ctx.moveTo(leftX + i, py);
+    else ctx.lineTo(leftX + i, py);
+  }
+  ctx.stroke();
+
+  // Draw Im[Psi(x,t)] in subtle violet
+  ctx.strokeStyle = 'rgba(168, 85, 247, 0.6)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 0; i <= widthX; i++) {
+    const xRatio = i / widthX;
+    const psiIm = -Math.sin(n * Math.PI * xRatio) * Math.sin(t);
+    const py = 125 - psiIm * 70;
+    if (i === 0) ctx.moveTo(leftX + i, py);
+    else ctx.lineTo(leftX + i, py);
+  }
+  ctx.stroke();
+
+  // Draw |psi_n(x)|^2
+  ctx.strokeStyle = '#10b981';
+  ctx.lineWidth = 2.5;
+  const probGrad = ctx.createLinearGradient(0, 180, 0, 290);
+  probGrad.addColorStop(0, 'rgba(16, 185, 129, 0.45)');
+  probGrad.addColorStop(1, 'rgba(16, 185, 129, 0.05)');
+  ctx.fillStyle = probGrad;
+  ctx.beginPath();
+  ctx.moveTo(leftX, 290);
+  for (let i = 0; i <= widthX; i++) {
+    const xRatio = i / widthX;
+    const prob = Math.pow(Math.sin(n * Math.PI * xRatio), 2);
+    const py = 290 - prob * 95;
+    ctx.lineTo(leftX + i, py);
+  }
+  ctx.lineTo(rightX, 290);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Node Points Markers
+  for (let k = 1; k < n; k++) {
+    const nodeX = leftX + (k / n) * widthX;
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(nodeX, 290, 4, 0, Math.PI*2); ctx.fill();
+  }
+
+  // Labels
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 13px "Chakra Petch", sans-serif';
+  ctx.fillText('ส่วนจริง Re[Ψₙ(x,t)] (สีฟ้า) & ส่วนจินตภาพ Im[Ψₙ(x,t)] (สีม่วง)', leftX + 15, 52);
+
+  ctx.fillStyle = '#10b981';
+  ctx.fillText('ความหนาแน่นความน่าจะเป็น |ψₙ(x)|² (Probability Density — จุดสีแดงคือโหนด)', leftX + 15, 200);
+
+  ctx.fillStyle = '#f87171';
+  ctx.font = 'bold 15px "JetBrains Mono"';
+  ctx.fillText('U = ∞', 65, 185);
+  ctx.fillText('U = ∞', rightX + 25, 185);
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '12px "JetBrains Mono"';
+  ctx.fillText('x = 0', leftX - 10, 362);
+  ctx.fillText('x = L (' + L.toFixed(2) + ' nm)', rightX - 55, 362);
+
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>

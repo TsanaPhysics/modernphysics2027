@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universe Expansion - Modern Physics</title>
+    <link rel="stylesheet" href="css/sim.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- MathJax 3 for Scientific Typography -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        .theory-toggle-btn {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            z-index: 100;
+            background: rgba(14, 20, 34, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            color: #fb7185;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .theory-toggle-btn:hover {
+            background: rgba(244, 63, 94, 0.2);
+            box-shadow: 0 0 15px rgba(244, 63, 94, 0.3);
+        }
+
+        .formula-drawer {
+            display: none;
+            position: absolute;
+            top: 72px;
+            right: 24px;
+            width: 380px;
+            background: rgba(14, 20, 34, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            border-radius: 12px;
+            padding: 1.25rem;
+            z-index: 99;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            color: #fff;
+        }
+
+        .formula-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            text-align: center;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-2px);
+        }
+    </style>
+    <script src="js/physics.js"></script>
+</head>
+
+<body>
+    <a href="../../index.html" class="back-btn">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18">
+            </path>
+        </svg>
+        Back to Hub
+    </a>
+
+    <button class="theory-toggle-btn" onclick="toggleCosmoFormula()" title="เปิดแผงสูตรฟิสิกส์">📐 สมการจักรวาลวิทยา</button>
+
+    <div class="formula-drawer" id="cosmoFormulaDrawer">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+            <h3 style="margin: 0; font-size: 1.05rem; color: #fb7185;">📐 จักรวาลวิทยา & การขยายตัวของเอกภพ</h3>
+            <button onclick="toggleCosmoFormula()" style="background: none; border: none; color: #aaa; cursor: pointer; font-size: 1.1rem;">✕</button>
+        </div>
+        <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 0;">กฎของฮับเบิล-เลอแมทร์ และตัวคูณสเกลจักรวาล</p>
+        <div class="formula-card">$$v = H_0 d$$</div>
+        <div class="formula-card">$$z = \frac{\lambda_{\text{obs}} - \lambda_{\text{emit}}}{\lambda_{\text{emit}}} = \frac{a(t_0)}{a(t_{\text{emit}})} - 1$$</div>
+        <div class="formula-card">$$a(t) \propto t^{2/3}\quad (\text{Matter Dominated})$$</div>
+        <div class="formula-card">$$\rho_c = \frac{3 H_0^2}{8\pi G} \approx 9.2 \times 10^{-27}\frac{\text{kg}}{\text{m}^3}$$</div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <div id="ui-layer">
+        <header>
+            <h1>Universe Expansion</h1>
+        </header>
+
+        <div class="bottom-ui">
+            <div class="controls-container">
+                <div class="control-group">
+                    <label>Universe Age <span id="age-display" class="value-display">13.8 Billion Years</span></label>
+                    <input type="range" id="time-slider" min="0.1" max="2.0" step="0.01" value="1.0">
+                </div>
+
+                <div class="control-group">
+                    <span id="scale-display" class="value-display"
+                        style="font-size: 1.1rem; text-align:right; width:100%; display:block; color:#aaa;">a(t) =
+                        1.00</span>
+                </div>
+
+                <p style="font-size: 0.9rem; color: #aaa; margin-top:10px;">
+                    Observe how galaxies move away from each other and become redder (Redshift) as the universe expands.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Module -->
+    <script type="module" src="js/main.js"></script>
+    <script>
+        function toggleCosmoFormula() {
+            const drawer = document.getElementById('cosmoFormulaDrawer');
+            if (drawer) {
+                const isHidden = drawer.style.display === 'none' || !drawer.style.display;
+                drawer.style.display = isHidden ? 'block' : 'none';
+                if (isHidden && window.MathJax && MathJax.typesetPromise) {
+                    MathJax.typesetPromise([drawer]);
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

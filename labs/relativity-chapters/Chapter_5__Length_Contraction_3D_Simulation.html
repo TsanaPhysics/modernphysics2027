@@ -1,0 +1,2781 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="neon_noir">
+  <title>บทที่ 5: การหดของความยาว — ห้องปฏิบัติการจำลอง 3 มิติ (Special Relativity)</title>
+
+  <!-- Google Fonts: Noto Sans Thai + Sora + Inter + Space Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- KaTeX CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+
+  <!-- Three.js (UMD), KaTeX JS, Lucide Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Neon Noir Palette */
+      --background: #0a0a12;
+      --surface-container-low: #111118;
+      --surface-container: #141422;
+      --surface-container-high: #1e1e30;
+
+      /* Text */
+      --on-surface: #e8e0f0;
+      --on-surface-variant: #a098b0;
+
+      /* Lines */
+      --outline: #5a5068;
+      --outline-variant: #302840;
+
+      /* Neon accents */
+      --primary: #ff2d78;
+      --on-primary: #1a0010;
+      --primary-container: #b3004e;
+      --on-primary-container: #ffe0ec;
+      --secondary: #00ffcc;
+      --on-secondary: #001a15;
+      --tertiary: #ffe04a;
+      --on-tertiary: #1a1500;
+      --error: #ff4444;
+      --on-error: #1a0000;
+
+      /* Data series */
+      --data-1: #ff2d78;
+      --data-2: #00ffcc;
+      --data-3: #ffe04a;
+      --data-4: #b388ff;
+      --data-context: #6e6680;
+
+      /* Fonts (Non-Latin Thai first per design_foundation.md) */
+      --font-headline: 'Noto Sans Thai', 'Sora', sans-serif;
+      --font-body: 'Noto Sans Thai', 'Inter', sans-serif;
+      --font-label: 'Space Mono', 'Noto Sans Thai', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --glow-text: 0 0 8px currentColor;
+      --glow-primary: 0 0 16px color-mix(in srgb, var(--primary) 40%, transparent);
+      --glow-secondary: 0 0 16px color-mix(in srgb, var(--secondary) 35%, transparent);
+      --glow-tertiary: 0 0 14px color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --neon-border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+      --neon-border-lit: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+      --cyan-border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+      --cyan-border-lit: 1px solid color-mix(in srgb, var(--secondary) 55%, transparent);
+      --yellow-border: 1px solid color-mix(in srgb, var(--tertiary) 45%, transparent);
+      --neon-inset: inset 0 0 12px color-mix(in srgb, var(--primary) 10%, transparent);
+      --cyan-inset: inset 0 0 12px color-mix(in srgb, var(--secondary) 10%, transparent);
+      --glow-line: drop-shadow(0 0 4px currentColor);
+      --scanlines: repeating-linear-gradient(
+        to bottom,
+        transparent 0 3px,
+        color-mix(in srgb, var(--on-surface) 3%, transparent) 3px 4px
+      );
+
+      /* 3. Shared Tokens */
+      --positive: #00ffcc;
+      --warning: #ffe04a;
+      --focus: #ff2d78;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.65rem, 1.3rem + 1.1vw, 2.25rem);
+      --headline-size: clamp(1.15rem, 1rem + 0.45vw, 1.4rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      background-image: var(--scanlines);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout Container */
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Top Header */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .header-title-group {
+      max-width: 68ch;
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      text-shadow: var(--glow-text);
+      margin-bottom: var(--space-xs);
+      display: inline-block;
+    }
+    .kicker.is-ascii {
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .app-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .app-subtitle {
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 65ch;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Neon Noir Panels */
+    .neon-panel {
+      background: var(--surface-container);
+      border: var(--neon-border);
+      box-shadow: var(--neon-inset);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .neon-panel.is-cyan {
+      border: var(--cyan-border);
+      box-shadow: var(--cyan-inset);
+    }
+    .neon-panel.is-neutral {
+      border: 1px solid var(--outline-variant);
+      box-shadow: none;
+    }
+
+    /* Buttons */
+    .btn-neon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out);
+    }
+    .btn-neon:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: var(--glow-primary);
+    }
+    .btn-neon.is-cyan:hover {
+      border-color: var(--secondary);
+      color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+    }
+    .btn-neon.is-active {
+      background: color-mix(in srgb, var(--primary) 16%, var(--surface-container-high));
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: var(--glow-primary);
+      text-shadow: var(--glow-text);
+    }
+    .btn-neon.is-cyan.is-active {
+      background: color-mix(in srgb, var(--secondary) 14%, var(--surface-container-high));
+      border-color: var(--secondary);
+      color: var(--secondary);
+      box-shadow: var(--glow-secondary);
+      text-shadow: var(--glow-text);
+    }
+    .btn-neon.is-warning.is-active {
+      background: color-mix(in srgb, var(--tertiary) 14%, var(--surface-container-high));
+      border-color: var(--tertiary);
+      color: var(--tertiary);
+      box-shadow: var(--glow-tertiary);
+    }
+    .btn-neon:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Compact buttons inside HUD or preset bars */
+    .btn-compact {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    /* Scenario Selector Grid */
+    .scenario-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .scenario-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      text-align: left;
+      padding: var(--space-md);
+      min-height: 44px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      cursor: pointer;
+      transition: border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .scenario-tab:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .scenario-tab.is-active {
+      background: var(--surface-container);
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary), var(--neon-inset);
+    }
+    .scenario-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+    .scenario-tab.is-active .scenario-code {
+      color: var(--primary);
+      text-shadow: var(--glow-text);
+    }
+    .scenario-name {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+    .scenario-sub {
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Primary Asymmetric Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .viewport-column, .telemetry-column {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    /* 3D Viewport Wrapper */
+    .viewport-card {
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .viewport-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .viewport-stage {
+      position: relative;
+      width: 100%;
+      min-height: 480px;
+      height: 520px;
+      background: var(--background);
+      overflow: hidden;
+      touch-action: none;
+    }
+    #three-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #three-canvas:active { cursor: grabbing; }
+
+    /* Viewport Overlay HUD */
+    .hud-top-left {
+      position: absolute;
+      top: var(--space-md);
+      left: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      pointer-events: none;
+      max-width: 70%;
+    }
+    .hud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      background: color-mix(in srgb, var(--background) 84%, transparent);
+      border: var(--cyan-border);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      width: fit-content;
+    }
+    .hud-badge.is-pink {
+      border: var(--neon-border);
+      color: var(--primary);
+    }
+    .hud-badge.is-yellow {
+      border: var(--yellow-border);
+      color: var(--tertiary);
+    }
+
+    .hud-bottom-right {
+      position: absolute;
+      bottom: var(--space-md);
+      right: var(--space-md);
+      padding: var(--space-xs) var(--space-sm);
+      background: color-mix(in srgb, var(--background) 80%, transparent);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      pointer-events: none;
+    }
+
+    /* Barn-Pole Door Status HUD inside 3D stage (visible in Scenario D) */
+    .hud-doors {
+      position: absolute;
+      top: var(--space-md);
+      right: var(--space-md);
+      display: none;
+      flex-direction: column;
+      gap: var(--space-xs);
+      padding: var(--space-sm);
+      background: color-mix(in srgb, var(--background) 88%, transparent);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      pointer-events: none;
+    }
+    .hud-doors.is-visible { display: flex; }
+    .door-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .door-state-pill {
+      padding: 2px var(--space-xs);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      color: var(--on-surface-variant);
+    }
+    .door-state-pill.is-closed {
+      border-color: var(--tertiary);
+      color: var(--tertiary);
+      background: color-mix(in srgb, var(--tertiary) 18%, transparent);
+      text-shadow: var(--glow-text);
+    }
+
+    /* Playback & Time Scrubber Bar */
+    .playback-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .scrubber-group {
+      flex: 1 1 220px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .scrubber-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Range Inputs */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--surface-container-high);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--primary);
+      border: 2px solid var(--on-surface);
+      border-radius: var(--rounded);
+      box-shadow: var(--glow-primary);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      background: var(--primary);
+      border: 2px solid var(--on-surface);
+      border-radius: var(--rounded);
+      box-shadow: var(--glow-primary);
+      cursor: pointer;
+    }
+    input[type="range"].is-cyan::-webkit-slider-thumb {
+      background: var(--secondary);
+      box-shadow: var(--glow-secondary);
+    }
+    input[type="range"].is-cyan::-moz-range-thumb {
+      background: var(--secondary);
+      box-shadow: var(--glow-secondary);
+    }
+
+    /* Number Input */
+    .input-well {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 2px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      min-height: 44px;
+      width: 100%;
+    }
+    .input-well:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--glow-primary);
+    }
+
+    /* Control Sections */
+    .panel-title {
+      margin: 0 0 var(--space-md);
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .control-field {
+      display: grid;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .control-field:last-child { margin-bottom: 0; }
+    .field-label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .slider-number-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 104px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .segmented-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    /* Telemetry KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .kpi-tile.is-highlight {
+      border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+    }
+    .kpi-tile.is-cyan {
+      border-color: color-mix(in srgb, var(--secondary) 45%, transparent);
+    }
+    .kpi-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-value.is-pink { color: var(--primary); text-shadow: var(--glow-text); }
+    .kpi-value.is-cyan { color: var(--secondary); text-shadow: var(--glow-text); }
+    .kpi-value.is-yellow { color: var(--tertiary); text-shadow: var(--glow-text); }
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Lorentz Gauge Bar */
+    .gauge-block {
+      margin-bottom: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+    }
+    .gauge-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .gauge-track {
+      height: 10px;
+      width: 100%;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      border: 1px solid var(--outline-variant);
+    }
+    .gauge-fill {
+      height: 100%;
+      width: 50%;
+      background: var(--secondary);
+      box-shadow: var(--glow-secondary);
+      transition: width var(--dur-micro) var(--ease-out);
+    }
+    .gauge-fill.is-pink {
+      background: var(--primary);
+      box-shadow: var(--glow-primary);
+    }
+
+    /* SVG Lorentz Curve */
+    .curve-container {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+    .curve-title {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+      display: flex;
+      justify-content: space-between;
+    }
+    #lorentz-svg {
+      width: 100%;
+      height: 185px;
+      display: block;
+    }
+    .series-key {
+      stroke: var(--data-1);
+      color: var(--data-1);
+      filter: var(--glow-line);
+    }
+    .series-cyan {
+      stroke: var(--data-2);
+      color: var(--data-2);
+      filter: var(--glow-line);
+    }
+
+    /* Formula & Derivation Card */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: var(--space-md);
+    }
+    .formula-box {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .formula-box-title {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    .math-render {
+      direction: ltr;
+      unicode-bidi: isolate;
+      overflow-x: auto;
+      padding: var(--space-xs) 0;
+      color: var(--on-surface);
+      font-size: 1rem;
+    }
+
+    /* Physics Explanation & Insights */
+    .insight-body {
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      line-height: 1.6;
+    }
+    .insight-body p { margin: 0 0 var(--space-sm); }
+    .insight-body p:last-child { margin-bottom: 0; }
+    .callout-note {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--tertiary);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+    .callout-note strong { color: var(--tertiary); }
+
+    /* Footer */
+    .source-footer {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Typographic & Token Utilities */
+    .mono-readout { font-family: var(--font-label); font-variant-numeric: tabular-nums; }
+    .mono-cyan { font-family: var(--font-label); color: var(--secondary); font-variant-numeric: tabular-nums; }
+    .mono-pink { font-family: var(--font-label); color: var(--primary); font-variant-numeric: tabular-nums; }
+    .icon-sm { width: 14px; height: 14px; }
+    .icon-md { width: 16px; height: 16px; }
+    .text-cyan { color: var(--secondary); }
+    .is-hidden { display: none !important; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .scenario-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .scenario-bar {
+        grid-template-columns: 1fr;
+      }
+      .viewport-stage {
+        min-height: 360px;
+        height: 380px;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-title-group">
+        <span class="kicker" id="ui-kicker">บทที่ 5 • ทฤษฎีสัมพัทธภาพพิเศษ (Special Relativity)</span>
+        <h1 class="app-title" id="ui-title">การหดของความยาว (Length Contraction) — ห้องปฏิบัติการ 3 มิติ</h1>
+        <p class="app-subtitle" id="ui-subtitle">
+          สำรวจการหดสั้นของโลเร็นตซ์-ฟิตซเจอราล์ด ความคงตัวของมิติแนวตั้งฉาก การแปลงมุม และปฏิทรรศน์โรงนา-เสายาว ในกรอบอ้างอิง O และ O'
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-neon is-cyan" id="btn-lang" onclick="toggleLanguage()">
+          <i data-lucide="languages" aria-hidden="true" style="width:16px;height:16px;"></i>
+          <span id="btn-lang-label">TH / EN</span>
+        </button>
+        <button type="button" class="btn-neon" id="btn-reset" onclick="handleReset(this)">
+          <i data-lucide="rotate-ccw" aria-hidden="true" style="width:16px;height:16px;"></i>
+          <span id="btn-reset-label">รีเซ็ตค่า</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scenario Selector Bar -->
+    <nav class="scenario-bar" aria-label="เลือกสถานการณ์จำลอง 3 มิติ">
+      <button type="button" class="scenario-tab is-active" id="tab-A" onclick="selectScenario('A')">
+        <span class="scenario-code" id="tab-A-code">ตัวอย่างที่ 5.1</span>
+        <span class="scenario-name" id="tab-A-name">ยานอวกาศสัมพัทธภาพ</span>
+        <span class="scenario-sub" id="tab-A-sub">ความยาวหยุดนิ่ง L₀ = 100 m</span>
+      </button>
+      <button type="button" class="scenario-tab" id="tab-B" onclick="selectScenario('B')">
+        <span class="scenario-code" id="tab-B-code">ตัวอย่างที่ 5.3</span>
+        <span class="scenario-name" id="tab-B-name">ลูกบาศก์ 3 มิติและแกนตั้งฉาก</span>
+        <span class="scenario-sub" id="tab-B-sub">ขนาด 5.00 × 5.00 × 5.00 m</span>
+      </button>
+      <button type="button" class="scenario-tab" id="tab-C" onclick="selectScenario('C')">
+        <span class="scenario-code" id="tab-C-code">ตัวอย่างที่ 5.4</span>
+        <span class="scenario-name" id="tab-C-name">แท่งวัตถุเอียงและการแปลงมุม</span>
+        <span class="scenario-sub" id="tab-C-sub">L₀ = 1.00 m, มุม θ' = 45°</span>
+      </button>
+      <button type="button" class="scenario-tab" id="tab-D" onclick="selectScenario('D')">
+        <span class="scenario-code" id="tab-D-code">แนวคิดเชิงลึก (บทที่ 5 &amp; 7)</span>
+        <span class="scenario-name" id="tab-D-name">ปฏิทรรศน์โรงนาและเสายาว</span>
+        <span class="scenario-sub" id="tab-D-sub">เสา 20 m กับอุโมงค์ 12 m</span>
+      </button>
+    </nav>
+
+    <!-- Main Asymmetric Workspace -->
+    <main class="workspace-grid">
+      <!-- Left Primary Column: 3D Viewport + Live Equations -->
+      <div class="viewport-column">
+        <section class="neon-panel viewport-card" aria-label="แบบจำลอง 3 มิติ">
+          <!-- Camera & Visual Overlay Toolbar -->
+          <div class="viewport-toolbar">
+            <div class="toolbar-group" role="group" aria-label="มุมกล้อง">
+              <button type="button" class="btn-neon btn-compact is-cyan is-active" id="cam-orbit" onclick="setCameraPreset('orbit')">
+                <i data-lucide="box" aria-hidden="true" style="width:14px;height:14px;"></i>
+                <span id="lbl-cam-orbit">อิสระ 3D</span>
+              </button>
+              <button type="button" class="btn-neon btn-compact is-cyan" id="cam-side" onclick="setCameraPreset('side')">
+                <i data-lucide="scan" aria-hidden="true" style="width:14px;height:14px;"></i>
+                <span id="lbl-cam-side">ด้านข้างตั้งฉาก</span>
+              </button>
+              <button type="button" class="btn-neon btn-compact is-cyan" id="cam-O" onclick="setCameraPreset('frameO')">
+                <span id="lbl-cam-O">มุมมองกรอบ O</span>
+              </button>
+              <button type="button" class="btn-neon btn-compact is-cyan" id="cam-Op" onclick="setCameraPreset('frameOp')">
+                <span id="lbl-cam-Op">มุมมองกรอบ O'</span>
+              </button>
+            </div>
+
+            <div class="toolbar-group">
+              <button type="button" class="btn-neon btn-compact is-active" id="btn-calipers" onclick="toggleCalipers()">
+                <i data-lucide="ruler" aria-hidden="true" style="width:14px;height:14px;"></i>
+                <span id="lbl-calipers">มาตรวัด 3D</span>
+              </button>
+              <button type="button" class="btn-neon btn-compact is-warning" id="btn-optical" onclick="toggleOpticalMode()">
+                <i data-lucide="eye" aria-hidden="true" style="width:14px;height:14px;"></i>
+                <span id="lbl-optical">โหมดภาพปรากฏ (Terrell)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- WebGL Viewport -->
+          <div class="viewport-stage" id="viewport-stage">
+            <canvas id="three-canvas"></canvas>
+
+            <div class="hud-top-left">
+              <div class="hud-badge is-pink" id="hud-frame-badge">กรอบ O (ผู้สังเกตการณ์หยุดนิ่ง)</div>
+              <div class="hud-badge" id="hud-measure-badge">การวัดทางกายภาพพร้อมกัน (Simultaneous Measurement)</div>
+              <div class="hud-badge is-yellow is-hidden" id="hud-optical-badge">ภาพปรากฏทางทัศนศาสตร์: การหมุนเทอร์เรลล์-เพนโรส (Terrell Rotation)</div>
+            </div>
+
+            <div class="hud-doors" id="hud-doors">
+              <div class="door-row">
+                <span id="lbl-door-rear">ประตูเข้า (ซ้าย)</span>
+                <span class="door-state-pill" id="pill-door-rear">เปิด (OPEN)</span>
+              </div>
+              <div class="door-row">
+                <span id="lbl-door-front">ประตูออก (ขวา)</span>
+                <span class="door-state-pill" id="pill-door-front">เปิด (OPEN)</span>
+              </div>
+              <div class="door-row">
+                <span id="lbl-barn-fit">สถานะในกรอบ:</span>
+                <span id="val-barn-fit" class="text-cyan">—</span>
+              </div>
+            </div>
+
+            <div class="hud-bottom-right" id="hud-orbit-hint">
+              ลากซ้าย: หมุน 3D • ลากขวา/Shift: เลื่อน • เลื่อนลูกกลิ้ง: ซูม
+            </div>
+          </div>
+
+          <!-- Play/Pause & Time Scrubbing Controls -->
+          <div class="playback-bar">
+            <button type="button" class="btn-neon btn-compact is-cyan is-active" id="btn-play" onclick="togglePlay()">
+              <i data-lucide="pause" id="icon-play" aria-hidden="true" class="icon-sm"></i>
+              <span id="lbl-play">หยุดชั่วคราว</span>
+            </button>
+            <button type="button" class="btn-neon btn-compact" id="btn-step-back" onclick="stepTime(-0.05)" title="ถอยทีละเฟรม">
+              <i data-lucide="chevron-left" aria-hidden="true" class="icon-sm"></i>
+            </button>
+            <button type="button" class="btn-neon btn-compact" id="btn-step-fwd" onclick="stepTime(0.05)" title="เดินหน้าทีละเฟรม">
+              <i data-lucide="chevron-right" aria-hidden="true" class="icon-sm"></i>
+            </button>
+
+            <div class="scrubber-group">
+              <div class="scrubber-label-row">
+                <label for="slider-time" id="lbl-scrubber">ตำแหน่งเวลาสัมพัทธ์ (Time Scrubber)</label>
+                <span id="val-time-readout" class="mono-cyan">t = 0.00</span>
+              </div>
+              <input type="range" id="slider-time" class="is-cyan" min="-1" max="1" step="0.01" value="0" oninput="scrubTime(this.value)">
+            </div>
+          </div>
+        </section>
+
+        <!-- Live Derivation & Formulas Panel -->
+        <section class="neon-panel is-cyan" aria-label="สมการและการแทนค่าแบบเรียลไทม์">
+          <h2 class="panel-title">
+            <span id="lbl-formula-heading">สมการและวิธีทำจากบทที่ 5 (แทนค่าแบบเรียลไทม์)</span>
+            <span class="kicker" id="lbl-formula-tag">Lorentz-FitzGerald</span>
+          </h2>
+          <div class="formula-grid">
+            <div class="formula-box">
+              <div class="formula-box-title" id="lbl-f1-title">1. ตัวประกอบโลเร็นตซ์ (Lorentz Factor)</div>
+              <div class="math-render" id="math-gamma"></div>
+            </div>
+            <div class="formula-box">
+              <div class="formula-box-title" id="lbl-f2-title">2. การหดของความยาว (Length Contraction)</div>
+              <div class="math-render" id="math-length"></div>
+            </div>
+            <div class="formula-box">
+              <div class="formula-box-title" id="lbl-f3-title">3. การคำนวณเฉพาะสถานการณ์</div>
+              <div class="math-render" id="math-scenario"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Telemetry & Controls Column -->
+      <aside class="telemetry-column" aria-label="แผงควบคุมและค่าตรวจวัด">
+        <!-- Velocity & Frame Controls -->
+        <section class="neon-panel">
+          <h2 class="panel-title">
+            <span id="lbl-controls-heading">พารามิเตอร์การเคลื่อนที่และกรอบอ้างอิง</span>
+          </h2>
+
+          <!-- Reference Frame Switch -->
+          <div class="control-field">
+            <span class="field-label" id="lbl-ref-frame">กรอบอ้างอิงที่สังเกต (Observation Frame)</span>
+            <div class="segmented-pair">
+              <button type="button" class="btn-neon is-active" id="btn-frame-O" onclick="setReferenceFrame('O')">
+                <span id="lbl-frame-O">กรอบ O (ผู้สังเกตนิ่ง)</span>
+              </button>
+              <button type="button" class="btn-neon is-cyan" id="btn-frame-Op" onclick="setReferenceFrame('Op')">
+                <span id="lbl-frame-Op">กรอบ O' (พักกับวัตถุ)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Beta Velocity Slider + Synced Number Input -->
+          <div class="control-field">
+            <label class="field-label" for="slider-beta">
+              <span id="lbl-beta-title">อัตราเร็วสัมพัทธ์ β = u/c</span>
+              <span id="val-speed-ms" class="mono-cyan">2.70 × 10⁸ m/s</span>
+            </label>
+            <div class="slider-number-row">
+              <input type="range" id="slider-beta" min="0" max="0.999" step="0.001" value="0.900" oninput="syncBetaFromSlider(this.value)">
+              <input type="number" id="input-beta" class="input-well" min="0" max="0.999" step="0.001" value="0.900" aria-label="ค่าอัตราเร็วสัมพัทธ์ u/c" oninput="syncBetaFromInput(this.value)">
+            </div>
+            <div class="preset-row" aria-label="ค่าความเร็วตัวอย่างจากหนังสือ">
+              <button type="button" class="btn-neon btn-compact" onclick="setBetaPreset(0.01)">0.01c</button>
+              <button type="button" class="btn-neon btn-compact" onclick="setBetaPreset(0.30)">0.30c (Ex 5.4)</button>
+              <button type="button" class="btn-neon btn-compact" onclick="setBetaPreset(0.80)">0.80c</button>
+              <button type="button" class="btn-neon btn-compact" onclick="setBetaPreset(0.95)">0.95c (Ex 5.3)</button>
+              <button type="button" class="btn-neon btn-compact" onclick="setBetaPreset(0.99)">0.99c (Ex 5.1)</button>
+            </div>
+          </div>
+
+          <!-- Scenario-Specific Controls -->
+          <div id="scenario-controls-A" class="control-field">
+            <label class="field-label" for="slider-ship-l0">
+              <span id="lbl-ship-l0">ความยาวหยุดนิ่งของยาน L₀ (m)</span>
+              <span id="val-ship-l0" class="mono-pink">100 m</span>
+            </label>
+            <input type="range" id="slider-ship-l0" min="20" max="500" step="5" value="100" oninput="updateShipL0(this.value)">
+            <div class="preset-row">
+              <button type="button" class="btn-neon btn-compact is-cyan" onclick="applyExamplePreset('5.1a')">Ex 5.1 ก (0.99c)</button>
+              <button type="button" class="btn-neon btn-compact is-cyan" onclick="applyExamplePreset('5.1b')">Ex 5.1 ข (0.01c)</button>
+              <button type="button" class="btn-neon btn-compact is-cyan" onclick="applyExamplePreset('5.2')">Ex 5.2 (435m, 0.97c)</button>
+            </div>
+          </div>
+
+          <div id="scenario-controls-B" class="control-field is-hidden">
+            <span class="field-label" id="lbl-cube-axis">ทิศทางการเคลื่อนที่ของลูกบาศก์ 5.00 m</span>
+            <div class="segmented-pair">
+              <button type="button" class="btn-neon is-active" id="btn-cube-x" onclick="setCubeAxis('x')">
+                <span id="lbl-axis-x">แนวแกน X (หดตามยาว)</span>
+              </button>
+              <button type="button" class="btn-neon is-cyan" id="btn-cube-y" onclick="setCubeAxis('y')">
+                <span id="lbl-axis-y">แนวแกน Y (ตามภาพ 5.3)</span>
+              </button>
+            </div>
+            <div class="preset-row">
+              <button type="button" class="btn-neon btn-compact is-cyan" onclick="applyExamplePreset('5.3')">Ex 5.3 (0.950c)</button>
+            </div>
+          </div>
+
+          <div id="scenario-controls-C" class="control-field is-hidden">
+            <label class="field-label" for="slider-rod-angle">
+              <span id="lbl-rod-angle">มุมขณะหยุดนิ่ง θ' (องศา)</span>
+              <span id="val-rod-angle" class="mono-pink">45.0°</span>
+            </label>
+            <input type="range" id="slider-rod-angle" min="5" max="85" step="1" value="45" oninput="updateRodAngle(this.value)">
+            <div class="preset-row">
+              <button type="button" class="btn-neon btn-compact is-cyan" onclick="applyExamplePreset('5.4')">Ex 5.4 (0.30c, 45°)</button>
+              <button type="button" class="btn-neon btn-compact is-cyan" onclick="applyExamplePreset('5.4high')">มุมสุดขั้ว (0.95c, 45°)</button>
+            </div>
+          </div>
+
+          <div id="scenario-controls-D" class="control-field is-hidden">
+            <label class="field-label" for="slider-barn-len">
+              <span id="lbl-barn-len">ความยาวหยุดนิ่งของโรงนา/อุโมงค์ L_barn (เสายาว 20 m)</span>
+              <span id="val-barn-len" class="mono-pink">12.0 m</span>
+            </label>
+            <input type="range" id="slider-barn-len" min="8" max="18" step="0.5" value="12" oninput="updateBarnLength(this.value)">
+            <div class="preset-row">
+              <button type="button" class="btn-neon btn-compact is-cyan" onclick="applyExamplePreset('barn80')">พอดีเป๊ะ (0.80c, 12m)</button>
+              <button type="button" class="btn-neon btn-compact is-cyan" onclick="applyExamplePreset('barn90')">สั้นกว่าโรงนา (0.90c, 12m)</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Real-time Relativistic Readouts & Gauge -->
+        <section class="neon-panel is-cyan">
+          <h2 class="panel-title">
+            <span id="lbl-telemetry-heading">ค่าตรวจวัดเชิงสัมพัทธ์แบบเรียลไทม์</span>
+          </h2>
+
+          <div class="kpi-grid">
+            <div class="kpi-tile is-highlight">
+              <span class="kpi-label" id="lbl-kpi-gamma">ตัวประกอบโลเร็นตซ์ (γ)</span>
+              <span class="kpi-value is-pink" id="kpi-gamma">2.294</span>
+              <span class="kpi-sub" id="kpi-gamma-sub">1 / √(1 − β²)</span>
+            </div>
+            <div class="kpi-tile is-cyan">
+              <span class="kpi-label" id="lbl-kpi-L">ความยาวที่วัดได้ (L)</span>
+              <span class="kpi-value is-cyan" id="kpi-L">43.59 m</span>
+              <span class="kpi-sub" id="kpi-L-sub">L₀ = 100.0 m</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label" id="lbl-kpi-ratio">สัดส่วนความยาว (L / L₀)</span>
+              <span class="kpi-value" id="kpi-ratio">43.6%</span>
+              <span class="kpi-sub" id="kpi-shrink-sub">หดสั้นลง 56.4%</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label" id="lbl-kpi-extra">มิติแนวตั้งฉาก (y, z)</span>
+              <span class="kpi-value is-yellow" id="kpi-extra">คงตัว 100%</span>
+              <span class="kpi-sub" id="kpi-extra-sub">ไม่เปลี่ยนแปลง</span>
+            </div>
+          </div>
+
+          <!-- Contraction Ratio Gauge -->
+          <div class="gauge-block">
+            <div class="gauge-header">
+              <span id="lbl-gauge-ratio">แถบสัดส่วนการหดสั้น L / L₀</span>
+              <span id="val-gauge-pct" class="mono-cyan">43.6%</span>
+            </div>
+            <div class="gauge-track">
+              <div class="gauge-fill" id="gauge-fill-bar" style="width: 43.6%;"></div>
+            </div>
+          </div>
+
+          <!-- Lorentz Curve SVG -->
+          <div class="curve-container">
+            <div class="curve-title">
+              <span id="lbl-curve-title">กราฟ L/L₀ และ 1/γ เทียบกับอัตราเร็ว β = u/c</span>
+              <span class="mono-pink" id="curve-point-label">β = 0.900</span>
+            </div>
+            <svg id="lorentz-svg" viewBox="0 0 360 180" role="img" aria-label="กราฟการหดของความยาว L/L0 เทียบกับ u/c">
+              <!-- Gridlines -->
+              <line x1="40" y1="20" x2="340" y2="20" stroke="var(--outline-variant)" stroke-width="1" />
+              <line x1="40" y1="52.5" x2="340" y2="52.5" stroke="var(--outline-variant)" stroke-width="1" />
+              <line x1="40" y1="85" x2="340" y2="85" stroke="var(--outline-variant)" stroke-width="1" />
+              <line x1="40" y1="117.5" x2="340" y2="117.5" stroke="var(--outline-variant)" stroke-width="1" />
+              <line x1="115" y1="20" x2="115" y2="150" stroke="var(--outline-variant)" stroke-width="1" />
+              <line x1="190" y1="20" x2="190" y2="150" stroke="var(--outline-variant)" stroke-width="1" />
+              <line x1="265" y1="20" x2="265" y2="150" stroke="var(--outline-variant)" stroke-width="1" />
+
+              <!-- Axes -->
+              <line x1="40" y1="20" x2="40" y2="150" stroke="var(--outline)" stroke-width="1.5" />
+              <line x1="40" y1="150" x2="340" y2="150" stroke="var(--outline)" stroke-width="1.5" />
+
+              <!-- Axis Ticks -->
+              <text x="34" y="24" text-anchor="end" fill="var(--on-surface-variant)" font-family="Space Mono, monospace" font-size="9">1.0</text>
+              <text x="34" y="88" text-anchor="end" fill="var(--on-surface-variant)" font-family="Space Mono, monospace" font-size="9">0.5</text>
+              <text x="34" y="153" text-anchor="end" fill="var(--on-surface-variant)" font-family="Space Mono, monospace" font-size="9">0.0</text>
+              <text x="40" y="165" text-anchor="middle" fill="var(--on-surface-variant)" font-family="Space Mono, monospace" font-size="9">0</text>
+              <text x="190" y="165" text-anchor="middle" fill="var(--on-surface-variant)" font-family="Space Mono, monospace" font-size="9">0.5c</text>
+              <text x="340" y="165" text-anchor="middle" fill="var(--on-surface-variant)" font-family="Space Mono, monospace" font-size="9">1.0c</text>
+
+              <!-- Classical flat line L/L0 = 1 (Galilean) -->
+              <line x1="40" y1="20" x2="340" y2="20" stroke="var(--data-context)" stroke-width="1.5" stroke-dasharray="4 4" />
+              <text x="235" y="14" fill="var(--on-surface-variant)" font-family="Space Mono, monospace" font-size="8.5">Galilean (L = L₀)</text>
+
+              <!-- Relativistic Curve L/L0 = sqrt(1 - beta^2) -->
+              <path id="svg-curve-path" fill="none" stroke-width="2.5" stroke-linecap="round" class="series-cyan" d="" />
+              <!-- Gamma normalized (gamma/10) curve for reference -->
+              <path id="svg-gamma-path" fill="none" stroke-width="1.5" stroke-dasharray="3 3" stroke="var(--data-1)" opacity="0.65" d="" />
+
+              <!-- Dynamic Crosshair & Marker -->
+              <line id="svg-cross-x" x1="310" y1="20" x2="310" y2="150" stroke="var(--primary)" stroke-width="1" stroke-dasharray="3 3" />
+              <line id="svg-cross-y" x1="40" y1="93" x2="310" y2="93" stroke="var(--secondary)" stroke-width="1" stroke-dasharray="3 3" />
+              <circle id="svg-marker" cx="310" cy="93" r="5" fill="var(--background)" stroke="var(--primary)" stroke-width="2.5" class="series-key" />
+            </svg>
+          </div>
+        </section>
+
+        <!-- Textbook Context & Insight Panel -->
+        <section class="neon-panel is-neutral">
+          <h2 class="panel-title">
+            <span id="lbl-insight-heading">คำอธิบายหลักฟิสิกส์ (บทที่ 5)</span>
+          </h2>
+          <div class="insight-body" id="insight-content"></div>
+          <div class="callout-note is-hidden" id="optical-callout"></div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Footer Source Attribution -->
+    <footer class="source-footer">
+      <span id="footer-source">อ้างอิงเนื้อหาและตัวอย่างคำนวณจากตำรา: ชีวะ ทัศนา (2557) — สัมพัทธภาพพิเศษ (Intro to Relativity by Tsana) บทที่ 5 การหดของความยาว และบทที่ 7 ความเป็นเวลาเดียวกัน</span>
+      <span class="mono-readout">c = 3.00 × 10⁸ m/s</span>
+    </footer>
+  </div>
+
+  <!-- Host State Persistence Shim -->
+  <api-shim></api-shim>
+
+  <script>
+    /* ============================================================
+       1. APPLICATION STATE & BILINGUAL DICTIONARY
+       ============================================================ */
+    const C_LIGHT = 3.00e8;
+
+    const appState = {
+      lang: 'th',
+      scenario: 'A',        // 'A' | 'B' | 'C' | 'D'
+      beta: 0.900,          // u / c (0.000 .. 0.999)
+      frame: 'O',           // 'O' (Lab/Stationary) | 'Op' (Rest Frame of Object)
+      camPreset: 'orbit',   // 'orbit' | 'side' | 'frameO' | 'frameOp'
+      showCalipers: true,
+      opticalMode: false,   // Pure physical contraction vs Terrell-Penrose optical appearance
+      playing: true,
+      simTime: 0,           // Normalized time [-1, 1]
+      shipL0: 100,          // Scenario A: 100 m
+      cubeAxis: 'x',        // Scenario B: 'x' or 'y'
+      rodAngleDeg: 45,      // Scenario C: 45 deg
+      barnLength: 12,       // Scenario D: 12 m (pole = 20 m)
+      poleLength: 20
+    };
+
+    const TEXT = {
+      th: {
+        kicker: `บทที่ 5 • ทฤษฎีสัมพัทธภาพพิเศษ (Special Relativity)`,
+        title: `การหดของความยาว (Length Contraction) — ห้องปฏิบัติการ 3 มิติ`,
+        subtitle: `สำรวจการหดสั้นของโลเร็นตซ์-ฟิตซเจอราล์ด ความคงตัวของมิติแนวตั้งฉาก การแปลงมุม และปฏิทรรศน์โรงนา-เสายาว ในกรอบอ้างอิง O และ O'`,
+        langBtn: `TH / EN`,
+        resetBtn: `รีเซ็ตค่า`,
+        resetConfirm: `คลิกอีกครั้งเพื่อรีเซ็ต`,
+        tabACode: `ตัวอย่างที่ 5.1`, tabAName: `ยานอวกาศสัมพัทธภาพ`, tabASub: `ความยาวหยุดนิ่ง L₀ = 100 m`,
+        tabBCode: `ตัวอย่างที่ 5.3`, tabBName: `ลูกบาศก์ 3 มิติและแกนตั้งฉาก`, tabBSub: `ขนาด 5.00 × 5.00 × 5.00 m`,
+        tabCCode: `ตัวอย่างที่ 5.4`, tabCName: `แท่งวัตถุเอียงและการแปลงมุม`, tabCSub: `L₀ = 1.00 m, มุม θ' = 45°`,
+        tabDCode: `แนวคิดเชิงลึก (บทที่ 5 & 7)`, tabDName: `ปฏิทรรศน์โรงนาและเสายาว`, tabDSub: `เสา 20 m กับอุโมงค์ 12 m`,
+        camOrbit: `อิสระ 3D`, camSide: `ด้านข้างตั้งฉาก`, camO: `มุมมองกรอบ O`, camOp: `มุมมองกรอบ O'`,
+        calipers: `มาตรวัด 3D`, optical: `โหมดภาพปรากฏ (Terrell)`,
+        play: `เล่นต่อ`, pause: `หยุดชั่วคราว`,
+        scrubber: `ตำแหน่งเวลาสัมพัทธ์ (Time Scrubber)`,
+        orbitHint: `ลากซ้าย: หมุน 3D • ลากขวา/Shift: เลื่อน • เลื่อนลูกกลิ้ง: ซูม`,
+        formulaHeading: `สมการและวิธีทำจากบทที่ 5 (แทนค่าแบบเรียลไทม์)`,
+        f1Title: `1. ตัวประกอบโลเร็นตซ์ (Lorentz Factor)`,
+        f2Title: `2. การหดของความยาว (Length Contraction)`,
+        controlsHeading: `พารามิเตอร์การเคลื่อนที่และกรอบอ้างอิง`,
+        refFrame: `กรอบอ้างอิงที่สังเกต (Observation Frame)`,
+        frameO: `กรอบ O (ผู้สังเกตนิ่ง)`, frameOp: `กรอบ O' (พักกับวัตถุ)`,
+        betaTitle: `อัตราเร็วสัมพัทธ์ β = u/c`,
+        shipL0: `ความยาวหยุดนิ่งของยาน L₀ (m)`,
+        cubeAxis: `ทิศทางการเคลื่อนที่ของลูกบาศก์ 5.00 m`,
+        axisX: `แนวแกน X (หดตามยาว)`, axisY: `แนวแกน Y (ตามภาพ 5.3)`,
+        rodAngle: `มุมขณะหยุดนิ่ง θ' (องศา)`,
+        barnLen: `ความยาวหยุดนิ่งของโรงนา/อุโมงค์ L_barn (เสายาว 20 m)`,
+        telemetryHeading: `ค่าตรวจวัดเชิงสัมพัทธ์แบบเรียลไทม์`,
+        kpiGamma: `ตัวประกอบโลเร็นตซ์ (γ)`,
+        kpiL: `ความยาวที่วัดได้ (L)`,
+        kpiRatio: `สัดส่วนความยาว (L / L₀)`,
+        gaugeRatio: `แถบสัดส่วนการหดสั้น L / L₀`,
+        curveTitle: `กราฟ L/L₀ (ฟ้า) และ γ/10 (ชมพู) เทียบกับ β`,
+        insightHeading: `คำอธิบายหลักฟิสิกส์ (บทที่ 5)`,
+        frameOBadge: `กรอบ O (ผู้สังเกตการณ์หยุดนิ่ง — วัตถุเคลื่อนที่ด้วย u)`,
+        frameOpBadge: `กรอบ O' (กรอบพักของวัตถุ — สิ่งแวดล้อมเคลื่อนที่ด้วย −u)`,
+        measureBadge: `การวัดทางกายภาพพร้อมกัน: เส้นประขาว = ขนาดหยุดนิ่งอ้างอิง`,
+        opticalBadge: `ภาพปรากฏทางทัศนศาสตร์: การหมุนเทอร์เรลล์-เพนโรส (ความล่าช้าของโฟตอน)`,
+        doorRear: `ประตูเข้า (ซ้าย)`, doorFront: `ประตูออก (ขวา)`,
+        doorOpen: `เปิด (OPEN)`, doorClosed: `ปิดชั่วขณะ! (FLASH)`,
+        barnFitLabel: `สถานะในกรอบ:`,
+        footerSource: `อ้างอิงเนื้อหาและตัวอย่างคำนวณจากตำรา: ชีวะ ทัศนา (2557) — สัมพัทธภาพพิเศษ (Intro to Relativity by Tsana) บทที่ 5 การหดของความยาว และบทที่ 7 ความเป็นเวลาเดียวกัน`
+      },
+      en: {
+        kicker: `Chapter 5 • Special Relativity`,
+        title: `Length Contraction — 3D Interactive Physics Lab`,
+        subtitle: `Explore Lorentz-FitzGerald contraction, invariance of transverse dimensions, relativistic angle transformation, and the Barn-Pole paradox across frames O and O'.`,
+        langBtn: `EN / TH`,
+        resetBtn: `Reset`,
+        resetConfirm: `Click again to reset`,
+        tabACode: `Example 5.1`, tabAName: `Relativistic Spacecraft`, tabASub: `Proper length L₀ = 100 m`,
+        tabBCode: `Example 5.3`, tabBName: `Relativistic 3D Cube`, tabBSub: `5.00 × 5.00 × 5.00 m at rest`,
+        tabCCode: `Example 5.4`, tabCName: `Tilted Rod & Angle Shift`, tabCSub: `L₀ = 1.00 m, θ' = 45°`,
+        tabDCode: `Deep Dive (Ch 5 & 7)`, tabDName: `Barn-Pole Paradox`, tabDSub: `20 m pole vs 12 m tunnel`,
+        camOrbit: `Free Orbit 3D`, camSide: `Side Orthogonal`, camO: `Frame O View`, camOp: `Frame O' View`,
+        calipers: `3D Calipers`, optical: `Optical View (Terrell)`,
+        play: `Play`, pause: `Pause`,
+        scrubber: `Relative Time Scrubber`,
+        orbitHint: `Left drag: Orbit 3D • Right/Shift drag: Pan • Scroll: Zoom`,
+        formulaHeading: `Live Chapter 5 Equations & Substitution`,
+        f1Title: `1. Lorentz Factor (γ)`,
+        f2Title: `2. Length Contraction (L)`,
+        controlsHeading: `Motion & Reference Frame Controls`,
+        refFrame: `Observation Reference Frame`,
+        frameO: `Frame O (Stationary)`, frameOp: `Frame O' (Rest Frame)`,
+        betaTitle: `Relative Speed β = u/c`,
+        shipL0: `Spacecraft Proper Length L₀ (m)`,
+        cubeAxis: `Cube Motion Axis (5.00 m rest cube)`,
+        axisX: `Along X-axis`, axisY: `Along Y-axis (Fig 5.3)`,
+        rodAngle: `Rest Angle θ' (degrees)`,
+        barnLen: `Barn/Tunnel Rest Length L_barn (20 m pole)`,
+        telemetryHeading: `Real-Time Relativistic Telemetry`,
+        kpiGamma: `Lorentz Factor (γ)`,
+        kpiL: `Measured Length (L)`,
+        kpiRatio: `Contraction Ratio (L / L₀)`,
+        gaugeRatio: `Length Ratio Gauge L / L₀`,
+        curveTitle: `L/L₀ (cyan) & γ/10 (pink) vs β = u/c`,
+        insightHeading: `Physics Principle (Chapter 5)`,
+        frameOBadge: `Frame O (Stationary Observer — Object moves at u)`,
+        frameOpBadge: `Frame O' (Object Rest Frame — Surroundings move at −u)`,
+        measureBadge: `Pure Physical Contraction: Wireframe = Rest Reference`,
+        opticalBadge: `Visual Optical Appearance: Terrell-Penrose Rotation (Photon travel delay)`,
+        doorRear: `Rear Door (Entry)`, doorFront: `Front Door (Exit)`,
+        doorOpen: `OPEN`, doorClosed: `CLOSED FLASH!`,
+        barnFitLabel: `Frame Status:`,
+        footerSource: `Grounded in textbook: Chewa Tsana (2014) — Special Relativity (Intro to Relativity by Tsana), Chapter 5: Length Contraction & Chapter 7: Simultaneity`
+      }
+    };
+
+    /* ============================================================
+       2. RELATIVISTIC PHYSICS CALCULATIONS
+       ============================================================ */
+    function computeRelativity() {
+      const b = Math.min(Math.max(appState.beta, 0), 0.999);
+      const invGamma = Math.sqrt(1 - b * b);
+      const gamma = 1 / invGamma;
+      return { beta: b, invGamma: invGamma, gamma: gamma, speedMs: b * C_LIGHT };
+    }
+
+    function computeScenarioMetrics() {
+      const rel = computeRelativity();
+      if (appState.scenario === 'A') {
+        const L0 = appState.shipL0;
+        const L = L0 * rel.invGamma;
+        return { L0: L0, L: L, unit: 'm', ratio: rel.invGamma };
+      }
+      if (appState.scenario === 'B') {
+        const L0 = 5.00;
+        const L = L0 * rel.invGamma;
+        return { L0: L0, L: L, unit: 'm', ratio: rel.invGamma };
+      }
+      if (appState.scenario === 'C') {
+        const L0 = 1.00;
+        const thetaPrimeRad = (appState.rodAngleDeg * Math.PI) / 180;
+        const Lx0 = L0 * Math.cos(thetaPrimeRad);
+        const Ly0 = L0 * Math.sin(thetaPrimeRad);
+        const Lx = Lx0 * rel.invGamma;
+        const Ly = Ly0;
+        const L = Math.sqrt(Lx * Lx + Ly * Ly);
+        const thetaRad = Math.atan2(Ly, Lx);
+        const thetaDeg = (thetaRad * 180) / Math.PI;
+        return {
+          L0: L0, L: L, Lx0: Lx0, Ly0: Ly0, Lx: Lx, Ly: Ly,
+          thetaPrimeDeg: appState.rodAngleDeg,
+          thetaDeg: thetaDeg,
+          unit: 'm',
+          ratio: L / L0
+        };
+      }
+      // Scenario D: Barn-Pole Paradox
+      const poleL0 = appState.poleLength; // 20 m
+      const barnL0 = appState.barnLength; // 12 m
+      const poleInO = poleL0 * rel.invGamma;
+      const barnInOp = barnL0 * rel.invGamma;
+      const fitsInO = poleInO <= barnL0 + 1e-6;
+      // Simultaneity offset in O' for two door events simultaneous in O (dt = 0, dx = barnL0)
+      // dt' = -gamma * (beta / c) * dx => in ct' units: c*dt' = -gamma * beta * barnL0
+      const cDeltaTPrime = -rel.gamma * rel.beta * barnL0;
+      return {
+        L0: poleL0,
+        L: appState.frame === 'O' ? poleInO : barnInOp,
+        poleL0: poleL0,
+        barnL0: barnL0,
+        poleInO: poleInO,
+        barnInOp: barnInOp,
+        fitsInO: fitsInO,
+        cDeltaTPrime: cDeltaTPrime,
+        unit: 'm',
+        ratio: rel.invGamma
+      };
+    }
+
+    /* ============================================================
+       3. THREE.JS 3D ENGINE & CUSTOM ORBIT CONTROLS
+       ============================================================ */
+    let renderer, scene, camera;
+    let frameOGroup, frameOpGroup, starField;
+    let groupA, groupB, groupC, groupD;
+    let terrellRaysGroup;
+    let animFrameId = null;
+    let lastTimestamp = 0;
+
+    // Custom smooth spherical OrbitControls state
+    const orbit = {
+      theta: 0.62,
+      phi: 1.08,
+      radius: 19,
+      targetTheta: 0.62,
+      targetPhi: 1.08,
+      targetRadius: 19,
+      target: new THREE.Vector3(0, 0.5, 0),
+      goalTarget: new THREE.Vector3(0, 0.5, 0),
+      isDragging: false,
+      isPanning: false,
+      prevX: 0,
+      prevY: 0,
+      pinchDist: 0
+    };
+
+    // Scene object references for dynamic updates
+    const sceneRefs = {
+      // Scenario A
+      shipBody: null,
+      shipGhost: null,
+      shipCaliperX: null,
+      shipCaliperY: null,
+      shipCaliperZ: null,
+      // Scenario B
+      cubeSolid: null,
+      cubeWire: null,
+      cubeGhost: null,
+      cubeCaliperX: null,
+      cubeCaliperY: null,
+      cubeCaliperZ: null,
+      // Scenario C
+      rodGroup: null,
+      rodMesh: null,
+      rodGhostMesh: null,
+      rodProjX: null,
+      rodProjY: null,
+      rodArc: null,
+      rodGhostArc: null,
+      // Scenario D
+      barnGroup: null,
+      barnTunnelWire: null,
+      barnRoof: null,
+      barnFloor: null,
+      doorRearMesh: null,
+      doorFrontMesh: null,
+      poleGroup: null,
+      poleMesh: null,
+      poleTip: null,
+      poleTail: null
+    };
+
+    function createLineBox(w, h, d, colorHex, opacity) {
+      const geo = new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d));
+      const mat = new THREE.LineBasicMaterial({
+        color: colorHex,
+        transparent: opacity < 1,
+        opacity: opacity
+      });
+      return new THREE.LineSegments(geo, mat);
+    }
+
+    function createCaliperLine(colorHex) {
+      const group = new THREE.Group();
+      const mat = new THREE.LineBasicMaterial({ color: colorHex });
+      // Main bar from -0.5 to 0.5 along X, plus two end ticks along Y
+      const pts = [
+        new THREE.Vector3(-0.5, 0, 0), new THREE.Vector3(0.5, 0, 0),
+        new THREE.Vector3(-0.5, -0.35, 0), new THREE.Vector3(-0.5, 0.35, 0),
+        new THREE.Vector3(0.5, -0.35, 0), new THREE.Vector3(0.5, 0.35, 0)
+      ];
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const lines = new THREE.LineSegments(geo, mat);
+      group.add(lines);
+      return group;
+    }
+
+    function initThreeScene() {
+      const canvas = document.getElementById('three-canvas');
+      const stage = document.getElementById('viewport-stage');
+      if (!canvas || !stage) return;
+
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+      renderer.setClearColor(0x0a0a12, 1);
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x0a0a12, 0.012);
+
+      camera = new THREE.PerspectiveCamera(45, stage.clientWidth / stage.clientHeight, 0.1, 200);
+
+      // Lighting
+      const ambient = new THREE.AmbientLight(0xd8d0f0, 0.85);
+      scene.add(ambient);
+
+      const pinkLight = new THREE.PointLight(0xff2d78, 2.2, 60);
+      pinkLight.position.set(10, 12, 10);
+      scene.add(pinkLight);
+
+      const cyanLight = new THREE.PointLight(0x00ffcc, 2.0, 60);
+      cyanLight.position.set(-10, 8, -10);
+      scene.add(cyanLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+      dirLight.position.set(6, 15, 8);
+      scene.add(dirLight);
+
+      // Frame O Group (Lab Grid - Cyan)
+      frameOGroup = new THREE.Group();
+      const gridO = new THREE.GridHelper(60, 30, 0x00ffcc, 0x1e1e30);
+      gridO.position.y = -3.2;
+      frameOGroup.add(gridO);
+      const axesO = new THREE.AxesHelper(3.5);
+      axesO.position.set(-12, -3.15, -6);
+      frameOGroup.add(axesO);
+      scene.add(frameOGroup);
+
+      // Frame O' Group (Moving Reference Grid - Pink subtle)
+      frameOpGroup = new THREE.Group();
+      const gridOp = new THREE.GridHelper(28, 14, 0xff2d78, 0x302840);
+      gridOp.position.y = -3.18;
+      frameOpGroup.add(gridOp);
+      scene.add(frameOpGroup);
+
+      // Distant Starfield Particles for motion cues
+      const starGeo = new THREE.BufferGeometry();
+      const starCount = 320;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        starPos[i * 3] = (Math.random() - 0.5) * 90;
+        starPos[i * 3 + 1] = (Math.random() - 0.2) * 35;
+        starPos[i * 3 + 2] = (Math.random() - 0.5) * 60;
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      const starMat = new THREE.PointsMaterial({ color: 0xa098b0, size: 0.16, transparent: true, opacity: 0.7 });
+      starField = new THREE.Points(starGeo, starMat);
+      scene.add(starField);
+
+      // Build all 4 scenario groups
+      buildScenarioA();
+      buildScenarioB();
+      buildScenarioC();
+      buildScenarioD();
+      buildTerrellRays();
+
+      // Bind OrbitControls events + ResizeObserver
+      bindOrbitEvents(canvas, stage);
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(function() {
+          if (!renderer || !camera || !stage) return;
+          const w = stage.clientWidth;
+          const h = stage.clientHeight;
+          if (w > 0 && h > 0) {
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+          }
+        });
+        ro.observe(stage);
+      }
+
+      updateScenarioVisibility();
+      lastTimestamp = performance.now();
+      animFrameId = requestAnimationFrame(animateLoop);
+    }
+
+    function buildScenarioA() {
+      groupA = new THREE.Group();
+
+      // Spacecraft container (10 units = 100m at rest, so base unit length = 10)
+      const ship = new THREE.Group();
+
+      const hullMat = new THREE.MeshStandardMaterial({
+        color: 0x24243c,
+        metalness: 0.75,
+        roughness: 0.25,
+        emissive: 0x100818
+      });
+      const neonPinkMat = new THREE.MeshStandardMaterial({
+        color: 0xff2d78,
+        emissive: 0xff2d78,
+        emissiveIntensity: 0.85,
+        roughness: 0.2
+      });
+      const neonCyanMat = new THREE.MeshStandardMaterial({
+        color: 0x00ffcc,
+        emissive: 0x00ffcc,
+        emissiveIntensity: 0.9,
+        roughness: 0.2
+      });
+
+      // Main fuselage along X (length = 10: from -5 to +5)
+      const fuselageGeo = new THREE.CylinderGeometry(0.65, 0.85, 7.2, 20);
+      fuselageGeo.rotateZ(-Math.PI / 2);
+      const fuselage = new THREE.Mesh(fuselageGeo, hullMat);
+      fuselage.position.x = -0.6;
+      ship.add(fuselage);
+
+      // Nose cone (+X tip at +5.0)
+      const noseGeo = new THREE.ConeGeometry(0.65, 2.0, 20);
+      noseGeo.rotateZ(-Math.PI / 2);
+      const nose = new THREE.Mesh(noseGeo, hullMat);
+      nose.position.x = 4.0;
+      ship.add(nose);
+
+      // Glowing nose tip
+      const tipRingGeo = new THREE.TorusGeometry(0.32, 0.05, 8, 24);
+      tipRingGeo.rotateY(Math.PI / 2);
+      const tipRing = new THREE.Mesh(tipRingGeo, neonCyanMat);
+      tipRing.position.x = 3.6;
+      ship.add(tipRing);
+
+      // Cockpit canopy
+      const canopyGeo = new THREE.SphereGeometry(0.46, 16, 12);
+      canopyGeo.scale(2.1, 0.7, 0.85);
+      const canopy = new THREE.Mesh(canopyGeo, neonCyanMat);
+      canopy.position.set(1.5, 0.55, 0);
+      ship.add(canopy);
+
+      // Swept Delta Wings (wingspan along Z = 5.4 units)
+      const wingGeo = new THREE.BoxGeometry(3.4, 0.12, 5.4);
+      const wings = new THREE.Mesh(wingGeo, hullMat);
+      wings.position.set(-1.5, -0.1, 0);
+      ship.add(wings);
+
+      // Wing edge neon strips
+      const wingTipL = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.16, 0.12), neonPinkMat);
+      wingTipL.position.set(-1.6, -0.1, 2.7);
+      ship.add(wingTipL);
+      const wingTipR = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.16, 0.12), neonPinkMat);
+      wingTipR.position.set(-1.6, -0.1, -2.7);
+      ship.add(wingTipR);
+
+      // Dorsal vertical fin (height along Y)
+      const finGeo = new THREE.BoxGeometry(2.2, 1.5, 0.12);
+      const fin = new THREE.Mesh(finGeo, hullMat);
+      fin.position.set(-2.9, 1.0, 0);
+      ship.add(fin);
+
+      // Rear Thruster Ring (-X end at -5.0)
+      const engineGeo = new THREE.CylinderGeometry(0.75, 0.92, 0.8, 20);
+      engineGeo.rotateZ(-Math.PI / 2);
+      const engine = new THREE.Mesh(engineGeo, hullMat);
+      engine.position.x = -4.6;
+      ship.add(engine);
+
+      const glowPlumeGeo = new THREE.ConeGeometry(0.65, 1.8, 16);
+      glowPlumeGeo.rotateZ(Math.PI / 2);
+      const plume = new THREE.Mesh(glowPlumeGeo, neonCyanMat);
+      plume.position.x = -5.9;
+      // Keep plume inside or exclude from bounding box: place just at -5.0 edge
+      plume.scale.set(0.45, 0.85, 0.85);
+      plume.position.x = -5.35;
+      ship.add(plume);
+
+      sceneRefs.shipBody = ship;
+      groupA.add(ship);
+
+      // Ghost rest reference box (10 x 2.6 x 5.6)
+      sceneRefs.shipGhost = createLineBox(10, 2.7, 5.6, 0x00ffcc, 0.35);
+      sceneRefs.shipGhost.position.y = 0.35;
+      groupA.add(sceneRefs.shipGhost);
+
+      // 3D Calipers
+      sceneRefs.shipCaliperX = createCaliperLine(0xff2d78);
+      sceneRefs.shipCaliperX.position.set(0, -1.6, 0);
+      groupA.add(sceneRefs.shipCaliperX);
+
+      sceneRefs.shipCaliperY = createCaliperLine(0x00ffcc);
+      sceneRefs.shipCaliperY.rotation.z = Math.PI / 2;
+      sceneRefs.shipCaliperY.scale.set(2.7, 1, 1);
+      sceneRefs.shipCaliperY.position.set(0, 0.35, 3.2);
+      groupA.add(sceneRefs.shipCaliperY);
+
+      sceneRefs.shipCaliperZ = createCaliperLine(0xffe04a);
+      sceneRefs.shipCaliperZ.rotation.y = Math.PI / 2;
+      sceneRefs.shipCaliperZ.scale.set(5.6, 1, 1);
+      sceneRefs.shipCaliperZ.position.set(-5.6, -0.1, 0);
+      groupA.add(sceneRefs.shipCaliperZ);
+
+      scene.add(groupA);
+    }
+
+    function buildScenarioB() {
+      groupB = new THREE.Group();
+
+      // 5.00m x 5.00m x 5.00m cube -> 5 units x 5 units x 5 units
+      const solidGeo = new THREE.BoxGeometry(5, 5, 5);
+      const solidMat = new THREE.MeshStandardMaterial({
+        color: 0xff2d78,
+        emissive: 0x66002e,
+        transparent: true,
+        opacity: 0.32,
+        roughness: 0.2,
+        metalness: 0.4
+      });
+      sceneRefs.cubeSolid = new THREE.Mesh(solidGeo, solidMat);
+      sceneRefs.cubeSolid.position.y = 0.2;
+
+      // Internal neon grid edges attached to solid cube so they contract together
+      sceneRefs.cubeWire = createLineBox(5, 5, 5, 0xff2d78, 1.0);
+      sceneRefs.cubeSolid.add(sceneRefs.cubeWire);
+
+      // Crosshair axes inside cube
+      const innerCross = createLineBox(2.5, 2.5, 2.5, 0xffe04a, 0.45);
+      sceneRefs.cubeSolid.add(innerCross);
+
+      groupB.add(sceneRefs.cubeSolid);
+
+      // Ghost Rest Cube (5x5x5)
+      sceneRefs.cubeGhost = createLineBox(5, 5, 5, 0x00ffcc, 0.4);
+      sceneRefs.cubeGhost.position.y = 0.2;
+      groupB.add(sceneRefs.cubeGhost);
+
+      // Calipers X, Y, Z
+      sceneRefs.cubeCaliperX = createCaliperLine(0xff2d78);
+      sceneRefs.cubeCaliperX.position.set(0, -2.7, 2.9);
+      groupB.add(sceneRefs.cubeCaliperX);
+
+      sceneRefs.cubeCaliperY = createCaliperLine(0x00ffcc);
+      sceneRefs.cubeCaliperY.rotation.z = Math.PI / 2;
+      sceneRefs.cubeCaliperY.position.set(3.0, 0.2, 2.9);
+      groupB.add(sceneRefs.cubeCaliperY);
+
+      sceneRefs.cubeCaliperZ = createCaliperLine(0xffe04a);
+      sceneRefs.cubeCaliperZ.rotation.y = Math.PI / 2;
+      sceneRefs.cubeCaliperZ.position.set(-3.0, -2.7, 0);
+      groupB.add(sceneRefs.cubeCaliperZ);
+
+      scene.add(groupB);
+    }
+
+    function buildScenarioC() {
+      groupC = new THREE.Group();
+      sceneRefs.rodGroup = new THREE.Group();
+      sceneRefs.rodGroup.position.set(-2.2, -2.0, 0);
+
+      // Glowing rod (built dynamically by scaling/rotating a 1-unit cylinder)
+      const rodGeo = new THREE.CylinderGeometry(0.14, 0.14, 1, 16);
+      rodGeo.translate(0, 0.5, 0); // pivot at bottom (0,0,0)
+      const rodMat = new THREE.MeshStandardMaterial({
+        color: 0xff2d78,
+        emissive: 0xff2d78,
+        emissiveIntensity: 0.65,
+        roughness: 0.25
+      });
+      sceneRefs.rodMesh = new THREE.Mesh(rodGeo, rodMat);
+      sceneRefs.rodGroup.add(sceneRefs.rodMesh);
+
+      // Ghost rest rod (cyan wireframe-like translucent bar)
+      const ghostGeo = new THREE.CylinderGeometry(0.08, 0.08, 1, 12);
+      ghostGeo.translate(0, 0.5, 0);
+      const ghostMat = new THREE.MeshBasicMaterial({
+        color: 0x00ffcc,
+        transparent: true,
+        opacity: 0.45
+      });
+      sceneRefs.rodGhostMesh = new THREE.Mesh(ghostGeo, ghostMat);
+      sceneRefs.rodGroup.add(sceneRefs.rodGhostMesh);
+
+      // Origin sphere
+      const pivotSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 16, 16),
+        new THREE.MeshBasicMaterial({ color: 0xffe04a })
+      );
+      sceneRefs.rodGroup.add(pivotSphere);
+
+      // Projection guides Lx (pink) and Ly (cyan)
+      const matX = new THREE.LineBasicMaterial({ color: 0xff2d78 });
+      const geoX = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 0, 0)]);
+      sceneRefs.rodProjX = new THREE.Line(geoX, matX);
+      sceneRefs.rodGroup.add(sceneRefs.rodProjX);
+
+      const matY = new THREE.LineBasicMaterial({ color: 0x00ffcc });
+      const geoY = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 1, 0)]);
+      sceneRefs.rodProjY = new THREE.Line(geoY, matY);
+      sceneRefs.rodGroup.add(sceneRefs.rodProjY);
+
+      // Protractor base axis
+      const baseGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.5, 0, 0), new THREE.Vector3(6.5, 0, 0)]);
+      const baseAxis = new THREE.Line(baseGeo, new THREE.LineBasicMaterial({ color: 0x6e6680 }));
+      sceneRefs.rodGroup.add(baseAxis);
+
+      // Angle arcs (updated dynamically)
+      sceneRefs.rodArc = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xffe04a }));
+      sceneRefs.rodGroup.add(sceneRefs.rodArc);
+
+      sceneRefs.rodGhostArc = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x00ffcc, transparent: true, opacity: 0.6 }));
+      sceneRefs.rodGroup.add(sceneRefs.rodGhostArc);
+
+      groupC.add(sceneRefs.rodGroup);
+      scene.add(groupC);
+    }
+
+    function buildScenarioD() {
+      groupD = new THREE.Group();
+
+      // Barn / Tunnel Group (1 unit = 1 meter; default barn = 12 units)
+      sceneRefs.barnGroup = new THREE.Group();
+      sceneRefs.barnGroup.position.y = -0.2;
+
+      const frameMat = new THREE.MeshStandardMaterial({
+        color: 0x1e1e30,
+        metalness: 0.5,
+        roughness: 0.4,
+        transparent: true,
+        opacity: 0.65
+      });
+
+      // Floor & Roof (base width = 1 along X, scaled dynamically to barnLength)
+      sceneRefs.barnFloor = new THREE.Mesh(new THREE.BoxGeometry(1, 0.18, 4.2), frameMat);
+      sceneRefs.barnFloor.position.y = -1.6;
+      sceneRefs.barnGroup.add(sceneRefs.barnFloor);
+
+      sceneRefs.barnRoof = new THREE.Mesh(new THREE.BoxGeometry(1, 0.18, 4.2), frameMat);
+      sceneRefs.barnRoof.position.y = 1.6;
+      sceneRefs.barnGroup.add(sceneRefs.barnRoof);
+
+      sceneRefs.barnTunnelWire = createLineBox(1, 3.2, 4.2, 0x00ffcc, 0.85);
+      sceneRefs.barnGroup.add(sceneRefs.barnTunnelWire);
+
+      // Rear (Left, -X) and Front (Right, +X) Laser Doors
+      const doorGeo = new THREE.BoxGeometry(0.16, 3.0, 3.9);
+      sceneRefs.doorRearMesh = new THREE.Mesh(
+        doorGeo,
+        new THREE.MeshBasicMaterial({ color: 0xffe04a, transparent: true, opacity: 0.08, side: THREE.DoubleSide })
+      );
+      sceneRefs.barnGroup.add(sceneRefs.doorRearMesh);
+
+      sceneRefs.doorFrontMesh = new THREE.Mesh(
+        doorGeo,
+        new THREE.MeshBasicMaterial({ color: 0xffe04a, transparent: true, opacity: 0.08, side: THREE.DoubleSide })
+      );
+      sceneRefs.barnGroup.add(sceneRefs.doorFrontMesh);
+
+      groupD.add(sceneRefs.barnGroup);
+
+      // Pole Group (base length = 20 units along X, scaled dynamically)
+      sceneRefs.poleGroup = new THREE.Group();
+      sceneRefs.poleGroup.position.y = -0.2;
+
+      const poleGeo = new THREE.CylinderGeometry(0.24, 0.24, 1, 16);
+      poleGeo.rotateZ(-Math.PI / 2);
+      const poleMat = new THREE.MeshStandardMaterial({
+        color: 0xff2d78,
+        emissive: 0xff2d78,
+        emissiveIntensity: 0.55,
+        roughness: 0.3
+      });
+      sceneRefs.poleMesh = new THREE.Mesh(poleGeo, poleMat);
+      sceneRefs.poleGroup.add(sceneRefs.poleMesh);
+
+      // Tip (+X) and Tail (-X) beacons
+      sceneRefs.poleTip = new THREE.Mesh(
+        new THREE.SphereGeometry(0.36, 14, 14),
+        new THREE.MeshBasicMaterial({ color: 0xffe04a })
+      );
+      sceneRefs.poleGroup.add(sceneRefs.poleTip);
+
+      sceneRefs.poleTail = new THREE.Mesh(
+        new THREE.SphereGeometry(0.36, 14, 14),
+        new THREE.MeshBasicMaterial({ color: 0x00ffcc })
+      );
+      sceneRefs.poleGroup.add(sceneRefs.poleTail);
+
+      groupD.add(sceneRefs.poleGroup);
+      scene.add(groupD);
+    }
+
+    function buildTerrellRays() {
+      terrellRaysGroup = new THREE.Group();
+      const rayMat = new THREE.LineBasicMaterial({ color: 0xffe04a, transparent: true, opacity: 0.55 });
+      const pts = [
+        new THREE.Vector3(-4, 0, 0), new THREE.Vector3(0, 0, 12),
+        new THREE.Vector3(4, 0, 0), new THREE.Vector3(0, 0, 12),
+        new THREE.Vector3(-4, 1.5, 0), new THREE.Vector3(0, 0, 12),
+        new THREE.Vector3(4, 1.5, 0), new THREE.Vector3(0, 0, 12)
+      ];
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      terrellRaysGroup.add(new THREE.LineSegments(geo, rayMat));
+      terrellRaysGroup.visible = false;
+      scene.add(terrellRaysGroup);
+    }
+
+    function bindOrbitEvents(canvas, stage) {
+      canvas.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+
+      canvas.addEventListener('pointerdown', function(e) {
+        canvas.setPointerCapture(e.pointerId);
+        orbit.isDragging = true;
+        orbit.isPanning = (e.button === 2 || e.shiftKey);
+        orbit.prevX = e.clientX;
+        orbit.prevY = e.clientY;
+      });
+
+      canvas.addEventListener('pointermove', function(e) {
+        if (!orbit.isDragging) return;
+        const dx = e.clientX - orbit.prevX;
+        const dy = e.clientY - orbit.prevY;
+        orbit.prevX = e.clientX;
+        orbit.prevY = e.clientY;
+
+        if (orbit.isPanning) {
+          const panSpeed = orbit.targetRadius * 0.0014;
+          const right = new THREE.Vector3();
+          const up = new THREE.Vector3(0, 1, 0);
+          camera.getWorldDirection(right);
+          right.cross(up).normalize();
+          orbit.goalTarget.addScaledVector(right, -dx * panSpeed);
+          orbit.goalTarget.y += dy * panSpeed;
+        } else {
+          orbit.targetTheta -= dx * 0.007;
+          orbit.targetPhi = Math.min(Math.max(orbit.targetPhi - dy * 0.007, 0.15), Math.PI - 0.15);
+        }
+      });
+
+      canvas.addEventListener('pointerup', function(e) {
+        orbit.isDragging = false;
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      canvas.addEventListener('pointercancel', function() {
+        orbit.isDragging = false;
+      });
+
+      stage.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        const zoomFactor = 1 + e.deltaY * 0.001;
+        orbit.targetRadius = Math.min(Math.max(orbit.targetRadius * zoomFactor, 5), 48);
+      }, { passive: false });
+    }
+
+    function updateScenarioVisibility() {
+      if (!groupA || !groupB || !groupC || !groupD) return;
+      groupA.visible = (appState.scenario === 'A');
+      groupB.visible = (appState.scenario === 'B');
+      groupC.visible = (appState.scenario === 'C');
+      groupD.visible = (appState.scenario === 'D');
+    }
+
+    function animateLoop(timestamp) {
+      const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+      lastTimestamp = timestamp;
+
+      const rel = computeRelativity();
+
+      // Advance simulation time if playing
+      if (appState.playing) {
+        const speedMult = 0.25 + rel.beta * 0.55;
+        appState.simTime += dt * speedMult;
+        if (appState.simTime > 1) appState.simTime = -1;
+        const scrubber = document.getElementById('slider-time');
+        if (scrubber) scrubber.value = appState.simTime.toFixed(2);
+        const tReadout = document.getElementById('val-time-readout');
+        if (tReadout) tReadout.textContent = `t = ${appState.simTime.toFixed(2)}`;
+      }
+
+      update3DScene(rel);
+
+      // Smooth Orbit camera interpolation
+      const damp = 0.14;
+      orbit.theta += (orbit.targetTheta - orbit.theta) * damp;
+      orbit.phi += (orbit.targetPhi - orbit.phi) * damp;
+      orbit.radius += (orbit.targetRadius - orbit.radius) * damp;
+      orbit.target.lerp(orbit.goalTarget, damp);
+
+      camera.position.x = orbit.target.x + orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta);
+      camera.position.y = orbit.target.y + orbit.radius * Math.cos(orbit.phi);
+      camera.position.z = orbit.target.z + orbit.radius * Math.sin(orbit.phi) * Math.cos(orbit.theta);
+      camera.lookAt(orbit.target);
+
+      renderer.render(scene, camera);
+      animFrameId = requestAnimationFrame(animateLoop);
+    }
+
+    function update3DScene(rel) {
+      const b = rel.beta;
+      const invG = rel.invGamma;
+      const isFrameO = (appState.frame === 'O');
+      const travelSpan = 16; // X range in world units
+      const objOffsetX = isFrameO ? (appState.simTime * travelSpan * (b > 0.001 ? 1 : 0)) : 0;
+      const bgOffsetX = isFrameO ? 0 : (-appState.simTime * travelSpan * (b > 0.001 ? 1 : 0));
+
+      // Move reference grids and starfield
+      if (frameOGroup) frameOGroup.position.x = bgOffsetX * 0.5;
+      if (frameOpGroup) frameOpGroup.position.x = objOffsetX;
+      if (starField) {
+        starField.position.x = isFrameO ? 0 : ((-appState.simTime * 12) % 20);
+      }
+
+      // Terrell-Penrose optical rotation angle (apparent rotation sin(phi) = beta around Y)
+      const terrellAngleY = (appState.opticalMode && isFrameO) ? Math.asin(b) : 0;
+      if (terrellRaysGroup) {
+        terrellRaysGroup.visible = appState.opticalMode && isFrameO;
+        terrellRaysGroup.position.x = objOffsetX;
+      }
+
+      // --- SCENARIO A: Spacecraft ---
+      if (appState.scenario === 'A' && sceneRefs.shipBody) {
+        const lenScale = appState.shipL0 / 100; // 100m -> 10 units
+        const contractX = isFrameO ? invG : 1.0;
+
+        sceneRefs.shipBody.scale.set(lenScale * contractX, 1, 1);
+        sceneRefs.shipBody.position.x = objOffsetX;
+        sceneRefs.shipBody.rotation.y = terrellAngleY;
+
+        sceneRefs.shipGhost.visible = isFrameO && b > 0.01;
+        sceneRefs.shipGhost.scale.set(lenScale, 1, 1);
+        sceneRefs.shipGhost.position.x = objOffsetX;
+
+        if (sceneRefs.shipCaliperX) {
+          sceneRefs.shipCaliperX.visible = appState.showCalipers;
+          sceneRefs.shipCaliperX.scale.set(10 * lenScale * contractX, 1, 1);
+          sceneRefs.shipCaliperX.position.x = objOffsetX;
+        }
+        if (sceneRefs.shipCaliperY) {
+          sceneRefs.shipCaliperY.visible = appState.showCalipers;
+          sceneRefs.shipCaliperY.position.x = objOffsetX;
+        }
+        if (sceneRefs.shipCaliperZ) {
+          sceneRefs.shipCaliperZ.visible = appState.showCalipers;
+          sceneRefs.shipCaliperZ.position.x = objOffsetX - (5.4 * lenScale * contractX);
+        }
+      }
+
+      // --- SCENARIO B: 3D Cube ---
+      if (appState.scenario === 'B' && sceneRefs.cubeSolid) {
+        const contractFactor = isFrameO ? invG : 1.0;
+        if (appState.cubeAxis === 'x') {
+          sceneRefs.cubeSolid.scale.set(contractFactor, 1, 1);
+          sceneRefs.cubeSolid.position.set(objOffsetX, 0.2, 0);
+        } else {
+          sceneRefs.cubeSolid.scale.set(1, contractFactor, 1);
+          sceneRefs.cubeSolid.position.set(0, 0.2 + (isFrameO ? appState.simTime * 5 : 0), 0);
+        }
+        sceneRefs.cubeSolid.rotation.y = terrellAngleY;
+
+        sceneRefs.cubeGhost.visible = isFrameO && b > 0.01;
+        sceneRefs.cubeGhost.position.copy(sceneRefs.cubeSolid.position);
+
+        const showCal = appState.showCalipers;
+        sceneRefs.cubeCaliperX.visible = showCal;
+        sceneRefs.cubeCaliperY.visible = showCal;
+        sceneRefs.cubeCaliperZ.visible = showCal;
+
+        const sx = (appState.cubeAxis === 'x' ? contractFactor : 1) * 5;
+        const sy = (appState.cubeAxis === 'y' ? contractFactor : 1) * 5;
+        sceneRefs.cubeCaliperX.scale.set(sx, 1, 1);
+        sceneRefs.cubeCaliperX.position.set(sceneRefs.cubeSolid.position.x, sceneRefs.cubeSolid.position.y - 2.9, 2.9);
+
+        sceneRefs.cubeCaliperY.scale.set(sy, 1, 1);
+        sceneRefs.cubeCaliperY.position.set(sceneRefs.cubeSolid.position.x + sx * 0.5 + 0.5, sceneRefs.cubeSolid.position.y, 2.9);
+
+        sceneRefs.cubeCaliperZ.scale.set(5, 1, 1);
+        sceneRefs.cubeCaliperZ.position.set(sceneRefs.cubeSolid.position.x - sx * 0.5 - 0.5, sceneRefs.cubeSolid.position.y - 2.5, 0);
+      }
+
+      // --- SCENARIO C: Tilted Rod ---
+      if (appState.scenario === 'C' && sceneRefs.rodGroup) {
+        const visualScale = 6.0; // 1.00 m = 6 units
+        const thP = (appState.rodAngleDeg * Math.PI) / 180;
+        const Lx0 = Math.cos(thP) * visualScale;
+        const Ly0 = Math.sin(thP) * visualScale;
+        const Lx = Lx0 * (isFrameO ? invG : 1.0);
+        const Ly = Ly0;
+        const L = Math.sqrt(Lx * Lx + Ly * Ly);
+        const th = Math.atan2(Ly, Lx);
+
+        sceneRefs.rodGroup.position.x = (isFrameO ? objOffsetX * 0.45 : 0) - 2.0;
+        sceneRefs.rodGroup.rotation.y = terrellAngleY;
+
+        // Rotate cylinder around Z from +Y down toward +X: rotation.z = -(PI/2 - angle)
+        sceneRefs.rodMesh.scale.set(1, L, 1);
+        sceneRefs.rodMesh.rotation.z = -(Math.PI / 2 - th);
+
+        sceneRefs.rodGhostMesh.visible = isFrameO && b > 0.01;
+        sceneRefs.rodGhostMesh.scale.set(1, visualScale, 1);
+        sceneRefs.rodGhostMesh.rotation.z = -(Math.PI / 2 - thP);
+
+        // Update projection lines
+        sceneRefs.rodProjX.visible = appState.showCalipers;
+        sceneRefs.rodProjY.visible = appState.showCalipers;
+        sceneRefs.rodProjX.geometry.setFromPoints([
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(Lx, 0, 0)
+        ]);
+        sceneRefs.rodProjY.geometry.setFromPoints([
+          new THREE.Vector3(Lx, 0, 0),
+          new THREE.Vector3(Lx, Ly, 0)
+        ]);
+
+        // Update arcs
+        const arcPts = [];
+        for (let i = 0; i <= 24; i++) {
+          const a = (i / 24) * th;
+          arcPts.push(new THREE.Vector3(Math.cos(a) * 1.6, Math.sin(a) * 1.6, 0));
+        }
+        sceneRefs.rodArc.geometry.setFromPoints(arcPts);
+
+        const gArcPts = [];
+        for (let i = 0; i <= 24; i++) {
+          const a = (i / 24) * thP;
+          gArcPts.push(new THREE.Vector3(Math.cos(a) * 2.1, Math.sin(a) * 2.1, 0));
+        }
+        sceneRefs.rodGhostArc.visible = isFrameO && b > 0.01;
+        sceneRefs.rodGhostArc.geometry.setFromPoints(gArcPts);
+      }
+
+      // --- SCENARIO D: Barn-Pole Paradox ---
+      if (appState.scenario === 'D' && sceneRefs.barnGroup && sceneRefs.poleGroup) {
+        const barnL0 = appState.barnLength; // 12m
+        const poleL0 = appState.poleLength; // 20m
+
+        const barnLen = isFrameO ? barnL0 : barnL0 * invG;
+        const poleLen = isFrameO ? poleL0 * invG : poleL0;
+
+        // Scale Barn components
+        sceneRefs.barnFloor.scale.set(barnLen, 1, 1);
+        sceneRefs.barnRoof.scale.set(barnLen, 1, 1);
+        sceneRefs.barnTunnelWire.scale.set(barnLen, 1, 1);
+        sceneRefs.doorRearMesh.position.x = -barnLen / 2;
+        sceneRefs.doorFrontMesh.position.x = barnLen / 2;
+
+        // Scale Pole
+        sceneRefs.poleMesh.scale.set(1, poleLen, 1);
+        sceneRefs.poleTip.position.x = poleLen / 2;
+        sceneRefs.poleTail.position.x = -poleLen / 2;
+
+        // Motion in active frame:
+        // At simTime = 0, center of pole aligns with center of barn!
+        const motionSpan = 24;
+        let poleCenterX = 0;
+        let barnCenterX = 0;
+        if (isFrameO) {
+          poleCenterX = appState.simTime * motionSpan;
+          barnCenterX = 0;
+        } else {
+          poleCenterX = 0;
+          barnCenterX = -appState.simTime * motionSpan;
+        }
+        sceneRefs.poleGroup.position.x = poleCenterX;
+        sceneRefs.barnGroup.position.x = barnCenterX;
+        sceneRefs.poleGroup.rotation.y = terrellAngleY;
+
+        // Door Closing Simultaneity Logic!
+        // In Frame O: both doors flash closed simultaneously at simTime = 0 (within window |t| < 0.08)
+        // In Frame O': front (exit) door event happens at t'_front < 0, rear (entry) door event happens at t'_rear > 0!
+        // Specifically, time separation proportional to beta * barnL0
+        let rearClosed = false;
+        let frontClosed = false;
+
+        if (isFrameO) {
+          const isSimultaneousFlash = Math.abs(appState.simTime) < 0.09;
+          rearClosed = isSimultaneousFlash;
+          frontClosed = isSimultaneousFlash;
+        } else {
+          // In Frame O', front door closes FIRST (when pole tip reaches front door, simTime ~ -offset)
+          // Rear door closes LATER (when pole tail enters rear door, simTime ~ +offset)
+          const offset = 0.28 * b;
+          frontClosed = Math.abs(appState.simTime - (-offset)) < 0.09;
+          rearClosed = Math.abs(appState.simTime - (+offset)) < 0.09;
+        }
+
+        sceneRefs.doorRearMesh.material.opacity = rearClosed ? 0.85 : 0.08;
+        sceneRefs.doorRearMesh.material.color.setHex(rearClosed ? 0xff2d78 : 0xffe04a);
+        sceneRefs.doorFrontMesh.material.opacity = frontClosed ? 0.85 : 0.08;
+        sceneRefs.doorFrontMesh.material.color.setHex(frontClosed ? 0xff2d78 : 0xffe04a);
+
+        updateDoorHudDOM(rearClosed, frontClosed, poleLen <= barnLen + 1e-6);
+      }
+    }
+
+    function updateDoorHudDOM(rearClosed, frontClosed, fits) {
+      const t = TEXT[appState.lang];
+      const rearPill = document.getElementById('pill-door-rear');
+      const frontPill = document.getElementById('pill-door-front');
+      const fitEl = document.getElementById('val-barn-fit');
+
+      if (rearPill) {
+        rearPill.textContent = rearClosed ? t.doorClosed : t.doorOpen;
+        rearPill.classList.toggle('is-closed', rearClosed);
+      }
+      if (frontPill) {
+        frontPill.textContent = frontClosed ? t.doorClosed : t.doorOpen;
+        frontPill.classList.toggle('is-closed', frontClosed);
+      }
+      if (fitEl) {
+        if (appState.frame === 'O') {
+          fitEl.textContent = fits
+            ? (appState.lang === 'th' ? `เสาสั้นกว่าอุโมงค์ (เข้าได้พร้อมกัน)` : `Pole fits inside! (Simultaneous)`)
+            : (appState.lang === 'th' ? `เสายังยาวกว่าอุโมงค์` : `Pole longer than tunnel`);
+          fitEl.style.color = fits ? 'var(--secondary)' : 'var(--tertiary)';
+        } else {
+          fitEl.textContent = appState.lang === 'th'
+            ? `อุโมงค์หดสั้น (ประตูปิดไม่พร้อมกัน)`
+            : `Tunnel contracted (Non-simultaneous)`;
+          fitEl.style.color = 'var(--primary)';
+        }
+      }
+    }
+
+    /* ============================================================
+       4. UI UPDATES, KATEX FORMULAS & LORENTZ CURVE SVG
+       ============================================================ */
+    function renderAllUI() {
+      const t = TEXT[appState.lang];
+      const rel = computeRelativity();
+      const m = computeScenarioMetrics();
+
+      // Update static bilingual UI labels
+      setText('ui-kicker', t.kicker);
+      setText('ui-title', t.title);
+      setText('ui-subtitle', t.subtitle);
+      setText('btn-lang-label', t.langBtn);
+      const resetBtn = document.getElementById('btn-reset');
+      if (resetBtn && resetBtn.dataset.armed !== 'true') {
+        setText('btn-reset-label', t.resetBtn);
+      }
+
+      setText('tab-A-code', t.tabACode); setText('tab-A-name', t.tabAName); setText('tab-A-sub', t.tabASub);
+      setText('tab-B-code', t.tabBCode); setText('tab-B-name', t.tabBName); setText('tab-B-sub', t.tabBSub);
+      setText('tab-C-code', t.tabCCode); setText('tab-C-name', t.tabCName); setText('tab-C-sub', t.tabCSub);
+      setText('tab-D-code', t.tabDCode); setText('tab-D-name', t.tabDName); setText('tab-D-sub', t.tabDSub);
+
+      setText('lbl-cam-orbit', t.camOrbit);
+      setText('lbl-cam-side', t.camSide);
+      setText('lbl-cam-O', t.camO);
+      setText('lbl-cam-Op', t.camOp);
+      setText('lbl-calipers', t.calipers);
+      setText('lbl-optical', t.optical);
+      setText('lbl-play', appState.playing ? t.pause : t.play);
+      setText('lbl-scrubber', t.scrubber);
+      setText('hud-orbit-hint', t.orbitHint);
+
+      setText('lbl-formula-heading', t.formulaHeading);
+      setText('lbl-f1-title', t.f1Title);
+      setText('lbl-f2-title', t.f2Title);
+
+      setText('lbl-controls-heading', t.controlsHeading);
+      setText('lbl-ref-frame', t.refFrame);
+      setText('lbl-frame-O', t.frameO);
+      setText('lbl-frame-Op', t.frameOp);
+      setText('lbl-beta-title', t.betaTitle);
+      setText('lbl-ship-l0', t.shipL0);
+      setText('lbl-cube-axis', t.cubeAxis);
+      setText('lbl-axis-x', t.axisX);
+      setText('lbl-axis-y', t.axisY);
+      setText('lbl-rod-angle', t.rodAngle);
+      setText('lbl-barn-len', t.barnLen);
+      setText('lbl-telemetry-heading', t.telemetryHeading);
+      setText('lbl-kpi-gamma', t.kpiGamma);
+      setText('lbl-kpi-ratio', t.kpiRatio);
+      setText('lbl-gauge-ratio', t.gaugeRatio);
+      setText('lbl-curve-title', t.curveTitle);
+      setText('lbl-insight-heading', t.insightHeading);
+      setText('lbl-door-rear', t.doorRear);
+      setText('lbl-door-front', t.doorFront);
+      setText('lbl-barn-fit', t.barnFitLabel);
+      setText('footer-source', t.footerSource);
+
+      // Update Speed readout in m/s
+      const speedExp = (rel.beta * 3.00).toFixed(2);
+      setText('val-speed-ms', `${speedExp} × 10⁸ m/s`);
+
+      // Update HUD badges
+      setText('hud-frame-badge', appState.frame === 'O' ? t.frameOBadge : t.frameOpBadge);
+      const optBadge = document.getElementById('hud-optical-badge');
+      const measBadge = document.getElementById('hud-measure-badge');
+      if (optBadge && measBadge) {
+        optBadge.textContent = t.opticalBadge;
+        measBadge.textContent = t.measureBadge;
+        optBadge.classList.toggle('is-hidden', !appState.opticalMode);
+        measBadge.classList.toggle('is-hidden', appState.opticalMode);
+      }
+
+      // Show/Hide Barn doors HUD
+      const doorsHud = document.getElementById('hud-doors');
+      if (doorsHud) {
+        doorsHud.classList.toggle('is-visible', appState.scenario === 'D');
+      }
+
+      // Update Telemetry KPIs
+      setText('kpi-gamma', rel.gamma.toFixed(3));
+      const pct = (m.ratio * 100);
+      const shrinkPct = (100 - pct);
+
+      if (appState.scenario === 'A') {
+        setText('lbl-kpi-L', appState.lang === 'th' ? `ความยาวยานที่วัดได้ (L)` : `Measured Ship Length (L)`);
+        setText('kpi-L', `${m.L.toFixed(2)} m`);
+        setText('kpi-L-sub', `L₀ = ${m.L0.toFixed(0)} m`);
+        setText('lbl-kpi-extra', appState.lang === 'th' ? `ความกว้างปีก/สูง (y, z)` : `Wingspan & Height (y, z)`);
+        setText('kpi-extra', appState.lang === 'th' ? `คงตัว 100%` : `100% Invariant`);
+        setText('kpi-extra-sub', appState.lang === 'th' ? `ตั้งฉากกับทิศเคลื่อนที่` : `Perpendicular to motion`);
+      } else if (appState.scenario === 'B') {
+        setText('lbl-kpi-L', appState.lang === 'th' ? `ความยาวแกนเคลื่อนที่` : `Contracted Axis`);
+        setText('kpi-L', `${m.L.toFixed(2)} m`);
+        setText('kpi-L-sub', appState.cubeAxis === 'x' ? `${m.L.toFixed(2)} × 5.00 × 5.00 m` : `5.00 × ${m.L.toFixed(2)} × 5.00 m`);
+        setText('lbl-kpi-extra', appState.lang === 'th' ? `แกนตั้งฉากอีก 2 แกน` : `Transverse Axes`);
+        setText('kpi-extra', `5.00 m × 5.00 m`);
+        setText('kpi-extra-sub', appState.lang === 'th' ? `ไม่หดสั้น` : `Unchanged`);
+      } else if (appState.scenario === 'C') {
+        setText('lbl-kpi-L', appState.lang === 'th' ? `ความยาวแท่งวัดได้ (L)` : `Measured Rod Length (L)`);
+        setText('kpi-L', `${m.L.toFixed(3)} m`);
+        setText('kpi-L-sub', `Lx=${m.Lx.toFixed(3)}m, Ly=${m.Ly.toFixed(3)}m`);
+        setText('lbl-kpi-extra', appState.lang === 'th' ? `มุมที่วัดได้ (θ)` : `Apparent Angle (θ)`);
+        setText('kpi-extra', `${m.thetaDeg.toFixed(1)}°`);
+        setText('kpi-extra-sub', `θ' = ${m.thetaPrimeDeg.toFixed(1)}°`);
+      } else {
+        setText('lbl-kpi-L', appState.frame === 'O'
+          ? (appState.lang === 'th' ? `ความยาวเสาในกรอบ O` : `Pole Length in O`)
+          : (appState.lang === 'th' ? `ความยาวอุโมงค์ในกรอบ O'` : `Tunnel Length in O'`));
+        setText('kpi-L', `${m.L.toFixed(2)} m`);
+        setText('kpi-L-sub', appState.frame === 'O'
+          ? (appState.lang === 'th' ? `อุโมงค์ L_barn = ${m.barnL0.toFixed(1)} m` : `Tunnel L_barn = ${m.barnL0.toFixed(1)} m`)
+          : (appState.lang === 'th' ? `เสา L_pole = ${m.poleL0.toFixed(1)} m` : `Pole L_pole = ${m.poleL0.toFixed(1)} m`));
+        setText('lbl-kpi-extra', appState.lang === 'th' ? `ผลต่างเวลาประตู (cΔt')` : `Door Time Offset (cΔt')`);
+        setText('kpi-extra', `${Math.abs(m.cDeltaTPrime).toFixed(1)} m`);
+        setText('kpi-extra-sub', appState.lang === 'th' ? `ประตูไม่พร้อมกันใน O'` : `Non-simultaneous in O'`);
+      }
+
+      setText('kpi-ratio', `${pct.toFixed(1)}%`);
+      setText('kpi-shrink-sub', appState.lang === 'th' ? `หดสั้นลง ${shrinkPct.toFixed(1)}%` : `Contracted by ${shrinkPct.toFixed(1)}%`);
+
+      // Gauge bar
+      const gaugeFill = document.getElementById('gauge-fill-bar');
+      if (gaugeFill) {
+        gaugeFill.style.width = `${Math.max(pct, 1)}%`;
+        gaugeFill.classList.toggle('is-pink', pct < 50);
+      }
+      setText('val-gauge-pct', `${pct.toFixed(1)}%`);
+
+      // Render SVG Lorentz Curve, KaTeX Formulas, and Physics Insight
+      renderLorentzSvg(rel.beta, rel.invGamma);
+      renderKaTeXFormulas(rel, m);
+      renderInsightPanel(rel, m);
+    }
+
+    function renderLorentzSvg(beta, invGamma) {
+      const pathL = document.getElementById('svg-curve-path');
+      const pathG = document.getElementById('svg-gamma-path');
+      const crossX = document.getElementById('svg-cross-x');
+      const crossY = document.getElementById('svg-cross-y');
+      const marker = document.getElementById('svg-marker');
+      const ptLbl = document.getElementById('curve-point-label');
+
+      // Plot x from 40 (beta=0) to 340 (beta=1), y from 150 (0.0) to 20 (1.0)
+      let dL = '';
+      let dG = '';
+      const steps = 80;
+      for (let i = 0; i <= steps; i++) {
+        const b = (i / steps) * 0.998;
+        const val = Math.sqrt(1 - b * b);
+        const x = 40 + b * 300;
+        const y = 150 - val * 130;
+        dL += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+
+        const gNorm = Math.min((1 / val) / 10, 1.0);
+        const yg = 150 - gNorm * 130;
+        dG += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + yg.toFixed(1) + ' ';
+      }
+      if (pathL) pathL.setAttribute('d', dL);
+      if (pathG) pathG.setAttribute('d', dG);
+
+      const mx = 40 + beta * 300;
+      const my = 150 - invGamma * 130;
+      if (crossX) { crossX.setAttribute('x1', mx); crossX.setAttribute('x2', mx); }
+      if (crossY) { crossY.setAttribute('y1', my); crossY.setAttribute('x2', mx); crossY.setAttribute('y2', my); }
+      if (marker) { marker.setAttribute('cx', mx); marker.setAttribute('cy', my); }
+      if (ptLbl) ptLbl.textContent = `β = ${beta.toFixed(3)}`;
+    }
+
+    function renderKaTeXFormulas(rel, m) {
+      if (typeof katex === 'undefined') return;
+      const elG = document.getElementById('math-gamma');
+      const elL = document.getElementById('math-length');
+      const elS = document.getElementById('math-scenario');
+      const f3Title = document.getElementById('lbl-f3-title');
+
+      const texGamma = `\\gamma = \\frac{1}{\\sqrt{1 - \\beta^2}} = \\frac{1}{\\sqrt{1 - (${rel.beta.toFixed(3)})^2}} = ${rel.gamma.toFixed(3)}`;
+      const texLen = `L = L_0\\sqrt{1 - (u/c)^2} = \\frac{L_0}{\\gamma} = ${m.L0.toFixed(2)}\\times ${rel.invGamma.toFixed(4)} = ${m.L.toFixed(2)}\\text{ m}`;
+
+      if (elG) katex.render(texGamma, elG, { throwOnError: false, displayMode: true });
+      if (elL) katex.render(texLen, elL, { throwOnError: false, displayMode: true });
+
+      let texScenario = '';
+      if (appState.scenario === 'A') {
+        if (f3Title) f3Title.textContent = appState.lang === 'th' ? `3. ตัวอย่าง 5.1: เปรียบเทียบกับฟิสิกส์ยุคเก่า` : `3. Ex 5.1: Classical Limit Check`;
+        texScenario = `L_y = L_{0y},\\; L_z = L_{0z},\\; \\Delta L = ${(m.L0 - m.L).toFixed(2)}\\text{ m}`;
+      } else if (appState.scenario === 'B') {
+        if (f3Title) f3Title.textContent = appState.lang === 'th' ? `3. ตัวอย่าง 5.3: ขนาดลูกบาศก์ 3 มิติ` : `3. Ex 5.3: 3D Cuboid Dimensions`;
+        texScenario = appState.cubeAxis === 'x'
+          ? `V = (${m.L.toFixed(2)})(5.00)(5.00)\\text{ m}^3`
+          : `V = (5.00)(${m.L.toFixed(2)})(5.00)\\text{ m}^3`;
+      } else if (appState.scenario === 'C') {
+        if (f3Title) f3Title.textContent = appState.lang === 'th' ? `3. ตัวอย่าง 5.4: สมการแปลงมุม` : `3. Ex 5.4: Angle Transformation`;
+        texScenario = `\\theta = \\tan^{-1}\\!\\left(\\frac{\\tan ${m.thetaPrimeDeg.toFixed(0)}^\\circ}{\\sqrt{1-${rel.beta.toFixed(2)}^2}}\\right) = ${m.thetaDeg.toFixed(1)}^\\circ`;
+      } else {
+        if (f3Title) f3Title.textContent = appState.lang === 'th' ? `3. บทที่ 7: ความไม่พร้อมกันใน O'` : `3. Ch 7: Simultaneity Offset in O'`;
+        texScenario = `\\Delta t' = \\gamma\\left(\\Delta t - \\frac{u}{c^2}\\Delta x\\right) \\Rightarrow c\\Delta t' = ${m.cDeltaTPrime.toFixed(1)}\\text{ m}`;
+      }
+      if (elS) katex.render(texScenario, elS, { throwOnError: false, displayMode: true });
+    }
+
+    function renderInsightPanel(rel, m) {
+      const box = document.getElementById('insight-content');
+      const optBox = document.getElementById('optical-callout');
+      if (!box) return;
+
+      const th = (appState.lang === 'th');
+      let html = '';
+
+      if (appState.scenario === 'A') {
+        html = th
+          ? `<p><strong>ตัวอย่างที่ 5.1:</strong> ยานอวกาศที่มีความยาวขณะจอดนิ่ง <strong>${m.L0.toFixed(0)} เมตร</strong> เมื่อเคลื่อนที่ด้วยอัตราเร็ว <strong>${rel.beta.toFixed(3)}c</strong> ผู้สังเกตการณ์ในกรอบหยุดนิ่ง <em>O</em> จะวัดความยาวตามแนวแกนเคลื่อนที่ได้เพียง <strong>${m.L.toFixed(2)} เมตร</strong> (ที่ 0.99c เหลือ 14 เมตร และที่ 0.01c เหลือ 99.99 เมตร)</p>
+             <p>สังเกตว่า <strong>ความกว้างปีกและความสูง</strong> ซึ่งตั้งฉากกับทิศการเคลื่อนที่มีขนาดเท่าเดิมทุกประการ แต่ถ้าความเร็วต่ำมากในชีวิตประจำวัน (เช่น 10 km/s) จะหดสั้นลงเพียงขนาดเส้นผ่านศูนย์กลางอะตอมสองอะตอมเท่านั้น</p>`
+          : `<p><strong>Example 5.1:</strong> A spacecraft with proper length <strong>${m.L0.toFixed(0)} m</strong> moving at <strong>${rel.beta.toFixed(3)}c</strong> is measured in frame <em>O</em> to be <strong>${m.L.toFixed(2)} m</strong> long (14 m at 0.99c; 99.99 m at 0.01c).</p>
+             <p>Notice that its <strong>wingspan and height</strong>—perpendicular to the motion axis—remain completely invariant. At everyday speeds like 10 km/s, a 100 m rocket shrinks by only ~2 atomic diameters.</p>`;
+      } else if (appState.scenario === 'B') {
+        html = th
+          ? `<p><strong>ตัวอย่างที่ 5.3:</strong> ลูกบาศก์ขนาด <strong>5.00 × 5.00 × 5.00 เมตร</strong> ขณะหยุดนิ่ง เมื่อเคลื่อนที่ด้วยอัตราเร็ว <strong>${rel.beta.toFixed(3)}c</strong> จะเกิดการหดสั้นของโลเร็นตซ์-ฟิตซเจอราล์ด <strong>เฉพาะแนวแกนที่เคลื่อนที่</strong> (เหลือ <strong>${m.L.toFixed(2)} m</strong> ที่ 0.950c เหลือ 1.56 m)</p>
+             <p>อีกสองแกนที่ตั้งฉากยังคงยาว 5.00 m เท่าเดิม ลูกบาศก์จึงเปลี่ยนรูปร่างเป็นทรงสี่เหลี่ยมมุมฉากแบน</p>`
+          : `<p><strong>Example 5.3:</strong> A <strong>5.00 × 5.00 × 5.00 m</strong> cube moving at <strong>${rel.beta.toFixed(3)}c</strong> contracts strictly along its axis of motion to <strong>${m.L.toFixed(2)} m</strong> (1.56 m at 0.950c).</p>
+             <p>The two perpendicular dimensions stay strictly 5.00 m, flattening the cube into a rectangular cuboid.</p>`;
+      } else if (appState.scenario === 'C') {
+        html = th
+          ? `<p><strong>ตัวอย่างที่ 5.4:</strong> แท่งวัตถุยาว 1.00 m วางเอียงทำมุม <strong>${m.thetaPrimeDeg}°</strong> ในกรอบพัก <em>O'</em> เมื่อเคลื่อนที่ตามแนวแกน <em>x</em> ด้วยอัตราเร็ว <strong>${rel.beta.toFixed(2)}c</strong> องค์ประกอบ <em>Lₓ</em> หดสั้นเหลือ <strong>${m.Lx.toFixed(3)} m</strong> แต่ <em>Lᵧ</em> คงเดิมที่ <strong>${m.Ly.toFixed(3)} m</strong></p>
+             <p>ผลลัพธ์คือผู้สังเกตในกรอบ <em>O</em> วัดความยาวรวมได้ <strong>${m.L.toFixed(3)} m</strong> และมุมเอียงชันขึ้นเป็น <strong>${m.thetaDeg.toFixed(1)}°</strong> (ที่ 0.30c, 45° จะได้ L = 0.977 m และ θ = 46.4°)</p>`
+          : `<p><strong>Example 5.4:</strong> A 1.00 m rod tilted at <strong>${m.thetaPrimeDeg}°</strong> in <em>O'</em> shrinks along <em>x</em> to <strong>${m.Lx.toFixed(3)} m</strong> while its vertical component stays <strong>${m.Ly.toFixed(3)} m</strong>.</p>
+             <p>Consequently, frame <em>O</em> measures a shorter total length <strong>${m.L.toFixed(3)} m</strong> and a steeper angle <strong>${m.thetaDeg.toFixed(1)}°</strong> (at 0.30c, 45° gives 0.977 m and 46.4°).</p>`;
+      } else {
+        html = th
+          ? `<p><strong>ปฏิทรรศน์โรงนา-เสายาว:</strong> เสาหยุดนิ่งยาว <strong>${m.poleL0} m</strong> เคลื่อนที่เข้าสู่อุโมงค์ยาว <strong>${m.barnL0} m</strong> ในกรอบอุโมงค์ (<em>O</em>) ที่ความเร็วสูงพอ (≥ 0.80c) เสาจะหดสั้นจน <strong>${m.poleInO.toFixed(2)} m</strong> ทำให้เข้าไปอยู่ในอุโมงค์ได้ทั้งอันและปิิด-เปิดประตูหน้าหลังได้ <strong>พร้อมกัน (Δt = 0)</strong></p>
+             <p>แต่ในกรอบเสา (<em>O'</em>) อุโมงค์หดสั้นเหลือ <strong>${m.barnInOp.toFixed(2)} m</strong> เหตุใดเสาจึงไม่ชนประตู? คำตอบอยู่ในบทที่ 7 (<em>ความเป็นเวลาเดียวกัน</em>): เหตุการณ์ปิดประตูหน้าและหลัง <strong>ไม่เกิดขึ้นพร้อมกันในกรอบ O'</strong> ประตูออกปิด-เปิดก่อนที่ปลายเสาจะพ้น และประตูเข้าปิด-เปิดทีหลัง!</p>`
+          : `<p><strong>Barn-Pole Paradox:</strong> A <strong>${m.poleL0} m</strong> pole approaches a <strong>${m.barnL0} m</strong> tunnel. In tunnel frame <em>O</em> (at ≥ 0.80c), the pole contracts to <strong>${m.poleInO.toFixed(2)} m</strong>, fitting entirely inside while both doors flash closed <strong>simultaneously (Δt = 0)</strong>.</p>
+             <p>In pole frame <em>O'</em>, the tunnel contracts to <strong>${m.barnInOp.toFixed(2)} m</strong>! The paradox resolves via Chapter 7 (<em>Relativity of Simultaneity</em>): the doors do <strong>not</strong> close simultaneously in <em>O'</em>—the exit door flashes first, and the entry door flashes later.</p>`;
+      }
+      box.innerHTML = html;
+
+      if (optBox) {
+        if (appState.opticalMode) {
+          optBox.classList.remove('is-hidden');
+          optBox.innerHTML = th
+            ? `<strong>โหมดภาพปรากฏทางทัศนศาสตร์ (Terrell-Penrose Rotation):</strong> การหดสั้นทางกายภาพเกิดจากการวัดพิกัดปลายทั้งสอง <em>พร้อมกัน</em> แต่กล้องถ่ายภาพรับโฟตอนที่เดินทางมาถึงเลนส์พร้อมกัน โฟตอนจากด้านหลังของวัตถุต้องออกเดินทางล่วงหน้าก่อน ทำให้ตาหรือกล้องมองเห็นวัตถุเสมือน <strong>หมุนเอียง</strong> โชว์ด้านหลัง (sin φ ≈ β) มากกว่าจะเห็นแบนราบเพียงอย่างเดียว`
+            : `<strong>Terrell-Penrose Optical Effect:</strong> Physical Lorentz contraction requires measuring both ends <em>simultaneously</em>. A camera instead captures photons arriving simultaneously: light from the far rear edge left earlier while the object traveled forward, making the object visually appear <strong>rotated</strong> (sin φ ≈ β) rather than merely squashed.`;
+        } else {
+          optBox.classList.add('is-hidden');
+        }
+      }
+    }
+
+    function setText(id, str) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = str;
+    }
+
+    /* ============================================================
+       5. EVENT HANDLERS (HOISTED FUNCTIONS PER DEFENSIVE_JS)
+       ============================================================ */
+    function selectScenario(sc) {
+      appState.scenario = sc;
+      ['A', 'B', 'C', 'D'].forEach(function(key) {
+        const tab = document.getElementById(`tab-${key}`);
+        const ctrl = document.getElementById(`scenario-controls-${key}`);
+        if (tab) tab.classList.toggle('is-active', key === sc);
+        if (ctrl) ctrl.classList.toggle('is-hidden', key !== sc);
+      });
+
+      // Set natural textbook default beta for each scenario when user clicks tab if desired, or keep current
+      updateScenarioVisibility();
+      renderAllUI();
+      saveAppState();
+    }
+
+    function setReferenceFrame(fr) {
+      appState.frame = fr;
+      const btnO = document.getElementById('btn-frame-O');
+      const btnOp = document.getElementById('btn-frame-Op');
+      if (btnO) btnO.classList.toggle('is-active', fr === 'O');
+      if (btnOp) btnOp.classList.toggle('is-active', fr === 'Op');
+      renderAllUI();
+      saveAppState();
+    }
+
+    // Dedicated Slider & Number Input Handlers (no snap-back bug)
+    function syncBetaFromSlider(val) {
+      const num = Math.min(Math.max(parseFloat(val) || 0, 0), 0.999);
+      appState.beta = num;
+      const numInput = document.getElementById('input-beta');
+      if (numInput) numInput.value = num.toFixed(3);
+      renderAllUI();
+      scheduleSaveState();
+    }
+
+    function syncBetaFromInput(val) {
+      const parsed = parseFloat(val);
+      if (isNaN(parsed)) return;
+      const num = Math.min(Math.max(parsed, 0), 0.999);
+      appState.beta = num;
+      const slider = document.getElementById('slider-beta');
+      if (slider) slider.value = num.toFixed(3);
+      renderAllUI();
+      scheduleSaveState();
+    }
+
+    function setBetaPreset(val) {
+      appState.beta = val;
+      const slider = document.getElementById('slider-beta');
+      const numInput = document.getElementById('input-beta');
+      if (slider) slider.value = val.toFixed(3);
+      if (numInput) numInput.value = val.toFixed(3);
+      renderAllUI();
+      saveAppState();
+    }
+
+    function updateShipL0(val) {
+      appState.shipL0 = parseFloat(val) || 100;
+      setText('val-ship-l0', `${appState.shipL0} m`);
+      renderAllUI();
+      scheduleSaveState();
+    }
+
+    function setCubeAxis(ax) {
+      appState.cubeAxis = ax;
+      const bx = document.getElementById('btn-cube-x');
+      const by = document.getElementById('btn-cube-y');
+      if (bx) bx.classList.toggle('is-active', ax === 'x');
+      if (by) by.classList.toggle('is-active', ax === 'y');
+      renderAllUI();
+      saveAppState();
+    }
+
+    function updateRodAngle(val) {
+      appState.rodAngleDeg = parseFloat(val) || 45;
+      setText('val-rod-angle', `${appState.rodAngleDeg.toFixed(1)}°`);
+      renderAllUI();
+      scheduleSaveState();
+    }
+
+    function updateBarnLength(val) {
+      appState.barnLength = parseFloat(val) || 12;
+      setText('val-barn-len', `${appState.barnLength.toFixed(1)} m`);
+      renderAllUI();
+      scheduleSaveState();
+    }
+
+    function applyExamplePreset(key) {
+      if (key === '5.1a') {
+        appState.shipL0 = 100;
+        const sl = document.getElementById('slider-ship-l0');
+        if (sl) sl.value = 100;
+        setText('val-ship-l0', `100 m`);
+        setBetaPreset(0.99);
+      } else if (key === '5.1b') {
+        appState.shipL0 = 100;
+        const sl = document.getElementById('slider-ship-l0');
+        if (sl) sl.value = 100;
+        setText('val-ship-l0', `100 m`);
+        setBetaPreset(0.01);
+      } else if (key === '5.2') {
+        appState.shipL0 = 435;
+        const sl = document.getElementById('slider-ship-l0');
+        if (sl) sl.value = 435;
+        setText('val-ship-l0', `435 m`);
+        setBetaPreset(0.97);
+      } else if (key === '5.3') {
+        setCubeAxis('y');
+        setBetaPreset(0.95);
+      } else if (key === '5.4') {
+        appState.rodAngleDeg = 45;
+        const sl = document.getElementById('slider-rod-angle');
+        if (sl) sl.value = 45;
+        setText('val-rod-angle', `45.0°`);
+        setBetaPreset(0.30);
+      } else if (key === '5.4high') {
+        appState.rodAngleDeg = 45;
+        const sl = document.getElementById('slider-rod-angle');
+        if (sl) sl.value = 45;
+        setText('val-rod-angle', `45.0°`);
+        setBetaPreset(0.95);
+      } else if (key === 'barn80') {
+        appState.barnLength = 12;
+        const sl = document.getElementById('slider-barn-len');
+        if (sl) sl.value = 12;
+        setText('val-barn-len', `12.0 m`);
+        setBetaPreset(0.80);
+        appState.simTime = 0;
+        appState.playing = false;
+        updatePlayButtonUI();
+        const sc = document.getElementById('slider-time');
+        if (sc) sc.value = 0;
+      } else if (key === 'barn90') {
+        appState.barnLength = 12;
+        const sl = document.getElementById('slider-barn-len');
+        if (sl) sl.value = 12;
+        setText('val-barn-len', `12.0 m`);
+        setBetaPreset(0.90);
+      }
+      saveAppState();
+    }
+
+    function setCameraPreset(preset) {
+      appState.camPreset = preset;
+      const map = { orbit: 'cam-orbit', side: 'cam-side', frameO: 'cam-O', frameOp: 'cam-Op' };
+      Object.keys(map).forEach(function(k) {
+        const el = document.getElementById(map[k]);
+        if (el) el.classList.toggle('is-active', k === preset);
+      });
+
+      if (preset === 'orbit') {
+        orbit.targetTheta = 0.62;
+        orbit.targetPhi = 1.08;
+        orbit.targetRadius = 19;
+        orbit.goalTarget.set(0, 0.3, 0);
+      } else if (preset === 'side') {
+        orbit.targetTheta = 0;
+        orbit.targetPhi = Math.PI / 2;
+        orbit.targetRadius = 18;
+        orbit.goalTarget.set(0, 0, 0);
+      } else if (preset === 'frameO') {
+        setReferenceFrame('O');
+        orbit.targetTheta = 0.25;
+        orbit.targetPhi = 1.25;
+        orbit.targetRadius = 21;
+        orbit.goalTarget.set(0, 0, 0);
+      } else if (preset === 'frameOp') {
+        setReferenceFrame('Op');
+        orbit.targetTheta = -0.35;
+        orbit.targetPhi = 1.15;
+        orbit.targetRadius = 17;
+        orbit.goalTarget.set(0, 0, 0);
+      }
+      saveAppState();
+    }
+
+    function toggleCalipers() {
+      appState.showCalipers = !appState.showCalipers;
+      const btn = document.getElementById('btn-calipers');
+      if (btn) btn.classList.toggle('is-active', appState.showCalipers);
+      saveAppState();
+    }
+
+    function toggleOpticalMode() {
+      appState.opticalMode = !appState.opticalMode;
+      const btn = document.getElementById('btn-optical');
+      if (btn) btn.classList.toggle('is-active', appState.opticalMode);
+      renderAllUI();
+      saveAppState();
+    }
+
+    function togglePlay() {
+      appState.playing = !appState.playing;
+      updatePlayButtonUI();
+      saveAppState();
+    }
+
+    function updatePlayButtonUI() {
+      const btn = document.getElementById('btn-play');
+      const lbl = document.getElementById('lbl-play');
+      const icon = document.getElementById('icon-play');
+      const t = TEXT[appState.lang];
+      if (btn) btn.classList.toggle('is-active', appState.playing);
+      if (lbl) lbl.textContent = appState.playing ? t.pause : t.play;
+      if (icon) {
+        icon.setAttribute('data-lucide', appState.playing ? 'pause' : 'play');
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+    }
+
+    function stepTime(delta) {
+      appState.playing = false;
+      updatePlayButtonUI();
+      let next = appState.simTime + delta;
+      if (next > 1) next = -1;
+      if (next < -1) next = 1;
+      appState.simTime = next;
+      const scrubber = document.getElementById('slider-time');
+      if (scrubber) scrubber.value = next.toFixed(2);
+      setText('val-time-readout', `t = ${next.toFixed(2)}`);
+      saveAppState();
+    }
+
+    function scrubTime(val) {
+      appState.playing = false;
+      updatePlayButtonUI();
+      appState.simTime = parseFloat(val) || 0;
+      setText('val-time-readout', `t = ${appState.simTime.toFixed(2)}`);
+    }
+
+    function toggleLanguage() {
+      appState.lang = (appState.lang === 'th') ? 'en' : 'th';
+      document.documentElement.lang = appState.lang;
+      renderAllUI();
+      saveAppState();
+    }
+
+    function handleReset(btn) {
+      const t = TEXT[appState.lang];
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        setText('btn-reset-label', t.resetConfirm);
+        setTimeout(function() {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            setText('btn-reset-label', TEXT[appState.lang].resetBtn);
+          }
+        }, 3000);
+        return;
+      }
+      if (btn) btn.dataset.armed = 'false';
+
+      appState.scenario = 'A';
+      appState.beta = 0.900;
+      appState.frame = 'O';
+      appState.opticalMode = false;
+      appState.showCalipers = true;
+      appState.playing = true;
+      appState.simTime = 0;
+      appState.shipL0 = 100;
+      appState.cubeAxis = 'x';
+      appState.rodAngleDeg = 45;
+      appState.barnLength = 12;
+
+      applyRestoredUI();
+      setCameraPreset('orbit');
+      saveAppState();
+    }
+
+    function applyRestoredUI() {
+      const sBeta = document.getElementById('slider-beta');
+      const iBeta = document.getElementById('input-beta');
+      if (sBeta) sBeta.value = appState.beta.toFixed(3);
+      if (iBeta) iBeta.value = appState.beta.toFixed(3);
+
+      const sShip = document.getElementById('slider-ship-l0');
+      if (sShip) sShip.value = appState.shipL0;
+      setText('val-ship-l0', `${appState.shipL0} m`);
+
+      const sRod = document.getElementById('slider-rod-angle');
+      if (sRod) sRod.value = appState.rodAngleDeg;
+      setText('val-rod-angle', `${appState.rodAngleDeg.toFixed(1)}°`);
+
+      const sBarn = document.getElementById('slider-barn-len');
+      if (sBarn) sBarn.value = appState.barnLength;
+      setText('val-barn-len', `${appState.barnLength.toFixed(1)} m`);
+
+      const bCal = document.getElementById('btn-calipers');
+      if (bCal) bCal.classList.toggle('is-active', appState.showCalipers);
+
+      const bOpt = document.getElementById('btn-optical');
+      if (bOpt) bOpt.classList.toggle('is-active', appState.opticalMode);
+
+      setReferenceFrame(appState.frame);
+      setCubeAxis(appState.cubeAxis);
+      selectScenario(appState.scenario);
+      updatePlayButtonUI();
+      renderAllUI();
+    }
+
+    /* ============================================================
+       6. NOTEBOOK APP SHIM PERSISTENCE & INIT
+       ============================================================ */
+    let saveTimer = null;
+    function scheduleSaveState() {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveAppState, 250);
+    }
+
+    async function saveAppState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        await window.notebookAppApi.setAppState({
+          lang: appState.lang,
+          scenario: appState.scenario,
+          beta: appState.beta,
+          frame: appState.frame,
+          camPreset: appState.camPreset,
+          showCalipers: appState.showCalipers,
+          opticalMode: appState.opticalMode,
+          playing: appState.playing,
+          shipL0: appState.shipL0,
+          cubeAxis: appState.cubeAxis,
+          rodAngleDeg: appState.rodAngleDeg,
+          barnLength: appState.barnLength
+        });
+      } catch (_) {}
+    }
+
+    async function initApp() {
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.lang === 'th' || saved.lang === 'en') appState.lang = saved.lang;
+            if (['A', 'B', 'C', 'D'].indexOf(saved.scenario) !== -1) appState.scenario = saved.scenario;
+            if (typeof saved.beta === 'number') appState.beta = Math.min(Math.max(saved.beta, 0), 0.999);
+            if (saved.frame === 'O' || saved.frame === 'Op') appState.frame = saved.frame;
+            if (typeof saved.showCalipers === 'boolean') appState.showCalipers = saved.showCalipers;
+            if (typeof saved.opticalMode === 'boolean') appState.opticalMode = saved.opticalMode;
+            if (typeof saved.playing === 'boolean') appState.playing = saved.playing;
+            if (typeof saved.shipL0 === 'number') appState.shipL0 = saved.shipL0;
+            if (saved.cubeAxis === 'x' || saved.cubeAxis === 'y') appState.cubeAxis = saved.cubeAxis;
+            if (typeof saved.rodAngleDeg === 'number') appState.rodAngleDeg = saved.rodAngleDeg;
+            if (typeof saved.barnLength === 'number') appState.barnLength = saved.barnLength;
+            if (saved.camPreset) appState.camPreset = saved.camPreset;
+          }
+        } catch (_) {}
+      }
+
+      document.documentElement.lang = appState.lang;
+      initThreeScene();
+      applyRestoredUI();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4012920 ฟิสิกส์ยุคใหม่ (สัปดาห์ที่ 10) | ห้องปฏิบัติการเสมือนจริง 3 มิติ กลศาสตร์ควอนตัมเบื้องต้น (2)</title>
+    <!-- โหลด Tailwind CSS สำหรับจัดวางโครงสร้าง UI 3 คอลัมน์ -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทย Prompt, Sarabun และฟอนต์ตัวเลขวิทยาศาสตร์ JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- โหลด Three.js (r128) และ OrbitControls สำหรับเรนเดอร์ฉาก 3 มิติแบบเรียลไทม์ 60 FPS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        :root {
+            --bg-cosmos: #060a14;
+            --bg-panel: #0f172a;
+        }
+        body {
+            font-family: 'Sarabun', 'Prompt', sans-serif;
+            background-color: var(--bg-cosmos);
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .font-mono-sci {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* ตกแต่งแถบเลื่อน (Range Slider) โทนห้องปฏิบัติการกลศาสตร์ควอนตัม */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 7px;
+            border-radius: 999px;
+            background: #1e293b;
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #22d3ee;
+            border: 2.5px solid #060a14;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(34, 211, 238, 0.85);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+            background: #67e8f9;
+        }
+        /* ป้ายกำกับวัตถุ 3 มิติภาษาไทยลอยตัว */
+        .label-3d {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            pointer-events: none;
+            background: rgba(10, 15, 29, 0.90);
+            border: 1px solid rgba(34, 211, 238, 0.48);
+            color: #f8fafc;
+            padding: 3px 9px;
+            border-radius: 8px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            white-space: nowrap;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+            z-index: 10;
+            transition: opacity 0.15s ease;
+        }
+        .label-3d::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 5px 5px 0;
+            border-style: solid;
+            border-color: rgba(34, 211, 238, 0.48) transparent transparent transparent;
+        }
+        /* สกอร์บาร์โทนมืด */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+    <!-- MathJax 3 for Scientific Typography -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\(', '\)']],
+                displayMath: [['9477', '9477'], ['\[', '\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- พื้นที่แสดงข้อความแจ้งเตือน (Toast Notification แทนการใช้ alert) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- หน้าต่าง Modal: คู่มือครูฟิสิกส์ (Phy_PLO 3 & YLO 3) สัปดาห์ที่ 10 -->
+    <!-- ===================================================================== -->
+    <div id="teacherModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6">
+        <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- ส่วนหัว Modal -->
+            <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-600 flex items-center justify-center text-slate-950 font-bold text-lg shrink-0">
+                        🎓
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-heading font-semibold uppercase tracking-wider text-cyan-300 bg-cyan-500/15 px-2.5 py-0.5 rounded-full border border-cyan-400/30">
+                            การบูรณาการสมรรถนะวิชาชีพครูฟิสิกส์ (Phy_PLO 3 & YLO 3) • สัปดาห์ที่ 10
+                        </span>
+                        <h2 class="text-base sm:text-lg font-heading font-bold text-white mt-0.5">
+                            คู่มือครูฟิสิกส์: การสอนบ่อศักย์จำกัด ปรากฏการณ์ทะลุผ่านกำแพงศักย์ และตัวแกว่งกวัดฮาร์มอนิกเชิงควอนตัม
+                        </h2>
+                    </div>
+                </div>
+                <button onclick="closeTeacherModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-600/30 text-slate-300 hover:text-rose-200 border border-slate-700 flex items-center justify-center transition text-lg font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <!-- เนื้อหาใน Modal -->
+            <div class="p-5 overflow-y-auto space-y-4 text-sm leading-relaxed text-slate-200">
+                <div class="bg-cyan-950/35 border border-cyan-500/30 rounded-xl p-4">
+                    <h3 class="font-heading font-bold text-cyan-300 text-sm sm:text-base">
+                        🎯 ความสอดคล้องกับหลักสูตรครุศาสตรบัณฑิต สาขาวิชาฟิสิกส์ (หลักสูตรปรับปรุง พ.ศ. 2567)
+                    </h3>
+                    <p class="mt-1 text-slate-300">
+                        สื่อปฏิบัติการเสมือนจริง 3 มิติประจำสัปดาห์ที่ 10 พัฒนาขึ้นเพื่อส่งเสริม <strong>Phy_PLO 3</strong> (การใช้เครื่องมือและการทดลองทางฟิสิกส์ การพัฒนาสื่ออุปกรณ์เสริมการเรียนรู้ และการนำปัญหาสู่การวิจัยพัฒนากระบวนการสอน) และ <strong>YLO 3</strong> (การประยุกต์องค์ความรู้วิชาเอกเพื่อออกแบบแผนการจัดการเรียนรู้และแก้ไขแนวคิดคลาดเคลื่อนในวิชาฟิสิกส์ยุคใหม่และกลศาสตร์ควอนตัม)
+                    </p>
+                </div>
+
+                <!-- แนวคิดคลาดเคลื่อน 3 ประเด็นสำคัญ -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+                        <div class="text-xs font-heading font-semibold text-rose-400">❌ แนวคิดคลาดเคลื่อนที่ 1 (บ่อศักย์จำกัด)</div>
+                        <h4 class="font-heading font-bold text-white text-xs sm:text-sm">"ในบ่อศักย์จำกัด ฟังก์ชันคลื่นเป็นศูนย์ที่ขอบบ่อพอดี และมีระดับพลังงานเหมือนบ่อศักย์อนันต์"</h4>
+                        <div class="text-xs font-heading font-semibold text-emerald-400 pt-1">✅ แนวคิดที่ถูกต้อง</div>
+                        <p class="text-xs text-slate-300">
+                            เมื่อกำแพงศักย์มีความสูงจำกัด $V_0$ ฟังก์ชันคลื่น $\psi_n(x)$ จะไม่เป็นศูนย์ที่ขอบบ่อ แต่ซึมลึกเข้าไปในกำแพงศักย์แบบเอกซ์โพเนนเชียล $e^{-\kappa|x|}$ (Evanescent Wave) ทำให้ความยาวคลื่นมีผลกว้างขึ้น ส่งผลให้ระดับพลังงาน $E_n$ ในบ่อศักย์จำกัด<strong>ต่ำกว่าระดับพลังงานของบ่อศักย์อนันต์เสมอ ($E_n < E_n^{(\infty)}$)</strong>
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+                        <div class="text-xs font-heading font-semibold text-rose-400">❌ แนวคิดคลาดเคลื่อนที่ 2 (อุโมงค์ควอนตัม)</div>
+                        <h4 class="font-heading font-bold text-xs sm:text-sm text-white">"อนุภาคที่ทะลุผ่านกำแพงศักย์ออกมาได้จะสูญเสียพลังงานจลน์ ทำให้มีความยาวคลื่นยาวขึ้นหลังพ้นกำแพง"</h4>
+                        <div class="text-xs font-heading font-semibold text-emerald-400 pt-1">✅ แนวคิดที่ถูกต้อง</div>
+                        <p class="text-xs text-slate-300">
+                            กำแพงศักย์ไม่ได้ดูดกลืนพลังงานของอนุภาค! หากศักย์ไฟฟ้าด้านซ้ายและด้านขวาของกำแพงเท่ากัน ($V=0$) อนุภาคที่ทะลุผ่านออกมาได้จะยังคงมี<strong>พลังงานรวมและพลังงานจลน์เท่าเดิม ($E$ คงตัว) ดังนั้นความยาวคลื่นหลังทะลุผ่านจึงเท่ากับความยาวคลื่นตกกระทบ ($\lambda_{\text{trans}} = \lambda_{\text{inc}}$)</strong> สิ่งที่ลดลงคือแอมพลิจูดความน่าจะเป็น ($\sqrt{T}$) เท่านั้น!
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+                        <div class="text-xs font-heading font-semibold text-rose-400">❌ แนวคิดคลาดเคลื่อนที่ 3 (ฮาร์มอนิกควอนตัม)</div>
+                        <h4 class="font-heading font-bold text-xs sm:text-sm text-white">"ที่ศูนย์องศาสัมบูรณ์ (สถานะพื้น $v=0$) อะตอมจะหยุดสั่นนิ่งสนิทที่ก้นหลุมศักย์ ($x=0, E_0=0$)"</h4>
+                        <div class="text-xs font-heading font-semibold text-emerald-400 pt-1">✅ แนวคิดที่ถูกต้อง</div>
+                        <p class="text-xs text-slate-300">
+                            หากอนุภาคหยุดนิ่งที่ $x=0$ จะมี $\Delta x = 0$ และ $\Delta p_x = 0$ ซึ่งละเมิด<strong>หลักความไม่แน่นอนของไฮเซนเบิร์ก ($\Delta x \Delta p_x \ge \hbar/2$)</strong> ดังนั้นแม้ในสถานะพื้น $v=0$ ระบบจึงต้องมี<strong>พลังงานจุดศูนย์ (Zero-Point Energy) $E_0 = \frac{1}{2}\hbar\omega > 0$</strong> และมีการสั่นสะเทือนจุดศูนย์ตลอดเวลา!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- แนวทางการจัดกิจกรรมการสอนแบบสืบสอบ 3 ขั้นตอน -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                    <h4 class="font-heading font-bold text-amber-300">💡 ลำดับการจัดกิจกรรมการสอนแบบทำนาย-สังเกต-อธิบาย (POE) สำหรับชั้นเรียน</h4>
+                    <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-300">
+                        <li>
+                            <strong>ขั้นสำรวจหางคลื่นในเขตต้องห้ามคลาสสิก (โมดูล 1):</strong> ตั้งค่าบ่อศักย์จำกัด $L = 0.60\text{ nm}, V_0 = 12.0\text{ eV}$ แล้วค่อยๆ เพิ่มเลขควอนตัม $n = 1 \to 2 \to 3$ ให้นักเรียนสังเกตว่าเมื่อ $E_n$ เข้าใกล้ปากบ่อ $V_0$ ระยะซึมลึก $\delta = 1/\kappa$ และโอกาสพบอนุภาคในเนื้อกำแพง $P_{\text{forbidden}}$ เพิ่มสูงขึ้นอย่างไร
+                        </li>
+                        <li>
+                            <strong>ขั้นทดสอบความไวเอกซ์โพเนนเชียลของอุโมงค์ควอนตัมและ STM (โมดูล 2):</strong> กดปุ่ม <strong>"ยิงก้อนคลื่นเกาส์เซียน 3 มิติ"</strong> เพื่อดูการแยกตัวเป็นคลื่นสะท้อน ($R$) และคลื่นทะลุผ่าน ($T$) จากนั้นลองเพิ่มความกว้างกำแพงศักย์ $a$ เพียง $2$ เท่า เพื่อชี้ให้เห็นว่าค่า $T$ ลดลงแบบเอกซ์โพเนนเชียลหลายสิบเท่า ซึ่งเป็นหลักการที่ทำให้กล้องจุลทรรศน์ STM มีความละเอียดระดับอะตอมเดี่ยว
+                        </li>
+                        <li>
+                            <strong>ขั้นพิสูจน์หลักความสอดคล้องของโบร์ (โมดูล 3):</strong> เปรียบเทียบกราฟ $|\psi_v(x)|^2$ ที่สถานะพื้น $v=0$ (โอกาสพบสูงสุดอยู่ที่กึ่งกลาง $x=0$ ตรงข้ามกับลูกตุ้มคลาสสิก) กับสถานะเลขควอนตัมสูง $v=12$ (โอกาสพบสูงสุดย้ายไปอยู่ที่จุดกลับตัว $\pm x_0$ สอดคล้องกับเส้นโค้งคลาสสิก $P_{\text{class}}(x)$)
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- ท้ายหน้าต่าง Modal -->
+            <div class="px-5 py-3 bg-slate-950 border-t border-slate-800 flex justify-end">
+                <button onclick="closeTeacherModal()" class="px-5 py-2 rounded-xl font-heading font-semibold text-xs sm:text-sm bg-cyan-600 hover:bg-cyan-500 text-white transition shadow-lg shadow-cyan-600/20">
+                    เข้าใจแนวทางการสอน — กลับสู่ห้องปฏิบัติการ 3 มิติ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ส่วนหัวแอปพลิเคชัน (Top Header) -->
+    <!-- ===================================================================== -->
+    <header class="bg-slate-900/95 border-b border-slate-800 backdrop-blur-md sticky top-0 z-30 shadow-lg">
+        <div class="max-w-[1800px] mx-auto px-3 sm:px-5 py-2.5 flex flex-col gap-2.5">
+            <!-- แถวบน: ชื่อวิชา ผู้สอน และปุ่มคู่มือครู -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400 via-emerald-500 to-indigo-700 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/25 border border-cyan-300/30">
+                        <span class="font-mono-sci font-bold text-slate-950 text-xs tracking-tighter">e⁻^κa</span>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 text-xs font-heading font-semibold rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                                4012920 ฟิสิกส์ยุคใหม่ | สัปดาห์ที่ 10 (บทที่ 10)
+                            </span>
+                            <span class="px-2 py-0.5 text-[11px] font-mono-sci font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                                Phy_PLO 3 • YLO 3
+                            </span>
+                            <span class="text-xs text-slate-400 hidden md:inline">หลักสูตรครุศาสตรบัณฑิต สาขาวิชาฟิสิกส์ มหาวิทยาลัยราชภัฏรำไพพรรณี</span>
+                        </div>
+                        <h1 class="text-sm sm:text-base lg:text-lg font-heading font-bold text-white tracking-wide mt-0.5">
+                            กลศาสตร์ควอนตัมเบื้องต้น (2): อนุภาคในบ่อศักย์ ปรากฏการณ์ทะลุผ่านกำแพงศักย์ (Tunneling & STM) และตัวแกว่งกวัดฮาร์มอนิก
+                        </h1>
+                        <p class="text-xs text-amber-300 font-medium">
+                            ผู้รับผิดชอบรายวิชาและผู้สอน: ผศ.ดร.ชีวะ ทัศนา (คณะวิทยาศาสตร์และเทคโนโลยี / คณะครุศาสตร์)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openTeacherModal()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-300 border border-amber-400/40 transition flex items-center gap-1.5 shadow-md">
+                        <span>🎓</span>
+                        <span>คู่มือครูฟิสิกส์ & แก้แนวคิดคลาดเคลื่อน (Phy_PLO 3 & YLO 3)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- แถวล่าง: แท็บสลับ 3 โมดูลการทดลองหลัก -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2 bg-slate-950/90 p-1.5 rounded-2xl border border-slate-800">
+                <button id="btnMod1" onclick="switchModule(1)" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-lg shadow-cyan-600/25 flex items-center justify-center gap-2">
+                    <span>📦 โมดูล 1: บ่อศักย์จำกัด vs บ่อศักย์อนันต์ 3 มิติ & หางคลื่นเอวาเนสเซนต์</span>
+                </button>
+                <button id="btnMod2" onclick="switchModule(2)" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-900 flex items-center justify-center gap-2">
+                    <span>⚡ โมดูล 2: ปรากฏการณ์ทะลุผ่านกำแพงศักย์ 3 มิติ & กล้องจุลทรรศน์ STM</span>
+                </button>
+                <button id="btnMod3" onclick="switchModule(3)" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-900 flex items-center justify-center gap-2">
+                    <span>🎵 โมดูล 3: ตัวแกว่งกวัดฮาร์มอนิกควอนตัม 3 มิติ & หลักความสอดคล้องของโบร์</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- โครงสร้างหลัก 3 คอลัมน์ (Left Controls | Center 3D + Tables | Right Graphs + Equations) -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 max-w-[1800px] w-full mx-auto p-3 sm:p-4">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+            <!-- ============================================================= -->
+            <!-- คอลัมน์ซ้าย (Left Panel - 4 cols): แผงควบคุมพารามิเตอร์เชิงโต้ตอบ -->
+            <!-- ============================================================= -->
+            <div class="xl:col-span-4 flex flex-col gap-4">
+
+                <!-- --------------------------------------------------------- -->
+                <!-- แผงควบคุม โมดูลที่ 1: บ่อศักย์จำกัดเทียบกับบ่อศักย์อนันต์ 3 มิติ -->
+                <!-- --------------------------------------------------------- -->
+                <div id="leftPanelMod1" class="flex flex-col gap-3.5">
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 space-y-3.5 shadow-xl">
+                        <!-- สวิตช์โหมดย่อย 1A (บ่อศักย์จำกัด) vs 1B (บ่อศักย์อนันต์) -->
+                        <div>
+                            <div class="text-xs font-heading font-bold text-slate-300 mb-2">1. เลือกประเภทบ่อศักย์ 1 มิติ:</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button id="btnSub1A" onclick="setMod1Submode('1A')" class="p-2.5 rounded-xl border text-left transition bg-cyan-500/20 border-cyan-400 text-white shadow">
+                                    <div class="text-xs font-heading font-bold text-cyan-300">🔓 โหมด 1A: บ่อศักย์จำกัด</div>
+                                    <div class="text-[10px] text-slate-300">มีหางคลื่นซึมเข้ากำแพง $e^{-\kappa|x|}$</div>
+                                </button>
+                                <button id="btnSub1B" onclick="setMod1Submode('1B')" class="p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white">
+                                    <div class="text-xs font-heading font-bold text-amber-300">🔒 โหมด 1B: บ่อศักย์อนันต์</div>
+                                    <div class="text-[10px]">$V_0 \to \infty$ ($\psi=0$ ที่ขอบบ่อพอดี)</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- สไลเดอร์ความกว้างบ่อศักย์ L (0.20 - 1.60 nm) -->
+                        <div class="space-y-1.5 pt-2 border-t border-slate-800">
+                            <div class="flex justify-between items-center">
+                                <label for="sliderM1L" class="text-xs font-heading font-semibold text-slate-200">2. ความกว้างของบ่อศักย์ ($L$)</label>
+                                <span class="font-mono-sci text-xs font-bold text-cyan-300 bg-slate-950 px-2.5 py-0.5 rounded-lg border border-cyan-500/40">
+                                    L = <span id="dispM1L">0.60</span> nm
+                                </span>
+                            </div>
+                            <input id="sliderM1L" type="range" min="0.20" max="1.60" step="0.05" value="0.60" oninput="onMod1Input()" class="w-full">
+                            <div class="grid grid-cols-4 gap-1.5 font-mono-sci text-[11px]">
+                                <button onclick="setQuickM1L(0.40)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">0.40 nm</button>
+                                <button onclick="setQuickM1L(0.60)" class="py-1 rounded bg-cyan-950 border border-cyan-500/40 text-cyan-200">0.60 nm</button>
+                                <button onclick="setQuickM1L(1.00)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">1.00 nm</button>
+                                <button onclick="setQuickM1L(1.40)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">1.40 nm</button>
+                            </div>
+                        </div>
+
+                        <!-- สไลเดอร์ความสูงผนังบ่อศักย์จำกัด V0 (1.0 - 40.0 eV) -->
+                        <div id="boxM1V0" class="space-y-1.5 pt-2 border-t border-slate-800">
+                            <div class="flex justify-between items-center">
+                                <label for="sliderM1V0" class="text-xs font-heading font-semibold text-slate-200">3. ความสูงกำแพงบ่อศักย์จำกัด ($V_0$)</label>
+                                <span class="font-mono-sci text-xs font-bold text-amber-300 bg-slate-950 px-2.5 py-0.5 rounded-lg border border-amber-500/40">
+                                    V₀ = <span id="dispM1V0">12.0</span> eV
+                                </span>
+                            </div>
+                            <input id="sliderM1V0" type="range" min="1.0" max="40.0" step="0.5" value="12.0" oninput="onMod1Input()" class="w-full">
+                            <div class="grid grid-cols-4 gap-1.5 font-mono-sci text-[11px]">
+                                <button onclick="setQuickM1V0(4.0)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">4.0 eV</button>
+                                <button onclick="setQuickM1V0(12.0)" class="py-1 rounded bg-amber-950/80 border border-amber-500/40 text-amber-200">12.0 eV</button>
+                                <button onclick="setQuickM1V0(25.0)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">25.0 eV</button>
+                                <button onclick="setQuickM1V0(40.0)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">40.0 eV</button>
+                            </div>
+                        </div>
+
+                        <!-- สไลเดอร์เลือกเลขควอนตัม n (จำกัดตามจำนวนสถานะถูกยึดเหนี่ยวสูงสุด N_max) -->
+                        <div class="space-y-1.5 pt-2 border-t border-slate-800">
+                            <div class="flex justify-between items-center">
+                                <label for="sliderM1N" class="text-xs font-heading font-semibold text-slate-200">
+                                    4. เลขควอนตัมของสถานะถูกยึดเหนี่ยว ($n \le N_{\max} = $ <span id="dispM1NMax" class="text-emerald-300">4</span>)
+                                </label>
+                                <span class="font-mono-sci text-xs font-bold text-emerald-300 bg-slate-950 px-2.5 py-0.5 rounded-lg border border-emerald-500/40">
+                                    n = <span id="dispM1N">1</span>
+                                </span>
+                            </div>
+                            <input id="sliderM1N" type="range" min="1" max="4" step="1" value="1" oninput="onMod1Input()" class="w-full">
+                        </div>
+
+                        <!-- สวิตช์ตัวเลือกการแสดงผลกราฟและฉาก 3 มิติ -->
+                        <div class="bg-slate-950 rounded-xl border border-slate-800 p-3 space-y-2 text-xs">
+                            <label class="flex items-center justify-between cursor-pointer select-none">
+                                <span class="text-slate-300">แสดงกราฟวงกลมแก้สมการอดิศัย ($\xi\tan\xi = \eta$)</span>
+                                <input id="chkShowTranscendental" type="checkbox" onchange="onMod1Input()" class="w-4 h-4 accent-cyan-400 rounded cursor-pointer">
+                            </label>
+                            <label class="flex items-center justify-between cursor-pointer select-none">
+                                <span class="text-amber-300">ไฮไลต์หางคลื่นเอวาเนสเซนต์ในกำแพง ($|x| > L/2$)</span>
+                                <input id="chkHighlightTail" type="checkbox" checked onchange="onMod1Input()" class="w-4 h-4 accent-amber-400 rounded cursor-pointer">
+                            </label>
+                        </div>
+
+                        <button onclick="recordTableData(1)" class="w-full py-2.5 px-4 rounded-xl font-heading font-semibold text-xs sm:text-sm bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-lg transition flex items-center justify-center gap-2">
+                            <span>📥 บันทึกค่าลงตารางที่ 1 (บ่อศักย์จำกัด vs อนันต์)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- --------------------------------------------------------- -->
+                <!-- แผงควบคุม โมดูลที่ 2: ปรากฏการณ์ทะลุผ่านกำแพงศักย์ & STM -->
+                <!-- --------------------------------------------------------- -->
+                <div id="leftPanelMod2" class="hidden flex-col gap-3.5">
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 space-y-3.5 shadow-xl">
+                        <!-- สวิตช์โหมด 2A (กำแพงศักย์สี่เหลี่ยม) vs 2B (กล้องจุลทรรศน์ STM 3 มิติ) -->
+                        <div>
+                            <div class="text-xs font-heading font-bold text-slate-300 mb-2">1. เลือกโหมดการทดลองอุโมงค์ควอนตัม:</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button id="btnSub2A" onclick="setMod2Submode('2A')" class="p-2.5 rounded-xl border text-left transition bg-cyan-500/20 border-cyan-400 text-white shadow">
+                                    <div class="text-xs font-heading font-bold text-cyan-300">🌊 โหมด 2A: กำแพงศักย์ 1 มิติ</div>
+                                    <div class="text-[10px] text-slate-300">คลื่นต่อเนื่อง & ยิงก้อนคลื่น 3 มิติ</div>
+                                </button>
+                                <button id="btnSub2B" onclick="setMod2Submode('2B')" class="p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white">
+                                    <div class="text-xs font-heading font-bold text-amber-300">🔬 โหมด 2B: หัวเข็ม STM 3 มิติ</div>
+                                    <div class="text-[10px]">สแกนอะตอมผิวทองคำด้วยกระแสอุโมงค์</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ปุ่มยิงก้อนคลื่นเกาส์เซียน 3 มิติ (Wave Packet Scattering) -->
+                        <div class="bg-slate-950 rounded-xl border border-cyan-500/30 p-3 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <button onclick="triggerTunnelingWavePacket()" class="flex-1 py-2 px-3 rounded-xl font-heading font-bold text-xs bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-md transition">
+                                    🚀 ยิงก้อนคลื่นเกาส์เซียนชนกำแพงศักย์
+                                </button>
+                                <button id="btnWaveModeSteady" onclick="setTunnelWaveMode('steady')" class="px-2.5 py-2 rounded-xl text-xs font-heading bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">
+                                    คลื่นต่อเนื่อง
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 1. พลังงานอนุภาคตกกระทบ E (0.5 - 25.0 eV) -->
+                        <div class="space-y-1.5 pt-1 border-t border-slate-800">
+                            <div class="flex justify-between items-center">
+                                <label for="sliderM2E" class="text-xs font-heading font-semibold text-slate-200">2. พลังงานอิเล็กตรอนตกกระทบ ($E$)</label>
+                                <span class="font-mono-sci text-xs font-bold text-cyan-300 bg-slate-950 px-2.5 py-0.5 rounded-lg border border-cyan-500/40">
+                                    E = <span id="dispM2E">4.50</span> eV
+                                </span>
+                            </div>
+                            <input id="sliderM2E" type="range" min="0.50" max="20.00" step="0.05" value="4.50" oninput="onMod2Input()" class="w-full">
+                        </div>
+
+                        <!-- 2. ความสูงกำแพงศักย์ V0 (1.0 - 20.0 eV) -->
+                        <div class="space-y-1.5 pt-2 border-t border-slate-800">
+                            <div class="flex justify-between items-center">
+                                <label for="sliderM2V0" class="text-xs font-heading font-semibold text-slate-200">3. ความสูงกำแพงศักย์ / ฟังก์ชันงาน ($V_0$)</label>
+                                <span class="font-mono-sci text-xs font-bold text-amber-300 bg-slate-950 px-2.5 py-0.5 rounded-lg border border-amber-500/40">
+                                    V₀ = <span id="dispM2V0">6.00</span> eV
+                                </span>
+                            </div>
+                            <input id="sliderM2V0" type="range" min="1.00" max="18.00" step="0.10" value="6.00" oninput="onMod2Input()" class="w-full">
+                        </div>
+
+                        <!-- 3. ความกว้างกำแพงศักย์ / ระยะห่างหัวเข็ม STM a (0.05 - 1.20 nm) -->
+                        <div class="space-y-1.5 pt-2 border-t border-slate-800">
+                            <div class="flex justify-between items-center">
+                                <label for="sliderM2A" class="text-xs font-heading font-semibold text-slate-200">4. ความกว้างกำแพงศักย์ / ช่องว่างหัวเข็ม ($a$)</label>
+                                <span class="font-mono-sci text-xs font-bold text-emerald-300 bg-slate-950 px-2.5 py-0.5 rounded-lg border border-emerald-500/40">
+                                    a = <span id="dispM2A">0.30</span> nm
+                                </span>
+                            </div>
+                            <input id="sliderM2A" type="range" min="0.05" max="1.00" step="0.01" value="0.30" oninput="onMod2Input()" class="w-full">
+                        </div>
+
+                        <!-- ปุ่มลัดสถานการณ์สำคัญ -->
+                        <div class="space-y-1.5 pt-2 border-t border-slate-800">
+                            <span class="text-[11px] text-slate-400 block">ปุ่มลัดสถานการณ์ทางควอนตัมสำคัญ:</span>
+                            <div class="grid grid-cols-1 gap-1.5 text-xs font-heading">
+                                <button onclick="setTunnelPreset('normal')" class="py-1.5 px-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-slate-700 text-left flex justify-between">
+                                    <span>1) อุโมงค์ควอนตัมปกติ ($E = 4.5\text{ eV} &lt; V_0 = 6.0\text{ eV}$)</span>
+                                    <span class="font-mono-sci text-cyan-400">a=0.30 nm</span>
+                                </button>
+                                <button onclick="setTunnelPreset('resonance')" class="py-1.5 px-2.5 rounded-lg bg-emerald-950/80 hover:bg-emerald-900/80 text-emerald-200 border border-emerald-500/40 text-left flex justify-between">
+                                    <span>2) สั่นพ้องทะลุผ่าน 100% ($E &gt; V_0, k_2 a = \pi$)</span>
+                                    <span class="font-mono-sci text-emerald-400">T = 1.000!</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button onclick="recordTableData(2)" class="w-full py-2.5 px-4 rounded-xl font-heading font-semibold text-xs sm:text-sm bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 shadow-lg transition flex items-center justify-center gap-2">
+                            <span>📥 บันทึกค่าการทะลุผ่านลงตารางที่ 2</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- --------------------------------------------------------- -->
+                <!-- แผงควบคุม โมดูลที่ 3: ตัวแกว่งกวัดฮาร์มอนิกเชิงควอนตัม (QHO) -->
+                <!-- --------------------------------------------------------- -->
+                <div id="leftPanelMod3" class="hidden flex-col gap-3.5">
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 space-y-3.5 shadow-xl">
+                        <!-- สวิตช์โหมดแสดงผล: สถานะไอเกนเดี่ยว |v> vs สถานะซ้อนทับแกว่งกวัด -->
+                        <div>
+                            <div class="text-xs font-heading font-bold text-slate-300 mb-2">1. เลือกโหมดสถานะตัวแกว่งกวัดฮาร์มอนิก:</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button id="btnQHOEigen" onclick="setQHOMode('eigen')" class="p-2.5 rounded-xl border text-left transition bg-cyan-500/20 border-cyan-400 text-white shadow">
+                                    <div class="text-xs font-heading font-bold text-cyan-300">🎵 สถานะไอเกนเดี่ยว $|v\rangle$</div>
+                                    <div class="text-[10px] text-slate-300">$E_v = (v + \frac{1}{2})\hbar\omega$</div>
+                                </button>
+                                <button id="btnQHOCoherent" onclick="setQHOMode('coherent')" class="p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white">
+                                    <div class="text-xs font-heading font-bold text-pink-300">🔄 ก้อนคลื่นแกว่งกวัด</div>
+                                    <div class="text-[10px]">ซ้อนทับ $(\Psi_0 + \Psi_1)/\sqrt{2}$</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 1. เลขควอนตัมการสั่น v (0 ถึง 12) -->
+                        <div class="space-y-1.5 pt-2 border-t border-slate-800">
+                            <div class="flex justify-between items-center">
+                                <label for="sliderM3V" class="text-xs font-heading font-semibold text-slate-200">2. เลขควอนตัมการสั่น ($v = 0, 1, 2, \dots, 12$)</label>
+                                <span class="font-mono-sci text-xs font-bold text-cyan-300 bg-slate-950 px-2.5 py-0.5 rounded-lg border border-cyan-500/40">
+                                    v = <span id="dispM3V">0</span>
+                                </span>
+                            </div>
+                            <input id="sliderM3V" type="range" min="0" max="12" step="1" value="0" oninput="onMod3Input()" class="w-full">
+                            <div class="grid grid-cols-5 gap-1.5 font-mono-sci text-[11px] pt-0.5">
+                                <button onclick="setQuickM3V(0)" class="py-1 rounded bg-cyan-950 border border-cyan-500/40 text-cyan-200">v=0 (ZPE)</button>
+                                <button onclick="setQuickM3V(1)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">v=1</button>
+                                <button onclick="setQuickM3V(2)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">v=2</button>
+                                <button onclick="setQuickM3V(6)" class="py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">v=6</button>
+                                <button onclick="setQuickM3V(12)" class="py-1 rounded bg-amber-950/80 border border-amber-500/40 text-amber-200">v=12 (โบร์)</button>
+                            </div>
+                        </div>
+
+                        <!-- 2. ควอนตัมพลังงานการสั่น hbar * omega (0.10 - 1.50 eV) -->
+                        <div class="space-y-1.5 pt-2 border-t border-slate-800">
+                            <div class="flex justify-between items-center">
+                                <label for="sliderM3Omega" class="text-xs font-heading font-semibold text-slate-200">3. ควอนตัมพลังงานการสั่น ($\hbar\omega$)</label>
+                                <span class="font-mono-sci text-xs font-bold text-amber-300 bg-slate-950 px-2.5 py-0.5 rounded-lg border border-amber-500/40">
+                                    ℏω = <span id="dispM3Omega">0.40</span> eV
+                                </span>
+                            </div>
+                            <input id="sliderM3Omega" type="range" min="0.10" max="1.20" step="0.05" value="0.40" oninput="onMod3Input()" class="w-full">
+                        </div>
+
+                        <!-- สวิตช์แสดงเส้นโค้งความน่าจะเป็นคลาสสิก P_class(x) -->
+                        <div class="bg-slate-950 rounded-xl border border-slate-800 p-3 space-y-2 text-xs">
+                            <label class="flex items-center justify-between cursor-pointer select-none">
+                                <span class="text-amber-300">ซ้อนทับความน่าจะเป็นคลาสสิก $P_{\text{class}}(x)$</span>
+                                <input id="chkShowClassicalQHO" type="checkbox" checked onchange="onMod3Input()" class="w-4 h-4 accent-amber-400 rounded cursor-pointer">
+                            </label>
+                            <div class="text-[11px] text-slate-400">
+                                สังเกตว่าที่ $v=0$ พลังงานจุดศูนย์ $E_0 = \frac{1}{2}\hbar\omega$ ทำให้อะตอมไม่เคยหยุดสั่นนิ่งแม้ที่ $T = 0\text{ K}$!
+                            </div>
+                        </div>
+
+                        <button onclick="recordTableData(3)" class="w-full py-2.5 px-4 rounded-xl font-heading font-semibold text-xs sm:text-sm bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg transition flex items-center justify-center gap-2">
+                            <span>📥 บันทึกข้อมูลฮาร์มอนิกควอนตัมลงตารางที่ 3</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- คอลัมน์กลาง (Center Panel - 5 cols): ฉาก 3 มิติ + ตารางบันทึกผล -->
+            <!-- ============================================================= -->
+            <div class="xl:col-span-5 flex flex-col gap-4">
+
+                <!-- กล่องฉากจำลอง 3 มิติ (Three.js WebGL Viewport) -->
+                <div class="relative bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-2xl">
+                    <!-- แถบสถานะลอยด้านบนฉาก 3 มิติ -->
+                    <div class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                        <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto">
+                            <span id="badge3DMode" class="px-2.5 py-1 rounded-full text-[11px] font-heading font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 backdrop-blur-md">
+                                โมดูล 1A: บ่อศักย์จำกัด 3 มิติ & หางคลื่นเอวาเนสเซนต์
+                            </span>
+                            <span id="badge3DTelemetry" class="font-mono-sci px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-950/90 text-amber-300 border border-slate-700 backdrop-blur-md">
+                                E₁ = 0.684 eV | P_wall = 6.2%
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-1 pointer-events-auto">
+                            <button id="btnPause" onclick="togglePause()" class="px-2.5 py-1 rounded-lg text-[11px] font-heading font-semibold bg-slate-950/85 hover:bg-slate-800 text-emerald-300 border border-slate-700 backdrop-blur-md transition">
+                                ⏸ หยุดเวลา
+                            </button>
+                            <button id="btnSlowMo" onclick="cycleSlowMo()" class="px-2 py-1 rounded-lg text-[11px] font-mono-sci font-semibold bg-slate-950/85 hover:bg-slate-800 text-amber-300 border border-slate-700 backdrop-blur-md transition">
+                                1.0x
+                            </button>
+                            <button id="btnToggleLabels" onclick="toggle3DLabels()" class="px-2 py-1 rounded-lg text-[11px] font-heading font-medium bg-slate-950/85 hover:bg-slate-800 text-sky-300 border border-slate-700 backdrop-blur-md transition">
+                                ป้าย: เปิด
+                            </button>
+                            <button onclick="resetCameraView()" class="px-2 py-1 rounded-lg text-[11px] font-heading font-medium bg-slate-950/85 hover:bg-slate-800 text-slate-300 border border-slate-700 backdrop-blur-md transition">
+                                🎥 รีเซ็ต
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- พื้นที่เรนเดอร์ WebGL 3D -->
+                    <div id="threeViewport" class="relative w-full h-[360px] sm:h-[400px] cursor-grab active:cursor-grabbing overflow-hidden">
+                        <div id="labels3DOverlay">
+                            <div id="lbl3D_1" class="label-3d">เกลียวคลื่น Ψ_n(x,t) ภายในบ่อ</div>
+                            <div id="lbl3D_2" class="label-3d">หางคลื่นเอวาเนสเซนต์ e^(-κ|x|)</div>
+                            <div id="lbl3D_3" class="label-3d">กำแพงศักย์ V₀ = 12.0 eV</div>
+                        </div>
+                    </div>
+
+                    <!-- แถบคำอธิบายสัญลักษณ์สีใต้ฉาก 3 มิติ -->
+                    <div class="bg-slate-950/95 border-t border-slate-800 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-yellow-300 inline-block"></span> เกลียว $\Psi(x,t)$</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span> $\text{Re}[\Psi]$</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> $|\Psi|^2$ เขตอนุญาต</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> หางคลื่นในเขตต้องห้าม ($E &lt; V$)</span>
+                        </div>
+                        <span>🖱️ ลากหมุน 360° • เลื่อนลูกกลิ้งซูม</span>
+                    </div>
+                </div>
+
+                <!-- ส่วนตารางบันทึกผลการทดลอง 3 แท็บ (ใต้ฉาก 3 มิติ) -->
+                <section class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between border-b border-slate-800 bg-slate-950/80 px-3.5 py-2.5 gap-2">
+                        <div class="flex flex-wrap items-center gap-1">
+                            <button id="tabBtn1" onclick="switchTableTab(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-heading font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition">
+                                ตาราง 1: บ่อศักย์จำกัด (<span id="cntTab1">0</span>)
+                            </button>
+                            <button id="tabBtn2" onclick="switchTableTab(2)" class="px-2.5 py-1.5 rounded-lg text-xs font-heading font-semibold text-slate-400 hover:text-white transition">
+                                ตาราง 2: อุโมงค์ควอนตัม (<span id="cntTab2">0</span>)
+                            </button>
+                            <button id="tabBtn3" onclick="switchTableTab(3)" class="px-2.5 py-1.5 rounded-lg text-xs font-heading font-semibold text-slate-400 hover:text-white transition">
+                                ตาราง 3: ฮาร์มอนิกควอนตัม (<span id="cntTab3">0</span>)
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button onclick="fillSampleTableData()" class="px-2.5 py-1 rounded-lg text-[11px] font-heading font-medium bg-sky-600/20 hover:bg-sky-600/35 text-sky-300 border border-sky-500/40 transition">
+                                ✨ เติมตัวอย่าง
+                            </button>
+                            <button onclick="exportActiveTableCSV()" class="px-2.5 py-1 rounded-lg text-[11px] font-heading font-semibold bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 transition">
+                                ⬇ ส่งออก CSV
+                            </button>
+                            <button onclick="clearActiveTable()" class="px-2.5 py-1 rounded-lg text-[11px] font-heading font-medium bg-rose-600/15 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 transition">
+                                🗑 ล้าง
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-3 overflow-x-auto max-h-64">
+                        <table class="w-full text-left border-collapse text-[11px]">
+                            <thead id="tableHead" class="bg-slate-950 text-slate-300 font-heading border-b border-slate-800 sticky top-0"></thead>
+                            <tbody id="tableBody" class="divide-y divide-slate-800/70 font-mono-sci text-slate-200"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- คอลัมน์ขวา (Right Panel - 3 cols): กราฟคู่เรียลไทม์ + การ์ดสมการคำนวณ -->
+            <!-- ============================================================= -->
+            <div class="xl:col-span-3 flex flex-col gap-4">
+
+                <!-- กราฟวิทยาศาสตร์ที่ 1 (ด้านบน) -->
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-3.5 shadow-xl flex flex-col">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <h3 id="titleGraphTop" class="text-xs font-heading font-bold text-white flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                            ระดับพลังงาน $E_n$ และฟังก์ชันคลื่น $\psi_n(x)$
+                        </h3>
+                        <span id="badgeGraphTop" class="font-mono-sci text-[11px] px-2 py-0.5 rounded bg-slate-950 text-cyan-300 border border-slate-800">
+                            E₁ = 0.684 eV
+                        </span>
+                    </div>
+                    <div class="w-full h-44 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                        <canvas id="canvasGraphTop" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+                <!-- กราฟวิทยาศาสตร์ที่ 2 (ตรงกลาง) -->
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-3.5 shadow-xl flex flex-col">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <h3 id="titleGraphBottom" class="text-xs font-heading font-bold text-white flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            ความหนาแน่น $|\psi_n(x)|^2$ & หางคลื่นในกำแพง
+                        </h3>
+                        <span id="badgeGraphBottom" class="font-mono-sci text-[11px] px-2 py-0.5 rounded bg-slate-950 text-amber-300 border border-slate-800">
+                            P_wall = 6.2%
+                        </span>
+                    </div>
+                    <div class="w-full h-44 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                        <canvas id="canvasGraphBottom" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+                <!-- การ์ดแสดงรายละเอียดการคำนวณแบบเรียลไทม์ (Real-Time Calculation Breakdown Card) -->
+                <div class="bg-slate-900 rounded-2xl border border-cyan-500/35 p-4 shadow-xl space-y-2.5">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <h3 class="text-xs font-heading font-bold text-cyan-300 flex items-center gap-1.5">
+                            <span>🧮</span>
+                            <span>สรุปสมการและค่าการคำนวณเรียลไทม์</span>
+                        </h3>
+                        <span id="badgeCalcMode" class="text-[10px] font-mono-sci px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/30">
+                            Finite Well
+                        </span>
+                    </div>
+                    <div id="calcBreakdownContent" class="space-y-1.5 text-xs font-mono-sci text-slate-200 leading-relaxed"></div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ส่วนท้าย (Footer) -->
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-3 px-4 text-center text-xs text-slate-400 mt-4">
+        ห้องปฏิบัติการเสมือนจริงเชิงโต้ตอบเรียลไทม์ 3 มิติ รายวิชา <strong class="text-slate-200">4012920 ฟิสิกส์ยุคใหม่</strong> (สัปดาห์ที่ 10 / บทที่ 10) • ผู้รับผิดชอบรายวิชาและผู้สอน: <strong class="text-amber-300">ผศ.ดร.ชีวะ ทัศนา</strong> • หลักสูตรครุศาสตรบัณฑิต สาขาวิชาฟิสิกส์ มหาวิทยาลัยราชภัฏรำไพพรรณี
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- สคริปต์คำนวณกลศาสตร์ควอนตัม เรนเดอร์ฉาก 3 มิติ และกราฟวิทยาศาสตร์ -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // 1. ค่าคงตัวทางฟิสิกส์พื้นฐาน
+        // =========================================================================
+        // ℏ² / (2 m_e) = 0.03809982 eV·nm²
+        const HBAR2_OVER_2M = 0.03809982;
+
+        // สถานะทั้งหมดของแอปพลิเคชัน
+        const state = {
+            activeModule: 1,       // 1 = บ่อศักย์จำกัด vs อนันต์, 2 = อุโมงค์ควอนตัม & STM, 3 = ฮาร์มอนิกควอนตัม (QHO)
+            activeTable: 1,        // 1, 2, 3
+            paused: false,
+            slowMo: 1.0,
+            showLabels: true,
+            simTime: 0,
+
+            // โมดูลที่ 1: อนุภาคในบ่อศักย์จำกัด vs บ่อศักย์อนันต์
+            m1: {
+                submode: '1A',     // '1A' (Finite Square Well) หรือ '1B' (Infinite Square Well)
+                L_nm: 0.60,        // 0.20 - 1.60 nm
+                V0_eV: 12.0,       // 1.0 - 40.0 eV
+                n: 1,              // เลขควอนตัม n (1 ถึง N_max)
+                showTranscendental: false,
+                highlightTail: true
+            },
+
+            // โมดูลที่ 2: ปรากฏการณ์ทะลุผ่านกำแพงศักย์ & กล้องจุลทรรศน์ STM
+            m2: {
+                submode: '2A',     // '2A' (1D Barrier Tunneling) หรือ '2B' (3D STM Scanner)
+                waveMode: 'steady',// 'steady' (คลื่นต่อเนื่อง) หรือ 'packet' (ก้อนคลื่นเกาส์เซียนชนกำแพง)
+                packetTime: 0,
+                E_eV: 4.50,        // 0.50 - 20.00 eV
+                V0_eV: 6.00,       // 1.00 - 18.00 eV
+                a_nm: 0.30         // 0.05 - 1.00 nm
+            },
+
+            // โมดูลที่ 3: ตัวแกว่งกวัดฮาร์มอนิกเชิงควอนตัม (QHO)
+            m3: {
+                mode: 'eigen',     // 'eigen' (สถานะไอเกนเดี่ยว |v>) หรือ 'coherent' (ก้อนคลื่นแกว่งกวัด)
+                v: 0,              // 0 ถึง 12
+                hbarOmega_eV: 0.40,// 0.10 - 1.20 eV
+                showClassical: true
+            },
+
+            // ตารางบันทึกข้อมูล 3 แท็บ
+            tables: {
+                1: [],
+                2: [],
+                3: []
+            }
+        };
+
+        // แสดงกล่องข้อความแจ้งเตือนมุมขวาล่าง
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            const cls = type === 'success'
+                ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+                : 'bg-slate-900/95 border-cyan-500/50 text-cyan-200';
+            el.className = `px-4 py-2.5 rounded-xl border text-xs font-heading font-medium shadow-xl backdrop-blur-md transition-all duration-300 ${cls}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(8px)';
+                setTimeout(() => el.remove(), 280);
+            }, 2600);
+        }
+
+        function openTeacherModal() {
+            const m = document.getElementById('teacherModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeTeacherModal() {
+            const m = document.getElementById('teacherModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        // =========================================================================
+        // 2. เอนจินคณิตศาสตร์และฟิสิกส์ควอนตัมของทั้ง 3 โมดูล
+        // =========================================================================
+
+        // --- โมดูลที่ 1: แก้สมการอดิศัยของบ่อศักย์จำกัด (Finite Square Well Transcendental Solver) ---
+        function solveFiniteWellAllStates(L_nm = state.m1.L_nm, V0_eV = state.m1.V0_eV) {
+            const R0 = (L_nm / 2.0) * Math.sqrt(V0_eV / HBAR2_OVER_2M);
+            const nMax = Math.max(1, 1 + Math.floor((2.0 * R0) / Math.PI));
+            const states = [];
+
+            for (let n = 1; n <= nMax; n++) {
+                const xiMin = (n - 1) * (Math.PI / 2.0) + 1e-7;
+                const xiMax = Math.min(R0 - 1e-7, n * (Math.PI / 2.0) - 1e-7);
+                let low = xiMin, high = xiMax;
+                const isOdd = (n % 2 === 1);
+
+                // Bisection 60 รอบเพื่อหาค่าราก ξ ที่แม่นยำระดับ 10^-14
+                for (let iter = 0; iter < 60; iter++) {
+                    const mid = 0.5 * (low + high);
+                    const lhs = isOdd ? (mid * Math.tan(mid)) : (-mid / Math.tan(mid));
+                    const rhs = Math.sqrt(Math.max(0, R0 * R0 - mid * mid));
+                    if (lhs - rhs < 0) low = mid;
+                    else high = mid;
+                }
+
+                const xi = 0.5 * (low + high);
+                const eta = Math.sqrt(Math.max(0, R0 * R0 - xi * xi));
+                const k_nm = (2.0 * xi) / L_nm;
+                const kappa_nm = (2.0 * eta) / L_nm;
+                const decayDelta_nm = kappa_nm > 1e-5 ? (1.0 / kappa_nm) : 99.9;
+
+                const En_finite = V0_eV * Math.pow(xi / R0, 2);
+                const En_inf = HBAR2_OVER_2M * Math.pow((n * Math.PI) / L_nm, 2);
+
+                // คำนวณสัดส่วนความน่าจะเป็นในกำแพงศักย์ต้องห้าม |x| > L/2 แบบแม่นยำ
+                // อินทิเกรตในบ่อ [-L/2, L/2]: สำหรับฟังก์ชัน cos(kx) หรือ sin(kx) จะได้ L/2 * (1 + sin(2ξ)/(2ξ)) หรือ L/2 * (1 - sin(2ξ)/(2ξ))
+                const insideIntegral = (L_nm / 2.0) * (1.0 + (isOdd ? 1.0 : -1.0) * (Math.sin(2.0 * xi) / (2.0 * xi)));
+                const boundaryValSq = isOdd ? Math.pow(Math.cos(xi), 2) : Math.pow(Math.sin(xi), 2);
+                const outsideIntegral = boundaryValSq / Math.max(1e-6, kappa_nm); // รวมสองข้างซ้าย+ขวา
+                const totalIntegral = insideIntegral + outsideIntegral;
+
+                const normA = 1.0 / Math.sqrt(totalIntegral);
+                const probForbiddenPct = (outsideIntegral / totalIntegral) * 100.0;
+
+                states.push({
+                    n, isOdd, R0, xi, eta, k_nm, kappa_nm, decayDelta_nm,
+                    En_finite, En_inf, normA, probForbiddenPct
+                });
+            }
+            return { R0, nMax, states };
+        }
+
+        // ประเมินค่าฟังก์ชันคลื่น ψ_n(x) ของโมดูล 1 ณ ตำแหน่ง x (nm, ศูนย์กลางบ่ออยู่ที่ x = 0)
+        function evalMod1Wavefunction(xNm, stObj, isInfiniteMode = (state.m1.submode === '1B')) {
+            const halfL = state.m1.L_nm / 2.0;
+            if (isInfiniteMode) {
+                if (Math.abs(xNm) >= halfL) return 0.0;
+                const kInf = (stObj.n * Math.PI) / state.m1.L_nm;
+                const normInf = Math.sqrt(2.0 / state.m1.L_nm);
+                return stObj.isOdd
+                    ? (normInf * Math.cos(kInf * xNm))
+                    : (normInf * Math.sin(kInf * xNm));
+            }
+
+            if (Math.abs(xNm) <= halfL) {
+                return stObj.isOdd
+                    ? (stObj.normA * Math.cos(stObj.k_nm * xNm))
+                    : (stObj.normA * Math.sin(stObj.k_nm * xNm));
+            } else {
+                const edgeVal = stObj.isOdd
+                    ? (stObj.normA * Math.cos(stObj.xi))
+                    : (stObj.normA * Math.sin(stObj.xi));
+                const signFactor = (!stObj.isOdd && xNm < 0) ? -1.0 : 1.0;
+                return signFactor * edgeVal * Math.exp(-stObj.kappa_nm * (Math.abs(xNm) - halfL));
+            }
+        }
+
+        // --- โมดูลที่ 2: คำนวณการทะลุผ่านกำแพงศักย์สี่เหลี่ยม (Quantum Tunneling & Over-Barrier Resonance) ---
+        function calcMod2TunnelingPhysics(E_eV = state.m2.E_eV, V0_eV = state.m2.V0_eV, a_nm = state.m2.a_nm) {
+            const k1_nm = Math.sqrt(Math.max(1e-5, E_eV / HBAR2_OVER_2M));
+            const lambda1_nm = (2.0 * Math.PI) / k1_nm;
+
+            let T = 0, R = 1, kappa_nm = 0, k2_nm = 0, T_wkb = 0;
+            const diff = V0_eV - E_eV;
+
+            if (Math.abs(diff) < 1e-4) {
+                // กรณีวิกฤต E = V0 พอดี
+                T = 1.0 / (1.0 + (V0_eV * a_nm * a_nm) / (4.0 * HBAR2_OVER_2M));
+                T_wkb = 1.0;
+            } else if (E_eV < V0_eV) {
+                // ย่านอุโมงค์ควอนตัม E < V0
+                kappa_nm = Math.sqrt(diff / HBAR2_OVER_2M);
+                const sinhVal = Math.sinh(kappa_nm * a_nm);
+                const term = (V0_eV * V0_eV * sinhVal * sinhVal) / (4.0 * E_eV * diff);
+                T = 1.0 / (1.0 + term);
+                T_wkb = Math.exp(-2.0 * kappa_nm * a_nm);
+            } else {
+                // ย่านพลังงานสูงกว่ากำแพง E > V0 (เกิดการสั่นพ้อง T = 1 เมื่อ k2 * a = n * pi)
+                k2_nm = Math.sqrt((-diff) / HBAR2_OVER_2M);
+                const sinVal = Math.sin(k2_nm * a_nm);
+                const term = (V0_eV * V0_eV * sinVal * sinVal) / (4.0 * E_eV * (-diff));
+                T = 1.0 / (1.0 + term);
+                T_wkb = 1.0;
+            }
+            R = Math.max(0, 1.0 - T);
+
+            return {
+                E_eV, V0_eV, a_nm,
+                k1_nm, lambda1_nm, kappa_nm, k2_nm,
+                T, R, T_wkb
+            };
+        }
+
+        // --- โมดูลที่ 3: คำนวณพหุนามแอร์มีตและฟังก์ชันคลื่นตัวแกว่งกวัดฮาร์มอนิกเชิงควอนตัม (QHO) ---
+        const FACTORIALS = [1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880, 3628800, 39916800, 479001600];
+
+        // คำนวณฟังก์ชันคลื่นนอร์มัลไลซ์ ψ_v(x) ของตัวแกว่งกวัดฮาร์มอนิกในหน่วย nm^-1/2
+        function evalQHOEigenstate(xNm, v, xCharNm) {
+            const xi = xNm / xCharNm;
+            if (Math.abs(xi) > 8.5) return 0.0;
+
+            // คำนวณพหุนามแอร์มีต H_v(ξ) ด้วยความสัมพันธ์เวียนเกิดที่เสถียร
+            let H_prev = 1.0;
+            let H_curr = 2.0 * xi;
+            let H_val = 1.0;
+            if (v === 0) H_val = 1.0;
+            else if (v === 1) H_val = H_curr;
+            else {
+                for (let n = 1; n < v; n++) {
+                    const H_next = 2.0 * xi * H_curr - 2.0 * n * H_prev;
+                    H_prev = H_curr;
+                    H_curr = H_next;
+                }
+                H_val = H_curr;
+            }
+
+            const normCoeff = 1.0 / Math.sqrt(Math.pow(2.0, v) * FACTORIALS[v] * Math.sqrt(Math.PI) * xCharNm);
+            return normCoeff * H_val * Math.exp(-0.5 * xi * xi);
+        }
+
+        function calcMod3QHOPhysics(v = state.m3.v, hbarOmega = state.m3.hbarOmega_eV) {
+            const Ev_eV = (v + 0.5) * hbarOmega;
+            const E0_zpe_eV = 0.5 * hbarOmega;
+            // x_char = sqrt(ℏ / (m ω)) = sqrt(2 * (ℏ²/2m) / (ℏω))
+            const xCharNm = Math.sqrt((2.0 * HBAR2_OVER_2M) / hbarOmega);
+            // จุดกลับตัวคลาสสิก x_0 = x_char * sqrt(2v + 1)
+            const x0_turn_nm = xCharNm * Math.sqrt(2.0 * v + 1.0);
+
+            // อินทิเกรตหาความน่าจะเป็นในเขตต้องห้ามคลาสสิก |x| > x_0
+            const steps = 300;
+            const dx = x0_turn_nm / steps;
+            let allowedProb = 0;
+            for (let i = 0; i <= steps; i++) {
+                const x = -x0_turn_nm + i * (2.0 * dx);
+                const w = (i === 0 || i === steps) ? 0.5 : 1.0;
+                const psi = evalQHOEigenstate(x, v, xCharNm);
+                allowedProb += w * psi * psi;
+            }
+            allowedProb *= (2.0 * dx);
+            const forbiddenProbPct = Math.max(0, (1.0 - allowedProb) * 100.0);
+
+            return { v, hbarOmega, Ev_eV, E0_zpe_eV, xCharNm, x0_turn_nm, forbiddenProbPct };
+        }
+
+        // =========================================================================
+        // 3. การสร้างฉากจำลอง 3 มิติด้วย Three.js
+        // =========================================================================
+        let scene, camera, renderer, controls;
+        const anchors3D = { p1: new THREE.Vector3(), p2: new THREE.Vector3(), p3: new THREE.Vector3() };
+
+        // วัตถุ 3 มิติหลัก
+        let lineHelix3D, lineReProj3D, lineImProj3D, lineProbAllowed3D, lineProbForbiddenLeft3D, lineProbForbiddenRight3D;
+        let phasorSpokesGroup;
+        // วัตถุเฉพาะโมดูล 1 (ผนังบ่อศักย์ซ้าย-ขวา)
+        let grpMod1Walls, m1WallLeftMesh, m1WallRightMesh;
+        // วัตถุเฉพาะโมดูล 2 (กำแพงศักย์ตรงกลาง & หัวเข็ม STM 3 มิติ)
+        let grpMod2Barrier, m2BarrierBoxMesh, grpMod2STM, m2STMTipGroup, m2STMTunnelCloud, m2STMAtoms = [];
+        // วัตถุเฉพาะโมดูล 3 (รางพาราโบลา 3 มิติ & โมเลกุลอะตอมคู่ติดสปริงควอนตัม)
+        let grpMod3QHO, m3ParabolaSurfaceLine, m3TurningPostLeft, m3TurningPostRight, m3DiatomicAtom1, m3DiatomicAtom2, m3SpringCoilLine;
+
+        function initThreeScene() {
+            const container = document.getElementById('threeViewport');
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x060a14);
+            scene.fog = new THREE.FogExp2(0x060a14, 0.012);
+
+            camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 300);
+            camera.position.set(0, 4.6, 14.8);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.07;
+            controls.minDistance = 4.5;
+            controls.maxDistance = 42;
+            controls.target.set(0, 0.1, 0);
+
+            scene.add(new THREE.AmbientLight(0x94a3b8, 0.85));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+            dirLight.position.set(8, 16, 12);
+            scene.add(dirLight);
+
+            const cyanLight = new THREE.PointLight(0x22d3ee, 0.85, 38);
+            cyanLight.position.set(-6, 5, 8);
+            scene.add(cyanLight);
+
+            build3DLabObjects();
+            updateDashboardAll();
+            renderActiveTable();
+
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function build3DLabObjects() {
+            // พื้นกริดและแกนหลัก
+            const floorGrid = new THREE.GridHelper(28, 28, 0x1e293b, 0x0b1324);
+            floorGrid.position.y = -2.4;
+            scene.add(floorGrid);
+
+            const xAxisRod = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.032, 0.032, 12.0, 16),
+                new THREE.MeshBasicMaterial({ color: 0x64748b })
+            );
+            xAxisRod.rotation.z = Math.PI / 2;
+            scene.add(xAxisRod);
+
+            // เส้นเกลียวคลื่น 3 มิติ Ψ(x,t) และเงาความหนาแน่นความน่าจะเป็น
+            lineHelix3D = new THREE.Line(
+                new THREE.BufferGeometry(),
+                new THREE.LineBasicMaterial({ color: 0xfde047, linewidth: 3 })
+            );
+            lineReProj3D = new THREE.Line(
+                new THREE.BufferGeometry(),
+                new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.72 })
+            );
+            lineImProj3D = new THREE.Line(
+                new THREE.BufferGeometry(),
+                new THREE.LineBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.65 })
+            );
+            lineProbAllowed3D = new THREE.Line(
+                new THREE.BufferGeometry(),
+                new THREE.LineBasicMaterial({ color: 0x34d399, linewidth: 3 })
+            );
+            lineProbForbiddenLeft3D = new THREE.Line(
+                new THREE.BufferGeometry(),
+                new THREE.LineBasicMaterial({ color: 0xf59e0b, linewidth: 3.5 })
+            );
+            lineProbForbiddenRight3D = new THREE.Line(
+                new THREE.BufferGeometry(),
+                new THREE.LineBasicMaterial({ color: 0xf59e0b, linewidth: 3.5 })
+            );
+            scene.add(lineHelix3D, lineReProj3D, lineImProj3D, lineProbAllowed3D, lineProbForbiddenLeft3D, lineProbForbiddenRight3D);
+
+            // ซี่เฟสเซอร์หมุนรอบแกน x
+            phasorSpokesGroup = new THREE.Group();
+            for (let i = 0; i < 48; i++) {
+                const sp = new THREE.Line(
+                    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
+                    new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35 })
+                );
+                phasorSpokesGroup.add(sp);
+            }
+            scene.add(phasorSpokesGroup);
+
+            // --- 1. ผนังบ่อศักย์ 3 มิติสำหรับโมดูล 1 ---
+            grpMod1Walls = new THREE.Group();
+            const wallMat1 = new THREE.MeshPhysicalMaterial({
+                color: 0xf59e0b,
+                transparent: true,
+                opacity: 0.22,
+                roughness: 0.15
+            });
+            m1WallLeftMesh = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.6, 3.2), wallMat1);
+            m1WallRightMesh = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.6, 3.2), wallMat1);
+            grpMod1Walls.add(m1WallLeftMesh, m1WallRightMesh);
+            scene.add(grpMod1Walls);
+
+            // --- 2. กำแพงศักย์สี่เหลี่ยม & กล้องจุลทรรศน์ STM 3 มิติสำหรับโมดูล 2 ---
+            grpMod2Barrier = new THREE.Group();
+            grpMod2Barrier.visible = false;
+            m2BarrierBoxMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(1.4, 3.6, 3.4),
+                new THREE.MeshPhysicalMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.28, roughness: 0.12 })
+            );
+            grpMod2Barrier.add(m2BarrierBoxMesh);
+            scene.add(grpMod2Barrier);
+
+            // ชุดหัวเข็ม STM สแกนอะตอมผิวทองคำ 3 มิติ (โหมด 2B)
+            grpMod2STM = new THREE.Group();
+            grpMod2STM.visible = false;
+            scene.add(grpMod2STM);
+
+            const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.78, roughness: 0.22 });
+            const atomGeo = new THREE.SphereGeometry(0.46, 24, 24);
+            for (let ix = -4; ix <= 4; ix++) {
+                for (let iz = -2; iz <= 2; iz++) {
+                    const atom = new THREE.Mesh(atomGeo, goldMat);
+                    atom.position.set(ix * 1.05, -1.65 + (ix % 2 === 0 ? 0.08 : 0), iz * 1.05);
+                    grpMod2STM.add(atom);
+                    m2STMAtoms.push(atom);
+                }
+            }
+
+            m2STMTipGroup = new THREE.Group();
+            const tipCone = new THREE.Mesh(
+                new THREE.ConeGeometry(0.95, 2.8, 28),
+                new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.2 })
+            );
+            tipCone.rotation.x = Math.PI;
+            tipCone.position.y = 1.6;
+            const apexAtom = new THREE.Mesh(
+                new THREE.SphereGeometry(0.24, 20, 20),
+                new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6 })
+            );
+            apexAtom.position.y = 0.15;
+            m2STMTipGroup.add(tipCone, apexAtom);
+            grpMod2STM.add(m2STMTipGroup);
+
+            m2STMTunnelCloud = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.18, 0.42, 1.4, 24),
+                new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.55 })
+            );
+            grpMod2STM.add(m2STMTunnelCloud);
+
+            // --- 3. หลุมศักย์พาราโบลา & โมเลกุลอะตอมคู่ติดสปริงควอนตัมสำหรับโมดูล 3 ---
+            grpMod3QHO = new THREE.Group();
+            grpMod3QHO.visible = false;
+            scene.add(grpMod3QHO);
+
+            m3ParabolaSurfaceLine = new THREE.Line(
+                new THREE.BufferGeometry(),
+                new THREE.LineBasicMaterial({ color: 0xa855f7, linewidth: 2.5 })
+            );
+            const turnMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.55 });
+            m3TurningPostLeft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.8, 12), turnMat);
+            m3TurningPostRight = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.8, 12), turnMat);
+            grpMod3QHO.add(m3ParabolaSurfaceLine, m3TurningPostLeft, m3TurningPostRight);
+
+            // โมเลกุลอะตอมคู่จำลองการสั่นจุดศูนย์ด้านบนฉาก (y = +2.15)
+            m3DiatomicAtom1 = new THREE.Mesh(
+                new THREE.SphereGeometry(0.32, 24, 24),
+                new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.35, roughness: 0.2 })
+            );
+            m3DiatomicAtom2 = new THREE.Mesh(
+                new THREE.SphereGeometry(0.32, 24, 24),
+                new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.35, roughness: 0.2 })
+            );
+            m3SpringCoilLine = new THREE.Line(
+                new THREE.BufferGeometry(),
+                new THREE.LineBasicMaterial({ color: 0xe2e8f0, linewidth: 2 })
+            );
+            grpMod3QHO.add(m3DiatomicAtom1, m3DiatomicAtom2, m3SpringCoilLine);
+        }
+
+        // อัปเดตฉาก 3 มิติในทุกเฟรมตามโมดูลปัจจุบัน
+        function update3DSceneGeometry(dt) {
+            const floorY = -2.35;
+            const zBack = -2.2;
+            const steps = 180;
+            const ptsHelix = [], ptsRe = [], ptsIm = [], ptsAllowed = [], ptsForbL = [], ptsForbR = [];
+
+            if (state.activeModule === 1) {
+                grpMod1Walls.visible = true;
+                grpMod2Barrier.visible = false;
+                grpMod2STM.visible = false;
+                grpMod3QHO.visible = false;
+                lineHelix3D.visible = lineReProj3D.visible = lineImProj3D.visible = phasorSpokesGroup.visible = true;
+                lineProbAllowed3D.visible = true;
+
+                const sol = solveFiniteWellAllStates();
+                if (state.m1.n > sol.nMax) {
+                    state.m1.n = sol.nMax;
+                    document.getElementById('sliderM1N').value = sol.nMax;
+                }
+                const stObj = sol.states[state.m1.n - 1];
+                const isInf = state.m1.submode === '1B';
+
+                // สเกลตำแหน่ง x: ช่วง [-1.2 nm, +1.2 nm] แปลงเป็น [-5.2, +5.2] หน่วย 3D
+                const scaleX = 5.2 / 1.2;
+                const halfL3D = (state.m1.L_nm / 2.0) * scaleX;
+                const wallH = isInf ? 4.4 : (1.2 + (state.m1.V0_eV / 40.0) * 2.8);
+
+                m1WallLeftMesh.scale.set(1, wallH / 3.6, 1);
+                m1WallRightMesh.scale.set(1, wallH / 3.6, 1);
+                m1WallLeftMesh.position.set(-halfL3D - 1.6, floorY + wallH / 2, 0);
+                m1WallRightMesh.position.set(halfL3D + 1.6, floorY + wallH / 2, 0);
+
+                const omegaSim = 2.4 * state.m1.n;
+                const phaseT = -omegaSim * state.simTime;
+                const ampScale = 1.05;
+
+                for (let i = 0; i <= steps; i++) {
+                    const xNm = -1.2 + (i / steps) * 2.4;
+                    const x3D = xNm * scaleX;
+                    const psi = evalMod1Wavefunction(xNm, stObj, isInf);
+                    const re = psi * Math.cos(phaseT);
+                    const im = psi * Math.sin(phaseT);
+                    const prob = psi * psi;
+
+                    ptsHelix.push(new THREE.Vector3(x3D, re * ampScale, im * ampScale));
+                    ptsRe.push(new THREE.Vector3(x3D, re * ampScale, zBack));
+                    ptsIm.push(new THREE.Vector3(x3D, floorY, im * ampScale));
+
+                    const yP = floorY + prob * 0.82;
+                    if (Math.abs(xNm) <= state.m1.L_nm / 2.0 + 0.015) {
+                        ptsAllowed.push(new THREE.Vector3(x3D, yP, 0));
+                    }
+                    if (!isInf && state.m1.highlightTail) {
+                        if (xNm <= -state.m1.L_nm / 2.0 + 0.015) ptsForbL.push(new THREE.Vector3(x3D, yP, 0));
+                        if (xNm >= state.m1.L_nm / 2.0 - 0.015) ptsForbR.push(new THREE.Vector3(x3D, yP, 0));
+                    }
+                }
+
+                phasorSpokesGroup.children.forEach((sp, idx) => {
+                    const xNm = -1.1 + (idx / (phasorSpokesGroup.children.length - 1)) * 2.2;
+                    const x3D = xNm * scaleX;
+                    const psi = evalMod1Wavefunction(xNm, stObj, isInf);
+                    const re = psi * Math.cos(phaseT) * ampScale;
+                    const im = psi * Math.sin(phaseT) * ampScale;
+                    sp.geometry.setFromPoints([new THREE.Vector3(x3D, 0, 0), new THREE.Vector3(x3D, re, im)]);
+                });
+
+                anchors3D.p1.set(0, 1.85, 0);
+                anchors3D.p2.set(-halfL3D - 0.5, floorY + 0.9, 0.8);
+                anchors3D.p3.set(halfL3D + 1.2, floorY + wallH + 0.3, 0);
+
+            } else if (state.activeModule === 2) {
+                grpMod1Walls.visible = false;
+                grpMod3QHO.visible = false;
+                const tun = calcMod2TunnelingPhysics();
+
+                if (state.m2.submode === '2B') {
+                    // โหมด 2B: กล้องจุลทรรศน์แบบส่องกราดด้วยอุโมงค์อิเล็กตรอน (3D STM Scanner)
+                    grpMod2Barrier.visible = false;
+                    grpMod2STM.visible = true;
+                    lineHelix3D.visible = lineReProj3D.visible = lineImProj3D.visible = phasorSpokesGroup.visible = false;
+                    lineProbAllowed3D.visible = lineProbForbiddenLeft3D.visible = lineProbForbiddenRight3D.visible = false;
+
+                    const scanX = Math.sin(state.simTime * 0.85) * 3.4;
+                    // ความสูงหัวเข็มผันแปรตามช่องว่าง a_nm และความโค้งอะตอมทองคำด้านล่าง
+                    const atomRipple = 0.16 * Math.cos((scanX / 1.05) * Math.PI * 2.0);
+                    const gap3D = 0.55 + state.m2.a_nm * 1.8;
+                    m2STMTipGroup.position.set(scanX, -1.2 + gap3D + atomRipple, 0);
+
+                    m2STMTunnelCloud.position.set(scanX, -1.2 + (gap3D + atomRipple) * 0.45, 0);
+                    m2STMTunnelCloud.scale.set(1, (gap3D + atomRipple) * 0.7, 1);
+                    m2STMTunnelCloud.material.opacity = Math.min(0.88, 0.12 + Math.pow(tun.T, 0.35) * 0.85);
+
+                    anchors3D.p1.set(scanX, 1.8 + gap3D, 0);
+                    anchors3D.p2.set(scanX, -0.4, 0.8);
+                    anchors3D.p3.set(2.5, -1.3, 1.5);
+                    return;
+                }
+
+                // โหมด 2A: การทะลุผ่านกำแพงศักย์สี่เหลี่ยม 3 มิติ
+                grpMod2Barrier.visible = true;
+                grpMod2STM.visible = false;
+                lineHelix3D.visible = lineReProj3D.visible = lineImProj3D.visible = phasorSpokesGroup.visible = true;
+                lineProbAllowed3D.visible = true;
+
+                if (state.m2.waveMode === 'packet' && !state.paused) {
+                    state.m2.packetTime += dt * 1.4;
+                    if (state.m2.packetTime > 3.6) state.m2.packetTime = 0;
+                }
+
+                const barW3D = Math.max(0.35, state.m2.a_nm * 2.4);
+                const barH3D = 1.0 + (state.m2.V0_eV / 18.0) * 2.8;
+                m2BarrierBoxMesh.scale.set(barW3D / 1.4, barH3D / 3.6, 1);
+                m2BarrierBoxMesh.position.set(0, floorY + barH3D / 2, 0);
+
+                const halfB = barW3D / 2.0;
+                const kVisual = Math.max(2.2, Math.min(9.5, tun.k1_nm * 0.45));
+                const kappaVisual = Math.max(0.6, tun.kappa_nm * 0.42);
+                const transAmp = Math.sqrt(tun.T);
+                const reflAmp = Math.sqrt(tun.R);
+
+                for (let i = 0; i <= steps; i++) {
+                    const x3D = -5.4 + (i / steps) * 10.8;
+                    let re = 0, im = 0, prob = 0;
+
+                    if (state.m2.waveMode === 'steady') {
+                        if (x3D < -halfB) {
+                            // บริเวณที่ 1: คลื่นตกกระทบ + คลื่นสะท้อน
+                            const d = x3D + halfB;
+                            re = Math.cos(kVisual * d - 4.5 * state.simTime) + reflAmp * Math.cos(-kVisual * d - 4.5 * state.simTime);
+                            im = Math.sin(kVisual * d - 4.5 * state.simTime) + reflAmp * Math.sin(-kVisual * d - 4.5 * state.simTime);
+                            re *= 0.72; im *= 0.72;
+                        } else if (x3D <= halfB) {
+                            // บริเวณที่ 2: ภายในกำแพงศักย์ (ลดลงแบบเอกซ์โพเนนเชียลเมื่อ E < V0 หรือแกว่งเมื่อ E > V0)
+                            const uBar = (x3D + halfB) / barW3D;
+                            if (state.m2.E_eV < state.m2.V0_eV) {
+                                const env = (1.0 - uBar) * 1.1 + uBar * transAmp * 1.1;
+                                const decayEnv = Math.exp(-kappaVisual * (x3D + halfB));
+                                const amp = 0.55 * env + 0.55 * decayEnv;
+                                re = amp * Math.cos(-4.5 * state.simTime);
+                                im = amp * Math.sin(-4.5 * state.simTime);
+                            } else {
+                                const k2Vis = Math.max(1.5, tun.k2_nm * 0.45);
+                                re = 1.1 * Math.cos(k2Vis * (x3D + halfB) - 4.5 * state.simTime);
+                                im = 1.1 * Math.sin(k2Vis * (x3D + halfB) - 4.5 * state.simTime);
+                            }
+                        } else {
+                            // บริเวณที่ 3: คลื่นทะลุผ่าน (ความยาวคลื่นเท่าเดิม แอมพลิจูด = sqrt(T))
+                            const d = x3D - halfB;
+                            const visAmp = Math.max(0.08, transAmp * 1.15);
+                            re = visAmp * Math.cos(kVisual * d - 4.5 * state.simTime);
+                            im = visAmp * Math.sin(kVisual * d - 4.5 * state.simTime);
+                        }
+                    } else {
+                        // โหมดยิงก้อนคลื่นเกาส์เซียน 3 มิติ (Wave Packet Collision)
+                        const pt = state.m2.packetTime;
+                        if (pt < 1.3) {
+                            const center = -4.5 + (pt / 1.3) * (4.5 - halfB);
+                            const env = 1.35 * Math.exp(-Math.pow((x3D - center) / 0.85, 2));
+                            re = env * Math.cos(kVisual * x3D - 8.0 * pt);
+                            im = env * Math.sin(kVisual * x3D - 8.0 * pt);
+                        } else {
+                            const postT = pt - 1.3;
+                            const centerRefl = -halfB - postT * 2.2;
+                            const centerTrans = halfB + postT * 2.2;
+                            const envR = reflAmp * 1.25 * Math.exp(-Math.pow((x3D - centerRefl) / 0.85, 2)) * (x3D < -halfB ? 1 : 0);
+                            const envT = Math.max(0.12, transAmp) * 1.25 * Math.exp(-Math.pow((x3D - centerTrans) / 0.85, 2)) * (x3D > halfB ? 1 : 0);
+                            const envIn = Math.exp(-postT * 2.5) * Math.exp(-kappaVisual * Math.max(0, x3D + halfB)) * (Math.abs(x3D) <= halfB ? 1 : 0);
+                            const totEnv = envR + envT + envIn;
+                            const dirSign = x3D < 0 ? -1 : 1;
+                            re = totEnv * Math.cos(dirSign * kVisual * x3D - 8.0 * pt);
+                            im = totEnv * Math.sin(dirSign * kVisual * x3D - 8.0 * pt);
+                        }
+                    }
+
+                    prob = re * re + im * im;
+                    ptsHelix.push(new THREE.Vector3(x3D, re, im));
+                    ptsRe.push(new THREE.Vector3(x3D, re, zBack));
+                    ptsIm.push(new THREE.Vector3(x3D, floorY, im));
+
+                    const yP = floorY + prob * 0.85;
+                    if (Math.abs(x3D) <= halfB) {
+                        ptsForbL.push(new THREE.Vector3(x3D, yP, 0));
+                    } else {
+                        ptsAllowed.push(new THREE.Vector3(x3D, yP, 0));
+                    }
+                }
+
+                phasorSpokesGroup.children.forEach((sp, idx) => {
+                    const iPt = Math.floor((idx / (phasorSpokesGroup.children.length - 1)) * steps);
+                    const pH = ptsHelix[iPt];
+                    sp.geometry.setFromPoints([new THREE.Vector3(pH.x, 0, 0), pH]);
+                });
+
+                anchors3D.p1.set(-3.2, 1.7, 0);
+                anchors3D.p2.set(0, floorY + barH3D + 0.35, 0);
+                anchors3D.p3.set(3.4, 1.4, 0);
+
+            } else {
+                // โมดูลที่ 3: ตัวแกว่งกวัดฮาร์มอนิกเชิงควอนตัม (3D Quantum Harmonic Oscillator)
+                grpMod1Walls.visible = false;
+                grpMod2Barrier.visible = false;
+                grpMod2STM.visible = false;
+                grpMod3QHO.visible = true;
+                lineHelix3D.visible = lineReProj3D.visible = lineImProj3D.visible = phasorSpokesGroup.visible = true;
+                lineProbAllowed3D.visible = true;
+
+                const qho = calcMod3QHOPhysics();
+                const maxSpanNm = Math.max(0.85, qho.x0_turn_nm * 1.45);
+                const scaleX = 5.0 / maxSpanNm;
+
+                // อัปเดตเส้นหลุมศักย์พาราโบลา V(x) และเสาบอกจุดกลับตัวคลาสสิก ±x_0
+                const parabPts = [];
+                for (let i = 0; i <= 80; i++) {
+                    const xNm = -maxSpanNm + (i / 80) * (2.0 * maxSpanNm);
+                    const x3D = xNm * scaleX;
+                    const yPot = floorY + Math.pow(xNm / qho.x0_turn_nm, 2) * 2.2;
+                    parabPts.push(new THREE.Vector3(x3D, Math.min(2.2, yPot), 0));
+                }
+                m3ParabolaSurfaceLine.geometry.dispose();
+                m3ParabolaSurfaceLine.geometry = new THREE.BufferGeometry().setFromPoints(parabPts);
+
+                const x0_3D = Math.min(4.8, qho.x0_turn_nm * scaleX);
+                m3TurningPostLeft.position.set(-x0_3D, -0.45, 0);
+                m3TurningPostRight.position.set(x0_3D, -0.45, 0);
+
+                // อัปเดตโมเลกุลอะตอมคู่ติดสปริงควอนตัมด้านบน (แสดงการสั่นจุดศูนย์แม้ที่ v = 0)
+                const vibAmp3D = 0.22 + Math.sqrt(qho.v + 0.5) * 0.25;
+                const vibShift = vibAmp3D * Math.cos(3.8 * state.simTime);
+                const xAtom1 = -1.2 - vibShift;
+                const xAtom2 = 1.2 + vibShift;
+                m3DiatomicAtom1.position.set(xAtom1, 2.25, 0);
+                m3DiatomicAtom2.position.set(xAtom2, 2.25, 0);
+
+                const springPts = [];
+                for (let k = 0; k <= 48; k++) {
+                    const u = k / 48;
+                    const sx = xAtom1 + u * (xAtom2 - xAtom1);
+                    const sy = 2.25 + 0.14 * Math.sin(u * Math.PI * 14);
+                    const sz = 0.14 * Math.cos(u * Math.PI * 14);
+                    springPts.push(new THREE.Vector3(sx, sy, sz));
+                }
+                m3SpringCoilLine.geometry.dispose();
+                m3SpringCoilLine.geometry = new THREE.BufferGeometry().setFromPoints(springPts);
+
+                const normScale = Math.sqrt(qho.xCharNm) * 1.35;
+                for (let i = 0; i <= steps; i++) {
+                    const xNm = -maxSpanNm + (i / steps) * (2.0 * maxSpanNm);
+                    const x3D = xNm * scaleX;
+                    let re = 0, im = 0;
+
+                    if (state.m3.mode === 'eigen') {
+                        const psiV = evalQHOEigenstate(xNm, qho.v, qho.xCharNm) * normScale;
+                        const ang = -(qho.v + 0.5) * 2.5 * state.simTime;
+                        re = psiV * Math.cos(ang);
+                        im = psiV * Math.sin(ang);
+                    } else {
+                        // โหมดสถานะซ้อนทับแกว่งกวัด (Ψ_0 + Ψ_1)/sqrt(2)
+                        const psi0 = evalQHOEigenstate(xNm, 0, qho.xCharNm) * normScale;
+                        const psi1 = evalQHOEigenstate(xNm, 1, qho.xCharNm) * normScale;
+                        const a0 = -1.25 * state.simTime;
+                        const a1 = -3.75 * state.simTime;
+                        re = (psi0 * Math.cos(a0) + psi1 * Math.cos(a1)) * 0.7071;
+                        im = (psi0 * Math.sin(a0) + psi1 * Math.sin(a1)) * 0.7071;
+                    }
+
+                    const prob = re * re + im * im;
+                    ptsHelix.push(new THREE.Vector3(x3D, re, im));
+                    ptsRe.push(new THREE.Vector3(x3D, re, zBack));
+                    ptsIm.push(new THREE.Vector3(x3D, floorY, im));
+
+                    const yP = floorY + prob * 1.1;
+                    if (Math.abs(xNm) <= qho.x0_turn_nm) {
+                        ptsAllowed.push(new THREE.Vector3(x3D, yP, 0));
+                    } else if (xNm < -qho.x0_turn_nm) {
+                        ptsForbL.push(new THREE.Vector3(x3D, yP, 0));
+                    } else {
+                        ptsForbR.push(new THREE.Vector3(x3D, yP, 0));
+                    }
+                }
+
+                phasorSpokesGroup.children.forEach((sp, idx) => {
+                    const iPt = Math.floor((idx / (phasorSpokesGroup.children.length - 1)) * steps);
+                    const pH = ptsHelix[iPt];
+                    sp.geometry.setFromPoints([new THREE.Vector3(pH.x, 0, 0), pH]);
+                });
+
+                anchors3D.p1.set(0, 2.75, 0);
+                anchors3D.p2.set(-x0_3D, 1.35, 0);
+                anchors3D.p3.set(x0_3D, 1.35, 0);
+            }
+
+            lineHelix3D.geometry.dispose();
+            lineHelix3D.geometry = new THREE.BufferGeometry().setFromPoints(ptsHelix);
+            lineReProj3D.geometry.dispose();
+            lineReProj3D.geometry = new THREE.BufferGeometry().setFromPoints(ptsRe);
+            lineImProj3D.geometry.dispose();
+            lineImProj3D.geometry = new THREE.BufferGeometry().setFromPoints(ptsIm);
+
+            lineProbAllowed3D.geometry.dispose();
+            lineProbAllowed3D.geometry = new THREE.BufferGeometry().setFromPoints(ptsAllowed.length > 1 ? ptsAllowed : [new THREE.Vector3(), new THREE.Vector3()]);
+            lineProbForbiddenLeft3D.geometry.dispose();
+            lineProbForbiddenLeft3D.geometry = new THREE.BufferGeometry().setFromPoints(ptsForbL.length > 1 ? ptsForbL : [new THREE.Vector3(), new THREE.Vector3()]);
+            lineProbForbiddenRight3D.geometry.dispose();
+            lineProbForbiddenRight3D.geometry = new THREE.BufferGeometry().setFromPoints(ptsForbR.length > 1 ? ptsForbR : [new THREE.Vector3(), new THREE.Vector3()]);
+        }
+
+        // =========================================================================
+        // 4. การวาดกราฟวิทยาศาสตร์ 2 มิติความละเอียดสูงและการ์ดสมการเรียลไทม์
+        // =========================================================================
+        function getHiDPICanvas(id) {
+            const canvas = document.getElementById(id);
+            if (!canvas || canvas.offsetParent === null) return null;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = Math.max(20, Math.floor(rect.width));
+            const h = Math.max(20, Math.floor(rect.height));
+            if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, w, h };
+        }
+
+        function renderRightPanelPlotsAndCard() {
+            const topSurf = getHiDPICanvas('canvasGraphTop');
+            const botSurf = getHiDPICanvas('canvasGraphBottom');
+            if (!topSurf || !botSurf) return;
+
+            const titleTop = document.getElementById('titleGraphTop');
+            const badgeTop = document.getElementById('badgeGraphTop');
+            const titleBot = document.getElementById('titleGraphBottom');
+            const badgeBot = document.getElementById('badgeGraphBottom');
+            const calcCard = document.getElementById('calcBreakdownContent');
+            const badgeCalc = document.getElementById('badgeCalcMode');
+
+            if (state.activeModule === 1) {
+                const sol = solveFiniteWellAllStates();
+                const stObj = sol.states[Math.min(sol.nMax, state.m1.n) - 1];
+                const isInf = state.m1.submode === '1B';
+                const En_shown = isInf ? stObj.En_inf : stObj.En_finite;
+                const pWall = isInf ? 0.0 : stObj.probForbiddenPct;
+
+                titleTop.innerHTML = state.m1.showTranscendental
+                    ? `<span class="w-2 h-2 rounded-full bg-cyan-400"></span> กราฟแก้สมการอดิศัย $\\xi\\tan\\xi = \\eta$`
+                    : `<span class="w-2 h-2 rounded-full bg-cyan-400"></span> ระดับพลังงาน $E_n$ และฟังก์ชันคลื่น $\\psi_n(x)$`;
+                badgeTop.textContent = `E_${stObj.n} = ${En_shown.toFixed(3)} eV`;
+                titleBot.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> ความหนาแน่น $|\\psi_n(x)|^2$ & หางคลื่นในกำแพง`;
+                badgeBot.textContent = `P_wall = ${pWall.toFixed(2)}%`;
+                badgeCalc.textContent = isInf ? 'Infinite Well' : 'Finite Well';
+
+                // กราฟบน: แผนภาพบ่อศักย์ + ระดับพลังงาน (หรือกราฟสมการอดิศัย)
+                {
+                    const { ctx, w, h } = topSurf;
+                    ctx.fillStyle = '#030712';
+                    ctx.fillRect(0, 0, w, h);
+
+                    if (state.m1.showTranscendental && !isInf) {
+                        const padL = 28, padB = 22, plotW = w - 42, plotH = h - 34;
+                        const maxVal = Math.max(5.0, sol.R0 * 1.15);
+                        const toX = xi => padL + (xi / maxVal) * plotW;
+                        const toY = eta => (h - padB) - (eta / maxVal) * plotH;
+
+                        // วาดวงกลม ξ² + η² = R0²
+                        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.2;
+                        ctx.beginPath();
+                        for (let a = 0; a <= Math.PI / 2; a += 0.02) {
+                            const px = toX(sol.R0 * Math.cos(a));
+                            const py = toY(sol.R0 * Math.sin(a));
+                            if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                        }
+                        ctx.stroke();
+
+                        // วาดกิ่ง tan และ -cot
+                        for (let branch = 1; branch <= sol.nMax; branch++) {
+                            const odd = branch % 2 === 1;
+                            ctx.strokeStyle = odd ? '#22d3ee' : '#f472b6';
+                            ctx.lineWidth = 1.6;
+                            ctx.beginPath();
+                            let first = true;
+                            const startXi = (branch - 1) * Math.PI / 2 + 0.02;
+                            const endXi = branch * Math.PI / 2 - 0.02;
+                            for (let xi = startXi; xi <= Math.min(maxVal, endXi); xi += 0.03) {
+                                const eta = odd ? (xi * Math.tan(xi)) : (-xi / Math.tan(xi));
+                                if (eta >= 0 && eta <= maxVal) {
+                                    if (first) { ctx.moveTo(toX(xi), toY(eta)); first = false; }
+                                    else ctx.lineTo(toX(xi), toY(eta));
+                                }
+                            }
+                            ctx.stroke();
+                        }
+
+                        // จุดตัดของสถานะปัจจุบัน
+                        ctx.fillStyle = '#34d399';
+                        ctx.beginPath();
+                        ctx.arc(toX(stObj.xi), toY(stObj.eta), 5, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        const wallL = w * 0.25, wallR = w * 0.75, botY = h - 18, topY = 18;
+                        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(12, topY); ctx.lineTo(wallL, topY); ctx.lineTo(wallL, botY);
+                        ctx.lineTo(wallR, botY); ctx.lineTo(wallR, topY); ctx.lineTo(w - 12, topY);
+                        ctx.stroke();
+
+                        // วาดเส้นระดับพลังงานที่ถูกยึดเหนี่ยวทุกชั้น
+                        sol.states.forEach(s => {
+                            const eRatio = isInf ? (s.En_inf / Math.max(state.m1.V0_eV, sol.states[sol.nMax - 1].En_inf * 1.15)) : (s.En_finite / state.m1.V0_eV);
+                            const yLev = botY - Math.min(0.95, eRatio) * (botY - topY);
+                            ctx.strokeStyle = (s.n === stObj.n) ? '#22d3ee' : '#334155';
+                            ctx.lineWidth = (s.n === stObj.n) ? 2 : 1;
+                            ctx.beginPath(); ctx.moveTo(wallL, yLev); ctx.lineTo(wallR, yLev); ctx.stroke();
+                        });
+
+                        // วาดฟังก์ชันคลื่น ψ_n(x) ของชั้นที่เลือก
+                        const yCenter = h * 0.52;
+                        ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.4;
+                        ctx.beginPath();
+                        for (let px = 12; px <= w - 12; px += 2) {
+                            const xNm = ((px - w / 2) / (wallR - wallL)) * state.m1.L_nm;
+                            const psi = evalMod1Wavefunction(xNm, stObj, isInf);
+                            const py = yCenter - psi * (h * 0.22);
+                            if (px === 12) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                        }
+                        ctx.stroke();
+                    }
+                }
+
+                // กราฟล่าง: |ψ_n(x)|^2 พร้อมระบายสีพื้นที่หางคลื่นในกำแพงต้องห้าม
+                {
+                    const { ctx, w, h } = botSurf;
+                    ctx.fillStyle = '#030712';
+                    ctx.fillRect(0, 0, w, h);
+                    const wallL = w * 0.25, wallR = w * 0.75, baseY = h - 18, plotH = h - 34;
+                    const xToPx = xNm => (w / 2) + (xNm / state.m1.L_nm) * (wallR - wallL);
+
+                    // ระบายสีหางคลื่นในกำแพงซ้ายและขวา
+                    if (!isInf && state.m1.highlightTail) {
+                        ctx.fillStyle = 'rgba(245, 158, 11, 0.35)';
+                        ctx.beginPath();
+                        ctx.moveTo(12, baseY);
+                        for (let px = 12; px <= wallL; px += 2) {
+                            const xNm = ((px - w / 2) / (wallR - wallL)) * state.m1.L_nm;
+                            const prob = Math.pow(evalMod1Wavefunction(xNm, stObj, false), 2);
+                            ctx.lineTo(px, baseY - Math.min(1, prob * 0.35) * plotH);
+                        }
+                        ctx.lineTo(wallL, baseY);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        ctx.beginPath();
+                        ctx.moveTo(wallR, baseY);
+                        for (let px = wallR; px <= w - 12; px += 2) {
+                            const xNm = ((px - w / 2) / (wallR - wallL)) * state.m1.L_nm;
+                            const prob = Math.pow(evalMod1Wavefunction(xNm, stObj, false), 2);
+                            ctx.lineTo(px, baseY - Math.min(1, prob * 0.35) * plotH);
+                        }
+                        ctx.lineTo(w - 12, baseY);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+
+                    // เส้นประบ่อศักย์อนันต์เปรียบเทียบ
+                    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    for (let px = wallL; px <= wallR; px += 2) {
+                        const xNm = ((px - w / 2) / (wallR - wallL)) * state.m1.L_nm;
+                        const probInf = Math.pow(evalMod1Wavefunction(xNm, stObj, true), 2);
+                        const py = baseY - Math.min(1, probInf * 0.35) * plotH;
+                        if (px === wallL) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke(); ctx.setLineDash([]);
+
+                    // เส้นทึบบ่อศักย์ปัจจุบัน
+                    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    for (let px = 12; px <= w - 12; px += 2) {
+                        const xNm = ((px - w / 2) / (wallR - wallL)) * state.m1.L_nm;
+                        const prob = Math.pow(evalMod1Wavefunction(xNm, stObj, isInf), 2);
+                        const py = baseY - Math.min(1, prob * 0.35) * plotH;
+                        if (px === 12) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+
+                    ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
+                    ctx.beginPath();
+                    ctx.moveTo(wallL, 10); ctx.lineTo(wallL, baseY);
+                    ctx.moveTo(wallR, 10); ctx.lineTo(wallR, baseY);
+                    ctx.stroke();
+                }
+
+                calcCard.innerHTML = `
+                    <div>1) พลังงานบ่อศักย์จำกัด: <span class="text-cyan-300 font-bold">E_${stObj.n} = ${stObj.En_finite.toFixed(3)} eV</span></div>
+                    <div>2) พลังงานบ่อศักย์อนันต์: <span class="text-slate-400">E_${stObj.n}^(∞) = ${stObj.En_inf.toFixed(3)} eV</span></div>
+                    <div>3) ค่าคงตัวการลดลงในกำแพง: <span class="text-amber-300 font-bold">κ = ${isInf ? '∞' : stObj.kappa_nm.toFixed(2) + ' nm⁻¹'}</span> (δ = ${isInf ? '0' : stObj.decayDelta_nm.toFixed(3)} nm)</div>
+                    <div>4) โอกาสพบในกำแพงต้องห้าม: <span class="text-emerald-300 font-bold">P_forbidden = ${pWall.toFixed(2)}%</span></div>
+                `;
+
+            } else if (state.activeModule === 2) {
+                const tun = calcMod2TunnelingPhysics();
+                titleTop.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400"></span> แอมพลิจูดคลื่นผ่านกำแพงศักย์ 3 บริเวณ`;
+                badgeTop.textContent = `T = ${(tun.T * 100).toFixed(2)}%`;
+                titleBot.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> สเปกตรัมการทะลุผ่าน $T(E)$ เทียบกับ $E/V_0$`;
+                badgeBot.textContent = `R = ${(tun.R * 100).toFixed(2)}%`;
+                badgeCalc.textContent = state.m2.submode === '2B' ? 'STM Scanner' : 'Tunneling';
+
+                // กราฟบน: โปรไฟล์กำแพงศักย์และคลื่นตกกระทบ-ในกำแพง-ทะลุผ่าน
+                {
+                    const { ctx, w, h } = topSurf;
+                    ctx.fillStyle = '#030712';
+                    ctx.fillRect(0, 0, w, h);
+                    const midY = h * 0.55, bL = w * 0.42, bR = w * 0.58;
+
+                    ctx.fillStyle = 'rgba(244, 63, 94, 0.22)';
+                    ctx.fillRect(bL, 16, bR - bL, h - 32);
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.strokeRect(bL, 16, bR - bL, h - 32);
+
+                    ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    const tAmp = Math.max(0.08, Math.sqrt(tun.T));
+                    for (let px = 12; px <= w - 12; px += 2) {
+                        let y = midY;
+                        if (px < bL) {
+                            y = midY - 28 * Math.cos((px - bL) * 0.22 - state.simTime * 4);
+                        } else if (px <= bR) {
+                            const u = (px - bL) / (bR - bL);
+                            const env = (1 - u) * 28 + u * 28 * tAmp;
+                            y = midY - env * Math.cos(-state.simTime * 4);
+                        } else {
+                            y = midY - 28 * tAmp * Math.cos((px - bR) * 0.22 - state.simTime * 4);
+                        }
+                        if (px === 12) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+                    }
+                    ctx.stroke();
+                }
+
+                // กราฟล่าง: สเปกตรัม T(E) เทียบกับอัตราส่วน E / V0 (0 ถึง 3.0)
+                {
+                    const { ctx, w, h } = botSurf;
+                    ctx.fillStyle = '#030712';
+                    ctx.fillRect(0, 0, w, h);
+                    const padL = 32, padR = 14, padT = 16, padB = 22;
+                    const plotW = w - padL - padR, plotH = h - padT - padB;
+                    const ratioToX = r => padL + (r / 3.0) * plotW;
+                    const tToY = tVal => padT + plotH - tVal * plotH;
+
+                    // เส้นแบ่ง E = V0 (E/V0 = 1.0)
+                    const xOne = ratioToX(1.0);
+                    ctx.strokeStyle = '#f43f5e'; ctx.setLineDash([4, 3]);
+                    ctx.beginPath(); ctx.moveTo(xOne, padT); ctx.lineTo(xOne, padT + plotH); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    for (let r = 0.05; r <= 3.0; r += 0.03) {
+                        const st = calcMod2TunnelingPhysics(r * state.m2.V0_eV, state.m2.V0_eV, state.m2.a_nm);
+                        const px = ratioToX(r), py = tToY(st.T);
+                        if (r === 0.05) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+
+                    const curR = Math.min(3.0, state.m2.E_eV / state.m2.V0_eV);
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath();
+                    ctx.arc(ratioToX(curR), tToY(tun.T), 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                calcCard.innerHTML = `
+                    <div>1) ความยาวคลื่นตกกระทบ/ทะลุผ่าน: <span class="text-cyan-300 font-bold">λ₁ = λ₃ = ${tun.lambda1_nm.toFixed(3)} nm</span></div>
+                    <div>2) ค่าคงตัวลดลงในกำแพง: <span class="text-amber-300 font-bold">κ = ${tun.E_eV < tun.V0_eV ? tun.kappa_nm.toFixed(2) + ' nm⁻¹' : '0 (E ≥ V₀)'}</span></div>
+                    <div>3) สัมประสิทธิ์ทะลุผ่านแม่นยำ: <span class="text-emerald-300 font-bold">T = ${tun.T.toExponential(3)} (${(tun.T * 100).toFixed(2)}%)</span></div>
+                    <div>4) สัมประสิทธิ์การสะท้อน: <span class="text-pink-300">R = 1 - T = ${(tun.R * 100).toFixed(2)}%</span></div>
+                `;
+
+            } else {
+                // โมดูลที่ 3: ตัวแกว่งกวัดฮาร์มอนิกเชิงควอนตัม (QHO)
+                const qho = calcMod3QHOPhysics();
+                titleTop.innerHTML = `<span class="w-2 h-2 rounded-full bg-purple-400"></span> หลุมศักย์พาราโบลา $V(x)$ และ $\\psi_v(x)$`;
+                badgeTop.textContent = `E_${qho.v} = ${qho.Ev_eV.toFixed(2)} eV`;
+                titleBot.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> $|\\psi_v(x)|^2$ เทียบกับความน่าจะเป็นคลาสสิก $P_{\\text{class}}(x)$`;
+                badgeBot.textContent = `P_forbid = ${qho.forbiddenProbPct.toFixed(1)}%`;
+                badgeCalc.textContent = `QHO v=${qho.v}`;
+
+                const maxSpanNm = Math.max(0.75, qho.x0_turn_nm * 1.45);
+
+                // กราฟบน: หลุมศักย์พาราโบลา + บันไดระดับพลังงานเว้นระยะเท่ากัน + ψ_v(x)
+                {
+                    const { ctx, w, h } = topSurf;
+                    ctx.fillStyle = '#030712';
+                    ctx.fillRect(0, 0, w, h);
+                    const padX = 20, plotW = w - 2 * padX, botY = h - 16, topY = 16;
+                    const xToPx = xNm => (w / 2) + (xNm / maxSpanNm) * (plotW / 2);
+
+                    ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    for (let px = padX; px <= w - padX; px += 2) {
+                        const xNm = ((px - w / 2) / (plotW / 2)) * maxSpanNm;
+                        const y = botY - Math.pow(xNm / maxSpanNm, 2) * (botY - topY);
+                        if (px === padX) ctx.moveTo(px, y); else ctx.lineTo(px, y);
+                    }
+                    ctx.stroke();
+
+                    const midY = h * 0.52;
+                    ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    const normS = Math.sqrt(qho.xCharNm) * 26.0;
+                    for (let px = padX; px <= w - padX; px += 2) {
+                        const xNm = ((px - w / 2) / (plotW / 2)) * maxSpanNm;
+                        const psi = evalQHOEigenstate(xNm, qho.v, qho.xCharNm) * normS;
+                        const py = midY - psi;
+                        if (px === padX) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                }
+
+                // กราฟล่าง: |ψ_v(x)|^2 เทียบกับ P_classical(x) = 1 / (π sqrt(x0^2 - x^2))
+                {
+                    const { ctx, w, h } = botSurf;
+                    ctx.fillStyle = '#030712';
+                    ctx.fillRect(0, 0, w, h);
+                    const padX = 20, plotW = w - 2 * padX, baseY = h - 18, plotH = h - 32;
+                    const normProbScale = qho.xCharNm * 1.45;
+
+                    // วาดเส้นโค้งคลาสสิก P_class(x)
+                    if (state.m3.showClassical) {
+                        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
+                        ctx.beginPath();
+                        let started = false;
+                        for (let px = padX; px <= w - padX; px += 2) {
+                            const xNm = ((px - w / 2) / (plotW / 2)) * maxSpanNm;
+                            if (Math.abs(xNm) < qho.x0_turn_nm * 0.96) {
+                                const pClass = (1.0 / (Math.PI * Math.sqrt(qho.x0_turn_nm * qho.x0_turn_nm - xNm * xNm))) * normProbScale;
+                                const py = baseY - Math.min(0.95, pClass) * plotH;
+                                if (!started) { ctx.moveTo(px, py); started = true; }
+                                else ctx.lineTo(px, py);
+                            }
+                        }
+                        ctx.stroke(); ctx.setLineDash([]);
+                    }
+
+                    // วาดเส้นโค้งควอนตัม |ψ_v(x)|^2
+                    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    for (let px = padX; px <= w - padX; px += 1.5) {
+                        const xNm = ((px - w / 2) / (plotW / 2)) * maxSpanNm;
+                        const psi = evalQHOEigenstate(xNm, qho.v, qho.xCharNm);
+                        const prob = psi * psi * normProbScale;
+                        const py = baseY - Math.min(0.95, prob) * plotH;
+                        if (px === padX) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                }
+
+                calcCard.innerHTML = `
+                    <div>1) พลังงานจุดศูนย์ (v=0): <span class="text-amber-300 font-bold">E₀ = ½ℏω = ${qho.E0_zpe_eV.toFixed(3)} eV</span></div>
+                    <div>2) พลังงานสถานะ v=${qho.v}: <span class="text-cyan-300 font-bold">E_${qho.v} = (${qho.v}+½)ℏω = ${qho.Ev_eV.toFixed(3)} eV</span></div>
+                    <div>3) จุดกลับตัวคลาสสิก: <span class="text-purple-300 font-bold">±x₀ = ±${qho.x0_turn_nm.toFixed(3)} nm</span></div>
+                    <div>4) โอกาสพบในเขตต้องห้าม (|x| &gt; x₀): <span class="text-emerald-300 font-bold">${qho.forbiddenProbPct.toFixed(2)}%</span></div>
+                `;
+            }
+        }
+
+        // =========================================================================
+        // 5. การควบคุมอินเทอร์เฟซ การสลับโมดูล และระบบตารางบันทึกผล 3 แท็บ
+        // =========================================================================
+        function updateDashboardAll() {
+            if (state.activeModule === 1) {
+                const sol = solveFiniteWellAllStates();
+                const sliderN = document.getElementById('sliderM1N');
+                sliderN.max = sol.nMax;
+                if (state.m1.n > sol.nMax) {
+                    state.m1.n = sol.nMax;
+                    sliderN.value = sol.nMax;
+                }
+                const stObj = sol.states[state.m1.n - 1];
+                const isInf = state.m1.submode === '1B';
+
+                document.getElementById('dispM1L').textContent = state.m1.L_nm.toFixed(2);
+                document.getElementById('dispM1V0').textContent = state.m1.V0_eV.toFixed(1);
+                document.getElementById('dispM1NMax').textContent = isInf ? '∞' : sol.nMax;
+                document.getElementById('dispM1N').textContent = state.m1.n;
+                document.getElementById('boxM1V0').classList.toggle('opacity-40', isInf);
+
+                document.getElementById('badge3DMode').textContent = isInf
+                    ? `โมดูล 1B: บ่อศักย์อนันต์ 3 มิติ (L = ${state.m1.L_nm.toFixed(2)} nm, n = ${state.m1.n})`
+                    : `โมดูล 1A: บ่อศักย์จำกัด 3 มิติ (L = ${state.m1.L_nm.toFixed(2)} nm, V₀ = ${state.m1.V0_eV.toFixed(1)} eV)`;
+                document.getElementById('badge3DTelemetry').textContent = isInf
+                    ? `E_${stObj.n}^(∞) = ${stObj.En_inf.toFixed(3)} eV | P_wall = 0.00%`
+                    : `E_${stObj.n} = ${stObj.En_finite.toFixed(3)} eV | P_wall = ${stObj.probForbiddenPct.toFixed(2)}%`;
+
+                document.getElementById('lbl3D_1').textContent = `เกลียวคลื่น Ψ_${stObj.n}(x,t) ภายในบ่อ`;
+                document.getElementById('lbl3D_2').textContent = isInf ? `ψ = 0 ที่ขอบบ่อพอดี` : `หางคลื่นเอวาเนสเซนต์ (δ=${stObj.decayDelta_nm.toFixed(2)} nm)`;
+                document.getElementById('lbl3D_3').textContent = isInf ? `กำแพงศักย์อนันต์ (V₀ → ∞)` : `กำแพงศักย์ V₀ = ${state.m1.V0_eV.toFixed(1)} eV`;
+
+            } else if (state.activeModule === 2) {
+                const tun = calcMod2TunnelingPhysics();
+                document.getElementById('dispM2E').textContent = state.m2.E_eV.toFixed(2);
+                document.getElementById('dispM2V0').textContent = state.m2.V0_eV.toFixed(2);
+                document.getElementById('dispM2A').textContent = state.m2.a_nm.toFixed(2);
+
+                document.getElementById('badge3DMode').textContent = state.m2.submode === '2B'
+                    ? 'โมดูล 2B: กล้องจุลทรรศน์แบบส่องกราดด้วยอุโมงค์อิเล็กตรอน (3D STM)'
+                    : 'โมดูล 2A: การทะลุผ่านกำแพงศักย์สี่เหลี่ยม 3 มิติ';
+                document.getElementById('badge3DTelemetry').textContent = `E = ${tun.E_eV.toFixed(2)} eV | V₀ = ${tun.V0_eV.toFixed(2)} eV | T = ${(tun.T * 100).toFixed(2)}%`;
+
+                document.getElementById('lbl3D_1').textContent = state.m2.submode === '2B' ? `หัวเข็มทังสเตน STM` : `คลื่นตกกระทบ + สะท้อน (λ₁=${tun.lambda1_nm.toFixed(2)} nm)`;
+                document.getElementById('lbl3D_2').textContent = state.m2.submode === '2B' ? `กระแสอุโมงค์ควอนตัม I ∝ e^(-2κa)` : `กำแพงศักย์ (V₀=${tun.V0_eV.toFixed(1)} eV, a=${tun.a_nm.toFixed(2)} nm)`;
+                document.getElementById('lbl3D_3').textContent = state.m2.submode === '2B' ? `แลตทิซอะตอมผิวทองคำ (Au)` : `คลื่นทะลุผ่าน T = ${(tun.T * 100).toFixed(2)}% (λ₃=λ₁)`;
+
+            } else {
+                const qho = calcMod3QHOPhysics();
+                document.getElementById('dispM3V').textContent = state.m3.v;
+                document.getElementById('dispM3Omega').textContent = state.m3.hbarOmega_eV.toFixed(2);
+
+                document.getElementById('badge3DMode').textContent = `โมดูล 3: ตัวแกว่งกวัดฮาร์มอนิกเชิงควอนตัม 3 มิติ (v = ${qho.v})`;
+                document.getElementById('badge3DTelemetry').textContent = `E_${qho.v} = ${qho.Ev_eV.toFixed(3)} eV | ZPE = ${qho.E0_zpe_eV.toFixed(3)} eV | ±x₀ = ±${qho.x0_turn_nm.toFixed(2)} nm`;
+
+                document.getElementById('lbl3D_1').textContent = `การสั่นโมเลกุลอะตอมคู่ (รวมพลังงานจุดศูนย์)`;
+                document.getElementById('lbl3D_2').textContent = `จุดกลับตัวคลาสสิก -x₀ = -${qho.x0_turn_nm.toFixed(2)} nm`;
+                document.getElementById('lbl3D_3').textContent = `จุดกลับตัวคลาสสิก +x₀ = +${qho.x0_turn_nm.toFixed(2)} nm`;
+            }
+
+            renderRightPanelPlotsAndCard();
+        }
+
+        function switchModule(modNum) {
+            state.activeModule = modNum;
+            [1, 2, 3].forEach(i => {
+                const btn = document.getElementById('btnMod' + i);
+                const leftP = document.getElementById('leftPanelMod' + i);
+                if (i === modNum) {
+                    btn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-lg shadow-cyan-600/25 flex items-center justify-center gap-2';
+                    leftP.classList.remove('hidden');
+                    leftP.classList.add('flex');
+                } else {
+                    btn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-900 flex items-center justify-center gap-2';
+                    leftP.classList.add('hidden');
+                    leftP.classList.remove('flex');
+                }
+            });
+
+            resetCameraView();
+            updateDashboardAll();
+            switchTableTab(modNum);
+        }
+
+        // --- ตัวควบคุมโมดูล 1 ---
+        function setMod1Submode(sub) {
+            state.m1.submode = sub;
+            const is1A = sub === '1A';
+            document.getElementById('btnSub1A').className = is1A
+                ? 'p-2.5 rounded-xl border text-left transition bg-cyan-500/20 border-cyan-400 text-white shadow'
+                : 'p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white';
+            document.getElementById('btnSub1B').className = !is1A
+                ? 'p-2.5 rounded-xl border text-left transition bg-amber-500/20 border-amber-400 text-white shadow'
+                : 'p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white';
+            updateDashboardAll();
+        }
+
+        function onMod1Input() {
+            state.m1.L_nm = parseFloat(document.getElementById('sliderM1L').value);
+            state.m1.V0_eV = parseFloat(document.getElementById('sliderM1V0').value);
+            state.m1.n = parseInt(document.getElementById('sliderM1N').value, 10);
+            state.m1.showTranscendental = document.getElementById('chkShowTranscendental').checked;
+            state.m1.highlightTail = document.getElementById('chkHighlightTail').checked;
+            updateDashboardAll();
+        }
+
+        function setQuickM1L(val) {
+            state.m1.L_nm = val;
+            document.getElementById('sliderM1L').value = val;
+            onMod1Input();
+        }
+
+        function setQuickM1V0(val) {
+            state.m1.V0_eV = val;
+            document.getElementById('sliderM1V0').value = val;
+            onMod1Input();
+        }
+
+        // --- ตัวควบคุมโมดูล 2 ---
+        function setMod2Submode(sub) {
+            state.m2.submode = sub;
+            const is2A = sub === '2A';
+            document.getElementById('btnSub2A').className = is2A
+                ? 'p-2.5 rounded-xl border text-left transition bg-cyan-500/20 border-cyan-400 text-white shadow'
+                : 'p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white';
+            document.getElementById('btnSub2B').className = !is2A
+                ? 'p-2.5 rounded-xl border text-left transition bg-amber-500/20 border-amber-400 text-white shadow'
+                : 'p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white';
+            updateDashboardAll();
+        }
+
+        function triggerTunnelingWavePacket() {
+            state.m2.submode = '2A';
+            setMod2Submode('2A');
+            state.m2.waveMode = 'packet';
+            state.m2.packetTime = 0;
+            state.paused = false;
+            document.getElementById('btnPause').textContent = '⏸ หยุดเวลา';
+            showToast('ยิงก้อนคลื่นเกาส์เซียน 3 มิติเข้าชนกำแพงศักย์! สังเกตการแยกตัวเป็นคลื่นสะท้อน (R) และคลื่นทะลุผ่าน (T)', 'success');
+        }
+
+        function setTunnelWaveMode(mode) {
+            state.m2.waveMode = mode;
+            showToast('เปลี่ยนเป็นโหมดคลื่นสถานะคงตัวต่อเนื่อง');
+        }
+
+        function onMod2Input() {
+            state.m2.E_eV = parseFloat(document.getElementById('sliderM2E').value);
+            state.m2.V0_eV = parseFloat(document.getElementById('sliderM2V0').value);
+            state.m2.a_nm = parseFloat(document.getElementById('sliderM2A').value);
+            updateDashboardAll();
+        }
+
+        function setTunnelPreset(type) {
+            if (type === 'normal') {
+                state.m2.E_eV = 4.50;
+                state.m2.V0_eV = 6.00;
+                state.m2.a_nm = 0.30;
+            } else if (type === 'resonance') {
+                // ตั้งค่าให้เกิดการสั่นพ้องทะลุผ่านสมบูรณ์ T = 1.000 เมื่อ E > V0 และ k2 * a = pi
+                // เลือก V0 = 6.00 eV, a = 0.50 nm -> E - V0 = (pi / a)^2 * HBAR2_OVER_2M = (3.14159 / 0.5)^2 * 0.0380998 = 1.504 eV -> E = 7.50 eV
+                state.m2.V0_eV = 6.00;
+                state.m2.a_nm = 0.50;
+                state.m2.E_eV = 7.50;
+                showToast('ตั้งค่าการสั่นพ้องเหนือกำแพงศักย์ (k₂a = π) ส่งผลให้คลื่นทะลุผ่านได้ 100% (T = 1.000)!', 'success');
+            }
+            document.getElementById('sliderM2E').value = state.m2.E_eV;
+            document.getElementById('sliderM2V0').value = state.m2.V0_eV;
+            document.getElementById('sliderM2A').value = state.m2.a_nm;
+            updateDashboardAll();
+        }
+
+        // --- ตัวควบคุมโมดูล 3 ---
+        function setQHOMode(mode) {
+            state.m3.mode = mode;
+            const isEig = mode === 'eigen';
+            document.getElementById('btnQHOEigen').className = isEig
+                ? 'p-2.5 rounded-xl border text-left transition bg-cyan-500/20 border-cyan-400 text-white shadow'
+                : 'p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white';
+            document.getElementById('btnQHOCoherent').className = !isEig
+                ? 'p-2.5 rounded-xl border text-left transition bg-pink-500/20 border-pink-400 text-white shadow'
+                : 'p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white';
+            updateDashboardAll();
+        }
+
+        function onMod3Input() {
+            state.m3.v = parseInt(document.getElementById('sliderM3V').value, 10);
+            state.m3.hbarOmega_eV = parseFloat(document.getElementById('sliderM3Omega').value);
+            state.m3.showClassical = document.getElementById('chkShowClassicalQHO').checked;
+            updateDashboardAll();
+        }
+
+        function setQuickM3V(vVal) {
+            state.m3.v = vVal;
+            document.getElementById('sliderM3V').value = vVal;
+            state.m3.mode = 'eigen';
+            setQHOMode('eigen');
+            onMod3Input();
+        }
+
+        function togglePause() {
+            state.paused = !state.paused;
+            document.getElementById('btnPause').textContent = state.paused ? '▶ เล่นต่อ' : '⏸ หยุดเวลา';
+        }
+
+        function cycleSlowMo() {
+            const list = [1.0, 0.5, 0.2];
+            state.slowMo = list[(list.indexOf(state.slowMo) + 1) % list.length];
+            document.getElementById('btnSlowMo').textContent = `${state.slowMo.toFixed(1)}x`;
+        }
+
+        function toggle3DLabels() {
+            state.showLabels = !state.showLabels;
+            document.getElementById('btnToggleLabels').textContent = `ป้าย: ${state.showLabels ? 'เปิด' : 'ปิด'}`;
+        }
+
+        function resetCameraView() {
+            camera.position.set(0, 4.6, 14.8);
+            controls.target.set(0, 0.1, 0);
+            controls.update();
+        }
+
+        // =========================================================================
+        // 6. ระบบตารางบันทึกผล 3 แท็บ และส่งออกไฟล์ CSV (รองรับภาษาไทย)
+        // =========================================================================
+        function recordTableData(tabNum) {
+            if (tabNum === 1) {
+                const sol = solveFiniteWellAllStates();
+                const stObj = sol.states[state.m1.n - 1];
+                state.tables[1].push({
+                    no: state.tables[1].length + 1,
+                    L: state.m1.L_nm.toFixed(2),
+                    V0: state.m1.submode === '1B' ? '∞' : state.m1.V0_eV.toFixed(1),
+                    n: stObj.n,
+                    EnFin: stObj.En_finite.toFixed(3),
+                    EnInf: stObj.En_inf.toFixed(3),
+                    delta: state.m1.submode === '1B' ? '0.000' : stObj.decayDelta_nm.toFixed(3),
+                    pWall: state.m1.submode === '1B' ? '0.00%' : `${stObj.probForbiddenPct.toFixed(2)}%`
+                });
+                showToast(`บันทึกลงตารางที่ 1 สำเร็จ (n = ${stObj.n}, E_n = ${stObj.En_finite.toFixed(3)} eV)`, 'success');
+            } else if (tabNum === 2) {
+                const tun = calcMod2TunnelingPhysics();
+                state.tables[2].push({
+                    no: state.tables[2].length + 1,
+                    E: tun.E_eV.toFixed(2),
+                    V0: tun.V0_eV.toFixed(2),
+                    a: tun.a_nm.toFixed(2),
+                    kappa: tun.E_eV < tun.V0_eV ? tun.kappa_nm.toFixed(2) : `i·${tun.k2_nm.toFixed(2)}`,
+                    T: `${(tun.T * 100).toFixed(3)}%`,
+                    R: `${(tun.R * 100).toFixed(3)}%`
+                });
+                showToast(`บันทึกลงตารางที่ 2 สำเร็จ (T = ${(tun.T * 100).toFixed(3)}%)`, 'success');
+            } else {
+                const qho = calcMod3QHOPhysics();
+                state.tables[3].push({
+                    no: state.tables[3].length + 1,
+                    v: qho.v,
+                    hw: qho.hbarOmega.toFixed(2),
+                    Ev: qho.Ev_eV.toFixed(3),
+                    zpe: qho.E0_zpe_eV.toFixed(3),
+                    x0: `±${qho.x0_turn_nm.toFixed(3)}`,
+                    pForb: `${qho.forbiddenProbPct.toFixed(2)}%`
+                });
+                showToast(`บันทึกลงตารางที่ 3 สำเร็จ (v = ${qho.v}, E_v = ${qho.Ev_eV.toFixed(3)} eV)`, 'success');
+            }
+            switchTableTab(tabNum);
+        }
+
+        function fillSampleTableData() {
+            const t = state.activeTable;
+            if (t === 1) {
+                const sol = solveFiniteWellAllStates(0.60, 12.0);
+                state.tables[1] = sol.states.map((s, idx) => ({
+                    no: idx + 1,
+                    L: '0.60',
+                    V0: '12.0',
+                    n: s.n,
+                    EnFin: s.En_finite.toFixed(3),
+                    EnInf: s.En_inf.toFixed(3),
+                    delta: s.decayDelta_nm.toFixed(3),
+                    pWall: `${s.probForbiddenPct.toFixed(2)}%`
+                }));
+            } else if (t === 2) {
+                const presets = [
+                    { e: 3.00, v0: 6.00, a: 0.20 },
+                    { e: 4.50, v0: 6.00, a: 0.20 },
+                    { e: 4.50, v0: 6.00, a: 0.40 },
+                    { e: 7.50, v0: 6.00, a: 0.50 }
+                ];
+                state.tables[2] = presets.map((p, idx) => {
+                    const st = calcMod2TunnelingPhysics(p.e, p.v0, p.a);
+                    return {
+                        no: idx + 1,
+                        E: p.e.toFixed(2),
+                        V0: p.v0.toFixed(2),
+                        a: p.a.toFixed(2),
+                        kappa: p.e < p.v0 ? st.kappa_nm.toFixed(2) : `สั่นพ้อง`,
+                        T: `${(st.T * 100).toFixed(3)}%`,
+                        R: `${(st.R * 100).toFixed(3)}%`
+                    };
+                });
+            } else {
+                state.tables[3] = [0, 1, 2, 6, 12].map((vVal, idx) => {
+                    const q = calcMod3QHOPhysics(vVal, 0.40);
+                    return {
+                        no: idx + 1,
+                        v: vVal,
+                        hw: '0.40',
+                        Ev: q.Ev_eV.toFixed(3),
+                        zpe: q.E0_zpe_eV.toFixed(3),
+                        x0: `±${q.x0_turn_nm.toFixed(3)}`,
+                        pForb: `${q.forbiddenProbPct.toFixed(2)}%`
+                    };
+                });
+            }
+            switchTableTab(t);
+            showToast(`เติมข้อมูลตัวอย่างในตารางที่ ${t} ตามใบงานเรียบร้อยแล้ว`, 'success');
+        }
+
+        function switchTableTab(tabNum) {
+            state.activeTable = tabNum;
+            [1, 2, 3].forEach(n => {
+                document.getElementById('cntTab' + n).textContent = state.tables[n].length;
+                const btn = document.getElementById('tabBtn' + n);
+                btn.className = (n === tabNum)
+                    ? 'px-2.5 py-1.5 rounded-lg text-xs font-heading font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition'
+                    : 'px-2.5 py-1.5 rounded-lg text-xs font-heading font-semibold text-slate-400 hover:text-white transition';
+            });
+            renderActiveTable();
+        }
+
+        function deleteTableRow(tabNum, idx) {
+            state.tables[tabNum].splice(idx, 1);
+            state.tables[tabNum].forEach((r, i) => r.no = i + 1);
+            switchTableTab(tabNum);
+        }
+
+        function clearActiveTable() {
+            state.tables[state.activeTable] = [];
+            switchTableTab(state.activeTable);
+            showToast(`ล้างข้อมูลตารางที่ ${state.activeTable} เรียบร้อยแล้ว`);
+        }
+
+        function renderActiveTable() {
+            const t = state.activeTable;
+            const thead = document.getElementById('tableHead');
+            const tbody = document.getElementById('tableBody');
+            const rows = state.tables[t];
+
+            if (t === 1) {
+                thead.innerHTML = `
+                    <tr>
+                        <th class="py-2 px-2">#</th>
+                        <th class="py-2 px-2">L (nm)</th>
+                        <th class="py-2 px-2">V₀ (eV)</th>
+                        <th class="py-2 px-2">ชั้น n</th>
+                        <th class="py-2 px-2 text-cyan-300">E_n จำกัด (eV)</th>
+                        <th class="py-2 px-2 text-slate-400">E_n^(∞) (eV)</th>
+                        <th class="py-2 px-2 text-amber-300">ระยะซึมลึก δ (nm)</th>
+                        <th class="py-2 px-2 text-emerald-300">P_forbidden</th>
+                        <th class="py-2 px-2 text-right">ลบ</th>
+                    </tr>`;
+                if (rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center font-heading text-slate-500">ยังไม่มีข้อมูลในตารางที่ 1 — กดปุ่ม "บันทึกค่าลงตารางที่ 1" หรือ "เติมตัวอย่าง"</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = rows.map((r, i) => `
+                    <tr class="hover:bg-slate-950/60">
+                        <td class="py-1.5 px-2 text-slate-400">${r.no}</td>
+                        <td class="py-1.5 px-2">${r.L}</td>
+                        <td class="py-1.5 px-2">${r.V0}</td>
+                        <td class="py-1.5 px-2 font-bold">n=${r.n}</td>
+                        <td class="py-1.5 px-2 text-cyan-300 font-bold">${r.EnFin}</td>
+                        <td class="py-1.5 px-2 text-slate-400">${r.EnInf}</td>
+                        <td class="py-1.5 px-2 text-amber-300">${r.delta}</td>
+                        <td class="py-1.5 px-2 text-emerald-300 font-bold">${r.pWall}</td>
+                        <td class="py-1.5 px-2 text-right"><button onclick="deleteTableRow(1, ${i})" class="text-rose-400">✕</button></td>
+                    </tr>`).join('');
+            } else if (t === 2) {
+                thead.innerHTML = `
+                    <tr>
+                        <th class="py-2 px-2">#</th>
+                        <th class="py-2 px-2">E (eV)</th>
+                        <th class="py-2 px-2">V₀ (eV)</th>
+                        <th class="py-2 px-2">ความกว้าง a (nm)</th>
+                        <th class="py-2 px-2 text-amber-300">κ (nm⁻¹)</th>
+                        <th class="py-2 px-2 text-emerald-300">ทะลุผ่าน T (%)</th>
+                        <th class="py-2 px-2 text-pink-300">สะท้อน R (%)</th>
+                        <th class="py-2 px-2 text-right">ลบ</th>
+                    </tr>`;
+                if (rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center font-heading text-slate-500">ยังไม่มีข้อมูลในตารางที่ 2 — ปรับพารามิเตอร์อุโมงค์ควอนตัมแล้วกดปุ่มบันทึก</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = rows.map((r, i) => `
+                    <tr class="hover:bg-slate-950/60">
+                        <td class="py-1.5 px-2 text-slate-400">${r.no}</td>
+                        <td class="py-1.5 px-2 font-bold">${r.E}</td>
+                        <td class="py-1.5 px-2">${r.V0}</td>
+                        <td class="py-1.5 px-2">${r.a}</td>
+                        <td class="py-1.5 px-2 text-amber-300">${r.kappa}</td>
+                        <td class="py-1.5 px-2 text-emerald-300 font-bold">${r.T}</td>
+                        <td class="py-1.5 px-2 text-pink-300">${r.R}</td>
+                        <td class="py-1.5 px-2 text-right"><button onclick="deleteTableRow(2, ${i})" class="text-rose-400">✕</button></td>
+                    </tr>`).join('');
+            } else {
+                thead.innerHTML = `
+                    <tr>
+                        <th class="py-2 px-2">#</th>
+                        <th class="py-2 px-2">ชั้นการสั่น v</th>
+                        <th class="py-2 px-2">ℏω (eV)</th>
+                        <th class="py-2 px-2 text-cyan-300">พลังงาน E_v (eV)</th>
+                        <th class="py-2 px-2 text-amber-300">พลังงานจุดศูนย์ E₀</th>
+                        <th class="py-2 px-2 text-purple-300">จุดกลับตัว ±x₀ (nm)</th>
+                        <th class="py-2 px-2 text-emerald-300">P(|x| &gt; x₀)</th>
+                        <th class="py-2 px-2 text-right">ลบ</th>
+                    </tr>`;
+                if (rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center font-heading text-slate-500">ยังไม่มีข้อมูลในตารางที่ 3 — ไปที่โมดูล 3 แล้วกดปุ่มบันทึก</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = rows.map((r, i) => `
+                    <tr class="hover:bg-slate-950/60">
+                        <td class="py-1.5 px-2 text-slate-400">${r.no}</td>
+                        <td class="py-1.5 px-2 font-bold">v=${r.v}</td>
+                        <td class="py-1.5 px-2">${r.hw}</td>
+                        <td class="py-1.5 px-2 text-cyan-300 font-bold">${r.Ev}</td>
+                        <td class="py-1.5 px-2 text-amber-300">${r.zpe}</td>
+                        <td class="py-1.5 px-2 text-purple-300">${r.x0}</td>
+                        <td class="py-1.5 px-2 text-emerald-300 font-bold">${r.pForb}</td>
+                        <td class="py-1.5 px-2 text-right"><button onclick="deleteTableRow(3, ${i})" class="text-rose-400">✕</button></td>
+                    </tr>`).join('');
+            }
+        }
+
+        function exportActiveTableCSV() {
+            const t = state.activeTable;
+            const rows = state.tables[t];
+            if (rows.length === 0) {
+                showToast(`กรุณาบันทึกข้อมูลลงในตารางที่ ${t} อย่างน้อย 1 แถวก่อนส่งออก CSV`);
+                return;
+            }
+            let headers = [], lines = [];
+            if (t === 1) {
+                headers = ['ลำดับ', 'ความกว้าง L (nm)', 'ความสูง V0 (eV)', 'เลขควอนตัม n', 'E_n บ่อจำกัด (eV)', 'E_n บ่ออนันต์ (eV)', 'ระยะซึมลึก δ (nm)', 'P_forbidden'];
+                lines = rows.map(r => [r.no, r.L, `"${r.V0}"`, r.n, r.EnFin, r.EnInf, r.delta, `"${r.pWall}"`]);
+            } else if (t === 2) {
+                headers = ['ลำดับ', 'พลังงาน E (eV)', 'กำแพงศักย์ V0 (eV)', 'ความกว้าง a (nm)', 'κ (nm^-1)', 'ทะลุผ่าน T (%)', 'สะท้อน R (%)'];
+                lines = rows.map(r => [r.no, r.E, r.V0, r.a, `"${r.kappa}"`, `"${r.T}"`, `"${r.R}"`]);
+            } else {
+                headers = ['ลำดับ', 'เลขควอนตัมการสั่น v', 'hbar*omega (eV)', 'พลังงาน E_v (eV)', 'พลังงานจุดศูนย์ E0 (eV)', 'จุดกลับตัว x0 (nm)', 'โอกาสพบในเขตต้องห้าม'];
+                lines = rows.map(r => [r.no, r.v, r.hw, r.Ev, r.zpe, `"${r.x0}"`, `"${r.pForb}"`]);
+            }
+            const csv = '\uFEFF' + [headers.join(','), ...lines.map(l => l.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `บันทึกผลปฏิบัติการ_สัปดาห์10_ตารางที่${t}_4012920.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`ส่งออกไฟล์ CSV ตารางที่ ${t} สำเร็จ!`, 'success');
+        }
+
+        // =========================================================================
+        // 7. ลูปแอนิเมชัน 3 มิติแบบเรียลไทม์ (60 FPS)
+        // =========================================================================
+        function updateFloating3DLabels() {
+            const overlay = document.getElementById('labels3DOverlay');
+            if (!state.showLabels) {
+                overlay.classList.add('hidden');
+                return;
+            }
+            overlay.classList.remove('hidden');
+
+            const container = document.getElementById('threeViewport');
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+
+            const place = (id, vec) => {
+                const el = document.getElementById(id);
+                const proj = vec.clone().project(camera);
+                if (proj.z > 1) {
+                    el.classList.add('hidden');
+                    return;
+                }
+                el.classList.remove('hidden');
+                el.style.left = `${(proj.x * 0.5 + 0.5) * w}px`;
+                el.style.top = `${(-proj.y * 0.5 + 0.5) * h}px`;
+            };
+
+            place('lbl3D_1', anchors3D.p1);
+            place('lbl3D_2', anchors3D.p2);
+            place('lbl3D_3', anchors3D.p3);
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('threeViewport');
+            if (!container || !renderer) return;
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+            renderRightPanelPlotsAndCard();
+        }
+
+        let clock;
+        function animateLoop() {
+            requestAnimationFrame(animateLoop);
+            const dt = Math.min(0.05, clock.getDelta());
+            if (!state.paused) {
+                state.simTime += dt * state.slowMo;
+            }
+
+            update3DSceneGeometry(dt * state.slowMo);
+            if (!state.paused && state.activeModule === 2) {
+                renderRightPanelPlotsAndCard();
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+            updateFloating3DLabels();
+        }
+
+        window.onload = function () {
+            clock = new THREE.Clock();
+            initThreeScene();
+            animateLoop();
+        };
+    </script>
+</body>
+</html>

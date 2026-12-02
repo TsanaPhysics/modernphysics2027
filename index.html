@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Physics 2027 | Quantum Obsidian Academic & Virtual Lab Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="core/css/theme.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#07090e">
+    <style>
+        .hub-hero { max-width: 1400px; margin: 2rem auto 1rem auto; padding: 0 1.5rem; }
+        .hub-banner {
+            background: linear-gradient(135deg, rgba(14, 20, 34, 0.95), rgba(7, 9, 14, 0.98));
+            border: 1px solid var(--border-glow);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+        }
+        [data-theme="light"] .hub-banner {
+            background: linear-gradient(135deg, #ffffff, #e0f2fe);
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+        }
+        [data-theme="light"] .hub-title {
+            background: linear-gradient(135deg, #0f172a 20%, #0284c7 75%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        [data-theme="light"] .res-card.featured {
+            background: linear-gradient(135deg, #ffffff, #f0f9ff);
+        }
+        @media (max-width: 768px) {
+            .hub-banner { padding: 1.5rem; }
+            .hub-title { font-size: 1.75rem; }
+            .resource-grid { grid-template-columns: 1fr; }
+        }
+        .hub-banner::after {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, rgba(168, 85, 247, 0.1) 40%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .hub-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 999px;
+            font-family: var(--font-heading);
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            margin-bottom: 1rem;
+        }
+        .hub-title {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #ffffff 30%, var(--accent-cyan) 80%, var(--accent-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hub-subtitle { font-size: 1.05rem; color: var(--text-secondary); max-width: 900px; margin-bottom: 1.75rem; line-height: 1.7; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 1.5rem;
+        }
+        .stat-item { display: flex; flex-direction: column; }
+        .stat-number { font-family: var(--font-heading); font-size: 1.75rem; font-weight: 700; color: var(--accent-cyan); }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); }
+
+        /* Weekly Plan */
+        .wk-plan { max-width: 1400px; margin: 1.5rem auto 2rem; padding: 0 1.5rem; }
+        .wk-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.5rem; }
+        .wk-plan h2 { font-family: var(--font-heading); color: var(--text-primary); font-size: 1.35rem; margin: 0; }
+        .wk-plan p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; }
+        .wk-scroll { overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); }
+        .wk-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: var(--bg-card); }
+        .wk-table th, .wk-table td { border-bottom: 1px solid var(--border-subtle); padding: 0.6rem 0.75rem; text-align: left; vertical-align: top; color: var(--text-primary); }
+        .wk-table th { background: rgba(56, 189, 248, 0.08); font-weight: 600; }
+        .wk-no { font-family: var(--font-mono); white-space: nowrap; color: var(--accent-cyan); font-weight: 600; }
+        .wk-link {
+            display: inline-block;
+            margin: 2px 4px 2px 0;
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--accent-cyan);
+            text-decoration: none;
+            font-size: 0.82rem;
+            transition: background 0.15s ease;
+        }
+        .wk-link:hover { background: rgba(56, 189, 248, 0.18); }
+
+        /* Filter Tabs & Search */
+        .filter-bar {
+            max-width: 1400px;
+            margin: 1.5rem auto 1rem auto;
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .filter-nav { display: flex; align-items: center; gap: 0.55rem; overflow-x: auto; scrollbar-width: none; }
+        .filter-nav::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-family: var(--font-ui);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        .tab-btn:hover { border-color: var(--accent-cyan); color: var(--text-primary); }
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(59, 130, 246, 0.2));
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+        .quick-filter {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 8px 14px;
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            font-size: 0.9rem;
+            min-width: 240px;
+            outline: none;
+        }
+        .quick-filter:focus { border-color: var(--accent-cyan); }
+
+        /* Resource Grid */
+        .hub-container { max-width: 1400px; margin: 0 auto; padding: 0.5rem 1.5rem 5rem 1.5rem; }
+        .resource-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.4rem; }
+        .res-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            backdrop-filter: blur(12px);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .res-card:hover { transform: translateY(-4px); border-color: var(--border-glow); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4); }
+        .res-card.accent-cyan { border-color: rgba(56, 189, 248, 0.45); }
+        .res-card.accent-purple { border-color: rgba(168, 85, 247, 0.45); }
+        .res-card.accent-amber { border-color: rgba(245, 158, 11, 0.45); }
+        .res-card.accent-blue { border-color: rgba(14, 165, 233, 0.5); }
+        .res-card.accent-emerald { border-color: rgba(16, 185, 129, 0.45); }
+        .res-card.featured { background: linear-gradient(135deg, rgba(16, 24, 44, 0.92), rgba(7, 10, 18, 0.96)); }
+
+        .res-tag { font-size: 0.74rem; font-family: var(--font-heading); padding: 3px 8px; border-radius: 6px; display: inline-block; margin-bottom: 0.75rem; }
+        .tag-lab { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+        .tag-book { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .tag-tqf { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .tag-ar { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+        .tag-media { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
+
+        .res-title { font-size: 1.12rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.5rem; }
+        .res-desc { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.25rem; flex-grow: 1; line-height: 1.6; }
+        .res-footer {
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .res-meta { font-size: 0.8rem; color: var(--text-muted); }
+        .res-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+        .btn-purple { background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); color: #fff; border: none; }
+        .btn-amber { background: linear-gradient(135deg, var(--accent-amber), #ea580c); color: #07090e; border: none; font-weight: 600; }
+        .btn-blue { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border: none; }
+        .btn-xr { background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan)); color: #07090e; border: none; font-weight: 600; }
+
+        .site-footer {
+            text-align: center;
+            padding: 2.5rem 1.5rem;
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="lab-header">
+        <div class="lab-breadcrumb">
+            <span style="font-size: 1.4rem;">⚛️</span>
+            <span class="current">MODERN PHYSICS 2027</span>
+            <span class="separator">/</span>
+            <span>ACADEMIC & VIRTUAL LAB ECOSYSTEM</span>
+        </div>
+        <div class="header-tools">
+            <button class="cmd-k-trigger" onclick="openCommandPalette()">
+                <span>🔍 ค้นหาด่วน</span>
+                <span class="kbd-badge">⌘K</span>
+            </button>
+            <button class="btn-tool" onclick="LabShell.toggleTheme()">🌓 สลับโหมด</button>
+            <button class="btn-tool primary" onclick="LabShell.toggleFullscreen()">⛶ เต็มจอ</button>
+        </div>
+    </header>
+
+    <section class="hub-hero">
+        <div class="hub-banner">
+            <div class="hub-badge">✨ NEXT-GEN ACADEMIC SUITE 2026 - 2027 • DATA-DRIVEN HUB & AI MULTI-RUBRIC ACTIVE</div>
+            <h1 class="hub-title">ฟิสิกส์ยุคใหม่และห้องปฏิบัติการเสมือนจริง 3D / AR / XR</h1>
+            <p class="hub-subtitle">
+                ระบบนิเวศการเรียนรู้ฟิสิกส์แผนใหม่มาตรฐานสากล รวบรวมตำราฉบับสมบูรณ์ เอกสารหลักสูตร มคอ.3 / มคอ.5 ใบงานประเมินผลด้วย AI และห้องทดลองเสมือนจริง 3D Interactive WebGL / AR MediaPipe สำหรับนักศึกษาสาขาวิชาฟิสิกส์ มหาวิทยาลัยราชภัฏรำไพพรรณี
+            </p>
+            <div class="stats-grid">
+                <div class="stat-item"><span class="stat-number">7 ชุด</span><span class="stat-label">3D Labs, AR & XR Studios</span></div>
+                <div class="stat-item"><span class="stat-number">15 สัปดาห์</span><span class="stat-label">แผนการสอนตาม มคอ.3</span></div>
+                <div class="stat-item"><span class="stat-number">4 เล่ม</span><span class="stat-label">ตำราวิชาการ & เอกสารคำสอน</span></div>
+                <div class="stat-item"><span class="stat-number">25 ภาพ</span><span class="stat-label">อินโฟกราฟิกความละเอียดสูง</span></div>
+                <div class="stat-item"><span class="stat-number">CODATA 2026</span><span class="stat-label">Pure Physics Core Engine</span></div>
+            </div>
+
+            <!-- Student Learning Progress Tracker -->
+            <div class="progress-strip" id="studentProgressStrip" aria-label="ความคืบหน้าการเรียนรู้">
+                <div class="progress-head">
+                    <span style="font-weight: 600; color: var(--text-primary);">📈 ความคืบหน้าการเรียนรู้ของคุณ (มคอ.3 • 15 สัปดาห์)</span>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span id="progressPercentLabel" style="font-family: var(--font-mono); color: var(--accent-cyan); font-weight: 700;">0%</span>
+                        <button class="btn-tool" style="padding:3px 10px; font-size:0.78rem;" onclick="promptStudentSync()">🔗 ซิงก์รหัส นศ.</button>
+                    </div>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="progressBarFill" style="width: 0%;"></div></div>
+                <div class="progress-pills">
+                    <span class="progress-pill" id="pillWeeks">สัปดาห์ที่เรียนแล้ว: 0/12 หน่วย</span>
+                    <span class="progress-pill" id="pillLabs">ใบงาน/ควิซที่ส่งในระบบ: –</span>
+                    <span class="progress-pill" id="pillStudent">ผู้เรียน: โหมดผู้เยี่ยมชม</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="wk-plan" id="weeklyPlan">
+        <div class="wk-header">
+            <h2>🗓️ สารบัญรายสัปดาห์ตาม มคอ.3 (ภาคการศึกษาที่ 2/2569)</h2>
+            <button class="btn-tool" id="toggleWeeklyBtn" onclick="toggleWeeklyPlan()">ซ่อน/แสดงตาราง</button>
+        </div>
+        <p>จัดตามแผนการสอน 15 สัปดาห์ในหมวดที่ 5 ของ มคอ.3 • สอบปลายภาคสัปดาห์ที่ 16 • สัดส่วนคะแนน: กลางภาค 25% ปลายภาค 30% สอบย่อย 15% ปฏิบัติการและโครงงาน 20% จริยธรรม 10%</p>
+        <div class="wk-scroll" id="weeklyScroll">
+            <table class="wk-table">
+                <thead>
+                    <tr>
+                        <th>สัปดาห์</th>
+                        <th>หัวข้อตาม มคอ.3</th>
+                        <th>ปฏิบัติการ/กิจกรรม</th>
+                        <th>ห้องปฏิบัติการ 3 มิติประจำสัปดาห์</th>
+                        <th>สื่อจำลองเสริม</th>
+                    </tr>
+                </thead>
+                <tbody id="weeklyTableBody">
+                    <tr><td colspan="5" style="text-align:center; color: var(--text-muted);">กำลังโหลดแผนการสอน...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="filter-bar">
+        <div class="filter-nav" id="filterNav">
+            <button class="tab-btn active" data-cat="all">🌟 ทั้งหมด</button>
+            <button class="tab-btn" data-cat="lab">🧪 ห้องแล็บ 3D / AR / XR</button>
+            <button class="tab-btn" data-cat="assessment">📊 ใบงาน & ควิซ OBE</button>
+            <button class="tab-btn" data-cat="book">📚 ตำรา & เอกสารคำสอน</button>
+            <button class="tab-btn" data-cat="tqf">📋 หลักสูตร มคอ.</button>
+            <button class="tab-btn" data-cat="media">🎨 อินโฟกราฟิก</button>
+        </div>
+        <input type="search" id="quickFilterInput" class="quick-filter" placeholder="กรองการ์ดในหน้านี้..." autocomplete="off">
+    </div>
+
+    <main class="hub-container">
+        <div class="resource-grid" id="resourceGrid">
+            <div style="color: var(--text-muted); padding: 2rem;">กำลังโหลดรายการทรัพยากรจาก data/catalog.json...</div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p><strong>Modern Physics 2027 Workspace</strong> • สาขาวิชาฟิสิกส์ คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี</p>
+        <p style="margin-top: 0.4rem; opacity: 0.7;">ผู้ออกแบบและพัฒนา: ผศ.ดร.ชีวะ ทัศนา | สถาปัตยกรรม Quantum Obsidian (Data-Driven Modular v2027.2)</p>
+    </footer>
+
+    <script src="core/engine/constants.js"></script>
+    <script src="core/engine/sound-fx.js"></script>
+    <script src="core/js/lab-shell.js"></script>
+    <script src="core/js/command-palette.js"></script>
+    <script src="core/js/ai-copilot.js"></script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW error:', err));
+            });
+        }
+
+        LabShell.init({ title: 'Modern Physics 2027 Hub', moduleCode: '4012920' });
+
+        let catalogData = null;
+        let activeCategory = 'all';
+
+        function toggleWeeklyPlan() {
+            const el = document.getElementById('weeklyScroll');
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function getDoneWeeks() {
+            try { return new Set(JSON.parse(localStorage.getItem('mp2027_done_weeks') || '[]')); }
+            catch { return new Set(); }
+        }
+
+        function toggleWeekDone(weekKey) {
+            const done = getDoneWeeks();
+            if (done.has(weekKey)) done.delete(weekKey); else done.add(weekKey);
+            localStorage.setItem('mp2027_done_weeks', JSON.stringify([...done]));
+            updateProgressUI();
+            if (catalogData) renderWeeklyTable(catalogData.weeklyPlan || []);
+        }
+
+        function updateProgressUI(subCount = null) {
+            const totalUnits = (catalogData && catalogData.weeklyPlan) ? catalogData.weeklyPlan.length : 12;
+            const done = getDoneWeeks().size;
+            const pct = Math.min(100, Math.round((done / totalUnits) * 100));
+            document.getElementById('progressBarFill').style.width = pct + '%';
+            document.getElementById('progressPercentLabel').textContent = pct + '%';
+            document.getElementById('pillWeeks').textContent = `สัปดาห์ที่เรียนแล้ว: ${done}/${totalUnits} หน่วย`;
+
+            const sid = localStorage.getItem('mp2027_student_id') || '';
+            if (sid) {
+                document.getElementById('pillStudent').textContent = `รหัส นศ.: ${sid}`;
+            }
+            if (subCount !== null) {
+                document.getElementById('pillLabs').textContent = `ใบงาน/ควิซที่ส่งในระบบ: ${subCount} รายการ`;
+            }
+        }
+
+        function syncStudentHistory(sid) {
+            if (!sid) return;
+            fetch(`api/submit.php?action=history&student_id=${encodeURIComponent(sid)}`)
+                .then(r => r.ok ? r.json() : null)
+                .then(res => {
+                    if (res && res.success) {
+                        updateProgressUI((res.submissions || []).length);
+                    }
+                }).catch(() => {});
+        }
+
+        function promptStudentSync() {
+            const cur = localStorage.getItem('mp2027_student_id') || '';
+            const sid = window.prompt('กรอกรหัสนักศึกษาเพื่อซิงก์ประวัติการส่งใบงานและควิซ (เช่น 661412001):', cur);
+            if (sid !== null && sid.trim()) {
+                localStorage.setItem('mp2027_student_id', sid.trim());
+                updateProgressUI();
+                syncStudentHistory(sid.trim());
+            }
+        }
+
+        function renderWeeklyTable(rows) {
+            const done = getDoneWeeks();
+            const tbody = document.getElementById('weeklyTableBody');
+            tbody.innerHTML = rows.map(row => {
+                const isDone = done.has(row.week);
+                const wkLinks = (row.weeklyLabs || []).map(l => `<a href="${l.url}" class="wk-link">${escapeHtml(l.label)}</a>`).join(' ');
+                const extraLinks = (row.extraSims && row.extraSims.length)
+                    ? row.extraSims.map(l => `<a href="${l.url}" class="wk-link">${escapeHtml(l.label)}</a>`).join(' ')
+                    : '–';
+                return `<tr style="${isDone ? 'opacity:0.78;' : ''}">
+                    <td class="wk-no">
+                        <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+                            <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleWeekDone('${escapeHtml(row.week)}')" aria-label="ทำเครื่องหมายเรียนแล้วสัปดาห์ ${escapeHtml(row.week)}">
+                            ${escapeHtml(row.week)}
+                        </label>
+                    </td>
+                    <td>${escapeHtml(row.topic)}</td>
+                    <td>${escapeHtml(row.activity)}</td>
+                    <td>${wkLinks}</td>
+                    <td>${extraLinks}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function actionClass(style) {
+            if (style === 'primary') return 'btn-tool primary';
+            if (style === 'purple') return 'btn-tool btn-purple';
+            if (style === 'amber') return 'btn-tool btn-amber';
+            if (style === 'blue') return 'btn-tool btn-blue';
+            if (style === 'xr') return 'btn-tool btn-xr';
+            return 'btn-tool';
+        }
+
+        function renderCards() {
+            if (!catalogData) return;
+            const grid = document.getElementById('resourceGrid');
+            const query = (document.getElementById('quickFilterInput').value || '').toLowerCase().trim();
+
+            const filtered = catalogData.cards.filter(card => {
+                const catOk = activeCategory === 'all' || card.category === activeCategory;
+                if (!catOk) return false;
+                if (!query) return true;
+                return (card.title + ' ' + card.desc + ' ' + card.tag + ' ' + (card.meta || '')).toLowerCase().includes(query);
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-muted);">ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(card => {
+                const classes = ['res-card'];
+                if (card.accent) classes.push('accent-' + card.accent);
+                if (card.featured) classes.push('featured');
+
+                const actionsHtml = (card.actions || []).map(a => {
+                    const target = a.target ? ` target="${a.target}" rel="noopener"` : '';
+                    return `<a href="${a.url}" class="${actionClass(a.style)}"${target}>${escapeHtml(a.label)}</a>`;
+                }).join('');
+
+                return `<article class="${classes.join(' ')}" data-cat="${escapeHtml(card.category)}">
+                    <div>
+                        <span class="res-tag ${escapeHtml(card.tagClass || 'tag-lab')}">${escapeHtml(card.tag)}</span>
+                        <h3 class="res-title">${escapeHtml(card.title)}</h3>
+                        <p class="res-desc">${escapeHtml(card.desc)}</p>
+                    </div>
+                    <div class="res-footer">
+                        <span class="res-meta">${escapeHtml(card.meta || '')}</span>
+                        <div class="res-actions">${actionsHtml}</div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        document.querySelectorAll('#filterNav .tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#filterNav .tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeCategory = btn.getAttribute('data-cat');
+                renderCards();
+            });
+        });
+
+        document.getElementById('quickFilterInput').addEventListener('input', renderCards);
+
+        fetch('data/catalog.json')
+            .then(res => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
+            .then(data => {
+                catalogData = data;
+                renderWeeklyTable(data.weeklyPlan || []);
+                renderCards();
+                updateProgressUI();
+                const savedSid = localStorage.getItem('mp2027_student_id');
+                if (savedSid) syncStudentHistory(savedSid);
+            })
+            .catch(err => {
+                document.getElementById('resourceGrid').innerHTML =
+                    `<div style="grid-column:1/-1; padding:2rem; color:#fb7185;">ไม่สามารถโหลด data/catalog.json ได้ (${escapeHtml(err.message)}) — กรุณาเปิดผ่านเว็บเซิร์ฟเวอร์ (เช่น XAMPP http://localhost/modernphysics2027/)</div>`;
+            });
+    </script>
+</body>
+</html>

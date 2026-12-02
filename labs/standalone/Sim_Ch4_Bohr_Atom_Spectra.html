@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>บทที่ 4: แบบจำลองอะตอมของโบร์และสเปกตรัมไฮโดรเจน</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Sarabun', 'Inter', sans-serif;
+    background: radial-gradient(circle at 50% 0%, #0f172a 0%, #020617 100%);
+    color: #f8fafc;
+    min-height: 100vh;
+    margin: 0;
+    padding: 16px;
+  }
+  .font-scifi { font-family: 'Chakra Petch', sans-serif; }
+  .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+  .glass-panel {
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(168, 85, 247, 0.25);
+    border-radius: 16px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.5);
+  }
+  canvas {
+    background: #020617;
+    border-radius: 12px;
+    width: 100%;
+    height: 390px;
+    display: block;
+    border: 1px solid rgba(168, 85, 247, 0.3);
+  }
+  .stat-card {
+    background: rgba(2, 6, 23, 0.7);
+    padding: 14px;
+    border-radius: 12px;
+    border-left: 4px solid #a855f7;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .stat-val {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #facc15;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  select {
+    accent-color: #a855f7;
+  }
+</style>
+</head>
+<body class="flex flex-col items-center">
+
+<div class="max-w-5xl w-full flex flex-col gap-4">
+  
+  <!-- Breadcrumbs -->
+  <div class="flex flex-wrap items-center justify-between gap-2 px-2 text-xs font-mono-tech">
+    <div class="flex items-center gap-2 text-slate-400">
+      <a href="index.html" class="hover:text-purple-400 transition">&larr; คลังแบบจำลองรายบท</a>
+      <span>/</span>
+      <span class="text-purple-300 font-semibold">บทที่ 4: อะตอมของโบร์ &amp; สเปกตรัม</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="../3d-lab/modules/hydrogen/index.html" class="px-2.5 py-1 rounded-md bg-purple-500/20 text-purple-300 border border-purple-400/40 hover:bg-purple-500 hover:text-slate-950 transition flex items-center gap-1 font-semibold">
+        <span>⚛️</span> เปิดห้องทดลอง 3D Hydrogen Orbitals
+      </a>
+      <a href="../xr/index.html#station2" class="px-2.5 py-1 rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 hover:bg-cyan-500 hover:text-slate-950 transition flex items-center gap-1">
+        <span>🌌</span> 3D Wavefunction Fog (XR)
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Panel -->
+  <div class="glass-panel p-5 sm:p-6 flex flex-col gap-4">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 text-xs font-mono-tech border border-purple-400/30">Ch. 4 Simulation</span>
+        <h1 class="text-xl sm:text-2xl font-bold font-scifi text-purple-400">
+          แบบจำลองอะตอมของโบร์และสเปกตรัมอะตอมไฮโดรเจน
+        </h1>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300">
+        จำลองการกระโดดควอนตัม (Quantum Jumps) ของอิเล็กตรอนระหว่างวงโคจรระดับพลังงาน n<sub>i</sub> และ n<sub>f</sub> พร้อมคำนวณความยาวคลื่นโฟตอนตามสมการริดเบิร์ก รายวิชา 4012920 ฟิสิกส์ยุคใหม่ — ผศ.ดร.ชีวะ ทัศนา
+      </p>
+    </div>
+
+    <!-- Controls -->
+    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700/60 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <label class="text-xs sm:text-sm font-medium text-slate-200">
+          ระดับพลังงานเริ่มต้น (n<sub>i</sub>):
+        </label>
+        <select id="niSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-purple-300 font-mono-tech focus:border-purple-400 outline-none">
+          <option value="6">n = 6</option>
+          <option value="5">n = 5</option>
+          <option value="4">n = 4</option>
+          <option value="3" selected>n = 3</option>
+          <option value="2">n = 2</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <label class="text-xs sm:text-sm font-medium text-slate-200">
+          ระดับพลังงานสุดท้าย (n<sub>f</sub>):
+        </label>
+        <select id="nfSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-purple-300 font-mono-tech focus:border-purple-400 outline-none">
+          <option value="1">n = 1 (Lyman Series - UV)</option>
+          <option value="2" selected>n = 2 (Balmer Series - Visible)</option>
+          <option value="3">n = 3 (Paschen Series - IR)</option>
+          <option value="4">n = 4 (Brackett Series - IR)</option>
+          <option value="5">n = 5 (Pfund Series - Far IR)</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="jumpBtn" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white transition shadow flex items-center gap-1.5">
+          <span>💫</span> ปล่อยโฟตอน (Transition)
+        </button>
+      </div>
+    </div>
+
+    <!-- Canvas -->
+    <canvas id="simCanvas" width="960" height="390"></canvas>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">ระดับพลังงาน E<sub>i</sub> &rarr; E<sub>f</sub></div>
+        <div class="stat-val" id="eLevels">-1.51 &rarr; -3.40 eV</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">พลังงานโฟตอน (&Delta;E)</div>
+        <div class="stat-val" id="deVal">1.89 eV</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">ความยาวคลื่น (&lambda;)</div>
+        <div class="stat-val" id="lamVal">656.3 nm</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-xs text-slate-400 font-medium">อนุกรม / รัศมีวงโคจร (r<sub>f</sub>)</div>
+        <div class="stat-val" id="seriesVal">Balmer / 0.212 nm</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+const niSelect = document.getElementById('niSelect');
+const nfSelect = document.getElementById('nfSelect');
+const jumpBtn = document.getElementById('jumpBtn');
+
+let angle = 0;
+let photonWave = null;
+
+jumpBtn.onclick = () => {
+  const ni = parseInt(niSelect.value);
+  const nf = parseInt(nfSelect.value);
+  if (ni <= nf) return;
+  const Ei = -13.6057 / (ni * ni);
+  const Ef = -13.6057 / (nf * nf);
+  const dE = Ei - Ef;
+  const lam = 1239.84 / dE;
+  
+  photonWave = {
+    x: 250,
+    y: 195,
+    vx: 5,
+    vy: -2.5,
+    dist: 0,
+    lam: lam,
+    color: getPhotonColor(lam)
+  };
+};
+
+function getPhotonColor(lam) {
+  if (lam < 380) return '#c084fc';
+  if (lam <= 440) return '#60a5fa';
+  if (lam <= 490) return '#22d3ee';
+  if (lam <= 580) return '#4ade80';
+  if (lam <= 640) return '#fbbf24';
+  if (lam <= 750) return '#ef4444';
+  return '#991b1b'; // IR
+}
+
+function draw() {
+  let ni = parseInt(niSelect.value);
+  let nf = parseInt(nfSelect.value);
+  if (ni <= nf) { ni = nf + 1; niSelect.value = ni; }
+
+  const Ei = -13.6057 / (ni * ni);
+  const Ef = -13.6057 / (nf * nf);
+  const dE = Ei - Ef;
+  const lam = 1239.84 / dE;
+  const rf = 0.0529177 * nf * nf;
+
+  document.getElementById('eLevels').textContent = Ei.toFixed(2) + ' → ' + Ef.toFixed(2) + ' eV';
+  document.getElementById('deVal').textContent = dE.toFixed(2) + ' eV';
+  document.getElementById('lamVal').textContent = lam.toFixed(1) + ' nm';
+  
+  let sName = 'Balmer (Visible)';
+  if (nf === 1) sName = 'Lyman (UV)';
+  else if (nf === 3) sName = 'Paschen (IR)';
+  else if (nf === 4) sName = 'Brackett (IR)';
+  else if (nf >= 5) sName = 'Pfund (Far IR)';
+  document.getElementById('seriesVal').textContent = sName + ' | ' + rf.toFixed(3) + ' nm';
+
+  angle += 0.025;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Left Viewport: Bohr Planetary Model
+  const cx = 250, cy = 195;
+
+  // Proton nucleus
+  ctx.shadowColor = '#ef4444';
+  ctx.shadowBlur = 15;
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('+e', cx - 7, cy + 4);
+
+  // Orbits
+  for (let n = 1; n <= 6; n++) {
+    const r = 26 + n * 24;
+    ctx.strokeStyle = (n === ni) ? '#a855f7' : ((n === nf) ? '#38bdf8' : '#334155');
+    ctx.lineWidth = (n === ni || n === nf) ? 2.5 : 1;
+    ctx.setLineDash((n === ni || n === nf) ? [] : [3, 4]);
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // Electron on target orbit
+  const rCurrent = 26 + nf * 24;
+  const ex = cx + rCurrent * Math.cos(angle);
+  const ey = cy + rCurrent * Math.sin(angle);
+  ctx.shadowColor = '#38bdf8';
+  ctx.shadowBlur = 12;
+  ctx.fillStyle = '#67e8f9';
+  ctx.beginPath(); ctx.arc(ex, ey, 6, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Animated Photon Wave Packet
+  if (photonWave) {
+    photonWave.x += photonWave.vx;
+    photonWave.y += photonWave.vy;
+    photonWave.dist += Math.hypot(photonWave.vx, photonWave.vy);
+
+    ctx.strokeStyle = photonWave.color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let s = -18; s <= 18; s += 2) {
+      const sy = photonWave.y + Math.sin(s * 0.45) * 6;
+      if (s === -18) ctx.moveTo(photonWave.x + s, sy);
+      else ctx.lineTo(photonWave.x + s, sy);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = photonWave.color;
+    ctx.font = '11px "JetBrains Mono"';
+    ctx.fillText('hν (' + photonWave.lam.toFixed(0) + ' nm)', photonWave.x - 20, photonWave.y - 12);
+
+    if (photonWave.dist > 300) {
+      photonWave = null;
+    }
+  }
+
+  // Right Viewport: Energy Level Diagram
+  const lx = 560, rx = 900;
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = 'bold 13px "Chakra Petch", sans-serif';
+  ctx.fillText('📊 แผนภาพระดับพลังงาน (Energy Levels)', lx, 32);
+
+  for (let n = 1; n <= 6; n++) {
+    const py = 350 - (1 - 1/(n*n)) * 280;
+    const isNi = (n === ni);
+    const isNf = (n === nf);
+
+    ctx.strokeStyle = isNi ? '#a855f7' : (isNf ? '#38bdf8' : '#475569');
+    ctx.lineWidth = (isNi || isNf) ? 2.5 : 1;
+    ctx.beginPath(); ctx.moveTo(lx, py); ctx.lineTo(rx, py); ctx.stroke();
+
+    ctx.fillStyle = (isNi || isNf) ? '#f8fafc' : '#94a3b8';
+    ctx.font = '12px "JetBrains Mono"';
+    ctx.fillText('n=' + n + ' (' + (-13.6/(n*n)).toFixed(2) + ' eV)', lx - 110, py + 4);
+  }
+
+  // Transition Arrow
+  const yStart = 350 - (1 - 1/(ni*ni)) * 280;
+  const yEnd = 350 - (1 - 1/(nf*nf)) * 280;
+  const arrowX = 730;
+
+  ctx.strokeStyle = getPhotonColor(lam);
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(arrowX, yStart); ctx.lineTo(arrowX, yEnd); ctx.stroke();
+  
+  // Arrow head
+  ctx.fillStyle = getPhotonColor(lam);
+  ctx.beginPath();
+  ctx.moveTo(arrowX, yEnd);
+  ctx.lineTo(arrowX - 6, yEnd - 10);
+  ctx.lineTo(arrowX + 6, yEnd - 10);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.font = 'bold 12px "JetBrains Mono"';
+  ctx.fillText('ΔE = ' + dE.toFixed(2) + ' eV (λ = ' + lam.toFixed(1) + ' nm)', arrowX + 14, (yStart + yEnd)/2);
+
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>

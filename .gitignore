@@ -1,0 +1,24 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Private instructor sources, drafts, exams, zips & LaTeX build files
+_sources/
+
+# Runtime databases & logs
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+*.log
+
+# LaTeX temp files
+*.aux
+*.idx
+*.ilg
+*.ind
+*.lof
+*.lot
+*.out
+*.toc
+*.listing

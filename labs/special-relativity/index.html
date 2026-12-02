@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ทฤษฎีสัมพัทธภาพพิเศษ 3D Virtual Lab | Special Relativity Theory — Modern Physics 2027</title>
+  
+  <!-- CSS Framework & External Libraries -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <!-- Google Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- MathJax 3 for Scientific Formulas -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', 'Inter', sans-serif;
+      background: #030712;
+      color: #f3f4f6;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .font-scifi { font-family: 'Chakra Petch', sans-serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .glass-card {
+      background: rgba(2, 6, 23, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+    }
+
+    /* Custom range slider */
+    input[type=range] {
+      accent-color: #38bdf8;
+    }
+
+    /* Tab active state */
+    .station-tab.active {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4);
+    }
+
+    /* 3D Canvas container */
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    /* Animated pulse dot */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.15); }
+    }
+    .pulse-dot {
+      animation: pulseGlow 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen select-none">
+
+  <!-- TOP APP HEADER -->
+  <header class="glass-panel sticky top-0 z-40 px-4 py-2.5 border-b border-cyan-500/20">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand & Title -->
+      <div class="flex items-center gap-3">
+        <a href="../../index.html" class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-600 to-indigo-700 flex items-center justify-center shadow-lg shadow-cyan-500/30 text-white font-bold text-lg hover:scale-105 transition">
+          🚀
+        </a>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold font-scifi tracking-wide text-white">
+              SPECIAL RELATIVITY <span class="text-cyan-400">3D SIMULATION SUITE</span>
+            </h1>
+            <span class="hidden sm:inline-block text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+              Ch. 1 Masterclass
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300">
+            ทฤษฎีสัมพัทธภาพพิเศษ — ผศ.ดร.ชีวะ ทัศนา (มรภ.รำไพพรรณี)
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Nav Links -->
+      <nav class="flex items-center gap-2 text-xs">
+        <button id="btn-sound" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="เปิด/ปิดเสียงเอฟเฟกต์">
+          <span id="sound-icon">🔊</span> <span class="hidden md:inline">เสียง</span>
+        </button>
+        <button id="btn-reset-cam" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1" title="รีเซ็ตมุมกล้อง 3D">
+          <span>🔄</span> <span class="hidden md:inline">รีเซ็ตกล้อง</span>
+        </button>
+        <a href="../3d-lab/index.html" class="px-2.5 py-1.5 rounded-lg bg-cyan-600/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-600 hover:text-white transition flex items-center gap-1">
+          <span>🔬</span> <span class="hidden sm:inline">3D Lab Hub</span>
+        </a>
+        <a href="../xr/index.html" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-600 hover:text-white transition flex items-center gap-1">
+          <span>🌌</span> <span class="hidden sm:inline">WebXR Studio</span>
+        </a>
+        <a href="../../index.html" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="กลับหน้าแรก">
+          🏠
+        </a>
+      </nav>
+
+    </div>
+  </header>
+
+  <!-- 6 TOPIC STATIONS SELECTOR TABS -->
+  <section class="bg-slate-950/90 border-b border-slate-800 sticky top-[57px] z-30 px-3 py-2 overflow-x-auto">
+    <div class="max-w-7xl mx-auto flex items-center gap-1.5 min-w-max">
+      <button class="station-tab active px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5" data-station="1">
+        <span>1.</span> สมมติฐานของไอน์สไตน์ (Michelson-Morley)
+      </button>
+      <button class="station-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 transition flex items-center gap-1.5" data-station="2">
+        <span>2.</span> การแปลงกาลิเลียน &amp; ลอเรนตซ์ (Light Cone)
+      </button>
+      <button class="station-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 transition flex items-center gap-1.5" data-station="3">
+        <span>3.</span> การยืดของเวลา &amp; การหดของความยาว
+      </button>
+      <button class="station-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 transition flex items-center gap-1.5" data-station="4">
+        <span>4.</span> ปรากฏการณ์ดอปเพลอร์สัมพัทธภาพ
+      </button>
+      <button class="station-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 transition flex items-center gap-1.5" data-station="5">
+        <span>5.</span> โมเมนตัม &amp; พลังงานเชิงสัมพัทธภาพ
+      </button>
+      <button class="station-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 transition flex items-center gap-1.5" data-station="6">
+        <span>6.</span> ความสมมูลระหว่างมวลและพลังงาน (E=mc²)
+      </button>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+    
+    <!-- LEFT 8 COLS: 3D INTERACTIVE SIMULATOR VIEWPORT -->
+    <section class="lg:col-span-8 flex flex-col gap-3">
+      
+      <!-- 3D Canvas Box -->
+      <div class="relative rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-950 shadow-2xl h-[420px] sm:h-[480px] md:h-[540px]">
+        
+        <!-- Live WebGL Canvas Container -->
+        <div id="canvas-container"></div>
+
+        <!-- Viewport Top Overlay: Station Indicator & Controls Guide -->
+        <div class="absolute top-3 left-3 z-20 pointer-events-none flex flex-col gap-2 max-w-[75%]">
+          <div class="glass-panel px-3.5 py-2 rounded-xl border-l-4 border-l-cyan-400 pointer-events-auto">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot shadow-[0_0_8px_#34d399]"></span>
+              <h2 id="station-title" class="text-xs sm:text-sm font-bold text-white font-scifi">
+                สถานีที่ 1: สมมติฐานของไอน์สไตน์และการทดลองไมเคิลสัน-มอร์เลย์
+              </h2>
+            </div>
+            <p id="station-subtitle" class="text-[11px] text-cyan-300 font-mono-tech mt-0.5">
+              Einstein's Postulates &amp; Michelson-Morley Interferometer (Null Result)
+            </p>
+          </div>
+
+          <!-- Quick Hint -->
+          <div class="glass-panel px-3 py-1.5 rounded-xl text-[11px] text-slate-300 pointer-events-auto flex items-center gap-2">
+            <span>🖱️ ควบคุม 3D:</span>
+            <span class="text-cyan-300 font-semibold">คลิกซ้ายลาก</span> หมุนมุมมอง | 
+            <span class="text-cyan-300 font-semibold">ล้อเมาส์</span> ซูมเข้า-ออก | 
+            <span class="text-cyan-300 font-semibold">คลิกขวาลาก</span> แพนกล้อง
+          </div>
+        </div>
+
+        <!-- Viewport Bottom Status Bar -->
+        <div class="absolute bottom-3 left-3 right-3 z-20 pointer-events-none flex items-center justify-between gap-2">
+          <div class="glass-panel px-3 py-1.5 rounded-xl text-xs font-mono-tech text-cyan-300 pointer-events-auto">
+            FPS: <span id="fps-counter" class="text-emerald-400 font-bold">60</span> | Status: <span class="text-white">Active Simulation</span>
+          </div>
+          <button id="btn-fullscreen-viewport" class="glass-panel px-3 py-1.5 rounded-xl text-xs text-slate-200 hover:text-white pointer-events-auto transition">
+            ⛶ ขยายเต็มจอ
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Real-Time Metrics & Observables Bar (Dynamic according to Station) -->
+      <div id="metrics-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <!-- Injected via JavaScript based on current station -->
+      </div>
+
+    </section>
+
+    <!-- RIGHT 4 COLS: INTERACTIVE PARAMETER CONTROLLER & THEORY NOTEBOOK -->
+    <aside class="lg:col-span-4 flex flex-col gap-3">
+      
+      <!-- Controller Card -->
+      <div class="glass-card p-4 flex flex-col gap-3.5 border-cyan-500/30">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <h3 class="text-sm font-bold font-scifi text-white flex items-center gap-2">
+            <span>⚙️</span> แผงปรับพารามิเตอร์เชิงฟิสิกส์
+          </h3>
+          <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">
+            Interactive Controls
+          </span>
+        </div>
+
+        <!-- Dynamic Controls Container -->
+        <div id="station-controls" class="flex flex-col gap-3 text-xs">
+          <!-- Injected via JavaScript based on active station -->
+        </div>
+      </div>
+
+      <!-- Scientific Theory & Equation Notebook Card -->
+      <div class="glass-card p-4 flex-1 flex flex-col gap-2.5 border-slate-800 overflow-y-auto max-h-[460px]">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <h3 class="text-sm font-bold font-scifi text-cyan-400 flex items-center gap-1.5">
+            <span>📖</span> ทฤษฎีและสมการอ้างอิง
+          </h3>
+          <span class="text-[10px] font-mono-tech text-slate-400">CODATA 2026</span>
+        </div>
+
+        <!-- Dynamic Theory Content -->
+        <div id="theory-content" class="text-xs text-slate-300 leading-relaxed space-y-2">
+          <!-- Injected via JavaScript based on active station -->
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- JAVASCRIPT SIMULATION LOGIC ENGINE -->
+  <script>
+    // --- 1. Sound Synthesis Engine (Web Audio API) ---
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      playLaserPulse(freq = 880) {
+        if (!this.enabled) return;
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.5, this.ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.08);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.08);
+      }
+      playDopplerTone(freq = 440) {
+        if (!this.enabled) return;
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(Math.max(100, Math.min(2000, freq)), this.ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.15);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.15);
+      }
+    }
+    const sound = new SoundEngine();
+
+    // Toggle Sound Button
+    document.getElementById('btn-sound').onclick = () => {
+      sound.enabled = !sound.enabled;
+      document.getElementById('sound-icon').textContent = sound.enabled ? '🔊' : '🔇';
+    };
+
+    // --- 2. Master Three.js Scene Setup ---
+    const container = document.getElementById('canvas-container');
+    let width = container.clientWidth;
+    let height = container.clientHeight;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x030712);
+    scene.fog = new THREE.FogExp2(0x030712, 0.015);
+
+    const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 1000);
+    camera.position.set(0, 10, 20);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambientLight);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    dirLight.position.set(10, 20, 15);
+    scene.add(dirLight);
+
+    // Reset Camera
+    document.getElementById('btn-reset-cam').onclick = () => {
+      resetCameraForStation(currentStation);
+    };
+
+    // Fullscreen Viewport
+    document.getElementById('btn-fullscreen-viewport').onclick = () => {
+      if (!document.fullscreenElement) {
+        container.parentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    };
+
+    window.addEventListener('resize', () => {
+      width = container.clientWidth;
+      height = container.clientHeight;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    });
+
+    // --- 3. Dynamic Station Architecture & State ---
+    let currentStation = 1;
+    let stationGroup = new THREE.Group();
+    scene.add(stationGroup);
+
+    // Global Parameters
+    let paramV = 0.60;           // v/c ratio
+    let paramEther = false;      // Ether wind enabled
+    let paramAngle = 0;          // Doppler observation angle
+    let paramRestMass = 1.0;     // Rest mass (in MeV/c^2 or a.u.)
+    let animClock = 0;
+    let particlesList = [];
+
+    // --- STATION DEFINITIONS ---
+    const stations = {
+      1: {
+        title: "สถานีที่ 1: สมมติฐานของไอน์สไตน์และการทดลองไมเคิลสัน-มอร์เลย์",
+        subtitle: "Einstein's Postulates & Michelson-Morley Interferometer (Null Result)",
+        camPos: [0, 14, 18],
+        target: [0, 0, 0],
+        setup: setupStation1,
+        update: updateStation1,
+        renderControls: () => `
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">สมมติฐานการมีอยู่ของอีเทอร์ (Aether Drift):</label>
+            <div class="grid grid-cols-2 gap-2 mt-1">
+              <button id="btn-ether-off" class="py-1.5 px-2 rounded-lg font-semibold ${!paramEther ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-slate-300'} border border-slate-700">
+                ไอน์สไตน์ (ไม่มีอีเทอร์)
+              </button>
+              <button id="btn-ether-on" class="py-1.5 px-2 rounded-lg font-semibold ${paramEther ? 'bg-amber-600 text-white' : 'bg-slate-800 text-slate-300'} border border-slate-700">
+                คลาสสิก (มีลมพัดอีเทอร์)
+              </button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">ความเร็วลมพัดอีเทอร์สมมติ (v_ether): <span id="lbl-ether" class="text-cyan-400 font-mono">${(paramEther ? 30 : 0)} km/s</span></label>
+            <input type="range" id="slider-ether" min="0" max="60" value="${paramEther ? 30 : 0}" class="w-full">
+          </div>
+          <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 text-[11px] font-mono-tech text-slate-300">
+            ริ้วการแทรกสอด: <span id="fringe-status" class="text-emerald-400 font-bold">คงที่สมบูรณ์ (Null Shift ΔN = 0.00)</span>
+          </div>
+        `,
+        attachEvents: () => {
+          document.getElementById('btn-ether-off').onclick = () => { paramEther = false; switchStation(1); };
+          document.getElementById('btn-ether-on').onclick = () => { paramEther = true; switchStation(1); };
+          const se = document.getElementById('slider-ether');
+          se.oninput = () => {
+            paramEther = se.value > 0;
+            document.getElementById('lbl-ether').textContent = se.value + ' km/s';
+            updateMetrics1(se.value);
+          };
+        },
+        theory: `
+          <h4 class="font-bold text-white text-sm mb-1">1. สมมติฐาน 2 ข้อของไอน์สไตน์ (Einstein's Postulates 1905)</h4>
+          <p><strong class="text-cyan-300">ข้อที่ 1 (Principle of Relativity):</strong> กฎฟิสิกส์ทุกข้อมีรูปสมการเดียวกันในทุกกรอบอ้างอิงเฉื่อย (Inertial Reference Frames)</p>
+          <p><strong class="text-cyan-300">ข้อที่ 2 (Invariance of Light Speed):</strong> อัตราเร็วของแสงในสุญญากาศ ($c = 299,792,458\\text{ m/s}$) มีค่าคงตัวสัมบูรณ์เท่ากันเสมอในทุกกรอบอ้างอิงเฉื่อย โดยไม่ขึ้นกับความเร็วของผู้สังเกตหรือแหล่งกำเนิดแสง</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 my-1 text-center">
+            c = \\frac{1}{\\sqrt{\\mu_0 \\varepsilon_0}} \\approx 3.00 \\times 10^8 \\text{ m/s}
+          </div>
+          <p class="text-slate-400 text-[11px]">การทดลองของไมเคิลสัน-มอร์เลย์ (1887) ล้มเหลวในการตรวจจับลมพัดอีเทอร์ (Null Result) ซึ่งเป็นหลักฐานยืนยันความถูกต้องของสมมติฐานไอน์สไตน์</p>
+        `,
+        metrics: () => `
+          <div class="glass-card p-3 border-l-4 border-l-cyan-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">ความเร็วแสง c</div>
+            <div class="text-sm font-bold text-cyan-300 font-mono-tech">299,792 km/s</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-amber-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">ลมพัดอีเทอร์ v_e</div>
+            <div id="m-ether" class="text-sm font-bold text-amber-300 font-mono-tech">0.0 km/s</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-emerald-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">การเลื่อนของริ้วแทรกสอด ΔN</div>
+            <div id="m-fringe" class="text-sm font-bold text-emerald-400 font-mono-tech">0.000 ริ้ว</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-purple-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">ผลการทดลอง</div>
+            <div class="text-sm font-bold text-purple-300 font-mono-tech">NULL RESULT ✅</div>
+          </div>
+        `
+      },
+
+      2: {
+        title: "สถานีที่ 2: การแปลงกาล-อวกาศ แบบกาลิเลียนและลอเรนตซ์ (3D Light Cone)",
+        subtitle: "Galilean vs. Lorentz Spacetime Transformations & Minkowski Light Cone",
+        camPos: [0, 10, 22],
+        target: [0, 0, 0],
+        setup: setupStation2,
+        update: updateStation2,
+        renderControls: () => `
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">ความเร็วสัมพัทธ์ (v/c): <span id="lbl-v" class="text-cyan-400 font-mono">${paramV.toFixed(2)} c</span></label>
+            <input type="range" id="slider-v" min="0" max="0.95" step="0.01" value="${paramV}" class="w-full">
+          </div>
+          <div class="grid grid-cols-2 gap-2 mt-2">
+            <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
+              <span class="text-[10px] text-slate-400">กาลิเลียน:</span>
+              <div class="text-xs font-mono text-amber-300">t' = t (เวลาสัมบูรณ์)</div>
+            </div>
+            <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
+              <span class="text-[10px] text-slate-400">ลอเรนตซ์:</span>
+              <div class="text-xs font-mono text-cyan-300">t' = γ(t - vx/c²)</div>
+            </div>
+          </div>
+        `,
+        attachEvents: () => {
+          const sv = document.getElementById('slider-v');
+          sv.oninput = () => {
+            paramV = parseFloat(sv.value);
+            document.getElementById('lbl-v').textContent = paramV.toFixed(2) + ' c';
+            updateMetrics2();
+          };
+        },
+        theory: `
+          <h4 class="font-bold text-white text-sm mb-1">2. การแปลงกาล-อวกาศ (Spacetime Transformations)</h4>
+          <p><strong class="text-amber-300">การแปลงกาลิเลียน (Galilean Transform):</strong> สันนิษฐานว่าเวลาเป็นสากลและสัมบูรณ์ ($t' = t$)</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-amber-300 text-xs my-1">
+            x' = x - vt, \\quad y' = y, \\quad z' = z, \\quad t' = t
+          </div>
+          <p><strong class="text-cyan-300">การแปลงลอเรนตซ์ (Lorentz Transform):</strong> กาลและอวกาศเชื่อมโยงเป็นโครงสร้าง 4 มิติ (Minkowski Spacetime)</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1">
+            x' = \\gamma (x - vt), \\quad t' = \\gamma \\left(t - \\frac{vx}{c^2}\\right), \\quad \\gamma = \\frac{1}{\\sqrt{1 - v^2/c^2}}
+          </div>
+          <p class="text-slate-400 text-[11px]">กรวยแสง (Light Cone) แบ่งกาลอวกาศออกเป็น Timelike ($s^2 > 0$), Lightlike ($s^2 = 0$) และ Spacelike ($s^2 < 0$)</p>
+        `,
+        metrics: () => `
+          <div class="glass-card p-3 border-l-4 border-l-cyan-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">Lorentz Factor γ</div>
+            <div id="m-gamma2" class="text-sm font-bold text-cyan-300 font-mono-tech">1.250</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-indigo-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">อัตราเร็ว v/c</div>
+            <div id="m-beta2" class="text-sm font-bold text-indigo-300 font-mono-tech">${paramV.toFixed(2)} c</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-emerald-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">การเอียงระนาบกาลเวลา</div>
+            <div id="m-tilt" class="text-sm font-bold text-emerald-400 font-mono-tech">36.9°</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-rose-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">ช่วงกาลอวกาศ s²</div>
+            <div class="text-sm font-bold text-rose-300 font-mono-tech">INVARIANT (คงตัว)</div>
+          </div>
+        `
+      },
+
+      3: {
+        title: "สถานีที่ 3: การยืดของเวลา และการหดสั้นของความยาว (Light Clock 3D)",
+        subtitle: "Time Dilation & Length Contraction with Relativistic Starship",
+        camPos: [0, 8, 20],
+        target: [0, 0, 0],
+        setup: setupStation3,
+        update: updateStation3,
+        renderControls: () => `
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">ความเร็วยานอวกาศ (v/c): <span id="lbl-v3" class="text-cyan-400 font-mono">${paramV.toFixed(2)} c</span></label>
+            <input type="range" id="slider-v3" min="0" max="0.98" step="0.01" value="${paramV}" class="w-full">
+          </div>
+          <div class="flex items-center gap-2 mt-2">
+            <button id="btn-clock-toggle" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition">
+              ⏸️ หยุด / เดินเวลาต่อ
+            </button>
+            <button id="btn-clock-reset" class="py-1.5 px-3 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              🔄 รีเซ็ต
+            </button>
+          </div>
+        `,
+        attachEvents: () => {
+          const sv = document.getElementById('slider-v3');
+          sv.oninput = () => {
+            paramV = parseFloat(sv.value);
+            document.getElementById('lbl-v3').textContent = paramV.toFixed(2) + ' c';
+            updateMetrics3();
+          };
+          let running = true;
+          document.getElementById('btn-clock-toggle').onclick = () => {
+            running = !running;
+            document.getElementById('btn-clock-toggle').textContent = running ? '⏸️ หยุด' : '▶️ เล่นต่อ';
+          };
+          document.getElementById('btn-clock-reset').onclick = () => {
+            animClock = 0;
+          };
+        },
+        theory: `
+          <h4 class="font-bold text-white text-sm mb-1">3. การยืดของเวลา &amp; การหดสั้นของความยาว</h4>
+          <p><strong class="text-cyan-300">การยืดของเวลา (Time Dilation):</strong> เวลาในกรอบที่เคลื่อนที่จะเดินช้ากว่าเวลาแท้จริง ($t_0$)</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
+            \\Delta t = \\gamma \\Delta t_0 = \\frac{\\Delta t_0}{\\sqrt{1 - v^2/c^2}} \\ge \\Delta t_0
+          </div>
+          <p><strong class="text-amber-300">การหดสั้นของความยาว (Length Contraction):</strong> ความยาวของวัตถุขนานกับทิศทางการเคลื่อนที่จะหดสั้นลงเมื่อวัดจากกรอบอ้างอิงภายนอก</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-amber-300 text-xs my-1 text-center">
+            L = \\frac{L_0}{\\gamma} = L_0 \\sqrt{1 - v^2/c^2} \\le L_0
+          </div>
+        `,
+        metrics: () => `
+          <div class="glass-card p-3 border-l-4 border-l-cyan-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">Lorentz Factor γ</div>
+            <div id="m-gamma3" class="text-sm font-bold text-cyan-300 font-mono-tech">1.250</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-emerald-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">เวลาแท้จริงในยาน t₀</div>
+            <div id="m-t0" class="text-sm font-bold text-emerald-400 font-mono-tech">0.00 s</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-amber-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">เวลาผู้สังเกตบนโลก t</div>
+            <div id="m-t" class="text-sm font-bold text-amber-300 font-mono-tech">0.00 s</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-rose-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">ความยาวหดสั้น L</div>
+            <div id="m-len" class="text-sm font-bold text-rose-300 font-mono-tech">80.0 m (L₀=100)</div>
+          </div>
+        `
+      },
+
+      4: {
+        title: "สถานีที่ 4: ปรากฏการณ์ดอปเพลอร์สัมพัทธภาพ (Relativistic Doppler Effect)",
+        subtitle: "Longitudinal & Transverse Relativistic Optical Doppler Shift",
+        camPos: [0, 16, 20],
+        target: [0, 0, 0],
+        setup: setupStation4,
+        update: updateStation4,
+        renderControls: () => `
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">ความเร็วแหล่งกำเนิดแสง (v/c): <span id="lbl-v4" class="text-cyan-400 font-mono">${paramV.toFixed(2)} c</span></label>
+            <input type="range" id="slider-v4" min="0" max="0.95" step="0.01" value="${paramV}" class="w-full">
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">มุมผู้สังเกตเทียบแนวเคลื่อนที่ (&theta;): <span id="lbl-ang" class="text-cyan-400 font-mono">${paramAngle}°</span></label>
+            <input type="range" id="slider-ang" min="0" max="180" step="15" value="${paramAngle}" class="w-full">
+          </div>
+          <button id="btn-play-doppler" class="w-full py-1.5 rounded-lg text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition flex items-center justify-center gap-1.5 shadow">
+            <span>🔊</span> ฟังเสียงความถี่ดอปเพลอร์สัมพัทธ์
+          </button>
+        `,
+        attachEvents: () => {
+          const sv = document.getElementById('slider-v4');
+          sv.oninput = () => {
+            paramV = parseFloat(sv.value);
+            document.getElementById('lbl-v4').textContent = paramV.toFixed(2) + ' c';
+            updateMetrics4();
+          };
+          const sa = document.getElementById('slider-ang');
+          sa.oninput = () => {
+            paramAngle = parseInt(sa.value);
+            document.getElementById('lbl-ang').textContent = paramAngle + '°';
+            updateMetrics4();
+          };
+          document.getElementById('btn-play-doppler').onclick = () => {
+            const beta = paramV;
+            const thetaRad = paramAngle * Math.PI / 180;
+            const gamma = 1 / Math.sqrt(Math.max(0.001, 1 - beta*beta));
+            const dopplerFactor = 1 / (gamma * (1 - beta * Math.cos(thetaRad)));
+            sound.playDopplerTone(440 * dopplerFactor);
+          };
+        },
+        theory: `
+          <h4 class="font-bold text-white text-sm mb-1">4. ปรากฏการณ์ดอปเพลอร์สัมพัทธภาพ</h4>
+          <p><strong class="text-cyan-300">แนวตามยาว (เคลื่อนที่เข้าหา &theta; = 0°):</strong> แสงเลื่อนไปทางน้ำเงิน (Blueshift)</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
+            f_{\\text{obs}} = f_0 \\sqrt{\\frac{1 + \\beta}{1 - \\beta}} > f_0
+          </div>
+          <p><strong class="text-rose-300">แนวตามยาว (เคลื่อนที่หนีออก &theta; = 180°):</strong> แสงเลื่อนไปทางแดง (Redshift)</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-rose-300 text-xs my-1 text-center">
+            f_{\\text{obs}} = f_0 \\sqrt{\\frac{1 - \\beta}{1 + \\beta}} < f_0
+          </div>
+          <p><strong class="text-amber-300">แนวขวาง (Transverse Doppler &theta; = 90°):</strong> ผลลัพธ์เฉพาะของสัมพัทธภาพพิเศษจาก Time Dilation เพียวๆ!</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-amber-300 text-xs my-1 text-center">
+            f_{\\text{trans}} = \\frac{f_0}{\\gamma} = f_0 \\sqrt{1 - \\beta^2}
+          </div>
+        `,
+        metrics: () => `
+          <div class="glass-card p-3 border-l-4 border-l-cyan-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">ความถี่สังเกต f_obs</div>
+            <div id="m-fobs" class="text-sm font-bold text-cyan-300 font-mono-tech">880 Hz (2.00x)</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-purple-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">การเลื่อนสเปกตรัม z</div>
+            <div id="m-z" class="text-sm font-bold text-purple-300 font-mono-tech">-0.500 (Blue)</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-amber-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">ความยาวคลื่น &lambda;_obs</div>
+            <div id="m-lam" class="text-sm font-bold text-amber-300 font-mono-tech">275 nm (UV)</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-emerald-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">Transverse Factor</div>
+            <div id="m-trans" class="text-sm font-bold text-emerald-400 font-mono-tech">0.800</div>
+          </div>
+        `
+      },
+
+      5: {
+        title: "สถานีที่ 5: โมเมนตัมและพลังงานเชิงสัมพัทธภาพ (Synchrotron Beamline)",
+        subtitle: "Relativistic Momentum & Kinetic Energy Divergence as v -> c",
+        camPos: [0, 12, 22],
+        target: [0, 0, 0],
+        setup: setupStation5,
+        update: updateStation5,
+        renderControls: () => `
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">ความเร็วอนุภาค (v/c): <span id="lbl-v5" class="text-cyan-400 font-mono">${paramV.toFixed(3)} c</span></label>
+            <input type="range" id="slider-v5" min="0" max="0.999" step="0.005" value="${paramV}" class="w-full">
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">มวลนิ่งของอนุภาค (m₀): <span id="lbl-m0" class="text-cyan-400 font-mono">โปรตอน (938 MeV/c²)</span></label>
+            <select id="sel-particle" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-cyan-300">
+              <option value="938.27">โปรตอน (Proton: m₀ = 938.3 MeV/c²)</option>
+              <option value="0.511">อิเล็กตรอน (Electron: m₀ = 0.511 MeV/c²)</option>
+              <option value="105.66">มิวออน (Muon: m₀ = 105.7 MeV/c²)</option>
+            </select>
+          </div>
+        `,
+        attachEvents: () => {
+          const sv = document.getElementById('slider-v5');
+          sv.oninput = () => {
+            paramV = parseFloat(sv.value);
+            document.getElementById('lbl-v5').textContent = paramV.toFixed(3) + ' c';
+            updateMetrics5();
+          };
+          const sp = document.getElementById('sel-particle');
+          sp.onchange = () => {
+            paramRestMass = parseFloat(sp.value);
+            updateMetrics5();
+          };
+        },
+        theory: `
+          <h4 class="font-bold text-white text-sm mb-1">5. โมเมนตัม &amp; พลังงานเชิงสัมพัทธภาพ</h4>
+          <p><strong class="text-cyan-300">โมเมนตัมเชิงสัมพัทธภาพ (Relativistic Momentum):</strong></p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
+            p = \\gamma m_0 v = \\frac{m_0 v}{\\sqrt{1 - v^2/c^2}}
+          </div>
+          <p>เมื่อ $v \\to c$ โมเมนตัมจะลู่เข้าสู่อนันต์ ($p \\to \\infty$) จึงต้องใช้แรงและพลังงานมหาศาลเร่งอนุภาค</p>
+          <p><strong class="text-amber-300">พลังงานจลน์เชิงสัมพัทธภาพ (Relativistic Kinetic Energy):</strong></p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-amber-300 text-xs my-1 text-center">
+            K = E - E_0 = (\\gamma - 1) m_0 c^2
+          </div>
+        `,
+        metrics: () => `
+          <div class="glass-card p-3 border-l-4 border-l-cyan-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">Lorentz Factor γ</div>
+            <div id="m-gamma5" class="text-sm font-bold text-cyan-300 font-mono-tech">1.250</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-amber-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">โมเมนตัมสัมพัทธ์ p</div>
+            <div id="m-p" class="text-sm font-bold text-amber-300 font-mono-tech">703.7 MeV/c</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-emerald-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานจลน์ K</div>
+            <div id="m-k" class="text-sm font-bold text-emerald-400 font-mono-tech">234.6 MeV</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-rose-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานรวม E = γm₀c²</div>
+            <div id="m-etot" class="text-sm font-bold text-rose-300 font-mono-tech">1,172.8 MeV</div>
+          </div>
+        `
+      },
+
+      6: {
+        title: "สถานีที่ 6: ความสมมูลระหว่างมวลและพลังงาน (E = mc² & Invariant Mass)",
+        subtitle: "Mass-Energy Equivalence, Invariant Mass & Pair Annihilation Chamber",
+        camPos: [0, 12, 22],
+        target: [0, 0, 0],
+        setup: setupStation6,
+        update: updateStation6,
+        renderControls: () => `
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">มวลสารที่เปลี่ยนเป็นพลังงาน (Δm): <span id="lbl-dm" class="text-cyan-400 font-mono">1.00 กรัม</span></label>
+            <input type="range" id="slider-dm" min="0.1" max="10.0" step="0.1" value="1.0" class="w-full">
+          </div>
+          <button id="btn-annihilate" class="w-full py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 to-rose-600 text-slate-950 hover:opacity-90 transition shadow flex items-center justify-center gap-1.5">
+            <span>💥</span> จำลองการประลัย (Pair Annihilation: e⁻ + e⁺ → 2γ)
+          </button>
+        `,
+        attachEvents: () => {
+          const sdm = document.getElementById('slider-dm');
+          sdm.oninput = () => {
+            const grams = parseFloat(sdm.value);
+            document.getElementById('lbl-dm').textContent = grams.toFixed(2) + ' กรัม';
+            updateMetrics6(grams);
+          };
+          document.getElementById('btn-annihilate').onclick = () => {
+            sound.playLaserPulse(1200);
+            triggerAnnihilationEffect();
+          };
+        },
+        theory: `
+          <h4 class="font-bold text-white text-sm mb-1">6. ความสมมูลระหว่างมวลและพลังงาน ($E_0 = m_0 c^2$)</h4>
+          <p>มวลนิ่งของสสารคือรูปแบบหนึ่งของพลังงานที่มีความเข้มข้นมหาศาล:</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-amber-300 text-xs my-1 text-center">
+            E_0 = m_0 c^2
+          </div>
+          <p><strong class="text-cyan-300">ความสัมพันธ์ระหว่างพลังงานและโมเมนตัม (Energy-Momentum Invariant):</strong></p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
+            E^2 = (pc)^2 + (m_0 c^2)^2
+          </div>
+          <p class="text-slate-400 text-[11px]">สำหรับโฟตอนซึ่งไม่มีมวลนิ่ง ($m_0 = 0$) สมการจะลดรูปเหลือ $E = pc$</p>
+        `,
+        metrics: () => `
+          <div class="glass-card p-3 border-l-4 border-l-amber-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานปลดปล่อย E = mc²</div>
+            <div id="m-joules" class="text-sm font-bold text-amber-300 font-mono-tech">8.99 × 10¹³ J</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-rose-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">เทียบเท่าวินาศกรรม TNT</div>
+            <div id="m-tnt" class="text-sm font-bold text-rose-300 font-mono-tech">21.5 กิโลตัน</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-cyan-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานไฟฟ้า (kWh)</div>
+            <div id="m-kwh" class="text-sm font-bold text-cyan-300 font-mono-tech">25.0 ล้าน kWh</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-emerald-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">Invariant Interval</div>
+            <div class="text-sm font-bold text-emerald-400 font-mono-tech">E² - (pc)² = m₀²c⁴</div>
+          </div>
+        `
+      }
+    };
+
+    // --- 4. Switch Station Manager ---
+    function switchStation(stationNum) {
+      currentStation = stationNum;
+      const st = stations[stationNum];
+
+      // Update Top Tabs
+      document.querySelectorAll('.station-tab').forEach(b => {
+        if (parseInt(b.dataset.station) === stationNum) {
+          b.classList.add('active');
+          b.classList.remove('bg-slate-900', 'text-slate-300');
+        } else {
+          b.classList.remove('active');
+          b.classList.add('bg-slate-900', 'text-slate-300');
+        }
+      });
+
+      // Update Viewport Titles
+      document.getElementById('station-title').textContent = st.title;
+      document.getElementById('station-subtitle').textContent = st.subtitle;
+
+      // Update Sidebar Controls & Theory
+      document.getElementById('station-controls').innerHTML = st.renderControls();
+      document.getElementById('theory-content').innerHTML = st.theory;
+      document.getElementById('metrics-bar').innerHTML = st.metrics();
+      st.attachEvents();
+
+      // Trigger MathJax typeset
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([document.getElementById('theory-content')]);
+      }
+
+      // Clear 3D Group
+      while (stationGroup.children.length > 0) {
+        const obj = stationGroup.children[0];
+        stationGroup.remove(obj);
+      }
+      particlesList = [];
+
+      // Camera Position
+      resetCameraForStation(stationNum);
+
+      // Build 3D Station Scene
+      st.setup();
+    }
+
+    function resetCameraForStation(stationNum) {
+      const st = stations[stationNum];
+      camera.position.set(...st.camPos);
+      controls.target.set(...st.target);
+      camera.lookAt(...st.target);
+    }
+
+    // Tab Click Listeners
+    document.querySelectorAll('.station-tab').forEach(btn => {
+      btn.onclick = () => {
+        const s = parseInt(btn.dataset.station);
+        switchStation(s);
+      };
+    });
+
+    // --- 5. 3D APPARATUS BUILDERS (HYPER-REALISTIC PHYSICAL LABORATORY EDITION) ---
+
+    // Shared Laboratory Workbench Builder
+    function createLabBench(group, width = 28, length = 18, height = 1.2) {
+      // 1. Polished Dark Granite Worktop
+      const topGeo = new THREE.BoxGeometry(width, height, length);
+      const topMat = new THREE.MeshStandardMaterial({
+        color: 0x0f172a,
+        roughness: 0.18,
+        metalness: 0.85
+      });
+      const topMesh = new THREE.Mesh(topGeo, topMat);
+      topMesh.position.y = -height / 2;
+      topMesh.receiveShadow = true;
+      group.add(topMesh);
+
+      // 2. Anodized Aluminum Perimeter Rail Trim
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.95, roughness: 0.15 });
+      const trimFront = new THREE.Mesh(new THREE.BoxGeometry(width + 0.4, 0.35, 0.3), trimMat);
+      trimFront.position.set(0, 0, length / 2 + 0.15);
+      group.add(trimFront);
+      const trimBack = trimFront.clone();
+      trimBack.position.z = -length / 2 - 0.15;
+      group.add(trimBack);
+      const trimLeft = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.35, length + 0.4), trimMat);
+      trimLeft.position.set(-width / 2 - 0.15, 0, 0);
+      group.add(trimLeft);
+      const trimRight = trimLeft.clone();
+      trimRight.position.x = width / 2 + 0.15;
+      group.add(trimRight);
+
+      // 3. Heavy Tubular Steel Legs with Chrome Leveling Footpads
+      const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.9, roughness: 0.25 });
+      const footMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.98, roughness: 0.1 });
+      const legPositions = [
+        [-width / 2 + 2.0, length / 2 - 2.0],
+        [width / 2 - 2.0, length / 2 - 2.0],
+        [-width / 2 + 2.0, -length / 2 + 2.0],
+        [width / 2 - 2.0, -length / 2 + 2.0]
+      ];
+      legPositions.forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 5, 24), legMat);
+        leg.position.set(lx, -3.5, lz);
+        leg.castShadow = true;
+        group.add(leg);
+
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.4, 24), footMat);
+        foot.position.set(lx, -6.0, lz);
+        group.add(foot);
+      });
+
+      // 4. Grounded Benchtop Power Strip on Rear Edge
+      const stripMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 });
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.55, 1.2), stripMat);
+      strip.position.set(width / 4, 0.28, -length / 2 + 1.2);
+      group.add(strip);
+
+      const switchMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.8 });
+      const rockSwitch = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 0.4), switchMat);
+      rockSwitch.position.set(width / 4 - 2.4, 0.6, -length / 2 + 1.2);
+      group.add(rockSwitch);
+    }
+
+    // ==========================================
+    // STATION 1: Authentic Michelson-Morley Interferometer (1887)
+    // ==========================================
+    let mmFringeCanvas = null;
+    let mmFringeTexture = null;
+    let mmSlabMesh = null;
+
+    function setupStation1() {
+      // 1. Heavy Masonry Foundation Pier
+      const pierGeo = new THREE.CylinderGeometry(5.2, 5.8, 4.5, 32);
+      const pierMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85, metalness: 0.1 });
+      const pier = new THREE.Mesh(pierGeo, pierMat);
+      pier.position.y = -4.5;
+      pier.receiveShadow = true;
+      stationGroup.add(pier);
+
+      // Cast-Iron Pier Leveling Jacks (4 Screw Jacks)
+      const jackMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.9, roughness: 0.3 });
+      for (let i = 0; i < 4; i++) {
+        const ang = (i * Math.PI) / 2;
+        const jack = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 1.2, 16), jackMat);
+        jack.position.set(Math.cos(ang) * 4.8, -2.4, Math.sin(ang) * 4.8);
+        stationGroup.add(jack);
+      }
+
+      // 2. Annular Mercury Flotation Trough (Cast-iron trough + liquid mercury pool)
+      const troughMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.4 });
+      const trough = new THREE.Mesh(new THREE.TorusGeometry(8.2, 0.7, 16, 64), troughMat);
+      trough.rotation.x = Math.PI / 2;
+      trough.position.y = -2.1;
+      stationGroup.add(trough);
+
+      // Liquid Mercury Surface Ring
+      const mercuryMat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0,
+        metalness: 0.99,
+        roughness: 0.04
+      });
+      const mercuryPool = new THREE.Mesh(new THREE.TorusGeometry(8.2, 0.55, 16, 64), mercuryMat);
+      mercuryPool.rotation.x = Math.PI / 2;
+      mercuryPool.position.y = -1.95;
+      stationGroup.add(mercuryPool);
+
+      // 3. Floating Octagonal Sandstone / Granite Slab
+      const slabGroup = new THREE.Group();
+      slabGroup.name = 'mmSlabGroup';
+
+      const octShape = new THREE.Shape();
+      const R = 8.5;
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4 + Math.PI / 8;
+        const x = R * Math.cos(a);
+        const y = R * Math.sin(a);
+        if (i === 0) octShape.moveTo(x, y);
+        else octShape.lineTo(x, y);
+      }
+      octShape.closePath();
+
+      const extrudeSettings = { depth: 1.6, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.15, bevelThickness: 0.15 };
+      const slabGeo = new THREE.ExtrudeGeometry(octShape, extrudeSettings);
+      slabGeo.rotateX(-Math.PI / 2);
+      const slabMat = new THREE.MeshStandardMaterial({
+        color: 0xd4d4d8,
+        roughness: 0.45,
+        metalness: 0.15
+      });
+      mmSlabMesh = new THREE.Mesh(slabGeo, slabMat);
+      mmSlabMesh.position.y = -1.6;
+      mmSlabMesh.receiveShadow = true;
+      mmSlabMesh.castShadow = true;
+      slabGroup.add(mmSlabMesh);
+
+      // Brass Perimeter Retaining Band with Degree Markings
+      const brassBandMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.9, roughness: 0.25 });
+      const bandMesh = new THREE.Mesh(new THREE.CylinderGeometry(8.65, 8.65, 0.35, 8), brassBandMat);
+      bandMesh.position.y = -0.7;
+      slabGroup.add(bandMesh);
+
+      // Cross Optical Anodized Rails on Stone Slab
+      const railMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.92, roughness: 0.15 });
+      const rail1 = new THREE.Mesh(new THREE.BoxGeometry(15, 0.25, 1.4), railMat);
+      rail1.position.y = 0.12;
+      slabGroup.add(rail1);
+      const rail2 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.25, 15), railMat);
+      rail2.position.y = 0.12;
+      slabGroup.add(rail2);
+
+      // 4. Helium-Neon Gas Laser Head (West Arm)
+      const laserGroup = new THREE.Group();
+      laserGroup.position.set(-6.8, 1.3, 0);
+
+      // Anodized Blue Extruded Aluminum Housing with Cooling Fins
+      const lBodyMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.85, roughness: 0.2 });
+      const lBody = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.3, 1.3), lBodyMat);
+      lBody.castShadow = true;
+      laserGroup.add(lBody);
+
+      // Laser Front Barrel & Aperture Shutter
+      const lSnoutMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.9, roughness: 0.2 });
+      const lSnout = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 1.2, 24), lSnoutMat);
+      lSnout.rotation.z = -Math.PI / 2;
+      lSnout.position.x = 2.2;
+      laserGroup.add(lSnout);
+
+      // High-voltage BNC lead to benchtop power supply
+      const supplyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.3 });
+      const supplyBox = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.3, 2.2), supplyMat);
+      supplyBox.position.set(-6.8, 0.65, -2.6);
+      slabGroup.add(supplyBox);
+      const pilotSwitch = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.2, 0.3), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.8 }));
+      pilotSwitch.position.set(-6.8, 1.35, -2.6);
+      slabGroup.add(pilotSwitch);
+
+      slabGroup.add(laserGroup);
+
+      // 5. Central Half-Silvered Beam Splitter in Precision Gimbal Mount
+      const splitterMountGroup = new THREE.Group();
+      splitterMountGroup.position.set(0, 0.25, 0);
+
+      const postHolder = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 1.4, 24), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85 }));
+      postHolder.position.y = 0.7;
+      splitterMountGroup.add(postHolder);
+      const ssPost = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.6, 24), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.98, roughness: 0.1 }));
+      ssPost.position.y = 1.6;
+      splitterMountGroup.add(ssPost);
+
+      // Brass Kinematic Gimbal Ring with Dual Knurled Micrometer Thimbles
+      const gimbalMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.9, roughness: 0.2 });
+      const gimbalRing = new THREE.Mesh(new THREE.TorusGeometry(1.2, 0.15, 16, 32), gimbalMat);
+      gimbalRing.rotation.y = Math.PI / 4;
+      gimbalRing.position.y = 2.4;
+      splitterMountGroup.add(gimbalRing);
+
+      // Half-Silvered Optical Flat Glass
+      const splitterMat = new THREE.MeshPhysicalMaterial({
+        color: 0x67e8f9,
+        transparent: true,
+        opacity: 0.65,
+        roughness: 0.04,
+        transmission: 0.72,
+        ior: 1.52
+      });
+      const splitterGlass = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.12, 32), splitterMat);
+      splitterGlass.rotation.z = Math.PI / 2;
+      splitterGlass.rotation.y = Math.PI / 4;
+      splitterGlass.position.y = 2.4;
+      splitterMountGroup.add(splitterGlass);
+
+      // Optical Compensator Plate (Parallel glass flat along East arm to equalize glass dispersion)
+      const compGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.12, 32), splitterMat);
+      compGlass.rotation.z = Math.PI / 2;
+      compGlass.rotation.y = Math.PI / 4;
+      compGlass.position.set(1.8, 2.4, 0);
+      splitterMountGroup.add(compGlass);
+
+      slabGroup.add(splitterMountGroup);
+
+      // 6. Longitudinal Arm (East) Dielectric Mirror Assembly
+      const mirrorEastGroup = new THREE.Group();
+      mirrorEastGroup.position.set(7.0, 0.25, 0);
+      const postEast = ssPost.clone();
+      mirrorEastGroup.add(postEast);
+      const mCellEast = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.4, 32), gimbalMat);
+      mCellEast.rotation.z = Math.PI / 2;
+      mCellEast.position.y = 2.4;
+      mirrorEastGroup.add(mCellEast);
+      // Silver mirror face
+      const mFaceEast = new THREE.Mesh(new THREE.CircleGeometry(0.95, 32), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.99, roughness: 0.02 }));
+      mFaceEast.rotation.y = -Math.PI / 2;
+      mFaceEast.position.set(-0.21, 2.4, 0);
+      mirrorEastGroup.add(mFaceEast);
+      slabGroup.add(mirrorEastGroup);
+
+      // 7. Transverse Arm (North) Dielectric Mirror Assembly
+      const mirrorNorthGroup = new THREE.Group();
+      mirrorNorthGroup.position.set(0, 0.25, 7.0);
+      const postNorth = ssPost.clone();
+      mirrorNorthGroup.add(postNorth);
+      const mCellNorth = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.4, 32), gimbalMat);
+      mCellNorth.position.y = 2.4;
+      mirrorNorthGroup.add(mCellNorth);
+      const mFaceNorth = new THREE.Mesh(new THREE.CircleGeometry(0.95, 32), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.99, roughness: 0.02 }));
+      mFaceNorth.rotation.x = Math.PI / 2;
+      mFaceNorth.position.set(0, 2.19, 0);
+      mirrorNorthGroup.add(mFaceNorth);
+      slabGroup.add(mirrorNorthGroup);
+
+      // 8. Observation Telescope Assembly (South Arm)
+      const teleGroup = new THREE.Group();
+      teleGroup.position.set(0, 0.25, -6.8);
+      const teleBody = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.5, 3.2, 24), gimbalMat);
+      teleBody.rotation.x = Math.PI / 2;
+      teleBody.position.y = 2.4;
+      teleGroup.add(teleBody);
+      const eyePiece = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.0, 24), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85 }));
+      eyePiece.rotation.x = Math.PI / 2;
+      eyePiece.position.set(0, 2.4, -1.8);
+      teleGroup.add(eyePiece);
+
+      // Circular Newton/Michelson Interference Fringe Target
+      mmFringeCanvas = document.createElement('canvas');
+      mmFringeCanvas.width = 512; mmFringeCanvas.height = 512;
+      drawHighResFringes(mmFringeCanvas.getContext('2d'), 0);
+      mmFringeTexture = new THREE.CanvasTexture(mmFringeCanvas);
+      const fringeScreen = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: mmFringeTexture, side: THREE.DoubleSide }));
+      fringeScreen.position.set(0, 2.4, -2.4);
+      fringeScreen.rotation.y = Math.PI;
+      fringeScreen.name = 'mmFringeScreen';
+      teleGroup.add(fringeScreen);
+
+      slabGroup.add(teleGroup);
+
+      // 9. High-Intensity He-Ne Laser Beams (Glow Cylinders)
+      const redBeamMat = new THREE.MeshBasicMaterial({ color: 0xff1e27, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending });
+      const glowMat = new THREE.MeshBasicMaterial({ color: 0xff6b6b, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, side: THREE.BackSide });
+
+      function createBeamLine(p1, p2, radius = 0.05) {
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        const len = dir.length();
+        const beamGeo = new THREE.CylinderGeometry(radius, radius, len, 16);
+        beamGeo.translate(0, len / 2, 0);
+        beamGeo.rotateX(Math.PI / 2);
+
+        const beam = new THREE.Mesh(beamGeo, redBeamMat);
+        beam.position.copy(p1);
+        beam.lookAt(p2);
+
+        const glow = new THREE.Mesh(new THREE.CylinderGeometry(radius * 2.8, radius * 2.8, len, 16), glowMat);
+        glow.position.copy(beam.position);
+        glow.rotation.copy(beam.rotation);
+        slabGroup.add(glow);
+
+        slabGroup.add(beam);
+      }
+
+      // West to Center
+      createBeamLine(new THREE.Vector3(-4.6, 2.65, 0), new THREE.Vector3(0, 2.65, 0));
+      // Center to East & back
+      createBeamLine(new THREE.Vector3(0, 2.65, 0), new THREE.Vector3(6.8, 2.65, 0));
+      // Center to North & back
+      createBeamLine(new THREE.Vector3(0, 2.65, 0), new THREE.Vector3(0, 2.65, 6.8));
+      // Center to South Telescope
+      createBeamLine(new THREE.Vector3(0, 2.65, 0), new THREE.Vector3(0, 2.65, -5.2));
+
+      stationGroup.add(slabGroup);
+    }
+
+    function drawHighResFringes(fctx, shift) {
+      fctx.fillStyle = '#05070f';
+      fctx.fillRect(0, 0, 512, 512);
+      const cx = 256, cy = 256;
+
+      // Realistic concentric circular fringe rings
+      for (let r = 8; r < 245; r += 1) {
+        const phase = (Math.sqrt(r * 40) + shift * 12) % (2 * Math.PI);
+        const intensity = 0.5 * (1 + Math.cos(phase));
+        fctx.strokeStyle = `rgba(239, 68, 68, ${intensity * 0.9})`;
+        fctx.lineWidth = 1.4;
+        fctx.beginPath();
+        fctx.arc(cx, cy, r, 0, Math.PI * 2);
+        fctx.stroke();
+      }
+
+      // Telescope Reticle Crosshairs & Calibrated Mil Scale
+      fctx.strokeStyle = 'rgba(74, 222, 128, 0.75)';
+      fctx.lineWidth = 1.5;
+      fctx.beginPath();
+      fctx.moveTo(cx - 240, cy); fctx.lineTo(cx + 240, cy);
+      fctx.moveTo(cx, cy - 240); fctx.lineTo(cx, cy + 240);
+      fctx.stroke();
+
+      // Tick marks
+      for (let x = -200; x <= 200; x += 40) {
+        if (x !== 0) {
+          fctx.beginPath();
+          fctx.moveTo(cx + x, cy - 8); fctx.lineTo(cx + x, cy + 8);
+          fctx.moveTo(cx - 8, cy + x); fctx.lineTo(cx + 8, cy + x);
+          fctx.stroke();
+        }
+      }
+    }
+
+    function updateStation1() {
+      // Gentle vibration-damped turntable rotation if floating
+      if (mmSlabMesh) {
+        // Keeps steady alignment
+      }
+    }
+
+    function updateMetrics1(etherV) {
+      const v = parseFloat(etherV);
+      document.getElementById('m-ether').textContent = v.toFixed(1) + ' km/s';
+      const dN = (v * v) / (300000 * 300000) * 0.4;
+      document.getElementById('m-fringe').textContent = dN.toFixed(4) + ' ริ้ว';
+
+      const target = stationGroup.getObjectByName('mmFringeScreen');
+      if (target && target.material.map) {
+        const fctx = target.material.map.image.getContext('2d');
+        drawHighResFringes(fctx, dN);
+        target.material.map.needsUpdate = true;
+      }
+    }
+
+    // ==========================================
+    // STATION 2: 3D Minkowski Spacetime Crystal & Lorentz Demonstrator
+    // ==========================================
+    let simulPlaneMesh = null;
+    let boostedAxisGroup = null;
+
+    function setupStation2() {
+      createLabBench(stationGroup, 26, 18, 1.2);
+
+      // Heavy Holographic Projection Console Base
+      const consoleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.25 });
+      const consoleBase = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 9.2, 0.8, 32), consoleMat);
+      consoleBase.position.y = 0.4;
+      consoleBase.receiveShadow = true;
+      stationGroup.add(consoleBase);
+
+      // Calibrated Degree & Coordinate Ring
+      const ringMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.9, roughness: 0.2 });
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(8.2, 0.15, 16, 64), ringMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 0.82;
+      stationGroup.add(ring);
+
+      // Laser-Etched Acrylic Minkowski Light Cone Chamber (Cylinder)
+      const chamberMat = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        transmission: 0.92,
+        opacity: 0.35,
+        transparent: true,
+        roughness: 0.05,
+        ior: 1.5
+      });
+      const chamber = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 12, 32), chamberMat);
+      chamber.position.y = 6.8;
+      stationGroup.add(chamber);
+
+      // Minkowski Spacetime Light Cone (x^2 + y^2 = c^2 t^2)
+      // Future Light Cone (Top)
+      const coneMat = new THREE.MeshPhysicalMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.3,
+        roughness: 0.1,
+        transmission: 0.7,
+        side: THREE.DoubleSide
+      });
+      const topCone = new THREE.Mesh(new THREE.ConeGeometry(6.5, 5.5, 32, 1, true), coneMat);
+      topCone.position.y = 9.5;
+      stationGroup.add(topCone);
+
+      // Past Light Cone (Bottom)
+      const bottomCone = new THREE.Mesh(new THREE.ConeGeometry(6.5, 5.5, 32, 1, true), coneMat);
+      bottomCone.rotation.x = Math.PI;
+      bottomCone.position.y = 4.0;
+      stationGroup.add(bottomCone);
+
+      // Fixed Laboratory Spacetime Grid (Frame S: ct and x)
+      const axisMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, linewidth: 2 });
+      const axisGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-7, 6.8, 0), new THREE.Vector3(7, 6.8, 0), // x
+        new THREE.Vector3(0, 6.8, -7), new THREE.Vector3(0, 6.8, 7), // y
+        new THREE.Vector3(0, 1.0, 0), new THREE.Vector3(0, 12.5, 0)  // ct
+      ]);
+      stationGroup.add(new THREE.LineSegments(axisGeo, axisMat));
+
+      // Hyperbolic Spacetime Invariant Calibrated Contours (s^2 = c^2 t^2 - x^2 = const)
+      const hyperMat = new THREE.LineBasicMaterial({ color: 0xfacc15, linewidth: 2 });
+      for (let s = 1.5; s <= 4.5; s += 1.5) {
+        const pts = [];
+        for (let x = -5; x <= 5; x += 0.25) {
+          const ct = Math.sqrt(s * s + x * x);
+          if (ct <= 5.5) pts.push(new THREE.Vector3(x, 6.8 + ct, 0));
+        }
+        if (pts.length > 1) {
+          stationGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), hyperMat));
+        }
+      }
+
+      // Moving Frame S' Simultaneity Plane (Tilted by Lorentz boost)
+      const planeGeo = new THREE.PlaneGeometry(13, 13);
+      const planeMat = new THREE.MeshStandardMaterial({
+        color: 0xa855f7,
+        transparent: true,
+        opacity: 0.35,
+        side: THREE.DoubleSide
+      });
+      simulPlaneMesh = new THREE.Mesh(planeGeo, planeMat);
+      simulPlaneMesh.rotation.x = Math.PI / 2;
+      simulPlaneMesh.position.y = 6.8;
+      simulPlaneMesh.name = 'simulPlaneMesh';
+      stationGroup.add(simulPlaneMesh);
+
+      // Dual Telemetry Monitors on Table (Frame S & Frame S')
+      const monMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.2 });
+      const monS = new THREE.Mesh(new THREE.BoxGeometry(3.5, 2.5, 0.4), monMat);
+      monS.position.set(-8.5, 2.2, 4.0);
+      monS.rotation.y = Math.PI / 6;
+      stationGroup.add(monS);
+      const monSprime = new THREE.Mesh(new THREE.BoxGeometry(3.5, 2.5, 0.4), monMat);
+      monSprime.position.set(8.5, 2.2, 4.0);
+      monSprime.rotation.y = -Math.PI / 6;
+      stationGroup.add(monSprime);
+    }
+
+    function updateStation2() {
+      if (simulPlaneMesh) {
+        // Lorentz simultaneous hyperplane tilt angle: tan(alpha) = v/c
+        const alpha = Math.atan(paramV);
+        simulPlaneMesh.rotation.z = alpha;
+      }
+    }
+
+    function updateMetrics2() {
+      const gamma = 1 / Math.sqrt(Math.max(0.001, 1 - paramV * paramV));
+      document.getElementById('m-gamma2').textContent = gamma.toFixed(3);
+      document.getElementById('m-beta2').textContent = paramV.toFixed(2) + ' c';
+      const angleDeg = (Math.atan(paramV) * 180 / Math.PI).toFixed(1);
+      document.getElementById('m-tilt').textContent = angleDeg + '°';
+    }
+
+    // ==========================================
+    // STATION 3: Relativistic Linear Air Track & Light Clock (Time Dilation & Length Contraction)
+    // ==========================================
+    let airGliderGroup = null;
+    let photonLightPulse = null;
+
+    function setupStation3() {
+      createLabBench(stationGroup, 28, 16, 1.2);
+
+      // 1. Precision Triangular Aluminum Air Track Rail (Length 24)
+      const trackMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.95, roughness: 0.12 });
+      const trackGeo = new THREE.CylinderGeometry(0.8, 0.8, 24, 3);
+      trackGeo.rotateZ(Math.PI / 2);
+      const track = new THREE.Mesh(trackGeo, trackMat);
+      track.position.set(0, 1.2, 0);
+      track.castShadow = true;
+      stationGroup.add(track);
+
+      // Track Supports with Brass Leveling Thumbscrews
+      const supMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.3 });
+      const supFootMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.9, roughness: 0.2 });
+      [-10, 0, 10].forEach(sx => {
+        const sup = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 3.2), supMat);
+        sup.position.set(sx, 0.6, 0);
+        stationGroup.add(sup);
+
+        const sf1 = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.4, 16), supFootMat);
+        sf1.position.set(sx, 0.2, 1.4);
+        stationGroup.add(sf1);
+        const sf2 = sf1.clone();
+        sf2.position.z = -1.4;
+        stationGroup.add(sf2);
+      });
+
+      // Flexible Air Supply Hose & Blower at West End
+      const hoseMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 });
+      const hose = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 4.0, 16), hoseMat);
+      hose.rotation.z = Math.PI / 2;
+      hose.position.set(-13.5, 1.2, 0);
+      stationGroup.add(hose);
+
+      // 2. Dual Cesium-133 Atomic Clock Telemetry Consoles (19-inch Rack Units)
+      const rackMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.2 });
+      // Clock 1: Stationary Lab Clock (Earth)
+      const clock1 = new THREE.Mesh(new THREE.BoxGeometry(5.5, 3.0, 3.5), rackMat);
+      clock1.position.set(-7.5, 1.5, -5.2);
+      stationGroup.add(clock1);
+
+      // Clock 2: Moving Telemetry Receiver
+      const clock2 = new THREE.Mesh(new THREE.BoxGeometry(5.5, 3.0, 3.5), rackMat);
+      clock2.position.set(7.5, 1.5, -5.2);
+      stationGroup.add(clock2);
+
+      // 3. Levitated Moving Air Glider Carriage (Air Bearing)
+      airGliderGroup = new THREE.Group();
+      airGliderGroup.position.set(0, 1.35, 0);
+
+      // Aluminum Glider Body
+      const gliderMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.85, roughness: 0.2 });
+      const gliderBody = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.8, 2.2), gliderMat);
+      gliderBody.position.y = 0.4;
+      gliderBody.castShadow = true;
+      airGliderGroup.add(gliderBody);
+
+      // Vertical Light Clock: 4 Low-Expansion Invar Spacing Rods
+      const invarMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.95, roughness: 0.15 });
+      const rPositions = [[-2.4, -0.7], [2.4, -0.7], [-2.4, 0.7], [2.4, 0.7]];
+      rPositions.forEach(([rx, rz]) => {
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 5.0, 16), invarMat);
+        rod.position.set(rx, 3.3, rz);
+        airGliderGroup.add(rod);
+      });
+
+      // Bottom Mirror (Gold dielectric)
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.98, roughness: 0.05 });
+      const mirBot = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.2, 32), goldMat);
+      mirBot.position.set(0, 0.9, 0);
+      airGliderGroup.add(mirBot);
+
+      // Top Mirror (Gold dielectric)
+      const mirTop = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.2, 32), goldMat);
+      mirTop.position.set(0, 5.7, 0);
+      airGliderGroup.add(mirTop);
+
+      // Vertical Laser Pulse (Photon packet)
+      const photonMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      photonLightPulse = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), photonMat);
+      photonLightPulse.position.set(0, 1.2, 0);
+      airGliderGroup.add(photonLightPulse);
+
+      stationGroup.add(airGliderGroup);
+    }
+
+    function updateStation3() {
+      const gamma = 1 / Math.sqrt(Math.max(0.001, 1 - paramV * paramV));
+      animClock += 0.025;
+
+      if (airGliderGroup) {
+        // Real-time Length Contraction: Scale glider along X-axis by 1/gamma!
+        airGliderGroup.scale.x = 1 / gamma;
+
+        // Glider linear motion along rail
+        airGliderGroup.position.x = ((animClock * paramV * 12) % 20) - 10;
+
+        // Bouncing photon inside clock
+        const h = 4.4;
+        const cycle = (animClock * 4.5) % (h * 2);
+        const y = cycle <= h ? (1.1 + cycle) : (1.1 + h * 2 - cycle);
+        if (photonLightPulse) {
+          photonLightPulse.position.y = y;
+        }
+      }
+
+      // Live metrics update
+      document.getElementById('m-t0').textContent = (animClock / gamma).toFixed(2) + ' s';
+      document.getElementById('m-t').textContent = animClock.toFixed(2) + ' s';
+      document.getElementById('m-len').textContent = (100 / gamma).toFixed(1) + ' m (L₀=100)';
+      document.getElementById('m-gamma3').textContent = gamma.toFixed(3);
+    }
+
+    function updateMetrics3() {
+      // Handled in animation loop
+    }
+
+    // ==========================================
+    // STATION 4: Precision Optical Doppler Bench & Littrow Spectrometer
+    // ==========================================
+    let waveRingsList = [];
+    let dopplerSourceMesh = null;
+
+    function setupStation4() {
+      createLabBench(stationGroup, 28, 18, 1.2);
+
+      // 1. Thorlabs Optical Bench Rail
+      const railMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.95, roughness: 0.15 });
+      const benchRail = new THREE.Mesh(new THREE.BoxGeometry(24, 0.4, 2.5), railMat);
+      benchRail.position.set(0, 0.2, 0);
+      stationGroup.add(benchRail);
+
+      // 2. High-Speed Motorized Vacuum Rotor Chamber (Left End)
+      const chamberMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.3 });
+      const rotorHousing = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 2.8, 32), chamberMat);
+      rotorHousing.position.set(-9.0, 1.6, 0);
+      stationGroup.add(rotorHousing);
+
+      // Quartz Viewport on Rotor Chamber
+      const vpMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.92, transparent: true, opacity: 0.6 });
+      const vp = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 0.2, 32), vpMat);
+      vp.rotation.z = Math.PI / 2;
+      vp.position.set(-6.5, 1.6, 0);
+      stationGroup.add(vp);
+
+      // 3. High-Resolution Littrow Holographic Spectrometer (Right End)
+      const specBoxMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.2 });
+      const specBox = new THREE.Mesh(new THREE.BoxGeometry(6.5, 3.2, 4.5), specBoxMat);
+      specBox.position.set(8.5, 1.8, 0);
+      specBox.castShadow = true;
+      stationGroup.add(specBox);
+
+      // Entrance Slit Tube with Micrometer Collar
+      const slitMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.9, roughness: 0.2 });
+      const slitTube = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.2, 24), slitMat);
+      slitTube.rotation.z = Math.PI / 2;
+      slitTube.position.set(5.1, 1.8, 0);
+      stationGroup.add(slitTube);
+
+      // Moving High-Speed Emitter Source
+      const srcMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.8 });
+      dopplerSourceMesh = new THREE.Mesh(new THREE.SphereGeometry(0.65, 24, 24), srcMat);
+      dopplerSourceMesh.position.set(0, 1.8, 0);
+      stationGroup.add(dopplerSourceMesh);
+
+      waveRingsList = [];
+    }
+
+    function updateStation4() {
+      animClock += 0.025;
+      if (dopplerSourceMesh) {
+        dopplerSourceMesh.position.x = ((animClock * paramV * 10) % 22) - 11;
+
+        // Spawn spherical Doppler wavefronts
+        if (Math.floor(animClock * 20) % 6 === 0) {
+          const ringGeo = new THREE.RingGeometry(0.1, 0.25, 32);
+          ringGeo.rotateX(Math.PI / 2);
+
+          const ringMat = new THREE.MeshBasicMaterial({
+            color: paramV > 0.6 ? 0x60a5fa : 0x38bdf8,
+            transparent: true,
+            opacity: 0.75,
+            side: THREE.DoubleSide
+          });
+          const ring = new THREE.Mesh(ringGeo, ringMat);
+          ring.position.copy(dopplerSourceMesh.position);
+          ring.userData = { radius: 0.2, alpha: 0.75 };
+          stationGroup.add(ring);
+          waveRingsList.push(ring);
+        }
+      }
+
+      // Expand Wavefronts
+      for (let i = waveRingsList.length - 1; i >= 0; i--) {
+        const r = waveRingsList[i];
+        r.userData.radius += 0.08;
+        r.userData.alpha -= 0.007;
+        r.scale.set(r.userData.radius, r.userData.radius, 1);
+        r.material.opacity = Math.max(0, r.userData.alpha);
+
+        if (r.userData.alpha <= 0 || r.userData.radius > 15) {
+          stationGroup.remove(r);
+          waveRingsList.splice(i, 1);
+        }
+      }
+    }
+
+    function updateMetrics4() {
+      const beta = paramV;
+      const thetaRad = paramAngle * Math.PI / 180;
+      const gamma = 1 / Math.sqrt(Math.max(0.001, 1 - beta * beta));
+      const dopplerFactor = 1 / (gamma * (1 - beta * Math.cos(thetaRad)));
+      const fObs = (440 * dopplerFactor).toFixed(0);
+      const z = (1 / dopplerFactor - 1).toFixed(3);
+      const lamObs = (550 / dopplerFactor).toFixed(0);
+
+      document.getElementById('m-fobs').textContent = fObs + ' Hz (' + dopplerFactor.toFixed(2) + 'x)';
+      document.getElementById('m-z').textContent = z + (z < 0 ? ' (Blue)' : ' (Red)');
+      document.getElementById('m-lam').textContent = lamObs + ' nm';
+      document.getElementById('m-trans').textContent = (1 / gamma).toFixed(3);
+    }
+
+    // ==========================================
+    // STATION 5: Synchrotron Accelerator Beamline & Relativistic Momentum
+    // ==========================================
+    let accelParticleMesh = null;
+
+    function setupStation5() {
+      createLabBench(stationGroup, 28, 18, 1.2);
+
+      // 1. Electropolished 304L Stainless Steel UHV Beam Tube
+      const tubeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.98, roughness: 0.1 });
+      const torusGeo = new THREE.TorusGeometry(8.0, 0.45, 16, 64);
+      torusGeo.rotateX(Math.PI / 2);
+      const torusTube = new THREE.Mesh(torusGeo, tubeMat);
+      torusTube.position.y = 1.8;
+      torusTube.castShadow = true;
+      stationGroup.add(torusTube);
+
+      // ConFlat (CF) Knife-Edge Flanges around beamline
+      const flangeMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.95, roughness: 0.2 });
+      for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+        const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.2, 16), flangeMat);
+        flange.position.set(Math.cos(a) * 8.0, 1.8, Math.sin(a) * 8.0);
+        stationGroup.add(flange);
+      }
+
+      // 2. Heavy Dipole Bending Magnets (Silicon Steel Yokes in Safety Blue)
+      const magYokeMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.85, roughness: 0.25 });
+      const coilMat = new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.9, roughness: 0.3 }); // Copper coils
+      for (let a = Math.PI / 8; a < Math.PI * 2; a += Math.PI / 4) {
+        const magGroup = new THREE.Group();
+        magGroup.position.set(Math.cos(a) * 8.0, 1.8, Math.sin(a) * 8.0);
+        magGroup.lookAt(0, 1.8, 0);
+
+        const yoke = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.0, 1.8), magYokeMat);
+        yoke.castShadow = true;
+        magGroup.add(yoke);
+
+        // Water-cooled Copper Coils
+        const coilTop = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.4, 2.2), coilMat);
+        coilTop.position.y = 0.8;
+        magGroup.add(coilTop);
+        const coilBot = coilTop.clone();
+        coilBot.position.y = -0.8;
+        magGroup.add(coilBot);
+
+        stationGroup.add(magGroup);
+      }
+
+      // 3. Resonant OFHC Copper RF Accelerating Cavity
+      const rfCavityMat = new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.95, roughness: 0.15 });
+      const rfCavity = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 2.2, 32), rfCavityMat);
+      rfCavity.position.set(8.0, 1.8, 0);
+      rfCavity.rotation.z = Math.PI / 2;
+      stationGroup.add(rfCavity);
+
+      // 4. Turbomolecular Cryogenic Vacuum Pump
+      const pumpMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.9, roughness: 0.3 });
+      const turboPump = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 2.4, 24), pumpMat);
+      turboPump.position.set(-8.0, 0.4, 0);
+      stationGroup.add(turboPump);
+
+      // 5. Relativistic Particle Beam Marker
+      const partMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+      accelParticleMesh = new THREE.Mesh(new THREE.SphereGeometry(0.38, 24, 24), partMat);
+      stationGroup.add(accelParticleMesh);
+    }
+
+    function updateStation5() {
+      animClock += 0.03 * (paramV * 2.5 + 0.3);
+      if (accelParticleMesh) {
+        accelParticleMesh.position.x = Math.cos(animClock) * 8.0;
+        accelParticleMesh.position.z = Math.sin(animClock) * 8.0;
+        accelParticleMesh.position.y = 1.8;
+      }
+    }
+
+    function updateMetrics5() {
+      const gamma = 1 / Math.sqrt(Math.max(0.001, 1 - paramV * paramV));
+      const m0 = paramRestMass || 938.27; // MeV
+      const p = (gamma * m0 * paramV).toFixed(1);
+      const k = ((gamma - 1) * m0).toFixed(1);
+      const etot = (gamma * m0).toFixed(1);
+
+      document.getElementById('m-gamma5').textContent = gamma.toFixed(3);
+      document.getElementById('m-p').textContent = p + ' MeV/c';
+      document.getElementById('m-k').textContent = k + ' MeV';
+      document.getElementById('m-etot').textContent = etot + ' MeV';
+    }
+
+    // ==========================================
+    // STATION 6: Mass-Energy Equivalence Nuclear Calorimeter
+    // ==========================================
+    let annElectron = null;
+    let annPositron = null;
+
+    function setupStation6() {
+      createLabBench(stationGroup, 28, 18, 1.2);
+
+      // 1. High-Density Lead Castle Shielded Calorimeter Barrel
+      const leadMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.5 });
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 6.5, 7.5, 32), leadMat);
+      barrel.position.y = 4.2;
+      barrel.castShadow = true;
+      stationGroup.add(barrel);
+
+      // Cutaway Viewport showing Scintillation Crystal Honeycomb Array
+      const vpWindowMat = new THREE.MeshPhysicalMaterial({
+        color: 0x67e8f9,
+        transmission: 0.88,
+        opacity: 0.5,
+        transparent: true,
+        roughness: 0.1
+      });
+      const vpWindow = new THREE.Mesh(new THREE.CylinderGeometry(6.55, 6.55, 3.5, 16, 1, true, 0, Math.PI), vpWindowMat);
+      vpWindow.position.y = 4.2;
+      stationGroup.add(vpWindow);
+
+      // 2. BGO (Bismuth Germanate) Scintillation Crystal Array Matrix
+      const crystalMat = new THREE.MeshPhysicalMaterial({
+        color: 0x22c55e,
+        transmission: 0.8,
+        roughness: 0.1,
+        transparent: true,
+        opacity: 0.65
+      });
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI) / 6;
+        const crystal = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.0, 1.2), crystalMat);
+        crystal.position.set(Math.cos(a) * 4.5, 4.2, Math.sin(a) * 4.5);
+        crystal.lookAt(0, 4.2, 0);
+        stationGroup.add(crystal);
+      }
+
+      // 3. Central Annihilation Reaction Chamber
+      const chMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.2 });
+      const chCenter = new THREE.Mesh(new THREE.SphereGeometry(1.6, 24, 24), chMat);
+      chCenter.position.y = 4.2;
+      stationGroup.add(chCenter);
+
+      // 4. Incoming e- (Blue) and e+ (Red) Particle Beams
+      const eMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      const pMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+      annElectron = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), eMat);
+      annElectron.position.set(-3.5, 4.2, 0);
+      stationGroup.add(annElectron);
+
+      annPositron = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), pMat);
+      annPositron.position.set(3.5, 4.2, 0);
+      stationGroup.add(annPositron);
+    }
+
+    function updateStation6() {
+      animClock += 0.035;
+      const cycle = Math.sin(animClock);
+      if (annElectron && annPositron) {
+        annElectron.position.x = -3.5 + Math.abs(cycle) * 3.4;
+        annPositron.position.x = 3.5 - Math.abs(cycle) * 3.4;
+      }
+    }
+
+    function updateMetrics6(grams) {
+      const c = 2.99792458e8;
+      const mKg = (grams || 1.0) * 1e-3;
+      const Joules = mKg * c * c;
+      const tntKtons = Joules / 4.184e12;
+      const kwhMillions = Joules / (3.6e6 * 1e6);
+
+      document.getElementById('m-joules').textContent = (Joules / 1e13).toFixed(2) + ' × 10¹³ J';
+      document.getElementById('m-tnt').textContent = tntKtons.toFixed(1) + ' กิโลตัน';
+      document.getElementById('m-kwh').textContent = kwhMillions.toFixed(1) + ' ล้าน kWh';
+    }
+
+    function triggerAnnihilationEffect() {
+      // 511 keV Coincidence Gamma Photons (High-speed yellow photon bursts)
+      const gMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+      for (let dir of [-1, 1]) {
+        const gammaBeam = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 16), gMat);
+        gammaBeam.position.set(0, 4.2, 0);
+        gammaBeam.userData = { vy: dir * 0.35, life: 45 };
+        stationGroup.add(gammaBeam);
+        particlesList.push(gammaBeam);
+      }
+    }
+
+    // Initialize Station 1
+    switchStation(1);
+    animate();
+  </script>
+
+</body>
+</html>

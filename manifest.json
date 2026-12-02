@@ -1,0 +1,23 @@
+{
+  "name": "Modern Physics 2027 | Quantum Virtual Lab & Academic Suite",
+  "short_name": "ModernPhysics2027",
+  "description": "ระบบนิเวศการเรียนรู้ฟิสิกส์แผนใหม่ ตำราวิชาการ มคอ. และห้องทดลองเสมือนจริง 3D / AR / XR มหาวิทยาลัยราชภัฏรำไพพรรณี",
+  "start_url": "index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07090e",
+  "theme_color": "#07090e",
+  "icons": [
+    {
+      "src": "assets/covers/cover_modern_physics_final.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "assets/covers/cover_modern_physics_final.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
+

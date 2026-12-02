@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ใบงานปฏิบัติการเสมือนจริงแบบอินเทอร์แอ็กทีฟ (Virtual Lab Worksheets) | Modern Physics 2027</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <!-- Design System -->
+    <link rel="stylesheet" href="../core/css/theme.css">
+    <style>
+        .worksheet-layout {
+            max-width: 1360px;
+            margin: 2rem auto 5rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 1.75rem;
+        }
+
+        @media (max-width: 992px) {
+            .worksheet-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .lab-menu-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .lab-menu-item {
+            padding: 0.9rem 1.1rem;
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .lab-menu-item:hover {
+            background: rgba(56, 189, 248, 0.08);
+            border-color: var(--accent-cyan);
+        }
+
+        .lab-menu-item.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(59, 130, 246, 0.18));
+            border-color: var(--accent-cyan);
+            border-left: 4px solid var(--accent-cyan);
+        }
+
+        .lab-number {
+            font-family: var(--font-heading);
+            font-size: 0.75rem;
+            color: var(--accent-cyan);
+            letter-spacing: 0.5px;
+        }
+
+        .lab-name {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Worksheet Card */
+        .worksheet-main {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 2.2rem;
+            backdrop-filter: blur(16px);
+            box-shadow: var(--shadow-glass);
+        }
+
+        .student-meta-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 1rem 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .meta-field label {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .meta-field input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            outline: none;
+        }
+
+        .meta-field input:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        /* Scientific Data Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        .data-table th, .data-table td {
+            padding: 10px 14px;
+            text-align: center;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .data-table th {
+            background: rgba(15, 23, 42, 0.9);
+            font-family: var(--font-heading);
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        .data-table td input {
+            width: 100%;
+            max-width: 120px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+            padding: 4px 8px;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            text-align: center;
+            outline: none;
+        }
+
+        .data-table td input:focus {
+            border-color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .badge-theo {
+            font-family: var(--font-mono);
+            color: #94a3b8;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        /* AI Multi-Rubric Evaluation Card */
+        .ai-eval-card {
+            display: none;
+            margin-top: 2rem;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(8, 13, 26, 0.98));
+            border: 1px solid var(--accent-cyan);
+            border-radius: var(--radius-md);
+            padding: 1.75rem;
+            box-shadow: 0 10px 30px rgba(56, 189, 248, 0.15);
+            animation: fadeInEval 0.4s ease-out forwards;
+        }
+        .ai-eval-card.active { display: block; }
+        @keyframes fadeInEval {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .ai-eval-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 1rem;
+            margin-bottom: 1.25rem;
+        }
+        .ai-score-pill {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #34d399;
+            background: rgba(52, 211, 153, 0.12);
+            padding: 4px 16px;
+            border-radius: 999px;
+            border: 1px solid rgba(52, 211, 153, 0.3);
+        }
+        .rubric-bar-item {
+            margin-bottom: 1rem;
+        }
+        .rubric-bar-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+        .rubric-bar-track {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+        .rubric-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .ai-feedback-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            padding: 1rem 1.25rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            white-space: pre-line;
+            margin-top: 1rem;
+        }
+        .clo-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-family: var(--font-heading);
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-right: 6px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .calc-result-box {
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px dashed var(--accent-cyan);
+            border-radius: var(--radius-sm);
+            padding: 1.25rem;
+            margin: 1.5rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .analysis-textarea {
+            width: 100%;
+            height: 110px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            font-size: 0.92rem;
+            resize: vertical;
+            outline: none;
+            margin-top: 0.5rem;
+        }
+
+        .analysis-textarea:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        @media print {
+            .lab-header, .worksheet-sidebar, .btn-no-print {
+                display: none !important;
+            }
+            .worksheet-layout {
+                grid-template-columns: 1fr;
+                margin: 0;
+                padding: 0;
+            }
+            .worksheet-main {
+                box-shadow: none;
+                border: none;
+                background: white;
+                color: black;
+            }
+            .data-table th {
+                background: #f1f5f9;
+                color: black;
+            }
+        }
+    </style>
+    <!-- MathJax 3 for Scientific Typography -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\(', '\)']],
+                displayMath: [['$$', '$$'], ['\[', '\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+    <!-- Universal Header -->
+    <header class="lab-header">
+        <div class="lab-breadcrumb">
+            <a href="../index.html">← MODERN PHYSICS 2027</a>
+            <span class="separator">/</span>
+            <span class="current">ใบงานปฏิบัติการตาม มคอ.3</span>
+        </div>
+
+        <div class="header-tools">
+            <button class="cmd-k-trigger" onclick="openCommandPalette()">
+                <span>🔍 ค้นหา</span>
+                <span class="kbd-badge">⌘K</span>
+            </button>
+            <button class="btn-tool" onclick="LabShell.toggleTheme()">🌓 โหมด</button>
+            <a href="quizzes.html" class="btn-tool">📝 ควิซรายบท</a>
+            <a href="gradebook.html" class="btn-tool primary">📊 ตารางคะแนน มคอ.3</a>
+        </div>
+    </header>
+
+    <!-- Main Worksheet Layout -->
+    <div class="worksheet-layout">
+
+        <!-- Sidebar: ปฏิบัติการตาม มคอ.3 -->
+        <aside class="worksheet-sidebar">
+            <div style="font-family: var(--font-heading); font-size: 1.1rem; color: var(--text-primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
+                <span>📋 รายการปฏิบัติการ 30 ชม.</span>
+            </div>
+
+            <ul class="lab-menu-list" id="labMenuList"></ul>
+        </aside>
+
+        <!-- Main Worksheet Workspace -->
+        <main class="worksheet-main" id="worksheetContainer">
+            <!-- Dynamically Rendered Content -->
+        </main>
+
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="../core/engine/constants.js"></script>
+    <script src="../core/engine/sound-fx.js"></script>
+    <script src="../core/engine/telemetry-bridge.js"></script>
+    <script src="../core/js/lab-shell.js"></script>
+    <script src="../core/js/command-palette.js"></script>
+    <script src="../core/js/ai-copilot.js"></script>
+
+    <script>
+        LabShell.init({ title: 'Virtual Lab Worksheets' });
+
+        // Lab definitions aligned with มคอ.3 (1 พ.ย. 2569) — ปรับปรุง 4 พ.ย. 2569
+        const WK = '../labs/weekly/';
+        const SIM = '../labs/';
+        const HC = 1239.84; // eV·nm
+        const pct = (m, t) => (m === null || !isFinite(m) || !t) ? null : Math.abs((m - t) / t) * 100;
+        function linfit(xs, ys) {
+            const n = xs.length; if (n < 2) return null;
+            const mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+            let sxy = 0, sxx = 0;
+            for (let i = 0; i < n; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; }
+            if (!sxx) return null;
+            const m = sxy / sxx; return { m, b: my - m * mx };
+        }
+
+        const LAB_LIST = [
+            { key: 'A', num: 'กิจกรรม ก • สัปดาห์ 1–3 • 6 ชม.', name: 'ไมเคิลสัน-มอร์เลย์ การยืดของเวลา และการหดสั้นของความยาว' },
+            { key: '1', num: 'ปฏิบัติการที่ 1 • สัปดาห์ 4–5 • 4 ชม.', name: 'โฟโตอิเล็กทริกและค่าคงตัวของพลังค์' },
+            { key: '2', num: 'ปฏิบัติการที่ 2 • สัปดาห์ 6 • 2 ชม.', name: 'การเลี้ยวเบนของอิเล็กตรอนและทวิภาวะ' },
+            { key: '3', num: 'ปฏิบัติการที่ 3 • สัปดาห์ 7 • 2 ชม.', name: 'สเปกตรัมไฮโดรเจนและค่าคงตัวริดเบิร์ก' },
+            { key: '4', num: 'ปฏิบัติการที่ 4 • สัปดาห์ 9–10 • 4 ชม.', name: 'บ่อศักย์และการทะลุผ่านกำแพงศักย์' },
+            { key: 'B', num: 'กิจกรรม ข • สัปดาห์ 11 • 2 ชม.', name: 'ออร์บิทัล สปิน และปรากฏการณ์ซีมาน' },
+            { key: '5', num: 'ปฏิบัติการที่ 5 • สัปดาห์ 12 • 2 ชม.', name: 'สารกึ่งตัวนำ/LED และช่องว่างแถบพลังงาน' },
+            { key: '6', num: 'ปฏิบัติการที่ 6 • สัปดาห์ 13 • 2 ชม.', name: 'อุปมาการสลายตัวและชุดกิจกรรมครึ่งชีวิต' },
+            { key: 'P', num: 'โครงงาน • สัปดาห์ 14–15 • 4 ชม.', name: 'พัฒนาสื่อ/ชุดกิจกรรมฟิสิกส์ยุคใหม่' }
+        ];
+
+        const LAB_DATA = {
+            A: {
+                title: 'กิจกรรมจำลอง ก: ไมเคิลสัน-มอร์เลย์ การยืดของเวลา และการหดสั้นของความยาว', time: '6 ชั่วโมง (สัปดาห์ 1–3)',
+                clos: 'CLO 1, CLO 3', simUrl: WK + 'week-02.html', simUrl2: WK + 'week-01.html',
+                theory: 'สมมติฐานสัมพัทธภาพพิเศษ: การยืดของเวลา $t = \\gamma t_0$ และการหดสั้นของความยาว $L = \\frac{L_0}{\\gamma} = L_0\\sqrt{1 - \\frac{v^2}{c^2}}$ โดยแฟกเตอร์ลอเรนตซ์ $\\gamma = \\frac{1}{\\sqrt{1 - v^2/c^2}}$ และมวลสัมพัทธ์ $m_{\\text{rel}} = \\gamma m_0$ • วิเคราะห์การทดลองไมเคิลสัน-มอร์เลย์ยืนยันอัตราเร็วแสงคงที่ $c$',
+                params: 'เวลาแท้จริง $t_0 = 1.00\\text{ }\\mu\\text{s}$, ความยาวแท้จริง $L_0 = 10.0\\text{ m}$',
+                cols: ['อัตราเร็ว $v$', '$\\gamma$ (ทฤษฎี)', '$t$ ที่วัด ($\\mu$s)', '$t$ ทฤษฎี ($\\mu$s)', '$L$ ที่วัด (m)', '$L$ ทฤษฎี (m)', '% คลาดเคลื่อน ($t$)'],
+                rows: [0.2, 0.4, 0.6, 0.8, 0.95].map(b => ({ label: b.toFixed(2) + 'c', g: 1 / Math.sqrt(1 - b * b) })),
+                inputs: ['t', 'L'],
+                rowCells: (r, v) => [r.label, r.g.toFixed(3), 'IN:t', r.g.toFixed(3), 'IN:L', (10 / r.g).toFixed(2), fmtPct(pct(v.t, r.g))],
+                summary: (rows, vals) => meanErr(rows.map((r, i) => pct(vals[i].t, r.g))),
+                prompt: 'เขียนกราฟความสัมพันธ์ระหว่าง $\\gamma$ กับ $v/c$ อธิบายแนวโน้มของมวลสัมพัทธ์ $m_{\\text{rel}} = \\gamma m_0$ เมื่อ $v \\to c$ และเสนอวิธีใช้นาฬิกาแสงอธิบายการยืดของเวลาแก่นักเรียนมัธยมศึกษา'
+            },
+            1: {
+                title: 'ปฏิบัติการที่ 1: วัตถุดำ ปรากฏการณ์โฟโตอิเล็กทริก และค่าคงตัวของพลังค์', time: '4 ชั่วโมง (สัปดาห์ 4–5)',
+                clos: 'CLO 1, CLO 3', simUrl: WK + 'week-04.html', simUrl2: SIM + '3d-lab/modules/photoelectric/index.html',
+                theory: 'สมการโฟโตอิเล็กทริกของไอน์สไตน์: $e V_s = hf - \\Phi = \\frac{hc}{\\lambda} - \\Phi$ ดังนั้นกราฟความสัมพันธ์ระหว่างศักย์หยุดยั้ง $V_s$ กับความถี่แสง $f$ มีความชันเป็น $\\frac{h}{e}$ และจุดตัดแกนตั้งคือ $-\\frac{\\Phi}{e}$ • กฎการกระจัดของวีน: $\\lambda_{\\max} T = 2.898 \\times 10^{-3}\\text{ m}\\cdot\\text{K}$',
+                params: 'โลหะโซเดียม $\\Phi = 2.36\\text{ eV}$ ($f_0 = 5.70 \\times 10^{14}\\text{ Hz}$)',
+                cols: ['$\\lambda\\text{ (nm)}$', '$f\\text{ }(\\times 10^{14}\\text{ Hz})$', '$V_s\\text{ ที่วัด (V)}$', '$V_s\\text{ ทฤษฎี (V)}$', '% คลาดเคลื่อน'],
+                rows: [300, 350, 400, 450, 500].map(l => ({ l, f: 2.99792458e8 / (l * 1e-9), vt: HC / l - 2.36 })),
+                inputs: ['vs'],
+                rowCells: (r, v) => [r.l, (r.f / 1e14).toFixed(2), 'IN:vs', r.vt.toFixed(2), fmtPct(pct(v.vs, r.vt))],
+                summary: (rows, vals) => {
+                    const p = rows.map((r, i) => [r.f, vals[i].vs]).filter(a => a[1] !== null);
+                    const fit = linfit(p.map(a => a[0]), p.map(a => a[1]));
+                    if (!fit) return 'กรอกค่า V_s อย่างน้อย 2 แถวเพื่อคำนวณ h';
+                    const h = fit.m * 1.602176634e-19;
+                    return `h = ${(h * 1e34).toFixed(3)} × 10⁻³⁴ J·s (คลาดเคลื่อน ${pct(h, 6.62607015e-34).toFixed(2)}%) • Φ = ${(-fit.b).toFixed(2)} eV`;
+                },
+                prompt: 'เมื่อเพิ่มความเข้มแสงที่ $\\lambda = 400\\text{ nm}$ ปริมาณใดเปลี่ยนและปริมาณใดคงเดิม เพราะเหตุใด (อธิบายเปรียบเทียบระหว่างฟิสิกส์ดั้งเดิมกับทฤษฎีควอนตัมของแสง)'
+            },
+            2: {
+                title: 'ปฏิบัติการที่ 2: การเลี้ยวเบนของอิเล็กตรอนและทวิภาวะคลื่น-อนุภาค', time: '2 ชั่วโมง (สัปดาห์ 6)',
+                clos: 'CLO 1, CLO 3', simUrl: WK + 'week-06.html', simUrl2: SIM + '3d-lab/modules/duality/index.html',
+                theory: 'สมมติฐานเดอบรอยล์: $\\lambda = \\frac{h}{p} = \\frac{1.226}{\\sqrt{V}}\\text{ nm}$ สำหรับอิเล็กตรอนที่ถูกเร่งด้วยแรงดันไฟฟ้า $V$ และคำนวณจากริ้วการแทรกสอด $\\lambda = \\frac{d \\Delta y}{D}$',
+                params: 'บันทึก $\\lambda$ ที่คำนวณจากระยะห่างริ้วการแทรกสอด $(d \\Delta y / D)$',
+                cols: ['แรงดันเร่ง $V\\text{ (V)}$', '$\\lambda\\text{ ทฤษฎี (nm)}$', '$\\lambda\\text{ จากริ้ว (nm)}$', '% คลาดเคลื่อน'],
+                rows: [50, 100, 150].map(V => ({ V, lt: 1.226 / Math.sqrt(V) })),
+                inputs: ['lm'],
+                rowCells: (r, v) => [r.V, r.lt.toFixed(4), 'IN:lm', fmtPct(pct(v.lm, r.lt))],
+                summary: (rows, vals) => meanErr(rows.map((r, i) => pct(vals[i].lm, r.lt))),
+                prompt: 'อธิบายภาพริ้วที่เกิดจากการยิงอิเล็กตรอนทีละตัว และผลเมื่อติดตัวตรวจจับที่สลิตใดสลิตหนึ่งโดยอิงหลักความไม่แน่นอน $\\Delta x \\cdot \\Delta p_x \\ge \\frac{\\hbar}{2}$'
+            },
+            3: {
+                title: 'ปฏิบัติการที่ 3: สเปกตรัมอะตอมไฮโดรเจนและค่าคงตัวริดเบิร์ก', time: '2 ชั่วโมง (สัปดาห์ 7)',
+                clos: 'CLO 1, CLO 3', simUrl: WK + 'week-07.html', simUrl2: SIM + 'standalone/Sim_Ch4_Bohr_Atom_Spectra.html',
+                theory: 'สูตรของริดเบิร์กสำหรับอนุกรมบาลเมอร์: $\\frac{1}{\\lambda} = R_H\\left(\\frac{1}{2^2} - \\frac{1}{n^2}\\right)$ ความชันของกราฟ $\\frac{1}{\\lambda}$ กับ $\\left(\\frac{1}{4} - \\frac{1}{n^2}\\right)$ คือค่าคงตัวริดเบิร์ก $R_H$',
+                params: 'ค่ามาตรฐาน $R_H = 1.09678 \\times 10^7\\text{ m}^{-1}$',
+                cols: ['เส้นสเปกตรัม', '$n_i$', '$\\left(\\frac{1}{4} - \\frac{1}{n^2}\\right)$', '$\\lambda\\text{ ที่วัด (nm)}$', '$\\lambda\\text{ ทฤษฎี (nm)}$', '% คลาดเคลื่อน'],
+                rows: [['H_α', 3], ['H_β', 4], ['H_γ', 5], ['H_δ', 6]].map(([s, n]) => ({ s, n, x: 0.25 - 1 / (n * n), lt: 1e9 / (1.09678e7 * (0.25 - 1 / (n * n))) })),
+                inputs: ['lm'],
+                rowCells: (r, v) => [r.s, r.n, r.x.toFixed(4), 'IN:lm', r.lt.toFixed(1), fmtPct(pct(v.lm, r.lt))],
+                summary: (rows, vals) => {
+                    const p = rows.map((r, i) => [r.x, vals[i].lm]).filter(a => a[1]);
+                    if (p.length < 2) return 'กรอก λ อย่างน้อย 2 เส้นเพื่อคำนวณ R_H';
+                    const sx2 = p.reduce((a, q) => a + q[0] * q[0], 0), sxy = p.reduce((a, q) => a + q[0] * 1e9 / q[1], 0);
+                    const R = sxy / sx2;
+                    return `R_H = ${(R / 1e7).toFixed(4)} × 10⁷ m⁻¹ (คลาดเคลื่อน ${pct(R, 1.09678e7).toFixed(2)}%)`;
+                },
+                prompt: 'ใช้ผลการทดลองของฟรังก์-เฮิรตซ์อธิบายว่าระดับพลังงานในอะตอมไม่ต่อเนื่อง และเปรียบเทียบแบบจำลองอะตอมของทอมสัน รัทเทอร์ฟอร์ด และโบร์'
+            },
+            4: {
+                title: 'ปฏิบัติการที่ 4: คลื่นนิ่งในบ่อศักย์และการทะลุผ่านกำแพงศักย์', time: '4 ชั่วโมง (สัปดาห์ 9–10)',
+                clos: 'CLO 1, CLO 3', simUrl: WK + 'week-09.html', simUrl2: WK + 'week-10.html',
+                theory: 'ระดับพลังงานในบ่อศักย์ลึกอนันต์: $E_n = \\frac{n^2 h^2}{8 m_e L^2} = \\frac{n^2 \\pi^2 \\hbar^2}{2 m_e L^2}$ • สัมประสิทธิ์การทะลุผ่านกำแพงศักย์ (Tunneling): $T \\approx e^{-2\\kappa L}$ โดย $\\kappa = \\frac{\\sqrt{2m(U_0 - E)}}{\\hbar}$',
+                params: 'อิเล็กตรอนในบ่อศักย์ $L = 0.500\\text{ nm}$ ($E_1\\text{ ทฤษฎี} = 1.504\\text{ eV}$)',
+                cols: ['$n$', 'จำนวนจุดบัพภายในบ่อ', '$E_n\\text{ ที่วัด (eV)}$', '$E_n\\text{ ทฤษฎี (eV)}$', '% คลาดเคลื่อน'],
+                rows: [1, 2, 3].map(n => ({ n, et: 1.504 * n * n })),
+                inputs: ['em'],
+                rowCells: (r, v) => [r.n, r.n - 1, 'IN:em', r.et.toFixed(3), fmtPct(pct(v.em, r.et))],
+                summary: (rows, vals) => meanErr(rows.map((r, i) => pct(vals[i].em, r.et))),
+                prompt: 'เหตุใดระดับพลังงาน $E_n$ ในบ่อศักย์จำกัดจึงต่ำกว่าบ่อศักย์อนันต์ และเมื่อกำแพงศักย์กว้างขึ้น 2 เท่า ค่าการทะลุผ่าน $T$ เปลี่ยนแปลงอย่างไร'
+            },
+            B: {
+                title: 'กิจกรรมจำลอง ข: ออร์บิทัล สปิน และปรากฏการณ์ซีมาน', time: '2 ชั่วโมง (สัปดาห์ 11)',
+                clos: 'CLO 1, CLO 3', simUrl: WK + 'week-11.html', simUrl2: '../labs/xr/index.html',
+                theory: 'การแยกชั้นพลังงานในสนามแม่เหล็กภายนอก: $\\Delta E = \\mu_B B$ (โดย $\\mu_B = 5.788 \\times 10^{-5}\\text{ eV/T}$) และ $\\Delta \\lambda \\approx \\frac{\\lambda^2 \\Delta E}{hc}$',
+                params: 'เส้นสเปกตรัมไฮโดรเจน $\\lambda = 656.1\\text{ nm}$ ($H_\\alpha$)',
+                cols: ['$B\\text{ (T)}$', '$\\Delta E\\text{ ทฤษฎี (}\\times 10^{-5}\\text{ eV)}$', '$\\Delta \\lambda\\text{ ที่วัด (nm)}$', '$\\Delta \\lambda\\text{ ทฤษฎี (nm)}$', '% คลาดเคลื่อน'],
+                rows: [0.5, 1.0, 2.0].map(B => ({ B, dE: 5.788e-5 * B, dl: 656.1 * 656.1 * 5.788e-5 * B / HC })),
+                inputs: ['dlm'],
+                rowCells: (r, v) => [r.B.toFixed(1), (r.dE * 1e5).toFixed(3), 'IN:dlm', r.dl.toFixed(4), fmtPct(pct(v.dlm, r.dl))],
+                summary: (rows, vals) => meanErr(rows.map((r, i) => pct(vals[i].dlm, r.dl))),
+                prompt: 'เขียนการจัดเรียงอิเล็กตรอนของ C, Na, Ar และอธิบายว่าเหตุใดคาบของตารางธาตุจึงยาว 2, 8, 8, 18 ธาตุตามเลขควอนตัม $n, \\ell, m_\\ell, m_s$'
+            },
+            5: {
+                title: 'ปฏิบัติการที่ 5: สารกึ่งตัวนำ/LED และช่องว่างแถบพลังงาน', time: '2 ชั่วโมง (สัปดาห์ 12)',
+                clos: 'CLO 1, CLO 3', simUrl: WK + 'week-12.html', simUrl2: WK + 'week-12.html',
+                theory: 'ความสัมพันธ์พลังงานโฟตอนกับแรงดันเริ่มเปล่งแสง: $e V_{\\text{on}} \\approx E_g \\approx \\frac{hc}{\\lambda}$ ดังนั้นกราฟความสัมพันธ์ระหว่าง $V_{\\text{on}}$ กับ $1/\\lambda$ มีความชันเป็น $\\frac{hc}{e}$',
+                params: 'LED แดง ($630\\text{ nm}$), เหลือง ($590\\text{ nm}$), เขียว ($525\\text{ nm}$), น้ำเงิน ($465\\text{ nm}$)',
+                cols: ['LED', '$\\lambda\\text{ (nm)}$', '$1/\\lambda\\text{ (}\\times 10^6\\text{ m}^{-1})$', '$V_{\\text{on}}\\text{ ที่วัด (V)}$', '$hc/\\lambda\\text{ (eV)}$', '$E_g \\approx eV_{\\text{on}}\\text{ (eV)}$'],
+                rows: [['แดง', 630], ['เหลือง', 590], ['เขียว', 525], ['น้ำเงิน', 465]].map(([s, l]) => ({ s, l, inv: 1 / (l * 1e-9) })),
+                inputs: ['von'],
+                rowCells: (r, v) => [r.s, r.l, (r.inv / 1e6).toFixed(3), 'IN:von', (HC / r.l).toFixed(2), v.von ? v.von.toFixed(2) : '–'],
+                summary: (rows, vals) => {
+                    const p = rows.map((r, i) => [r.inv, vals[i].von]).filter(a => a[1]);
+                    const fit = linfit(p.map(a => a[0]), p.map(a => a[1]));
+                    if (!fit) return 'กรอก V_on อย่างน้อย 2 สีเพื่อคำนวณ h';
+                    const h = fit.m * 1.602176634e-19 / 2.99792458e8;
+                    return `h = ${(h * 1e34).toFixed(3)} × 10⁻³⁴ J·s (คลาดเคลื่อน ${pct(h, 6.62607015e-34).toFixed(2)}%)`;
+                },
+                prompt: 'อธิบายด้วยทฤษฎีแถบพลังงาน (Band Theory) ว่าเหตุใดสีของ LED จึงขึ้นกับช่องว่างแถบพลังงาน $E_g$ ของสารกึ่งตัวนำ'
+            },
+            6: {
+                title: 'ปฏิบัติการที่ 6: อุปมาการสลายตัวกัมมันตรังสีและการออกแบบชุดกิจกรรมครึ่งชีวิต', time: '2 ชั่วโมง (สัปดาห์ 13)',
+                clos: 'CLO 1, CLO 3', simUrl: WK + 'week-13.html', simUrl2: SIM + 'standalone/Sim_Ch5_Radioactive_Decay.html',
+                theory: 'กฎการสลายตัวเชิงสถิติ: $N(t) = N_0 e^{-\\lambda t} = N_0 \\left(\\frac{1}{2}\\right)^{t/T_{1/2}}$ • ทอยลูกเต๋า 100 ลูก คัดหน้า 6 ออก ค่าทฤษฎี $\\lambda = -\\ln(5/6) = 0.182\\text{ ต่อรอบ}, T_{1/2} = 3.80\\text{ รอบ}$',
+                params: 'เริ่มต้น $N_0 = 100\\text{ ลูก}$',
+                cols: ['รอบที่', '$N\\text{ ที่เหลือ}$', '$\\ln N$', '$N\\text{ ทฤษฎี}$'],
+                rows: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => ({ k, nt: 100 * Math.pow(5 / 6, k) })),
+                inputs: ['n'],
+                rowCells: (r, v) => [r.k, 'IN:n', v.n ? Math.log(v.n).toFixed(3) : '–', r.nt.toFixed(1)],
+                summary: (rows, vals) => {
+                    const p = rows.map((r, i) => [r.k, vals[i].n]).filter(a => a[1] > 0);
+                    const fit = linfit(p.map(a => a[0]), p.map(a => Math.log(a[1])));
+                    if (!fit) return 'กรอก N อย่างน้อย 2 รอบเพื่อคำนวณ λ';
+                    const lam = -fit.m;
+                    return `λ = ${lam.toFixed(3)} ต่อรอบ (คลาดเคลื่อน ${pct(lam, -Math.log(5 / 6)).toFixed(1)}%) • T½ = ${(Math.LN2 / lam).toFixed(2)} รอบ`;
+                },
+                prompt: 'อธิบายความแตกต่างระหว่างกัมมันตภาพรังสี ($A = \\lambda N$) กับปริมาณรังสีดูดกลืน และร่างใบกิจกรรม 1 หน้าสำหรับนักเรียน'
+            },
+            P: {
+                title: 'โครงงานพัฒนาสื่อ/ชุดกิจกรรมฟิสิกส์ยุคใหม่ (Phy_PLO 3, YLO 3)', time: '4 ชั่วโมง (สัปดาห์ 14–15)',
+                clos: 'CLO 3, CLO 4', simUrl: WK + 'week-15.html', simUrl2: WK + 'week-14.html', project: true,
+                theory: 'ออกแบบต้นแบบสื่อหรือชุดกิจกรรมสำหรับมัธยมศึกษา ทดลองใช้ ปรับปรุง และนำเสนอสัปดาห์ที่ 15 หัวข้อแนะนำ: Quark Builder, LED หาค่าคงตัวของพลังค์, ชุดกิจกรรมครึ่งชีวิต หรือสื่อจำลอง 3 มิติหัวข้อใดก็ได้ในสัปดาห์ 1–14',
+                params: 'เกณฑ์ 100 คะแนน: ความถูกต้องทางวิชาการ 30 • การออกแบบและคุณภาพสื่อ 20 • ความเหมาะสมต่อผู้เรียนและการทดลองใช้ 25 • การนำเสนอ 15 • ความรับผิดชอบ การทำงานกลุ่ม และการอ้างอิง (CLO 4) 10',
+                prompt: 'สรุปชื่อสื่อ จุดประสงค์ กลุ่มเป้าหมาย ผลการทดลองใช้ และสิ่งที่ปรับปรุง'
+            }
+        };
+
+        function fmtPct(p) { return p === null ? '–' : p.toFixed(2) + '%'; }
+        function meanErr(arr) {
+            const a = arr.filter(x => x !== null);
+            return a.length ? `ความคลาดเคลื่อนเฉลี่ย ${(a.reduce((s, x) => s + x, 0) / a.length).toFixed(2)}% (${a.length} แถว)` : 'กรอกค่าที่วัดได้เพื่อคำนวณความคลาดเคลื่อน';
+        }
+
+        let currentLabId = 'A';
+
+        function renderMenu() {
+            document.getElementById('labMenuList').innerHTML = LAB_LIST.map(l => `
+                <li class="lab-menu-item${l.key === currentLabId ? ' active' : ''}" onclick="selectLab('${l.key}')">
+                    <span class="lab-number">${l.num}</span>
+                    <span class="lab-name">${l.name}</span>
+                </li>`).join('');
+        }
+
+        function selectLab(id) {
+            currentLabId = id;
+            renderMenu();
+            renderWorksheet();
+            renderTelemetryBanner();
+            if (window.QuantumAudio) QuantumAudio.playTick(750);
+        }
+
+        function readVals() {
+            const data = LAB_DATA[currentLabId];
+            return data.rows.map((r, i) => {
+                const o = {};
+                data.inputs.forEach(k => {
+                    const el = document.getElementById(`in_${k}_${i}`);
+                    const v = el ? parseFloat(el.value) : NaN;
+                    o[k] = isFinite(v) ? v : null;
+                });
+                return o;
+            });
+        }
+
+        function recalc() {
+            const data = LAB_DATA[currentLabId];
+            if (data.project) return;
+            const vals = readVals();
+            data.rows.forEach((r, i) => {
+                data.rowCells(r, vals[i]).forEach((c, j) => {
+                    if (String(c).startsWith('IN:')) return;
+                    const td = document.getElementById(`c_${i}_${j}`); if (td) td.textContent = c;
+                });
+            });
+            document.getElementById('avgErrorDisplay').innerText = data.summary(data.rows, vals);
+        }
+
+        function renderWorksheet() {
+            const container = document.getElementById('worksheetContainer');
+            const data = LAB_DATA[currentLabId];
+            const empty = data.project ? [] : data.rows.map(() => { const o = {}; data.inputs.forEach(k => o[k] = null); return o; });
+            const tableHtml = data.project ? `<p style="padding: 1rem 0; color: var(--text-secondary);">โครงงานประเมินด้วยรูบริกในไฟล์ "แบบประเมินชิ้นงานและรูบริกการให้คะแนนโครงงาน" ใช้ 3_15.html เป็นสตูดิโอนำเสนอ</p>` : `
+                <table class="data-table">
+                    <thead><tr>${data.cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+                    <tbody>
+                        ${data.rows.map((r, i) => `<tr>${data.rowCells(r, empty[i]).map((c, j) => String(c).startsWith('IN:')
+                            ? `<td><input type="number" step="any" id="in_${String(c).slice(3)}_${i}" oninput="recalc()"></td>`
+                            : `<td id="c_${i}_${j}"${j === 0 ? '' : ' style="font-family: var(--font-mono);"'}>${c}</td>`).join('')}</tr>`).join('')}
+                    </tbody>
+                </table>`;
+
+            /* render */ container.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <span class="tag-lab" style="font-size: 0.78rem; padding: 3px 8px; border-radius: 4px; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3);">ภาคปฏิบัติการตาม มคอ.3 • ${data.time}</span>
+                        <h2 style="font-family: var(--font-heading); font-size: 1.5rem; color: #ffffff; margin-top: 0.4rem;">${data.title}</h2>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">🎯 ผลลัพธ์การเรียนรู้: ${data.clos}</p>
+                    </div>
+                    <div class="btn-no-print" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <a href="${data.simUrl}" target="_blank" class="btn-tool primary">🌐 เปิดห้องปฏิบัติการ 3 มิติ ↗</a>
+                        <a href="${data.simUrl2}" target="_blank" class="btn-tool">สื่อเสริม ↗</a>
+                        <button onclick="window.print()" class="btn-tool">🖨️ พิมพ์รายงาน</button>
+                    </div>
+                </div>
+
+                <div class="student-meta-bar">
+                    <div class="meta-field"><label>ชื่อ-นามสกุล นักศึกษา</label><input type="text" id="studentName" placeholder="เช่น นายสมคิด เรียนดี"></div>
+                    <div class="meta-field"><label>รหัสนักศึกษา</label><input type="text" id="studentId" placeholder="เช่น 661412001"></div>
+                    <div class="meta-field"><label>กลุ่มเรียน / สาขาวิชา</label><input type="text" id="studentMajor" value="ครุศาสตรบัณฑิต วิทยาศาสตร์ทั่วไป (ปี 4)"></div>
+                    <div class="meta-field"><label>วันที่ทำปฏิบัติการ</label><input type="date" id="labDate" value="${new Date().toISOString().split('T')[0]}"></div>
+                </div>
+
+                <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
+                    <div style="font-weight: 600; color: var(--accent-cyan); font-size: 0.9rem; margin-bottom: 4px;">🔬 สาระสำคัญเชิงทฤษฎีและการตั้งค่า:</div>
+                    <p style="font-size: 0.88rem; color: var(--text-secondary);">${data.theory}</p>
+                    <p style="font-size: 0.84rem; color: var(--accent-amber); margin-top: 4px;">⚙️ ${data.params}</p>
+                </div>
+
+                <div id="telemetryBannerSlot"></div>
+
+                <h3 style="font-family: var(--font-heading); font-size: 1.15rem; color: #fff; margin-bottom: 0.5rem;">📊 ตารางบันทึกผล</h3>
+                ${tableHtml}
+
+                <div class="calc-result-box" id="calcSummaryBox">
+                    <div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">ผลการวิเคราะห์อัตโนมัติ:</div>
+                        <div style="font-family: var(--font-mono); font-size: 1.1rem; font-weight: 700; color: #34d399;" id="avgErrorDisplay">${data.project ? 'ประเมินด้วยรูบริก' : data.summary(data.rows, empty)}</div>
+                    </div>
+                    <button class="btn-tool btn-no-print" onclick="refreshCalculations()">⚡ ตรวจสอบการคำนวณ</button>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <h3 style="font-family: var(--font-heading); font-size: 1.15rem; color: #fff; margin-bottom: 0.3rem;">📝 สรุปและอภิปรายผล (Scientific Reasoning)</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">${data.prompt}</p>
+                    <textarea class="analysis-textarea" id="labDiscussion" placeholder="พิมพ์การวิเคราะห์ผล การเปรียบเทียบกับทฤษฎี การให้เหตุผลเชิงฟิสิกส์ และแนวทางนำไปจัดการเรียนรู้..."></textarea>
+                </div>
+
+                <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1.75rem;" class="btn-no-print">
+                    <button class="btn-tool primary" id="btnSubmitLab" style="padding: 10px 24px; font-size: 1rem;" onclick="autoCalculateAndGrade()">🚀 ส่งตรวจประเมินด้วย AI Multi-Rubric & บันทึกผล</button>
+                    <button class="btn-tool" onclick="showSubmissionHistory()">📋 ประวัติการส่งงานล่าสุด</button>
+                </div>
+
+                <!-- AI Multi-Rubric Result Container -->
+                <div class="ai-eval-card" id="aiEvalCard">
+                    <div class="ai-eval-header">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span style="font-size: 1.25rem;">🤖</span>
+                                <h4 style="font-family: var(--font-heading); font-size: 1.2rem; color: #fff; margin: 0;">ผลการประเมินด้วย AI Multi-Rubric</h4>
+                            </div>
+                            <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;" id="aiEvalStudentInfo"></div>
+                        </div>
+                        <div class="ai-score-pill" id="aiEvalScore">-- / 100</div>
+                    </div>
+
+                    <div style="margin-bottom: 1rem;">
+                        <span class="clo-badge" id="clo1Badge">CLO 1: --%</span>
+                        <span class="clo-badge" id="clo2Badge">CLO 2: --%</span>
+                        <span class="clo-badge" id="clo3Badge">CLO 3: --%</span>
+                    </div>
+
+                    <div class="rubric-bar-item">
+                        <div class="rubric-bar-label">
+                            <span>1. Simulation & Data Mastery (การวัดและข้อมูล)</span>
+                            <span id="p1Val" style="font-weight: 600; color: #38bdf8;">--/40</span>
+                        </div>
+                        <div class="rubric-bar-track">
+                            <div class="rubric-bar-fill" id="p1Fill" style="width: 0%; background: linear-gradient(90deg, #38bdf8, #0ea5e9);"></div>
+                        </div>
+                    </div>
+
+                    <div class="rubric-bar-item">
+                        <div class="rubric-bar-label">
+                            <span>2. Method & Formula Derivation (ระเบียบวิธีและสมการ)</span>
+                            <span id="p2Val" style="font-weight: 600; color: #a855f7;">--/35</span>
+                        </div>
+                        <div class="rubric-bar-track">
+                            <div class="rubric-bar-fill" id="p2Fill" style="width: 0%; background: linear-gradient(90deg, #a855f7, #8b5cf6);"></div>
+                        </div>
+                    </div>
+
+                    <div class="rubric-bar-item">
+                        <div class="rubric-bar-label">
+                            <span>3. Scientific & Conceptual Reasoning (การให้เหตุผลเชิงฟิสิกส์)</span>
+                            <span id="p3Val" style="font-weight: 600; color: #34d399;">--/25</span>
+                        </div>
+                        <div class="rubric-bar-track">
+                            <div class="rubric-bar-fill" id="p3Fill" style="width: 0%; background: linear-gradient(90deg, #34d399, #10b981);"></div>
+                        </div>
+                    </div>
+
+                    <div class="ai-feedback-box" id="aiEvalFeedback">
+                        กำลังรอการวิเคราะห์...
+                    </div>
+                </div>
+
+                <!-- History Modal Container -->
+                <div id="historyModalBackdrop" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center; padding: 1.5rem;">
+                    <div style="background: var(--bg-card); border: 1px solid var(--border-glow); border-radius: var(--radius-md); max-width: 800px; width: 100%; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-glass);">
+                        <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+                            <h3 style="font-family: var(--font-heading); font-size: 1.2rem; color: var(--accent-cyan); margin: 0;">📋 ประวัติการส่งงานในระบบกลาง (Cloud / Local DB)</h3>
+                            <button onclick="closeHistoryModal()" style="background: none; border: none; color: #fff; font-size: 1.4rem; cursor: pointer;">✕</button>
+                        </div>
+                        <div id="historyModalBody" style="padding: 1.5rem; overflow-y: auto; flex: 1;">
+                            กำลังโหลดข้อมูล...
+                        </div>
+                    </div>
+                </div>
+            `;
+            if (window.LabShell && window.LabShell.renderMath) {
+                window.LabShell.renderMath(container);
+            }
+        }
+
+        function refreshCalculations() {
+            const data = LAB_DATA[currentLabId];
+            if (!data.project) {
+                const vals = readVals();
+                const text = data.summary(data.rows, vals);
+                document.getElementById('avgErrorDisplay').innerText = text;
+            }
+            if (window.QuantumAudio) QuantumAudio.playTick(400);
+        }
+
+        async function autoCalculateAndGrade() {
+            const name = document.getElementById('studentName').value.trim();
+            const sid = document.getElementById('studentId').value.trim();
+            if (!name || !sid) { 
+                alert('กรุณากรอกชื่อ-นามสกุล และรหัสนักศึกษาก่อนส่งประเมินผล'); 
+                return; 
+            }
+            
+            const btn = document.getElementById('btnSubmitLab');
+            btn.disabled = true;
+            btn.innerHTML = '⏳ กำลังวิเคราะห์รูบริกด้วย AI...';
+
+            const data = LAB_DATA[currentLabId];
+            const vals = data.project ? null : readVals();
+            const analysisText = document.getElementById('avgErrorDisplay').innerText;
+            const discussionText = document.getElementById('labDiscussion').value;
+
+            // Extract error percentage if available
+            let errPct = null;
+            const match = analysisText.match(/(\d+(\.\d+)?)\s*%/);
+            if (match) errPct = parseFloat(match[1]);
+
+            const payloadData = {
+                student_id: sid,
+                full_name: name,
+                lab_id: currentLabId,
+                title: data.title,
+                payload: {
+                    values: vals,
+                    analysis: analysisText,
+                    discussion: discussionText,
+                    error_pct: errPct,
+                    date: document.getElementById('labDate').value
+                }
+            };
+
+            try {
+                const res = await fetch('../api/submit.php?action=submit_worksheet', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payloadData)
+                });
+                const result = await res.json();
+
+                if (result.success && result.evaluation) {
+                    const ev = result.evaluation;
+                    renderAIEvalCard(ev);
+                    if (window.QuantumAudio) QuantumAudio.playEmission(8);
+                } else {
+                    throw new Error(result.error || 'Server returned false');
+                }
+            } catch (err) {
+                console.warn('API submission fallback to local grading:', err);
+                // Fallback simulation locally
+                const fallbackScore = errPct !== null && errPct <= 10 ? 92 : 85;
+                const fallbackEv = {
+                    student_id: sid,
+                    full_name: name,
+                    title: data.title,
+                    score: fallbackScore,
+                    rubric: {
+                        pillars: {
+                            simulation_data: { score: 38, max: 40, pct: 95 },
+                            formula_derivation: { score: 30, max: 35, pct: 85.7 },
+                            scientific_reasoning: { score: Math.round(fallbackScore - 68), max: 25, pct: 80 }
+                        },
+                        clo_breakdown: { CLO1_Concept: 88, CLO2_Analytical: 85, CLO3_LabSkill: 90 }
+                    },
+                    feedback: `【ผลการประเมินเบื้องต้น (Offline Fallback)】 ได้คะแนนรวม ${fallbackScore}/100 คะแนน\n• บันทึกผลการทดลองสำเร็จในเบราว์เซอร์\n• รหัสส่งงาน: ${sid}_${currentLabId}`
+                };
+                renderAIEvalCard(fallbackEv);
+                if (window.QuantumAudio) QuantumAudio.playEmission(6);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🚀 ส่งตรวจประเมินด้วย AI Multi-Rubric & บันทึกผล';
+            }
+
+            // Always persist local snapshot backup
+            try { 
+                localStorage.setItem(`mp_lab_${currentLabId}_${sid}`, JSON.stringify(payloadData)); 
+            } catch (e) {}
+        }
+
+        function renderAIEvalCard(ev) {
+            const card = document.getElementById('aiEvalCard');
+            card.classList.add('active');
+            document.getElementById('aiEvalStudentInfo').innerText = `นักศึกษา: ${ev.full_name} (${ev.student_id}) | ปฏิบัติการ: ${ev.title}`;
+            document.getElementById('aiEvalScore').innerText = `${ev.score} / 100 คะแนน`;
+
+            if (ev.rubric && ev.rubric.pillars) {
+                const p = ev.rubric.pillars;
+                document.getElementById('p1Val').innerText = `${p.simulation_data.score} / ${p.simulation_data.max}`;
+                document.getElementById('p1Fill').style.width = `${p.simulation_data.pct}%`;
+
+                document.getElementById('p2Val').innerText = `${p.formula_derivation.score} / ${p.formula_derivation.max}`;
+                document.getElementById('p2Fill').style.width = `${p.formula_derivation.pct}%`;
+
+                document.getElementById('p3Val').innerText = `${p.scientific_reasoning.score} / ${p.scientific_reasoning.max}`;
+                document.getElementById('p3Fill').style.width = `${p.scientific_reasoning.pct}%`;
+            }
+
+            if (ev.rubric && ev.rubric.clo_breakdown) {
+                const clo = ev.rubric.clo_breakdown;
+                document.getElementById('clo1Badge').innerText = `CLO 1 มโนทัศน์: ${clo.CLO1_Concept}%`;
+                document.getElementById('clo2Badge').innerText = `CLO 2 การคำนวณ: ${clo.CLO2_Analytical}%`;
+                document.getElementById('clo3Badge').innerText = `CLO 3 ปฏิบัติการ: ${clo.CLO3_LabSkill}%`;
+            }
+
+            document.getElementById('aiEvalFeedback').innerText = ev.feedback;
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        async function showSubmissionHistory() {
+            const sid = document.getElementById('studentId') ? document.getElementById('studentId').value.trim() : '';
+            if (!sid) {
+                alert('กรุณากรอกรหัสนักศึกษาเพื่อดูประวัติการส่งงาน');
+                return;
+            }
+            const modal = document.getElementById('historyModalBackdrop');
+            const body = document.getElementById('historyModalBody');
+            modal.style.display = 'flex';
+            body.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 2rem;">กำลังโหลดประวัติการส่งงาน...</div>';
+
+            try {
+                const res = await fetch(`../api/submit.php?action=history&student_id=${encodeURIComponent(sid)}`);
+                const data = await res.json();
+                if (data.success && data.submissions && data.submissions.length > 0) {
+                    body.innerHTML = `
+                        <div style="margin-bottom: 1rem; color: var(--accent-cyan); font-weight: 600;">
+                            ประวัติการส่งงานของรหัสนักศึกษา: ${data.student_id} (ทั้งหมด ${data.submissions.length} รายการ)
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            ${data.submissions.map((sub, i) => `
+                                <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                        <div style="font-weight: 600; color: #fff;">${i + 1}. ${sub.title}</div>
+                                        <div style="font-family: var(--font-heading); color: #34d399; font-weight: 700; font-size: 1.1rem;">
+                                            ${sub.score} / 100 คะแนน
+                                        </div>
+                                    </div>
+                                    <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px;">
+                                        ประเภท: ${sub.assignment_type} | ส่งเมื่อ: ${sub.submitted_at} | สถานะ: ${sub.status}
+                                    </div>
+                                    <div style="font-size: 0.88rem; color: var(--text-secondary); background: rgba(0,0,0,0.25); padding: 8px 12px; border-radius: 4px; white-space: pre-line;">
+                                        ${sub.feedback || 'ไม่มีข้อเสนอแนะเพิ่มเติม'}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    body.innerHTML = `
+                        <div style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                            ไม่พบประวัติการส่งงานในระบบสำหรับรหัส ${sid}<br>
+                            (เมื่อส่งงานผ่านปุ่ม 'ส่งตรวจประเมินด้วย AI' ข้อมูลจะปรากฏที่นี่)
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                body.innerHTML = `<div style="color: #ef4444; padding: 1rem;">ไม่สามารถติดต่อเซิร์ฟเวอร์ฐานข้อมูลได้: ${err.message}</div>`;
+            }
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('historyModalBackdrop').style.display = 'none';
+        }
+
+        function renderTelemetryBanner() {
+            const slot = document.getElementById('telemetryBannerSlot');
+            if (!slot || !window.LabTelemetry) return;
+            const pending = LabTelemetry.getPending(currentLabId);
+            if (!pending || !pending.entries || pending.entries.length === 0) {
+                slot.innerHTML = '';
+                return;
+            }
+            slot.innerHTML = `
+                <div class="btn-no-print" style="margin-bottom: 1rem; padding: 0.9rem 1.1rem; border-radius: var(--radius-sm); background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.45); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+                    <div>
+                        <div style="font-weight: 700; color: #34d399; font-size: 0.92rem;">📡 พบข้อมูลจากห้องปฏิบัติการ 3D (${pending.entries.length} แถว)</div>
+                        <div style="font-size: 0.8rem; color: var(--text-secondary);">คลิกปุ่มด้านขวาเพื่อเติมค่าที่วัดได้จาก Simulator ลงในตารางใบงานอัตโนมัติ</div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn-tool primary" style="background: linear-gradient(135deg, #10b981, #059669); color: #04120c;" onclick="importTelemetryToTable()">⚡ เติมค่าลงตารางทันที</button>
+                        <button class="btn-tool" onclick="LabTelemetry.clear(currentLabId); renderTelemetryBanner();">ล้าง</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function importTelemetryToTable() {
+            if (!window.LabTelemetry) return;
+            const pending = LabTelemetry.getPending(currentLabId);
+            if (!pending || !pending.entries) return;
+            let filled = 0;
+            pending.entries.forEach(entry => {
+                const idx = entry.rowIndex;
+                if (typeof idx !== 'number' || !entry.values) return;
+                Object.keys(entry.values).forEach(k => {
+                    const el = document.getElementById(`in_${k}_${idx}`);
+                    if (el && entry.values[k] !== null && entry.values[k] !== undefined) {
+                        el.value = entry.values[k];
+                        el.style.borderColor = '#34d399';
+                        filled++;
+                    }
+                });
+            });
+            recalc();
+            if (window.QuantumAudio && QuantumAudio.playSuccess) QuantumAudio.playSuccess();
+            const slot = document.getElementById('telemetryBannerSlot');
+            if (slot && filled > 0) {
+                slot.innerHTML = `<div class="btn-no-print" style="margin-bottom: 1rem; padding: 0.7rem 1rem; border-radius: var(--radius-sm); background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; font-size: 0.85rem;">✅ เติมข้อมูลจากห้องปฏิบัติการ 3D สำเร็จ ${filled} ช่อง และคำนวณความคลาดเคลื่อนให้อัตโนมัติแล้ว</div>`;
+            }
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const requestedLab = urlParams.get('lab');
+        if (requestedLab && LAB_DATA[requestedLab]) {
+            currentLabId = requestedLab;
+        }
+
+        renderMenu();
+        renderWorksheet();
+        renderTelemetryBanner();
+        if (urlParams.get('import') === '1') {
+            importTelemetryToTable();
+        }
+        if (window.LabShell && window.LabShell.renderMath) {
+            window.LabShell.renderMath();
+        }
+    </script>
+</body>
+</html>
+

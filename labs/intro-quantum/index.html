@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ทฤษฎีควอนตัมของแสง 3D Virtual Lab (Hyper-Realistic Laboratory Edition) — Modern Physics 2027</title>
+  
+  <!-- CSS Framework & External Libraries -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <!-- Google Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- MathJax 3 for Scientific Formulas -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', 'Inter', sans-serif;
+      background: #02040a;
+      color: #f1f5f9;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .font-scifi { font-family: 'Chakra Petch', sans-serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+    .glass-panel {
+      background: rgba(10, 16, 32, 0.85);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+    .glass-card {
+      background: rgba(4, 8, 20, 0.8);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+    }
+
+    input[type=range] {
+      accent-color: #f59e0b;
+    }
+
+    .station-tab.active {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #ffffff;
+      border-color: #fbbf24;
+      box-shadow: 0 4px 18px rgba(217, 119, 6, 0.45);
+    }
+
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.15); }
+    }
+    .pulse-dot {
+      animation: pulseGlow 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen select-none">
+
+  <!-- TOP APP HEADER -->
+  <header class="glass-panel sticky top-0 z-40 px-4 py-2.5 border-b border-amber-500/20">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand & Title -->
+      <div class="flex items-center gap-3">
+        <a href="../../index.html" class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-600 to-rose-700 flex items-center justify-center shadow-lg shadow-amber-500/30 text-white font-bold text-lg hover:scale-105 transition">
+          🔬
+        </a>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold font-scifi tracking-wide text-white">
+              QUANTUM OPTICS <span class="text-amber-400">REALISTIC 3D LAB</span>
+            </h1>
+            <span class="hidden sm:inline-block text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+              Photorealistic Apparatus Suite
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300">
+            ห้องปฏิบัติการฟิสิกส์ควอนตัมเสมือนจริงสมจริง — ผศ.ดร.ชีวะ ทัศนา (มรภ.รำไพพรรณี)
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Nav Links -->
+      <nav class="flex items-center gap-2 text-xs">
+        <button id="btn-sound" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="เปิด/ปิดเสียงเอฟเฟกต์">
+          <span id="sound-icon">🔊</span> <span class="hidden md:inline">เสียงแล็บ</span>
+        </button>
+        <button id="btn-zen" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1" title="โหมดขยายดูอุปกรณ์ 3D ชัดเจน (Zen Mode: กด H)">
+          <span>👁️</span> <span class="hidden md:inline">โหมดรับชม</span>
+        </button>
+        <button id="btn-reset-cam" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1" title="รีเซ็ตมุมกล้อง 3D">
+          <span>🔄</span> <span class="hidden md:inline">รีเซ็ตกล้อง</span>
+        </button>
+        <a href="../special-relativity/index.html" class="px-2.5 py-1.5 rounded-lg bg-sky-600/20 text-sky-300 border border-sky-500/30 hover:bg-sky-600 hover:text-white transition flex items-center gap-1">
+          <span>🚀</span> <span class="hidden sm:inline">สัมพัทธภาพพิเศษ</span>
+        </a>
+        <a href="../3d-lab/index.html" class="px-2.5 py-1.5 rounded-lg bg-cyan-600/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-600 hover:text-white transition flex items-center gap-1">
+          <span>🔬</span> <span class="hidden sm:inline">3D Lab Hub</span>
+        </a>
+        <a href="../../index.html" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="กลับหน้าแรก">
+          🏠
+        </a>
+      </nav>
+
+    </div>
+  </header>
+
+  <!-- 5 STATIONS SELECTOR TABS -->
+  <section id="station-tabs-bar" class="bg-slate-950/95 border-b border-slate-800 sticky top-[57px] z-30 px-3 py-2 overflow-x-auto">
+    <div class="max-w-7xl mx-auto flex items-center gap-1.5 min-w-max">
+      <button class="station-tab active px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5" data-station="1">
+        <span>1.</span> เตาหลอมโพรงวัตถุดำลุมเมอร์-พริงส์ไฮม์ (Blackbody)
+      </button>
+      <button class="station-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 transition flex items-center gap-1.5" data-station="2">
+        <span>2.</span> รางแสงและหลอดโฟโตอิเล็กทริกมิลลิแกน (Photoelectric)
+      </button>
+      <button class="station-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 transition flex items-center gap-1.5" data-station="3">
+        <span>3.</span> หลอดรังสีเอกซ์คูลิดจ์และเป้าแอโนดหมุน (Coolidge X-ray)
+      </button>
+      <button class="station-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 transition flex items-center gap-1.5" data-station="4">
+        <span>4.</span> โกนิโอมิเตอร์การกระเจิงคอมพ์ตัน (Compton Scattering)
+      </button>
+      <button class="station-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 transition flex items-center gap-1.5" data-station="5">
+        <span>5.</span> ห้องหมอกการผลิตคู่และห้องประลัยอนุภาค (Pair Prod/Annihilation)
+      </button>
+    </div>
+  </section>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+    
+    <!-- LEFT 8 COLS: 3D PHOTOREALISTIC APPARATUS VIEWPORT -->
+    <section class="lg:col-span-8 flex flex-col gap-3">
+      
+      <!-- 3D Canvas Box -->
+      <div class="relative rounded-2xl overflow-hidden border border-amber-500/30 bg-slate-950 shadow-2xl h-[440px] sm:h-[500px] md:h-[560px]">
+        
+        <!-- Live WebGL Canvas Container -->
+        <div id="canvas-container"></div>
+
+        <!-- Viewport Top Overlay: Station Indicator & Realistic Lab Status -->
+        <div id="hud-top-card" class="absolute top-3 left-3 z-20 pointer-events-none flex flex-col gap-2 max-w-[80%] transition-opacity duration-300">
+          <div class="glass-panel px-3.5 py-2.5 rounded-xl border-l-4 border-l-amber-400 pointer-events-auto">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 pulse-dot shadow-[0_0_8px_#f59e0b]"></span>
+              <h2 id="station-title" class="text-xs sm:text-sm font-bold text-white font-scifi">
+                สถานีที่ 1: เตาหลอมโพรงวัตถุดำลุมเมอร์-พริงส์ไฮม์และสเปกโตรมิเตอร์ปริซึม
+              </h2>
+            </div>
+            <p id="station-subtitle" class="text-[11px] text-amber-300 font-mono-tech mt-0.5">
+              Precision High-Temperature Blackbody Cavity Apparatus (1,000K – 8,000K)
+            </p>
+          </div>
+
+          <!-- Quick Controls Hint -->
+          <div class="glass-panel px-3 py-1.5 rounded-xl text-[11px] text-slate-300 pointer-events-auto flex items-center gap-2">
+            <span>🔬 การตรวจพิจารณา:</span>
+            <span class="text-amber-300 font-semibold">คลิกซ้ายลาก</span> หมุนดูเครื่องมือ 360° | 
+            <span class="text-amber-300 font-semibold">ล้อเมาส์</span> ซูมชิ้นงาน | 
+            <span class="text-amber-300 font-semibold">คลิกขวาลาก</span> แพนตำแหน่ง
+          </div>
+        </div>
+
+        <!-- Viewport Bottom Status Bar -->
+        <div id="hud-bottom-bar" class="absolute bottom-3 left-3 right-3 z-20 pointer-events-none flex items-center justify-between gap-2 transition-opacity duration-300">
+          <div class="glass-panel px-3 py-1.5 rounded-xl text-xs font-mono-tech text-amber-300 pointer-events-auto flex items-center gap-3">
+            <span>FPS: <strong id="fps-counter" class="text-emerald-400">60</strong></span>
+            <span>อุปกรณ์: <strong class="text-white">Authentic Physics Apparatus</strong></span>
+            <span>แสงเงา: <strong class="text-cyan-300">PBR Studio Studio Lighting</strong></span>
+          </div>
+          <button id="btn-fullscreen-viewport" class="glass-panel px-3 py-1.5 rounded-xl text-xs text-slate-200 hover:text-white pointer-events-auto transition">
+            ⛶ ขยายเต็มจอ
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Real-Time Metrics & Observables Bar -->
+      <div id="metrics-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <!-- Injected via JavaScript based on current station -->
+      </div>
+
+    </section>
+
+    <!-- RIGHT 4 COLS: BENCHTOP INSTRUMENTATION CONTROLLER & THEORY NOTEBOOK -->
+    <aside id="sidebar-controls-pane" class="lg:col-span-4 flex flex-col gap-3 transition-all duration-300">
+      
+      <!-- Controller Card -->
+      <div class="glass-card p-4 flex flex-col gap-3.5 border-amber-500/30">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <h3 class="text-sm font-bold font-scifi text-white flex items-center gap-2">
+            <span>🎛️</span> แผงหน้าปัดควบคุมเครื่องมือวัด
+          </h3>
+          <span class="text-[10px] font-mono-tech px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">
+            Laboratory Telemetry
+          </span>
+        </div>
+
+        <!-- Dynamic Controls Container -->
+        <div id="station-controls" class="flex flex-col gap-3 text-xs">
+          <!-- Injected via JavaScript based on active station -->
+        </div>
+      </div>
+
+      <!-- Scientific Theory & Equation Notebook Card -->
+      <div class="glass-card p-4 flex-1 flex flex-col gap-2.5 border-slate-800 overflow-y-auto max-h-[460px]">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+          <h3 class="text-sm font-bold font-scifi text-amber-400 flex items-center gap-1.5">
+            <span>📖</span> ทฤษฎีและสมการฟิสิกส์อ้างอิง
+          </h3>
+          <span class="text-[10px] font-mono-tech text-slate-400">CODATA 2026 Standards</span>
+        </div>
+
+        <!-- Dynamic Theory Content -->
+        <div id="theory-content" class="text-xs text-slate-300 leading-relaxed space-y-2">
+          <!-- Injected via JavaScript based on active station -->
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- JAVASCRIPT SIMULATION LOGIC ENGINE -->
+  <script>
+    // --- 1. Audio Synthesis Engine ---
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      playTone(freq = 440, type = 'sine', duration = 0.1) {
+        if (!this.enabled) return;
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+      }
+      playClick() { this.playTone(1200, 'triangle', 0.04); }
+      playXray() { this.playTone(2200, 'sawtooth', 0.14); }
+      playAnnihilation() { this.playTone(750, 'sine', 0.3); }
+    }
+    const sound = new SoundEngine();
+
+    document.getElementById('btn-sound').onclick = () => {
+      sound.enabled = !sound.enabled;
+      document.getElementById('sound-icon').textContent = sound.enabled ? '🔊' : '🔇';
+    };
+
+    // Zen Mode (Toggle HUD on 'H' key or button)
+    let zenMode = false;
+    function toggleZenMode() {
+      zenMode = !zenMode;
+      const opacity = zenMode ? '0' : '1';
+      const pointer = zenMode ? 'none' : 'auto';
+      document.getElementById('hud-top-card').style.opacity = opacity;
+      document.getElementById('hud-top-card').style.pointerEvents = pointer;
+      document.getElementById('hud-bottom-bar').style.opacity = opacity;
+      document.getElementById('hud-bottom-bar').style.pointerEvents = pointer;
+    }
+    document.getElementById('btn-zen').onclick = toggleZenMode;
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'h' || e.key === 'H') toggleZenMode();
+    });
+
+    // --- 2. Master Three.js Scene Setup (Studio PBR Environment) ---
+    const container = document.getElementById('canvas-container');
+    let width = container.clientWidth;
+    let height = container.clientHeight;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x060914);
+    scene.fog = new THREE.FogExp2(0x060914, 0.012);
+
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    camera.position.set(0, 10, 24);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    // Laboratory Studio Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff5ea, 1.4);
+    keyLight.position.set(12, 22, 16);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 2048;
+    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.bias = -0.0001;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xa5c4f5, 0.6);
+    fillLight.position.set(-14, 12, -10);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.PointLight(0xf59e0b, 1.2, 40);
+    rimLight.position.set(0, 15, -15);
+    scene.add(rimLight);
+
+    // Laboratory Workbench Surface (Beveled Granite Countertop)
+    const benchGroup = new THREE.Group();
+    const benchTopGeo = new THREE.BoxGeometry(38, 1.4, 26);
+    const benchTopMat = new THREE.MeshStandardMaterial({
+      color: 0x111625,
+      roughness: 0.35,
+      metalness: 0.15
+    });
+    const benchTop = new THREE.Mesh(benchTopGeo, benchTopMat);
+    benchTop.position.y = -1.2;
+    benchTop.receiveShadow = true;
+    benchGroup.add(benchTop);
+
+    // Stainless Steel Table Edge Trim
+    const trimGeo = new THREE.BoxGeometry(38.2, 0.25, 26.2);
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.9, roughness: 0.2 });
+    const trim = new THREE.Mesh(trimGeo, trimMat);
+    trim.position.y = -0.55;
+    benchGroup.add(trim);
+
+    // Bench Rubber Feet & Support Frame
+    const legGeo = new THREE.CylinderGeometry(0.8, 0.8, 10, 16);
+    const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.4 });
+    const legPositions = [[-17, -6.5, -11], [17, -6.5, -11], [-17, -6.5, 11], [17, -6.5, 11]];
+    legPositions.forEach(pos => {
+      const leg = new THREE.Mesh(legGeo, legMat);
+      leg.position.set(...pos);
+      benchGroup.add(leg);
+    });
+    scene.add(benchGroup);
+
+    document.getElementById('btn-reset-cam').onclick = () => {
+      resetCameraForStation(currentStation);
+    };
+
+    document.getElementById('btn-fullscreen-viewport').onclick = () => {
+      if (!document.fullscreenElement) {
+        container.parentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    };
+
+    window.addEventListener('resize', () => {
+      width = container.clientWidth;
+      height = container.clientHeight;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    });
+
+    // --- 3. Dynamic Station State & Physics Engine ---
+    let currentStation = 1;
+    let stationGroup = new THREE.Group();
+    scene.add(stationGroup);
+
+    let paramTemp = 4800;        // Temperature in Kelvin (Blackbody)
+    let paramLam = 320;          // Wavelength in nm (Photoelectric)
+    let paramIntensity = 75;     // Light intensity %
+    let paramWorkFunc = 2.46;    // Sodium work function (eV)
+    let paramVacc = 50;          // X-ray accelerating voltage (kV)
+    let paramComptonAngle = 60;  // Compton scattering angle (deg)
+    let paramPairMode = 'annihilation'; // 'production' or 'annihilation'
+    let animClock = 0;
+    let particlesList = [];
+
+    function kelvinToRGB(kelvin) {
+      const temp = kelvin / 100;
+      let red, green, blue;
+      if (temp <= 66) {
+        red = 255;
+        green = Math.min(255, Math.max(0, 99.4708025861 * Math.log(temp) - 161.1195681661));
+        blue = temp <= 19 ? 0 : Math.min(255, Math.max(0, 138.5177312231 * Math.log(temp - 10) - 305.0447927307));
+      } else {
+        red = Math.min(255, Math.max(0, 329.698727446 * Math.pow(temp - 60, -0.1332047592)));
+        green = Math.min(255, Math.max(0, 288.1221695283 * Math.pow(temp - 60, -0.0755148492)));
+        blue = 255;
+      }
+      return (Math.floor(red) << 16) | (Math.floor(green) << 8) | Math.floor(blue);
+    }
+
+    // Helper: Create Realistic Knurled Optical Thumbscrew
+    function createThumbscrew(color = 0xd97706) {
+      const group = new THREE.Group();
+      const screwGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.3, 16);
+      const screwMat = new THREE.MeshStandardMaterial({ color: color, metalness: 0.9, roughness: 0.25 });
+      const head = new THREE.Mesh(screwGeo, screwMat);
+      group.add(head);
+      const pinGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.6, 12);
+      const pinMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9 });
+      const pin = new THREE.Mesh(pinGeo, pinMat);
+      pin.position.y = -0.3;
+      group.add(pin);
+      return group;
+    }
+
+    // Helper: Create Realistic Lab Cable
+    function createCable(p1, p2, color = 0x0f172a, sag = 1.2) {
+      const mid = p1.clone().lerp(p2, 0.5);
+      mid.y -= sag;
+      const curve = new THREE.CatmullRomCurve3([p1, mid, p2]);
+      const tubeGeo = new THREE.TubeGeometry(curve, 24, 0.08, 8, false);
+      const tubeMat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.7 });
+      return new THREE.Mesh(tubeGeo, tubeMat);
+    }
+
+    // --- STATIONS ARCHITECTURE ---
+    const stations = {
+      1: {
+        title: "สถานีที่ 1: เตาหลอมโพรงวัตถุดำลุมเมอร์-พริงส์ไฮม์และสเปกโตรมิเตอร์ปริซึม",
+        subtitle: "Lummer-Pringsheim Cavity Furnace with Digital PID Controller & Continuous CIE Spectrum Ribbon",
+        camPos: [0, 9, 20],
+        target: [0, 2, 0],
+        setup: setupStation1,
+        update: updateStation1,
+        renderControls: () => `
+          <div>
+            <label class="block text-slate-300 font-medium mb-1 flex justify-between">
+              <span>อุณหภูมิโพรงวัตถุดำ (T):</span>
+              <span id="lbl-temp" class="text-amber-400 font-mono font-bold">${paramTemp} K</span>
+            </label>
+            <input type="range" id="slider-temp" min="1000" max="8000" step="50" value="${paramTemp}" class="w-full">
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 mt-1">
+            <button class="preset-temp py-1 px-1 rounded bg-slate-800 text-[11px] hover:bg-slate-700 text-amber-300 border border-slate-700" data-t="2800">หลอดไส้ 2800K</button>
+            <button class="preset-temp py-1 px-1 rounded bg-slate-800 text-[11px] hover:bg-slate-700 text-amber-300 border border-slate-700" data-t="5778">ดวงอาทิตย์ 5778K</button>
+            <button class="preset-temp py-1 px-1 rounded bg-slate-800 text-[11px] hover:bg-slate-700 text-amber-300 border border-slate-700" data-t="7500">ดาวซิริอุส 7500K</button>
+          </div>
+          <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 text-[11px] font-mono-tech text-slate-300 space-y-1 mt-2">
+            <div>จุดสูงสุดของพลังค์: <span id="lbl-planck-peak" class="text-amber-400 font-bold">603 nm</span></div>
+            <div>หายนะรังสีเหนือม่วง: <span class="text-rose-400 font-semibold">Classical Rayleigh-Jeans (1/λ⁴) Diverges!</span></div>
+          </div>
+        `,
+        attachEvents: () => {
+          const st = document.getElementById('slider-temp');
+          st.oninput = () => {
+            paramTemp = parseInt(st.value);
+            document.getElementById('lbl-temp').textContent = paramTemp + ' K';
+            updateMetrics1();
+          };
+          document.querySelectorAll('.preset-temp').forEach(btn => {
+            btn.onclick = () => {
+              paramTemp = parseInt(btn.dataset.t);
+              st.value = paramTemp;
+              document.getElementById('lbl-temp').textContent = paramTemp + ' K';
+              updateMetrics1();
+            };
+          });
+        },
+        theory: `
+          <h4 class="font-bold text-white text-sm mb-1">1. การแผ่รังสีของวัตถุดำและสมมติฐานของพลังค์ (Max Planck 1900)</h4>
+          <p><strong class="text-amber-300">1. กฎของพลังค์ (Planck's Law):</strong> อะตอมในผนังโพรงสั่นแบบฮาร์มอนิกและปลดปล่อยพลังงานเป็นก้อนควอนตัม ($E = nhf$):</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
+            u(\\lambda, T) = \\frac{8\\pi hc}{\\lambda^5} \\frac{1}{e^{hc/\\lambda k_B T} - 1}
+          </div>
+          <p><strong class="text-amber-300">2. กฎการกระจัดของวีน (Wien's Displacement Law):</strong> ความยาวคลื่นที่ให้ความเข้มสูงสุดแปรผกผันกับอุณหภูมิสัมบูรณ์:</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-amber-300 text-xs my-1 text-center">
+            \\lambda_{\\max} T = b \\approx 2.8978 \\times 10^{-3} \\text{ m}\\cdot\\text{K}
+          </div>
+          <p><strong class="text-rose-300">3. กฎของสเตฟาน-โบลต์ซมันน์ (Stefan-Boltzmann):</strong> ความเข้มการแผ่รังสีรวมทุกความยาวคลื่นแปรผันตาม $T^4$:</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-rose-300 text-xs my-1 text-center">
+            I_{\\text{total}} = \\sigma T^4, \\quad \\sigma = 5.6704 \\times 10^{-8} \\text{ W}/(\\text{m}^2\\cdot\\text{K}^4)
+          </div>
+        `,
+        metrics: () => `
+          <div class="glass-card p-3 border-l-4 border-l-amber-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">ความยาวคลื่นสูงสุด &lambda;_max</div>
+            <div id="m-lammax" class="text-sm font-bold text-amber-300 font-mono-tech">603 nm</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-rose-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">ความเข้มรวม &sigma;T⁴</div>
+            <div id="m-intensity" class="text-sm font-bold text-rose-300 font-mono-tech">3.01 MW/m²</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-cyan-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานควอนตัม hf_max</div>
+            <div id="m-hf" class="text-sm font-bold text-cyan-300 font-mono-tech">2.05 eV</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-purple-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">อุณหภูมิสี (CIE)</div>
+            <div id="m-color-badge" class="text-sm font-bold text-purple-300 font-mono-tech">Warm White</div>
+          </div>
+        `
+      },
+
+      2: {
+        title: "สถานีที่ 2: รางแสงและหลอดโฟโตอิเล็กทริกมิลลิแกนสุญญากาศ",
+        subtitle: "Thorlabs Optical Rail, Monochromator Filter Wheel & Leybold Evacuated Phototube",
+        camPos: [0, 8, 20],
+        target: [0, 1.5, 0],
+        setup: setupStation2,
+        update: updateStation2,
+        renderControls: () => `
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">โลหะเป้าแคโทด (Work Function &Phi;):</label>
+            <select id="sel-metal" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-amber-300 font-mono">
+              <option value="2.14">ซีเซียม (Cs: &Phi; = 2.14 eV, &lambda;₀ = 579 nm)</option>
+              <option value="2.36" selected>โซเดียม (Na: &Phi; = 2.36 eV, &lambda;₀ = 525 nm)</option>
+              <option value="4.30">สังกะสี (Zn: &Phi; = 4.30 eV, &lambda;₀ = 288 nm)</option>
+              <option value="4.70">ทองแดง (Cu: &Phi; = 4.70 eV, &lambda;₀ = 264 nm)</option>
+              <option value="6.35">แพลทินัม (Pt: &Phi; = 6.35 eV, &lambda;₀ = 195 nm)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1 flex justify-between">
+              <span>ความยาวคลื่นแสงตกกระทบ (&lambda;):</span>
+              <span id="lbl-lam" class="text-amber-400 font-mono font-bold">${paramLam} nm</span>
+            </label>
+            <input type="range" id="slider-lam" min="160" max="750" step="5" value="${paramLam}" class="w-full">
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1 flex justify-between">
+              <span>ความเข้มแสงโฟตอน (Intensity):</span>
+              <span id="lbl-int" class="text-amber-400 font-mono font-bold">${paramIntensity}%</span>
+            </label>
+            <input type="range" id="slider-int" min="0" max="100" step="5" value="${paramIntensity}" class="w-full">
+          </div>
+        `,
+        attachEvents: () => {
+          const sm = document.getElementById('sel-metal');
+          sm.onchange = () => {
+            paramWorkFunc = parseFloat(sm.value);
+            updateMetrics2();
+          };
+          const sl = document.getElementById('slider-lam');
+          sl.oninput = () => {
+            paramLam = parseInt(sl.value);
+            document.getElementById('lbl-lam').textContent = paramLam + ' nm';
+            updateMetrics2();
+          };
+          const si = document.getElementById('slider-int');
+          si.oninput = () => {
+            paramIntensity = parseInt(si.value);
+            document.getElementById('lbl-int').textContent = paramIntensity + '%';
+            updateMetrics2();
+          };
+        },
+        theory: `
+          <h4 class="font-bold text-white text-sm mb-1">2. ปรากฏการณ์โฟโตอิเล็กทริก (Albert Einstein 1905)</h4>
+          <p>แสงประพฤติตัวเป็นกลุ่มก้อนพลังงาน เรียกว่า <strong>โฟตอน (Photon)</strong> เมื่อโฟตอนชนอิเล็กตรอนที่ผิวโลหะ จะถ่ายทอดพลังงาน $E = hf$ ทั้งหมดให้แก่อิเล็กตรอนตัวเดียวแบบ 1 ต่อ 1:</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
+            K_{\\max} = hf - \\Phi = \\frac{hc}{\\lambda} - \\Phi = e V_s
+          </div>
+          <p><strong class="text-amber-300">กฎความถี่ขีดเริ่ม (Threshold Frequency):</strong></p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-amber-300 text-xs my-1 text-center">
+            f_0 = \\frac{\\Phi}{h}, \\quad \\lambda_0 = \\frac{hc}{\\Phi}
+          </div>
+          <p class="text-slate-400 text-[11px]">หาก $\lambda > \lambda_0$ โฟโตอิเล็กตรอนจะไม่หลุดออกมาเลย ไม่ว่าจะเพิ่มความเข้มแสงมากเท่าใดก็ตาม</p>
+        `,
+        metrics: () => `
+          <div class="glass-card p-3 border-l-4 border-l-amber-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานโฟตอน E</div>
+            <div id="m-ephot" class="text-sm font-bold text-amber-300 font-mono-tech">3.87 eV</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-cyan-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานจลน์สูงสุด K_max</div>
+            <div id="m-kmax" class="text-sm font-bold text-cyan-300 font-mono-tech">1.51 eV</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-emerald-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">ศักย์หยุดยั้ง V_s</div>
+            <div id="m-vs" class="text-sm font-bold text-emerald-400 font-mono-tech">1.51 V</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-rose-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">กระแสโฟโตอิเล็กทริก</div>
+            <div id="m-current" class="text-sm font-bold text-rose-300 font-mono-tech">28.4 &mu;A</div>
+          </div>
+        `
+      },
+
+      3: {
+        title: "สถานีที่ 3: หลอดรังสีเอกซ์คูลิดจ์และเป้าแอโนดหมุน (Coolidge Tube)",
+        subtitle: "High-Voltage Bremsstrahlung Emission, Duane-Hunt Limit & Characteristic X-ray Peaks",
+        camPos: [0, 8, 20],
+        target: [0, 1.5, 0],
+        setup: setupStation3,
+        update: updateStation3,
+        renderControls: () => `
+          <div>
+            <label class="block text-slate-300 font-medium mb-1 flex justify-between">
+              <span>ความต่างศักย์เร่งอิเล็กตรอน (V_acc):</span>
+              <span id="lbl-vacc" class="text-amber-400 font-mono font-bold">${paramVacc} kV</span>
+            </label>
+            <input type="range" id="slider-vacc" min="15" max="100" step="1" value="${paramVacc}" class="w-full">
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">ชนิดโลหะเป้าแอโนด (Anode Material):</label>
+            <select id="sel-target" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-amber-300 font-mono">
+              <option value="W" selected>ทังสเตน (Tungsten: Z = 74, K_alpha = 59.3 keV)</option>
+              <option value="Mo">โมลิบดีนัม (Molybdenum: Z = 42, K_alpha = 17.5 keV)</option>
+              <option value="Cu">ทองแดง (Copper: Z = 29, K_alpha = 8.05 keV)</option>
+            </select>
+          </div>
+          <button id="btn-fire-xray" class="w-full py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 hover:opacity-90 transition shadow flex items-center justify-center gap-1.5 mt-2">
+            <span>⚡</span> ยิงลำอิเล็กตรอนชนเป้า (Trigger X-ray Pulse)
+          </button>
+        `,
+        attachEvents: () => {
+          const sv = document.getElementById('slider-vacc');
+          sv.oninput = () => {
+            paramVacc = parseInt(sv.value);
+            document.getElementById('lbl-vacc').textContent = paramVacc + ' kV';
+            updateMetrics3();
+          };
+          document.getElementById('btn-fire-xray').onclick = () => {
+            sound.playXray();
+            triggerXrayFlash();
+          };
+        },
+        theory: `
+          <h4 class="font-bold text-white text-sm mb-1">3. การผลิตรังสีเอกซ์ (หลอดคูลิดจ์: Coolidge Tube)</h4>
+          <p><strong class="text-amber-300">1. สเปกตรัมต่อเนื่อง (Bremsstrahlung / รังสีหน่วง):</strong> อิเล็กตรอนถูกหน่วงความเร็วโดยแรงคูลอมบ์จากนิวเคลียส พลังงานจลน์ทั้งหมดเปลี่ยนเป็นโฟตอนรังสีเอกซ์ เกิดขีดจำกัดความยาวคลื่นสั้นสุดตาม <strong>กฎดวน-ฮันต์ (Duane-Hunt Law)</strong>:</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
+            \\lambda_{\\min} = \\frac{hc}{e V_{\\text{acc}}} = \\frac{1239.84}{V_{\\text{acc}} \\text{ (V)}} \\text{ nm}
+          </div>
+          <p><strong class="text-cyan-300">2. สเปกตรัมเฉพาะตัว (Characteristic X-rays):</strong> อิเล็กตรอนชนกระเด็นอิเล็กตรอนวงใน (K-shell) อิเล็กตรอนวงนอกจึงตกลงมาแทนที่ พร้อมเปล่งโฟตอนรังสีเอกซ์เฉพาะตัว $K_\\alpha, K_\\beta$</p>
+        `,
+        metrics: () => `
+          <div class="glass-card p-3 border-l-4 border-l-cyan-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">ขีดจำกัดดวน-ฮันต์ &lambda;_min</div>
+            <div id="m-lammin" class="text-sm font-bold text-cyan-300 font-mono-tech">0.0248 nm</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-amber-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานจลน์อิเล็กตรอน K_e</div>
+            <div id="m-ke" class="text-sm font-bold text-amber-300 font-mono-tech">50.0 keV</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-emerald-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">ความถี่สูงสุด f_max</div>
+            <div id="m-fmax" class="text-sm font-bold text-emerald-400 font-mono-tech">1.21 × 10¹⁹ Hz</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-rose-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">พีคเฉพาะตัว K_alpha</div>
+            <div id="m-kalpha" class="text-sm font-bold text-rose-300 font-mono-tech">59.3 keV (W)</div>
+          </div>
+        `
+      },
+
+      4: {
+        title: "สถานีที่ 4: โกนิโอมิเตอร์การกระเจิงคอมพ์ตันและหัววัดซินทิลเลชัน",
+        subtitle: "Precision Goniometer, Lead Castle, Pyrolytic Graphite & NaI(Tl) Scintillation Detector",
+        camPos: [0, 10, 18],
+        target: [0, 0, 0],
+        setup: setupStation4,
+        update: updateStation4,
+        renderControls: () => `
+          <div>
+            <label class="block text-slate-300 font-medium mb-1 flex justify-between">
+              <span>มุมการกระเจิงของโฟตอน (&theta;):</span>
+              <span id="lbl-cangle" class="text-amber-400 font-mono font-bold">${paramComptonAngle}°</span>
+            </label>
+            <input type="range" id="slider-cangle" min="0" max="180" step="5" value="${paramComptonAngle}" class="w-full">
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 mt-1">
+            <button class="preset-angle py-1 px-1 rounded bg-slate-800 text-[11px] hover:bg-slate-700 text-amber-300 border border-slate-700" data-a="0">ทะลุตรง 0°</button>
+            <button class="preset-angle py-1 px-1 rounded bg-slate-800 text-[11px] hover:bg-slate-700 text-amber-300 border border-slate-700" data-a="90">ตั้งฉาก 90°</button>
+            <button class="preset-angle py-1 px-1 rounded bg-slate-800 text-[11px] hover:bg-slate-700 text-amber-300 border border-slate-700" data-a="180">สะท้อนกลับ 180°</button>
+          </div>
+          <button id="btn-fire-compton" class="w-full py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 to-rose-600 text-slate-950 hover:opacity-90 transition shadow flex items-center justify-center gap-1.5 mt-2">
+            <span>🎯</span> ยิงรังสีเอกซ์ชนอิเล็กตรอน (Compton Scatter)
+          </button>
+        `,
+        attachEvents: () => {
+          const sc = document.getElementById('slider-cangle');
+          sc.oninput = () => {
+            paramComptonAngle = parseInt(sc.value);
+            document.getElementById('lbl-cangle').textContent = paramComptonAngle + '°';
+            updateMetrics4();
+          };
+          document.querySelectorAll('.preset-angle').forEach(btn => {
+            btn.onclick = () => {
+              paramComptonAngle = parseInt(btn.dataset.a);
+              sc.value = paramComptonAngle;
+              document.getElementById('lbl-cangle').textContent = paramComptonAngle + '°';
+              updateMetrics4();
+            };
+          });
+          document.getElementById('btn-fire-compton').onclick = () => {
+            sound.playClick();
+            triggerComptonEvent();
+          };
+        },
+        theory: `
+          <h4 class="font-bold text-white text-sm mb-1">4. ปรากฏการณ์คอมพ์ตัน (Arthur H. Compton 1923)</h4>
+          <p>การทดลองยิงโฟตอนรังสีเอกซ์ชนอิเล็กตรอนในแท่งแกรไฟต์ ถือเป็น **การชนแบบยืดหยุ่นเชิงสัมพัทธภาพ** ระหว่างอนุภาค 2 ตัว (โฟตอนและอิเล็กตรอน) โดยอนุรักษ์ทั้งโมเมนตัมและพลังงานรวม:</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
+            \\Delta \\lambda = \\lambda' - \\lambda_0 = \\frac{h}{m_e c} (1 - \\cos\\theta) = \\lambda_C (1 - \\cos\\theta)
+          </div>
+          <p><strong class="text-amber-300">ความยาวคลื่นคอมพ์ตันของอิเล็กตรอน (&lambda;_C):</strong></p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-amber-300 text-xs my-1 text-center">
+            \\lambda_C = \\frac{h}{m_e c} \\approx 2.4263 \\times 10^{-12} \\text{ m} = 0.002426 \\text{ nm}
+          </div>
+          <p class="text-slate-400 text-[11px]">การเลื่อนความยาวคลื่น $\Delta\lambda$ ขึ้นกับมุมการกระเจิง $\theta$ เท่านั้น โดยมีค่าสูงสุดเมื่อ $\theta = 180^\circ$ ($\Delta\lambda = 2\lambda_C = 0.00485\text{ nm}$)</p>
+        `,
+        metrics: () => `
+          <div class="glass-card p-3 border-l-4 border-l-amber-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">การเลื่อนความยาวคลื่น &Delta;&lambda;</div>
+            <div id="m-dlam" class="text-sm font-bold text-amber-300 font-mono-tech">0.00121 nm</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-cyan-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">ความยาวคลื่นหลังกระเจิง &lambda;'</div>
+            <div id="m-lamp" class="text-sm font-bold text-cyan-300 font-mono-tech">0.0722 nm</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-emerald-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">มุมดีดกลับอิเล็กตรอน &phi;</div>
+            <div id="m-recoilphi" class="text-sm font-bold text-emerald-400 font-mono-tech">58.6°</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-purple-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานจลน์อิเล็กตรอน K_e</div>
+            <div id="m-krec" class="text-sm font-bold text-purple-300 font-mono-tech">0.29 keV</div>
+          </div>
+        `
+      },
+
+      5: {
+        title: "สถานีที่ 5: ห้องหมอกการผลิตคู่และห้องประลัยอนุภาค (Pair Production/Annihilation)",
+        subtitle: "Wilson Cloud Chamber with Helmholtz Coils & 511 keV Coincidence PET Detector",
+        camPos: [0, 9, 20],
+        target: [0, 1.5, 0],
+        setup: setupStation5,
+        update: updateStation5,
+        renderControls: () => `
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">เลือกการทดลองฟิสิกส์พลังงานสูง:</label>
+            <div class="grid grid-cols-2 gap-2 mt-1">
+              <button id="btn-pair-prod" class="py-1.5 px-2 rounded-lg font-semibold ${paramPairMode === 'production' ? 'bg-amber-600 text-white' : 'bg-slate-800 text-slate-300'} border border-slate-700">
+                1. ผลิตคู่อนุภาค (γ → e⁻ + e⁺)
+              </button>
+              <button id="btn-pair-ann" class="py-1.5 px-2 rounded-lg font-semibold ${paramPairMode === 'annihilation' ? 'bg-amber-600 text-white' : 'bg-slate-800 text-slate-300'} border border-slate-700">
+                2. ประลัยคู่ (e⁻ + e⁺ → 2γ)
+              </button>
+            </div>
+          </div>
+          <button id="btn-trigger-pair" class="w-full py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 to-rose-600 text-slate-950 hover:opacity-90 transition shadow flex items-center justify-center gap-1.5 mt-2">
+            <span>💥</span> เริ่มกระบวนการแปรสภาพควอนตัม
+          </button>
+        `,
+        attachEvents: () => {
+          document.getElementById('btn-pair-prod').onclick = () => {
+            paramPairMode = 'production';
+            switchStation(5);
+          };
+          document.getElementById('btn-pair-ann').onclick = () => {
+            paramPairMode = 'annihilation';
+            switchStation(5);
+          };
+          document.getElementById('btn-trigger-pair').onclick = () => {
+            sound.playAnnihilation();
+            triggerPairDynamics();
+          };
+        },
+        theory: `
+          <h4 class="font-bold text-white text-sm mb-1">5. การผลิตคู่อนุภาคและการประลัยคู่</h4>
+          <p><strong class="text-cyan-300">1. การผลิตคู่ (Pair Production):</strong> โฟตอนรังสีแกมมาพลังงานสูงวิ่งผ่านสนามไฟฟ้าของนิวเคลียส เปลี่ยนพลังงานเป็นคู่อนุภาค-ปฏิยานุภาค ($e^- + e^+$) พลังงานขีดเริ่มต่ำสุด:</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
+            h f_{\\min} = 2 m_e c^2 = 2 (0.511 \\text{ MeV}) = 1.022 \\text{ MeV}
+          </div>
+          <p><strong class="text-rose-300">2. การประลัยคู่ (Pair Annihilation):</strong> อิเล็กตรอนและโพซิตรอนรวมตัวกัน สลายมวลกลายเป็นโฟตอนรังสีแกมมา 2 ตัว พุ่งออกทำมุม $180^\circ$ ตรงข้ามกัน:</p>
+          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-rose-300 text-xs my-1 text-center">
+            e^- + e^+ \\to 2\\gamma \\quad (E_\\gamma = 511 \\text{ keV ต่อตัว})
+          </div>
+        `,
+        metrics: () => `
+          <div class="glass-card p-3 border-l-4 border-l-cyan-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานขีดเริ่มต่ำสุด</div>
+            <div class="text-sm font-bold text-cyan-300 font-mono-tech">1.022 MeV (2 m_e c²)</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-amber-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">ความยาวคลื่นโฟตอน &lambda;_thresh</div>
+            <div class="text-sm font-bold text-amber-300 font-mono-tech">0.00121 nm (แกมมา)</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-emerald-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">การอนุรักษ์ประจุรวม</div>
+            <div class="text-sm font-bold text-emerald-400 font-mono-tech">Q_tot = 0 (คงที่)</div>
+          </div>
+          <div class="glass-card p-3 border-l-4 border-l-rose-400">
+            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานโฟตอนประลัย</div>
+            <div class="text-sm font-bold text-rose-300 font-mono-tech">511 keV × 2 ตัว</div>
+          </div>
+        `
+      }
+    };
+
+    // --- 4. Switch Station Manager ---
+    function switchStation(stationNum) {
+      currentStation = stationNum;
+      const st = stations[stationNum];
+
+      document.querySelectorAll('.station-tab').forEach(b => {
+        if (parseInt(b.dataset.station) === stationNum) {
+          b.classList.add('active');
+          b.classList.remove('bg-slate-900', 'text-slate-300');
+        } else {
+          b.classList.remove('active');
+          b.classList.add('bg-slate-900', 'text-slate-300');
+        }
+      });
+
+      document.getElementById('station-title').textContent = st.title;
+      document.getElementById('station-subtitle').textContent = st.subtitle;
+      document.getElementById('station-controls').innerHTML = st.renderControls();
+      document.getElementById('theory-content').innerHTML = st.theory;
+      document.getElementById('metrics-bar').innerHTML = st.metrics();
+      st.attachEvents();
+
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([document.getElementById('theory-content')]);
+      }
+
+      while (stationGroup.children.length > 0) {
+        const obj = stationGroup.children[0];
+        stationGroup.remove(obj);
+      }
+      particlesList = [];
+
+      resetCameraForStation(stationNum);
+      st.setup();
+    }
+
+    function resetCameraForStation(stationNum) {
+      const st = stations[stationNum];
+      camera.position.set(...st.camPos);
+      controls.target.set(...st.target);
+      camera.lookAt(...st.target);
+    }
+
+    document.querySelectorAll('.station-tab').forEach(btn => {
+      btn.onclick = () => {
+        const s = parseInt(btn.dataset.station);
+        switchStation(s);
+      };
+    });
+
+    // --- 5. PHOTOREALISTIC APPARATUS BUILDERS ---
+
+    // Station 1: Lummer-Pringsheim Blackbody Furnace & Spectrometer
+    let furnaceInnerMesh = null;
+    let furnaceLight = null;
+    let rainbowRibbonMesh = null;
+    let planckCurveLine = null;
+    function setupStation1() {
+      // 1. Heavy Cast Iron Pedestal with 3 Leveling Feet
+      const baseGeo = new THREE.CylinderGeometry(4.2, 4.6, 0.8, 32);
+      const castIronMat = new THREE.MeshStandardMaterial({ color: 0x181e2b, roughness: 0.6, metalness: 0.7 });
+      const base = new THREE.Mesh(baseGeo, castIronMat);
+      base.position.set(-6, -0.8, 0);
+      base.castShadow = true;
+      base.receiveShadow = true;
+      stationGroup.add(base);
+
+      // 3 Brass Leveling Thumbscrews
+      for (let i = 0; i < 3; i++) {
+        const angle = (i * Math.PI * 2) / 3;
+        const screw = createThumbscrew(0xd97706);
+        screw.position.set(-6 + Math.cos(angle) * 4.2, -0.7, Math.sin(angle) * 4.2);
+        stationGroup.add(screw);
+      }
+
+      // 2. Double-Walled Cylindrical Furnace with Cooling Fins
+      const furnaceOuterGeo = new THREE.CylinderGeometry(3.2, 3.2, 6.5, 32);
+      const furnaceMat = new THREE.MeshStandardMaterial({ color: 0x242c3d, roughness: 0.45, metalness: 0.65 });
+      const furnace = new THREE.Mesh(furnaceOuterGeo, furnaceMat);
+      furnace.position.set(-6, 2.8, 0);
+      furnace.castShadow = true;
+      stationGroup.add(furnace);
+
+      // Cooling Fins Toruses
+      for (let y = 0.5; y <= 5.5; y += 0.8) {
+        const finGeo = new THREE.TorusGeometry(3.4, 0.12, 12, 32);
+        finGeo.rotateX(Math.PI / 2);
+        const finMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.85, roughness: 0.3 });
+        const fin = new THREE.Mesh(finGeo, finMat);
+        fin.position.set(-6, y, 0);
+        stationGroup.add(fin);
+      }
+
+      // Water Cooling Copper Pipes (Hose Connectors)
+      const pipeMat = new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.9, roughness: 0.25 });
+      const inlet = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 1.2, 16), pipeMat);
+      inlet.rotation.z = Math.PI / 2;
+      inlet.position.set(-9.4, 1.2, 1);
+      stationGroup.add(inlet);
+      const outlet = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 1.2, 16), pipeMat);
+      outlet.rotation.z = Math.PI / 2;
+      outlet.position.set(-9.4, 4.5, 1);
+      stationGroup.add(outlet);
+
+      // Brass Collimator Aperture Snout
+      const snoutGeo = new THREE.CylinderGeometry(0.7, 1.3, 2.5, 24);
+      snoutGeo.rotateZ(-Math.PI / 2);
+      const snoutMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.9, roughness: 0.2 });
+      const snout = new THREE.Mesh(snoutGeo, snoutMat);
+      snout.position.set(-2.5, 2.8, 0);
+      stationGroup.add(snout);
+
+      // Glowing Ceramic Internal Cavity Core
+      const coreGeo = new THREE.SphereGeometry(1.3, 32, 32);
+      const hexColor = kelvinToRGB(paramTemp);
+      const coreMat = new THREE.MeshStandardMaterial({
+        color: hexColor,
+        emissive: hexColor,
+        emissiveIntensity: 2.2,
+        roughness: 0.2
+      });
+      furnaceInnerMesh = new THREE.Mesh(coreGeo, coreMat);
+      furnaceInnerMesh.position.set(-2, 2.8, 0);
+      stationGroup.add(furnaceInnerMesh);
+
+      // Cavity Radiation Spotlight
+      furnaceLight = new THREE.SpotLight(hexColor, 4.0, 28, Math.PI / 6, 0.3, 1.5);
+      furnaceLight.position.set(-1.8, 2.8, 0);
+      furnaceLight.target.position.set(4, 2.8, 0);
+      furnaceLight.castShadow = true;
+      stationGroup.add(furnaceLight);
+      stationGroup.add(furnaceLight.target);
+
+      // 3. Digital PID Temperature Controller Console
+      const pidBoxGeo = new THREE.BoxGeometry(4.5, 3.2, 4.5);
+      const pidBoxMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 });
+      const pidBox = new THREE.Mesh(pidBoxGeo, pidBoxMat);
+      pidBox.position.set(-6, 0.4, 8);
+      pidBox.castShadow = true;
+      stationGroup.add(pidBox);
+
+      // Dual Seven-Segment LED Display Panels (Red PV & Green SV)
+      const pvDisplay = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.7), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      pvDisplay.position.set(-6, 1.2, 10.26);
+      stationGroup.add(pvDisplay);
+      const svDisplay = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.7), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+      svDisplay.position.set(-6, 0.3, 10.26);
+      stationGroup.add(svDisplay);
+
+      // Thermocouple Cable connecting Controller to Furnace
+      const cable = createCable(new THREE.Vector3(-6, 2, 8), new THREE.Vector3(-6, 1, 3.2), 0x0284c7, 1.2);
+      stationGroup.add(cable);
+
+      // 4. Optical Spectrometer Table with Precision Glass Prism
+      const specBaseGeo = new THREE.CylinderGeometry(3.5, 3.8, 0.6, 32);
+      const specBase = new THREE.Mesh(specBaseGeo, castIronMat);
+      specBase.position.set(4, -0.9, 0);
+      stationGroup.add(specBase);
+
+      // Rotating Prism Turntable with Vernier Degree Scale
+      const turnGeo = new THREE.CylinderGeometry(2.8, 2.8, 0.3, 32);
+      const turnMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.9, roughness: 0.2 });
+      const turntable = new THREE.Mesh(turnGeo, turnMat);
+      turntable.position.set(4, 1.5, 0);
+      stationGroup.add(turntable);
+
+      // Heavy Triangular Dense Flit Glass Prism
+      const prismShape = new THREE.Shape();
+      prismShape.moveTo(-1.2, -1.0);
+      prismShape.lineTo(1.2, -1.0);
+      prismShape.lineTo(0, 1.4);
+      prismShape.closePath();
+      const extrudeSettings = { depth: 2.5, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.08, bevelThickness: 0.08 };
+      const prismGeo = new THREE.ExtrudeGeometry(prismShape, extrudeSettings);
+      prismGeo.rotateX(-Math.PI / 2);
+      const prismMat = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        transmission: 0.94,
+        opacity: 0.95,
+        transparent: true,
+        roughness: 0.04,
+        ior: 1.65,
+        dispersion: 0.04
+      });
+      const prism = new THREE.Mesh(prismGeo, prismMat);
+      prism.position.set(4, 1.7, 0);
+      prism.castShadow = true;
+      stationGroup.add(prism);
+
+      // 5. Continuous CIE Physical Spectrum Ribbon Floating Out of Prism
+      const ribbonGeo = new THREE.PlaneGeometry(8, 2.2, 32, 1);
+      ribbonGeo.rotateY(Math.PI / 4);
+      // Generate Canvas Gradient for Continuous CIE Rainbow
+      const specCanvas = document.createElement('canvas');
+      specCanvas.width = 512; specCanvas.height = 64;
+      const sctx = specCanvas.getContext('2d');
+      const grad = sctx.createLinearGradient(0, 0, 512, 0);
+      grad.addColorStop(0, '#7c3aed'); // Violet
+      grad.addColorStop(0.18, '#3b82f6'); // Blue
+      grad.addColorStop(0.35, '#06b6d4'); // Cyan
+      grad.addColorStop(0.52, '#22c55e'); // Green
+      grad.addColorStop(0.70, '#eab308'); // Yellow
+      grad.addColorStop(0.85, '#f97316'); // Orange
+      grad.addColorStop(1.0, '#ef4444'); // Red
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, 512, 64);
+      const specTex = new THREE.CanvasTexture(specCanvas);
+
+      const ribbonMat = new THREE.MeshBasicMaterial({ map: specTex, side: THREE.DoubleSide, transparent: true, opacity: 0.85 });
+      rainbowRibbonMesh = new THREE.Mesh(ribbonGeo, ribbonMat);
+      rainbowRibbonMesh.position.set(9, 2.8, 3);
+      stationGroup.add(rainbowRibbonMesh);
+
+      // 6. Floating 3D Planck Spectral Curve
+      build3DPlanckCurve();
+    }
+
+    function build3DPlanckCurve() {
+      if (planckCurveLine) stationGroup.remove(planckCurveLine);
+
+      const curvePoints = [];
+      const T = paramTemp;
+      const lamMax = 2.8978e6 / T; // nm
+
+      for (let lam = 100; lam <= 1800; lam += 20) {
+        // Planck formula normalized
+        const x = (lam - 900) * 0.008;
+        const normLam = lam / lamMax;
+        const y = Math.pow(normLam, -5) / (Math.exp(4.965 / normLam) - 1) * 3.8;
+        curvePoints.push(new THREE.Vector3(x + 4, y + 4.5, -4));
+      }
+
+      const curveGeo = new THREE.BufferGeometry().setFromPoints(curvePoints);
+      const curveMat = new THREE.LineBasicMaterial({ color: 0xf59e0b, linewidth: 3 });
+      planckCurveLine = new THREE.Line(curveGeo, curveMat);
+      stationGroup.add(planckCurveLine);
+    }
+
+    function updateStation1() {
+      animClock += 0.02;
+      if (furnaceInnerMesh) {
+        furnaceInnerMesh.rotation.y += 0.005;
+      }
+    }
+
+    function updateMetrics1() {
+      const hexColor = kelvinToRGB(paramTemp);
+      if (furnaceInnerMesh) {
+        furnaceInnerMesh.material.color.setHex(hexColor);
+        furnaceInnerMesh.material.emissive.setHex(hexColor);
+      }
+      if (furnaceLight) {
+        furnaceLight.color.setHex(hexColor);
+      }
+
+      const lamMaxNm = (2.897771955e6 / paramTemp).toFixed(0);
+      const sigma = 5.670374419e-8;
+      const intensityMw = (sigma * Math.pow(paramTemp, 4) / 1e6).toFixed(2);
+      const hfEv = (1239.84 / lamMaxNm).toFixed(2);
+
+      document.getElementById('m-lammax').textContent = lamMaxNm + ' nm';
+      document.getElementById('m-intensity').textContent = intensityMw + ' MW/m²';
+      document.getElementById('m-hf').textContent = hfEv + ' eV';
+      document.getElementById('lbl-planck-peak').textContent = lamMaxNm + ' nm';
+
+      let badge = 'Deep Red';
+      if (paramTemp > 6500) badge = 'Bluish White';
+      else if (paramTemp > 5000) badge = 'Pure White';
+      else if (paramTemp > 3500) badge = 'Warm Yellow';
+      else if (paramTemp > 2000) badge = 'Orange Glow';
+      document.getElementById('m-color-badge').textContent = badge;
+
+      build3DPlanckCurve();
+    }
+
+    // Station 2: Photoelectric Effect (Optical Bench & Leybold Phototube)
+    let pePhotons = [];
+    let peElectrons = [];
+    let galvanometerNeedle = null;
+    function setupStation2() {
+      // 1. Dovetail Anodized Aluminum Optical Bench Rail
+      const railGeo = new THREE.BoxGeometry(26, 0.7, 2.2);
+      const railMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.9, roughness: 0.2 });
+      const rail = new THREE.Mesh(railGeo, railMat);
+      rail.position.set(0, -0.6, 0);
+      rail.castShadow = true;
+      rail.receiveShadow = true;
+      stationGroup.add(rail);
+
+      // Rail Millimeter Scale Strip (White engraved markings)
+      const scaleGeo = new THREE.PlaneGeometry(25.8, 0.15);
+      const scaleTex = createMillimeterScaleTexture();
+      const scaleMat = new THREE.MeshBasicMaterial({ map: scaleTex });
+      const scaleMesh = new THREE.Mesh(scaleGeo, scaleMat);
+      scaleMesh.rotation.x = -Math.PI / 2;
+      scaleMesh.position.set(0, -0.24, 0.85);
+      stationGroup.add(scaleMesh);
+
+      // 2. High-Pressure Arc Lamp Housing on Carrier Slider
+      const lampCarrier = createCarrierSlider(-10);
+      stationGroup.add(lampCarrier);
+
+      // Finned Lamp House Cylinder
+      const lampHouseGeo = new THREE.CylinderGeometry(1.5, 1.5, 5, 24);
+      lampHouseGeo.rotateZ(Math.PI / 2);
+      const lampHouseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.7 });
+      const lampHouse = new THREE.Mesh(lampHouseGeo, lampHouseMat);
+      lampHouse.position.set(-10, 2.6, 0);
+      lampHouse.castShadow = true;
+      stationGroup.add(lampHouse);
+
+      // Chrome Post and Locking Clamp
+      const postGeo = new THREE.CylinderGeometry(0.35, 0.35, 2.4, 16);
+      const postMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.95, roughness: 0.1 });
+      const post = new THREE.Mesh(postGeo, postMat);
+      post.position.set(-10, 0.8, 0);
+      stationGroup.add(post);
+
+      // Monochromator Lens Snout
+      const snoutGeo = new THREE.CylinderGeometry(0.6, 1.0, 2.2, 24);
+      snoutGeo.rotateZ(-Math.PI / 2);
+      const snoutMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8 });
+      const snout = new THREE.Mesh(snoutGeo, snoutMat);
+      snout.position.set(-6.8, 2.6, 0);
+      stationGroup.add(snout);
+
+      // 3. Rotary Color Interference Filter Wheel Carrier
+      const wheelCarrier = createCarrierSlider(-4.5);
+      stationGroup.add(wheelCarrier);
+
+      const filterWheelGeo = new THREE.CylinderGeometry(1.8, 1.8, 0.15, 32);
+      filterWheelGeo.rotateZ(Math.PI / 2);
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85 });
+      const wheel = new THREE.Mesh(filterWheelGeo, wheelMat);
+      wheel.position.set(-4.5, 2.6, 0);
+      stationGroup.add(wheel);
+
+      // Filter Cell Apertures (Colored Glass)
+      const filterCellGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.18, 16);
+      filterCellGeo.rotateZ(Math.PI / 2);
+      const filterCellMat = new THREE.MeshPhysicalMaterial({
+        color: wavelengthToHex(paramLam),
+        transmission: 0.85,
+        transparent: true,
+        roughness: 0.1
+      });
+      const filterCell = new THREE.Mesh(filterCellGeo, filterCellMat);
+      filterCell.position.set(-4.5, 2.6, 0.9);
+      filterCell.name = 'filterGlass';
+      stationGroup.add(filterCell);
+
+      // 4. Phototube Housing on Carrier Slider
+      const phototubeCarrier = createCarrierSlider(2);
+      stationGroup.add(phototubeCarrier);
+
+      // Light-Tight Cylinder with Quartz Front Window
+      const tubeShieldGeo = new THREE.CylinderGeometry(1.8, 1.8, 4.5, 32);
+      tubeShieldGeo.rotateZ(Math.PI / 2);
+      const tubeShieldMat = new THREE.MeshStandardMaterial({ color: 0x181e2b, roughness: 0.35, metalness: 0.8 });
+      const tubeShield = new THREE.Mesh(tubeShieldGeo, tubeShieldMat);
+      tubeShield.position.set(2, 2.6, 0);
+      tubeShield.castShadow = true;
+      stationGroup.add(tubeShield);
+
+      // Evacuated Borosilicate Glass Bulb inside
+      const bulbGeo = new THREE.SphereGeometry(1.5, 32, 32);
+      bulbGeo.scale(1.4, 1, 1);
+      const bulbMat = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        transmission: 0.95,
+        opacity: 0.9,
+        transparent: true,
+        roughness: 0.05,
+        ior: 1.52
+      });
+      const bulb = new THREE.Mesh(bulbGeo, bulbMat);
+      bulb.position.set(2, 2.6, 0);
+      stationGroup.add(bulb);
+
+      // Curved Metallic Photocathode Plate
+      const cathodeGeo = new THREE.CylinderGeometry(1.2, 1.2, 0.1, 32, 1, false, 0, Math.PI);
+      cathodeGeo.rotateZ(Math.PI / 2);
+      const cathodeMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.92, roughness: 0.15 });
+      const cathode = new THREE.Mesh(cathodeGeo, cathodeMat);
+      cathode.position.set(0.8, 2.6, 0);
+      cathode.name = 'photocathode';
+      stationGroup.add(cathode);
+
+      // Ring Wire Anode Collector
+      const ringGeo = new THREE.TorusGeometry(0.8, 0.04, 16, 32);
+      ringGeo.rotateY(Math.PI / 2);
+      const ringMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.98 });
+      const anodeRing = new THREE.Mesh(ringGeo, ringMat);
+      anodeRing.position.set(3.2, 2.6, 0);
+      stationGroup.add(anodeRing);
+
+      // 5. Benchtop Picoammeter & DC Stopping Potential Unit
+      const meterBoxGeo = new THREE.BoxGeometry(5.5, 3.5, 4.5);
+      const meterBoxMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.6 });
+      const meterBox = new THREE.Mesh(meterBoxGeo, meterBoxMat);
+      meterBox.position.set(9.5, 0.6, 0);
+      meterBox.castShadow = true;
+      stationGroup.add(meterBox);
+
+      // Moving-Coil Analog Needle Scale
+      const scalePlate = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 1.8), new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
+      scalePlate.position.set(9.5, 1.2, 2.26);
+      stationGroup.add(scalePlate);
+
+      // Needle Indicator
+      const needleGeo = new THREE.BoxGeometry(0.04, 1.3, 0.02);
+      const needleMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+      galvanometerNeedle = new THREE.Mesh(needleGeo, needleMat);
+      galvanometerNeedle.position.set(9.5, 0.6, 2.28);
+      stationGroup.add(galvanometerNeedle);
+
+      // Precision Vernier Voltage Potentiometer Knob
+      const potKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.4, 24), new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.9 }));
+      potKnob.rotation.x = Math.PI / 2;
+      potKnob.position.set(8.5, -0.3, 2.3);
+      stationGroup.add(potKnob);
+
+      // Coaxial BNC Cable Connecting Phototube to Meter
+      const bncCable = createCable(new THREE.Vector3(3.2, 1.8, 0), new THREE.Vector3(7.2, 0.2, 2.2), 0x0f172a, 1.4);
+      stationGroup.add(bncCable);
+
+      pePhotons = [];
+      peElectrons = [];
+    }
+
+    function createCarrierSlider(x) {
+      const group = new THREE.Group();
+      const baseGeo = new THREE.BoxGeometry(2.4, 0.4, 2.6);
+      const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.3 });
+      const carrier = new THREE.Mesh(baseGeo, baseMat);
+      carrier.position.set(x, -0.15, 0);
+      group.add(carrier);
+
+      const screw = createThumbscrew(0xd97706);
+      screw.position.set(x, 0.05, 1.4);
+      screw.rotation.x = Math.PI / 2;
+      group.add(screw);
+      return group;
+    }
+
+    function createMillimeterScaleTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1024; c.height = 32;
+      const cx = c.getContext('2d');
+      cx.fillStyle = '#1e293b'; cx.fillRect(0, 0, 1024, 32);
+      cx.strokeStyle = '#f8fafc'; cx.lineWidth = 1;
+      for (let x = 0; x < 1024; x += 8) {
+        const h = (x % 40 === 0) ? 24 : 12;
+        cx.beginPath(); cx.moveTo(x, 32); cx.lineTo(x, 32 - h); cx.stroke();
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    function updateStation2() {
+      animClock += 0.04;
+      const photonColor = wavelengthToHex(paramLam);
+
+      // Filter glass color
+      const fg = stationGroup.getObjectByName('filterGlass');
+      if (fg) fg.material.color.setHex(photonColor);
+
+      // Photon generation
+      if (paramIntensity > 0 && Math.random() < (paramIntensity / 100) * 0.45) {
+        const pGeo = new THREE.SphereGeometry(0.14, 12, 12);
+        const pMat = new THREE.MeshBasicMaterial({ color: photonColor });
+        const p = new THREE.Mesh(pGeo, pMat);
+        p.position.set(-6.5, 2.6 + (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.6);
+        stationGroup.add(p);
+        pePhotons.push(p);
+      }
+
+      // Move photons
+      for (let i = pePhotons.length - 1; i >= 0; i--) {
+        const p = pePhotons[i];
+        p.position.x += 0.35;
+        if (p.position.x >= 0.8) {
+          stationGroup.remove(p);
+          pePhotons.splice(i, 1);
+
+          const Eph = 1239.84 / paramLam;
+          const Kmax = Eph - paramWorkFunc;
+
+          if (Kmax > 0) {
+            const eGeo = new THREE.SphereGeometry(0.1, 10, 10);
+            const eMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+            const e = new THREE.Mesh(eGeo, eMat);
+            e.position.set(0.9, p.position.y, p.position.z);
+            const vx = 0.06 + Math.sqrt(Kmax) * 0.1;
+            e.userData = { vx: vx, vy: (Math.random() - 0.5) * 0.03 };
+            stationGroup.add(e);
+            peElectrons.push(e);
+          }
+        }
+      }
+
+      // Move photoelectrons
+      for (let i = peElectrons.length - 1; i >= 0; i--) {
+        const e = peElectrons[i];
+        e.position.x += e.userData.vx;
+        e.position.y += e.userData.vy;
+
+        if (e.position.x >= 3.2 || Math.abs(e.position.y - 2.6) > 1.4) {
+          stationGroup.remove(e);
+          peElectrons.splice(i, 1);
+        }
+      }
+
+      // Needle galvanometer deflection
+      const Eph = 1239.84 / paramLam;
+      const Kmax = Math.max(0, Eph - paramWorkFunc);
+      const targetAngle = Kmax > 0 ? (paramIntensity / 100) * 0.65 : 0;
+      if (galvanometerNeedle) {
+        galvanometerNeedle.rotation.z += (targetAngle - galvanometerNeedle.rotation.z) * 0.1;
+      }
+    }
+
+    function wavelengthToHex(wl) {
+      if (wl < 380) return 0xc084fc; // UV
+      if (wl < 450) return 0x3b82f6; // Blue
+      if (wl < 500) return 0x06b6d4; // Cyan
+      if (wl < 570) return 0x22c55e; // Green
+      if (wl < 590) return 0xeab308; // Yellow
+      if (wl < 640) return 0xf97316; // Orange
+      return 0xef4444; // Red
+    }
+
+    function updateMetrics2() {
+      const Eph = 1239.84 / paramLam;
+      const Kmax = Math.max(0, Eph - paramWorkFunc);
+      const Vs = Kmax.toFixed(2);
+      const lam0 = (1239.84 / paramWorkFunc).toFixed(1);
+      const current = Kmax > 0 ? ((paramIntensity / 100) * 38.5 * Math.sqrt(Kmax)).toFixed(1) : '0.0';
+
+      document.getElementById('m-ephot').textContent = Eph.toFixed(2) + ' eV';
+      document.getElementById('m-kmax').textContent = Kmax > 0 ? Kmax.toFixed(2) + ' eV' : '0.00 eV (ไม่หลุด)';
+      document.getElementById('m-vs').textContent = Kmax > 0 ? Vs + ' V' : '0.00 V';
+      document.getElementById('m-current').textContent = current + ' μA';
+    }
+
+    // Station 3: Coolidge High-Voltage X-ray Tube
+    let filamentGlow = null;
+    let anodeDiskMesh = null;
+    function setupStation3() {
+      // 1. Heavy Lead Castle Base Shield
+      const castleGeo = new THREE.BoxGeometry(16, 2, 10);
+      const leadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6, metalness: 0.7 });
+      const castle = new THREE.Mesh(castleGeo, leadMat);
+      castle.position.set(0, -0.2, 0);
+      castle.castShadow = true;
+      stationGroup.add(castle);
+
+      // Warning Placard: CAUTION X-RAY RADIATION
+      const warningGeo = new THREE.PlaneGeometry(2.4, 1.2);
+      const warnMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+      const warnPlate = new THREE.Mesh(warningGeo, warnMat);
+      warnPlate.position.set(0, 0.4, 5.02);
+      stationGroup.add(warnPlate);
+
+      // 2. Coolidge Borosilicate Glass Envelope Tube
+      const tubeGeo = new THREE.CylinderGeometry(2.4, 2.4, 12, 32);
+      tubeGeo.rotateZ(Math.PI / 2);
+      const tubeGlassMat = new THREE.MeshPhysicalMaterial({
+        color: 0x94a3b8,
+        transparent: true,
+        opacity: 0.35,
+        roughness: 0.08,
+        transmission: 0.85,
+        ior: 1.54
+      });
+      const tube = new THREE.Mesh(tubeGeo, tubeGlassMat);
+      tube.position.set(0, 3.2, 0);
+      stationGroup.add(tube);
+
+      // 3. Heated Filament Cathode (Left)
+      const cupGeo = new THREE.CylinderGeometry(1.2, 1.2, 1.6, 24);
+      cupGeo.rotateZ(Math.PI / 2);
+      const cupMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.9 });
+      const cup = new THREE.Mesh(cupGeo, cupMat);
+      cup.position.set(-4.5, 3.2, 0);
+      stationGroup.add(cup);
+
+      // Spiral Incandescent Tungsten Filament
+      const filCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-4.0, 3.5, 0),
+        new THREE.Vector3(-3.8, 3.2, 0.3),
+        new THREE.Vector3(-3.8, 2.9, -0.3),
+        new THREE.Vector3(-4.0, 3.2, 0)
+      ]);
+      const filGeo = new THREE.TubeGeometry(filCurve, 16, 0.08, 8, true);
+      const filMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf97316, emissiveIntensity: 2.5 });
+      filamentGlow = new THREE.Mesh(filGeo, filMat);
+      stationGroup.add(filamentGlow);
+
+      // Filament Thermionic Point Light
+      const filLight = new THREE.PointLight(0xf97316, 2.0, 8);
+      filLight.position.set(-3.8, 3.2, 0);
+      stationGroup.add(filLight);
+
+      // 4. Solid Copper Anode Block with Angled Tungsten Target Face (Right)
+      const anodeGeo = new THREE.CylinderGeometry(1.6, 1.6, 4.5, 32);
+      anodeGeo.rotateZ(Math.PI / 2);
+      const copperMat = new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.92, roughness: 0.25 });
+      const anodeBlock = new THREE.Mesh(anodeGeo, copperMat);
+      anodeBlock.position.set(4, 3.2, 0);
+      anodeBlock.castShadow = true;
+      stationGroup.add(anodeBlock);
+
+      // Tungsten Target Beveled Disk (45 degrees)
+      const diskGeo = new THREE.CylinderGeometry(1.4, 1.4, 0.2, 32);
+      diskGeo.rotateY(Math.PI / 4);
+      const tungstenMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.98, roughness: 0.1 });
+      anodeDiskMesh = new THREE.Mesh(diskGeo, tungstenMat);
+      anodeDiskMesh.position.set(2.2, 3.2, 0);
+      stationGroup.add(anodeDiskMesh);
+
+      // External Radiator Cooling Fins
+      for (let x = 4.5; x <= 7.5; x += 0.5) {
+        const radFinGeo = new THREE.CylinderGeometry(2.0, 2.0, 0.1, 24);
+        radFinGeo.rotateZ(Math.PI / 2);
+        const radFin = new THREE.Mesh(radFinGeo, copperMat);
+        radFin.position.set(x, 3.2, 0);
+        stationGroup.add(radFin);
+      }
+
+      // 5. Beryllium Window Aperture (Downward radiation fan)
+      const berylGeo = new THREE.CylinderGeometry(0.7, 0.7, 0.6, 24);
+      const berylMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.9 });
+      const berylWin = new THREE.Mesh(berylGeo, berylMat);
+      berylWin.position.set(2.2, 1.0, 0);
+      stationGroup.add(berylWin);
+
+      // Downward X-ray Conical Beam
+      const fanGeo = new THREE.ConeGeometry(3.5, 7, 24, 1, true);
+      const fanMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, side: THREE.DoubleSide });
+      const fan = new THREE.Mesh(fanGeo, fanMat);
+      fan.position.set(2.2, -2.6, 0);
+      stationGroup.add(fan);
+    }
+
+    function triggerXrayFlash() {
+      for (let i = 0; i < 24; i++) {
+        const eGeo = new THREE.SphereGeometry(0.12, 12, 12);
+        const eMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9 });
+        const e = new THREE.Mesh(eGeo, eMat);
+        e.position.set(-3.6, 3.0 + Math.random() * 0.4, (Math.random() - 0.5) * 0.4);
+        e.userData = { vx: 0.4 };
+        stationGroup.add(e);
+        particlesList.push(e);
+      }
+    }
+
+    function updateStation3() {
+      // Stream particles towards target
+      for (let i = particlesList.length - 1; i >= 0; i--) {
+        const p = particlesList[i];
+        p.position.x += p.userData.vx;
+        if (p.position.x >= 2.2) {
+          stationGroup.remove(p);
+          particlesList.splice(i, 1);
+        }
+      }
+      if (anodeDiskMesh) {
+        anodeDiskMesh.rotation.x += 0.04; // Rotating anode target
+      }
+    }
+
+    function updateMetrics3() {
+      const lamMin = (1239.84 / (paramVacc * 1000)).toFixed(4);
+      const fMax = (2.99792e8 / (lamMin * 1e-9) / 1e19).toFixed(2);
+      document.getElementById('m-lammin').textContent = lamMin + ' nm';
+      document.getElementById('m-ke').textContent = paramVacc.toFixed(1) + ' keV';
+      document.getElementById('m-fmax').textContent = fMax + ' × 10¹⁹ Hz';
+    }
+
+    // Station 4: Compton Precision Spectrometer & Goniometer
+    let goniometerArm = null;
+    function setupStation4() {
+      // 1. Heavy Lead Castle Castle Shielding (Housing Gamma Source)
+      const castleGeo = new THREE.CylinderGeometry(2.2, 2.5, 5, 32);
+      const leadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.6 });
+      const castle = new THREE.Mesh(castleGeo, leadMat);
+      castle.position.set(-9, 1.5, 0);
+      castle.castShadow = true;
+      stationGroup.add(castle);
+
+      // Brass Multi-slit Collimator Snout
+      const collGeo = new THREE.CylinderGeometry(0.5, 0.8, 3.5, 24);
+      collGeo.rotateZ(-Math.PI / 2);
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.9, roughness: 0.2 });
+      const coll = new THREE.Mesh(collGeo, brassMat);
+      coll.position.set(-6, 2.5, 0);
+      stationGroup.add(coll);
+
+      // 2. Central High-Purity Pyrolytic Graphite Target Rod
+      const graphitePedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.8, 1.8, 24), leadMat);
+      graphitePedestal.position.set(0, -0.1, 0);
+      stationGroup.add(graphitePedestal);
+
+      const targetGeo = new THREE.CylinderGeometry(0.5, 0.5, 2.5, 24);
+      const targetMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.8, metalness: 0.1 });
+      const target = new THREE.Mesh(targetGeo, targetMat);
+      target.position.set(0, 2.2, 0);
+      stationGroup.add(target);
+
+      // Stationary Electron Marker
+      const eCore = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+      eCore.position.set(0, 2.2, 0);
+      stationGroup.add(eCore);
+
+      // 3. Precision Engraved Goniometer Turntable Ring (0 - 180 degrees)
+      const ringGeo = new THREE.RingGeometry(6.5, 8.5, 64);
+      ringGeo.rotateX(-Math.PI / 2);
+      const ringMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.9, roughness: 0.25, side: THREE.DoubleSide });
+      const goniometerRing = new THREE.Mesh(ringGeo, ringMat);
+      goniometerRing.position.set(0, -0.05, 0);
+      stationGroup.add(goniometerRing);
+
+      // 4. Swinging Articulated Detector Arm with NaI(Tl) Scintillation Detector
+      goniometerArm = new THREE.Group();
+      
+      const armBarGeo = new THREE.BoxGeometry(7.5, 0.2, 0.8);
+      armBarGeo.translate(3.75, 0, 0);
+      const armBar = new THREE.Mesh(armBarGeo, brassMat);
+      goniometerArm.add(armBar);
+
+      // Scintillation Crystal & PMT Tube Assembly
+      const pmtGeo = new THREE.CylinderGeometry(0.9, 0.9, 3.2, 24);
+      pmtGeo.rotateZ(Math.PI / 2);
+      const pmtMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.85, roughness: 0.2 });
+      const pmt = new THREE.Mesh(pmtGeo, pmtMat);
+      pmt.position.set(7.5, 2.2, 0);
+      goniometerArm.add(pmt);
+
+      goniometerArm.position.set(0, 0, 0);
+      stationGroup.add(goniometerArm);
+
+      // 5. Benchtop Multi-Channel Analyzer (MCA) Console
+      const mcaBoxGeo = new THREE.BoxGeometry(5.5, 3.5, 4.2);
+      const mcaBox = new THREE.Mesh(mcaBoxGeo, new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 }));
+      mcaBox.position.set(9.5, 0.8, -6);
+      stationGroup.add(mcaBox);
+
+      // MCA CRT Screen showing Dual Compton Peaks
+      const mcaScreen = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.2), new THREE.MeshBasicMaterial({ color: 0x020617 }));
+      mcaScreen.rotation.y = -Math.PI / 4;
+      mcaScreen.position.set(7.8, 1.4, -4.3);
+      stationGroup.add(mcaScreen);
+    }
+
+    function triggerComptonEvent() {
+      const thetaRad = paramComptonAngle * Math.PI / 180;
+      const phiRad = Math.atan2(Math.sin(thetaRad), (1 + 0.034) * (1 - Math.cos(thetaRad)));
+
+      // Scattered Photon (Red)
+      const p = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+      p.position.set(0, 2.2, 0);
+      p.userData = { vx: Math.cos(thetaRad) * 0.26, vz: Math.sin(thetaRad) * 0.26, life: 48 };
+      stationGroup.add(p);
+      particlesList.push(p);
+
+      // Recoil Electron (Green)
+      const e = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+      e.position.set(0, 2.2, 0);
+      e.userData = { vx: Math.cos(phiRad) * 0.18, vz: -Math.sin(phiRad) * 0.18, life: 48 };
+      stationGroup.add(e);
+      particlesList.push(e);
+    }
+
+    function updateStation4() {
+      if (goniometerArm) {
+        const thetaRad = paramComptonAngle * Math.PI / 180;
+        goniometerArm.rotation.y = -thetaRad;
+      }
+
+      for (let i = particlesList.length - 1; i >= 0; i--) {
+        const p = particlesList[i];
+        p.position.x += p.userData.vx;
+        p.position.z += p.userData.vz;
+        p.userData.life--;
+        if (p.userData.life <= 0) {
+          stationGroup.remove(p);
+          particlesList.splice(i, 1);
+        }
+      }
+    }
+
+    function updateMetrics4() {
+      const thetaRad = paramComptonAngle * Math.PI / 180;
+      const lam0 = 0.0710; // nm
+      const lamC = 0.0024263; // nm
+      const dLam = lamC * (1 - Math.cos(thetaRad));
+      const lamPrime = lam0 + dLam;
+      const tanHalf = Math.tan(thetaRad / 2);
+      const phiDeg = (Math.atan(1 / ((1 + 0.034) * (tanHalf || 0.0001))) * 180 / Math.PI).toFixed(1);
+      const E0 = 1239.84 / lam0;
+      const Ep = 1239.84 / lamPrime;
+      const Ke = ((E0 - Ep) / 1000).toFixed(2);
+
+      document.getElementById('m-dlam').textContent = dLam.toFixed(5) + ' nm';
+      document.getElementById('m-lamp').textContent = lamPrime.toFixed(4) + ' nm';
+      document.getElementById('m-recoilphi').textContent = phiDeg + '°';
+      document.getElementById('m-krec').textContent = Ke + ' keV';
+    }
+
+    // Station 5: Pair Production & Annihilation Quantum Chamber
+    function setupStation5() {
+      if (paramPairMode === 'production') {
+        // Wilson Cloud Chamber with Helmholtz Coils
+        const chamberBodyGeo = new THREE.CylinderGeometry(5, 5, 2.8, 32);
+        const brassMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.9, roughness: 0.2 });
+        const chamber = new THREE.Mesh(chamberBodyGeo, brassMat);
+        chamber.position.set(0, 1.4, 0);
+        chamber.castShadow = true;
+        stationGroup.add(chamber);
+
+        // Glass Top Viewing Window
+        const winGeo = new THREE.CylinderGeometry(4.2, 4.2, 0.1, 32);
+        const winMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.95, roughness: 0.05, transparent: true });
+        const win = new THREE.Mesh(winGeo, winMat);
+        win.position.set(0, 2.85, 0);
+        stationGroup.add(win);
+
+        // Black Velvet Floor
+        const floorGeo = new THREE.CylinderGeometry(4.2, 4.2, 0.1, 32);
+        const floorMat = new THREE.MeshBasicMaterial({ color: 0x020617 });
+        const velvet = new THREE.Mesh(floorGeo, floorMat);
+        velvet.position.set(0, 0.1, 0);
+        stationGroup.add(velvet);
+
+        // Pair of Heavy Helmholtz Coils
+        const coilGeo = new THREE.TorusGeometry(6.2, 0.4, 16, 48);
+        coilGeo.rotateX(Math.PI / 2);
+        const copperMat = new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.85, roughness: 0.3 });
+        const coilTop = new THREE.Mesh(coilGeo, copperMat);
+        coilTop.position.set(0, 3.6, 0);
+        stationGroup.add(coilTop);
+        const coilBot = new THREE.Mesh(coilGeo, copperMat);
+        coilBot.position.set(0, -0.6, 0);
+        stationGroup.add(coilBot);
+
+        // Central Lead Nucleus Target
+        const nucGeo = new THREE.SphereGeometry(1.0, 32, 32);
+        const nucMat = new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.5, roughness: 0.4 });
+        const nuc = new THREE.Mesh(nucGeo, nucMat);
+        nuc.position.set(0, 1.5, 0);
+        stationGroup.add(nuc);
+      } else {
+        // PET Detector Ring with Scintillation Crystals for 511 keV Coincidence
+        const ringGeo = new THREE.TorusGeometry(6.5, 0.8, 16, 48);
+        const ringMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.3 });
+        const petRing = new THREE.Mesh(ringGeo, ringMat);
+        petRing.position.set(0, 1.5, 0);
+        stationGroup.add(petRing);
+
+        // Opposing Coincidence Scintillation Crystals (Left & Right)
+        const crysGeo = new THREE.BoxGeometry(1.6, 1.6, 2.5);
+        const crysMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transmission: 0.8, transparent: true });
+        const crys1 = new THREE.Mesh(crysGeo, crysMat);
+        crys1.position.set(-6.5, 1.5, 0);
+        stationGroup.add(crys1);
+        const crys2 = new THREE.Mesh(crysGeo, crysMat);
+        crys2.position.set(6.5, 1.5, 0);
+        stationGroup.add(crys2);
+
+        // Incoming e- and e+
+        const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        e1.position.set(-3.2, 1.5, 0);
+        e1.name = 'annihilateE';
+        stationGroup.add(e1);
+        const p1 = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+        p1.position.set(3.2, 1.5, 0);
+        p1.name = 'annihilateP';
+        stationGroup.add(p1);
+      }
+    }
+
+    function triggerPairDynamics() {
+      if (paramPairMode === 'production') {
+        // Spawning curved droplet vapor tracks (Lorentz magnetic force q(v x B))
+        for (let a = 0; a < Math.PI * 2.2; a += 0.15) {
+          const r = a * 0.55;
+          // Electron spirals left (Blue)
+          const eDot = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshBasicMaterial({ color: 0x67e8f9 }));
+          eDot.position.set(-Math.cos(a) * r, 1.5, Math.sin(a) * r);
+          eDot.userData = { life: 80 };
+          stationGroup.add(eDot);
+          particlesList.push(eDot);
+
+          // Positron spirals right (Red)
+          const pDot = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfb7185 }));
+          pDot.position.set(Math.cos(a) * r, 1.5, -Math.sin(a) * r);
+          pDot.userData = { life: 80 };
+          stationGroup.add(pDot);
+          particlesList.push(pDot);
+        }
+      } else {
+        // Annihilation into 2 back-to-back 511 keV gamma photons (180 deg)
+        const g1 = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+        g1.position.set(0, 1.5, 0);
+        g1.userData = { vx: 0.38, life: 45 };
+        stationGroup.add(g1);
+        particlesList.push(g1);
+
+        const g2 = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+        g2.position.set(0, 1.5, 0);
+        g2.userData = { vx: -0.38, life: 45 };
+        stationGroup.add(g2);
+        particlesList.push(g2);
+      }
+    }
+
+    function updateStation5() {
+      for (let i = particlesList.length - 1; i >= 0; i--) {
+        const p = particlesList[i];
+        if (p.userData.vx) p.position.x += p.userData.vx;
+        p.userData.life--;
+        if (p.userData.life <= 0) {
+          stationGroup.remove(p);
+          particlesList.splice(i, 1);
+        }
+      }
+    }
+
+    // --- 6. 60 FPS Master Render Loop ---
+    let lastTime = performance.now();
+    let frameCount = 0;
+    const fpsElem = document.getElementById('fps-counter');
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      frameCount++;
+      const now = performance.now();
+      if (now - lastTime >= 1000) {
+        fpsElem.textContent = frameCount;
+        frameCount = 0;
+        lastTime = now;
+      }
+
+      controls.update();
+
+      if (stations[currentStation] && stations[currentStation].update) {
+        stations[currentStation].update();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // Initialize Station 1
+    switchStation(1);
+    animate();
+  </script>
+
+</body>
+</html>

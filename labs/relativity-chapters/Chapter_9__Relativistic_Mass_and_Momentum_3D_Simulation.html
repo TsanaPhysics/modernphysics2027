@@ -1,0 +1,2647 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>มวลและโมเมนตัมเชิงสัมพัทธ์ — ห้องปฏิบัติการจำลอง 3 มิติ (บทที่ 9)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Nocturne palette */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Semantic */
+      --positive: #52d19c;
+      --warning: #e8b954;
+      --focus: #dfaa5b;
+
+      /* Fonts (Thai-first per non-Latin guidelines) */
+      --font-headline: 'Noto Serif Thai', 'EB Garamond', serif;
+      --font-body: 'Noto Sans Thai', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', 'Noto Sans Thai', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.09), transparent 48%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--positive) 13%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+
+      /* Type Scale (Tool / Simulator) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Main Layout */
+    .app-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Observatory Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    .hero-title-group {
+      max-width: 68ch;
+    }
+
+    .title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--on-surface);
+      letter-spacing: 0;
+    }
+
+    .title em {
+      font-style: italic;
+      color: var(--primary);
+      font-weight: 400;
+    }
+
+    .deck-brass {
+      margin-top: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      letter-spacing: 0;
+    }
+
+    .deck-brass .mono-en {
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+
+    .hero-lede {
+      margin: var(--space-sm) 0 0 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 65ch;
+    }
+
+    /* Presets Row */
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .preset-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-right: var(--space-xs);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+    }
+
+    .btn-compact {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    .btn.is-active {
+      background: var(--brass-tint);
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .btn-sky.is-active {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      box-shadow: inset 0 0 0 1px var(--tertiary);
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .panel-tight {
+      padding: var(--space-md);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 500;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    .coord-label.mono-en {
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+
+    /* Primary Workspace Grid: 3D Viewport + Parameter Telemetry Rail */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .workspace-grid > * { min-width: 0; }
+
+    /* 3D Observation Well */
+    .viewport-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .viewport-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--background);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+    }
+
+    .sim-well {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      min-height: 490px;
+      height: 520px;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .sim-well:active {
+      cursor: grabbing;
+    }
+
+    #sim-canvas-host {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    #sim-canvas-host canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 3D Overlay HUD Labels */
+    #sim-labels-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .hud-marker {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: color-mix(in srgb, var(--background) 88%, transparent);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 2px 7px;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface);
+      white-space: nowrap;
+      line-height: 1.3;
+      backdrop-filter: blur(4px);
+    }
+
+    .hud-marker.brass {
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+
+    .hud-marker.sky {
+      border-color: var(--tertiary);
+      color: var(--tertiary);
+    }
+
+    .hud-marker.mint {
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+
+    .hud-lane-tag {
+      position: absolute;
+      left: var(--space-md);
+      background: color-mix(in srgb, var(--surface-container-low) 90%, transparent);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      pointer-events: none;
+    }
+
+    .hud-lane-tag.top-lane { top: var(--space-md); border-left: 3px solid var(--tertiary); }
+    .hud-lane-tag.bottom-lane { top: 52%; border-left: 3px solid var(--primary); }
+
+    .hud-camera-hint {
+      position: absolute;
+      right: var(--space-md);
+      bottom: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+      background: color-mix(in srgb, var(--background) 80%, transparent);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+      pointer-events: none;
+    }
+
+    .hud-phase-pill {
+      position: absolute;
+      right: var(--space-md);
+      top: var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      pointer-events: none;
+    }
+
+    .hud-phase-pill.impact {
+      background: var(--brass-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Playback Bar */
+    .playback-bar {
+      display: grid;
+      grid-template-columns: auto minmax(160px, 1fr) auto;
+      align-items: end;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .playback-buttons {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .control-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .field-label strong {
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--background);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--background);
+      cursor: pointer;
+    }
+
+    /* Number & Select Inputs */
+    .num-input, .select-input {
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .select-input {
+      padding-right: var(--space-xl);
+    }
+
+    /* Telemetry Rail */
+    .telemetry-rail {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .slider-number-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 108px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .metric-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .metric-tile.accent-brass {
+      border-top: 2px solid var(--primary);
+    }
+
+    .metric-tile.accent-sky {
+      border-top: 2px solid var(--tertiary);
+    }
+
+    .metric-tile.accent-mint {
+      border-top: 2px solid var(--positive);
+    }
+
+    .metric-tile.accent-coral {
+      border-top: 2px solid var(--data-4);
+    }
+
+    .metric-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .metric-value {
+      font-family: var(--font-label);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .metric-value.brass { color: var(--primary); }
+    .metric-value.sky { color: var(--tertiary); }
+    .metric-value.mint { color: var(--positive); }
+    .metric-value.coral { color: var(--data-4); }
+
+    .metric-sub {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Legend Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    .badge-sky {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border: 1px solid color-mix(in srgb, var(--positive) 35%, transparent);
+    }
+
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border: 1px solid color-mix(in srgb, var(--data-4) 35%, transparent);
+    }
+
+    /* Section 2: Figure 9.2 Graph + Live Particle Racers */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .comparison-grid > * { min-width: 0; }
+
+    .chart-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 340px;
+      position: relative;
+    }
+
+    .racer-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .racer-lane {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .racer-track {
+      position: relative;
+      height: 36px;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .racer-limit-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 66.67%;
+      width: 1px;
+      border-left: 2px dashed var(--tertiary);
+      z-index: 1;
+    }
+
+    .racer-bar {
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .racer-bar.newton {
+      background: color-mix(in srgb, var(--data-4) 28%, transparent);
+      border-right: 3px solid var(--data-4);
+      color: var(--on-surface);
+    }
+
+    .racer-bar.rel {
+      background: color-mix(in srgb, var(--primary) 28%, transparent);
+      border-right: 3px solid var(--primary);
+      color: var(--on-primary-container);
+    }
+
+    .discrepancy-box {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Section 3: Derivation Steps & Textbook Examples */
+    .derivation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .step-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+
+    .tex-block {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      overflow-x: auto;
+      text-align: center;
+      color: var(--on-surface);
+    }
+
+    .live-calc-line {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--tertiary);
+      background: var(--sky-tint);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Textbook Examples Table/Grid */
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .example-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .example-card h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    .example-card p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .example-answer {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--primary);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* Inline Notice / Status */
+    .status-note {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--background);
+      border: var(--hairline);
+    }
+
+    .footer-source {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .workspace-grid,
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .panel, .viewport-card {
+        padding: var(--space-md);
+      }
+      .sim-well {
+        min-height: 360px;
+        height: 380px;
+      }
+      .playback-bar {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+      }
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+      .slider-number-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Observatory Header -->
+    <header class="hero-header">
+      <div class="hero-title-group">
+        <h1 class="title">มวลและ<em>โมเมนตัม</em>เชิงสัมพัทธ์</h1>
+        <div class="deck-brass">
+          บทที่ 9 <span class="mono-en">· RELATIVISTIC MASS &amp; MOMENTUM · FIGURE 9.1 &amp; 9.2</span>
+        </div>
+        <p class="hero-lede">
+          ห้องปฏิบัติการจำลองการชนแบบไม่ยืดหยุ่น 3 มิติในกรอบศูนย์กลางโมเมนตัม (<em>O′</em>) และกรอบห้องปฏิบัติการ (<em>O</em>)
+          เพื่อพิสูจน์การเพิ่มขึ้นของมวลยังผล <em>m = γm₀</em> และเปรียบเทียบโมเมนตัมเชิงสัมพัทธ์กับกลศาสตร์นิวตัน
+        </p>
+      </div>
+
+      <div class="preset-bar" aria-label="ชุดค่าตัวอย่างจากบทเรียน">
+        <span class="preset-label">ชุดค่าตัวอย่าง:</span>
+        <button type="button" class="btn btn-compact" id="preset-ex94" onclick="applyPreset('ex94')">ตัวอย่าง 9.4 (0.20c)</button>
+        <button type="button" class="btn btn-compact" id="preset-ex91" onclick="applyPreset('ex91')">ตัวอย่าง 9.1 โปรตอน (0.86c)</button>
+        <button type="button" class="btn btn-compact" id="preset-ex92" onclick="applyPreset('ex92')">ตัวอย่าง 9.2 (m = 3m₀)</button>
+        <button type="button" class="btn btn-compact" id="preset-ultra" onclick="applyPreset('ultra')">ใกล้ความเร็วแสง (0.99c)</button>
+        <button type="button" class="btn btn-compact" id="btn-reset-state" onclick="handleResetState(this)">รีเซ็ต</button>
+      </div>
+    </header>
+
+    <!-- Main 3D Simulation + Live Controls -->
+    <main class="workspace-grid">
+      <!-- 3D Viewport Card -->
+      <section class="viewport-card" aria-label="เครื่องจำลองการชน 3 มิติ">
+        <div class="viewport-toolbar">
+          <div class="segmented-group" role="group" aria-label="เลือกกรอบอ้างอิงในการแสดงผล">
+            <button type="button" class="btn btn-compact is-active" id="frame-btn-dual" onclick="setFrameMode('dual')">
+              เปรียบเทียบกรอบ O และ O′
+            </button>
+            <button type="button" class="btn btn-compact" id="frame-btn-O" onclick="setFrameMode('O')">
+              กรอบห้องปฏิบัติการ O
+            </button>
+            <button type="button" class="btn btn-compact" id="frame-btn-Oprime" onclick="setFrameMode('Oprime')">
+              กรอบศูนย์กลางโมเมนตัม O′
+            </button>
+          </div>
+
+          <div class="segmented-group" role="group" aria-label="มุมมองกล้อง 3 มิติ">
+            <button type="button" class="btn btn-compact btn-sky is-active" id="cam-btn-iso" onclick="setCameraPreset('iso')">
+              มุมมอง 3 มิติ
+            </button>
+            <button type="button" class="btn btn-compact btn-sky" id="cam-btn-lab" onclick="setCameraPreset('lab')">
+              มุมมองกรอบ O
+            </button>
+            <button type="button" class="btn btn-compact btn-sky" id="cam-btn-moving" onclick="setCameraPreset('moving')">
+              มุมมองกรอบ O′
+            </button>
+            <button type="button" class="btn btn-compact btn-sky" id="cam-btn-vector" onclick="setCameraPreset('vector')">
+              แผนภาพเวกเตอร์ p⃗
+            </button>
+          </div>
+        </div>
+
+        <div class="sim-well" id="sim-well">
+          <div id="sim-canvas-host"></div>
+          <div id="sim-labels-layer" aria-hidden="true"></div>
+
+          <div class="hud-lane-tag top-lane" id="hud-top-tag">
+            กรอบ O′ (ภาพ 9.1 ก–ข) · มวล m′ เคลื่อนที่ด้วย +u′ และ −u′ เข้าชนหยุดนิ่งเป็น M₀
+          </div>
+          <div class="hud-lane-tag bottom-lane" id="hud-bottom-tag">
+            กรอบ O (ภาพ 9.1 ค–ง) · มวล m(u) ชนมวลหยุดนิ่ง m₀ รวมกันเคลื่อนที่ด้วย U = u′
+          </div>
+
+          <div class="hud-phase-pill" id="hud-phase-pill">ก่อนชน (t &lt; 0)</div>
+          <div class="hud-camera-hint" id="hud-camera-hint">
+            ลากซ้าย: หมุนกล้อง · Shift+ลาก/ลากขวา: เลื่อน · สโครล: ซูม
+          </div>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="playback-bar">
+          <div class="playback-buttons">
+            <button type="button" class="btn btn-primary btn-compact" id="btn-play-pause" onclick="togglePlayPause()">
+              <i data-lucide="pause" aria-hidden="true"></i>
+              <span id="play-label">หยุดชั่วคราว</span>
+            </button>
+            <button type="button" class="btn btn-compact" id="btn-rewind" onclick="rewindSimulation()" title="ย้อนกลับไปจุดเริ่มต้น">
+              <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+              <span>ย้อนกลับ</span>
+            </button>
+            <button type="button" class="btn btn-compact" id="btn-step" onclick="stepSimulation()" title="เดินหน้าทีละขั้น">
+              <i data-lucide="step-forward" aria-hidden="true"></i>
+              <span>ทีละขั้น</span>
+            </button>
+          </div>
+
+          <div class="control-field">
+            <label class="field-label" for="slider-time">
+              <span>เส้นเวลาการชน (Collision Timeline)</span>
+              <strong id="readout-time">t = −2.40</strong>
+            </label>
+            <input type="range" id="slider-time" min="-3.00" max="3.00" step="0.02" value="-2.40" oninput="onTimeScrub(this.value)">
+          </div>
+
+          <div class="control-field" style="min-width: 140px;">
+            <label class="field-label" for="slider-speed">
+              <span>ความเร็วเล่น</span>
+              <strong id="readout-playback-speed">1.00×</strong>
+            </label>
+            <input type="range" id="slider-speed" min="0.25" max="2.50" step="0.05" value="1.00" oninput="onPlaybackSpeedChange(this.value)">
+          </div>
+        </div>
+
+        <div class="preset-bar" style="justify-content: space-between;">
+          <div class="preset-bar">
+            <span class="badge badge-brass">ลูกศรทอง: โมเมนตัมสัมพัทธ์ p⃗_R = γm₀v⃗</span>
+            <span class="badge badge-coral">ลูกศรปะการัง: นิวโตเนียน p⃗_N = m₀v⃗</span>
+            <span class="badge badge-mint">มวลรวมหลังชน: M₀ / M = m + m₀</span>
+          </div>
+          <label class="badge badge-sky" style="cursor: pointer;">
+            <input type="checkbox" id="toggle-newton-vec" checked onchange="onToggleNewtonVector(this.checked)">
+            <span>แสดงเวกเตอร์เปรียบเทียบ p⃗_N</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Telemetry & Parameter Control Rail -->
+      <aside class="telemetry-rail" aria-label="ตัวแปรและผลคำนวณเชิงสัมพัทธ์">
+        <div class="panel">
+          <div class="section-header">
+            <h2 class="section-title">พารามิเตอร์ความเร็วเชิงสัมพัทธ์</h2>
+            <span class="coord-label mono-en">β = v / c</span>
+          </div>
+
+          <div class="control-field" style="margin-bottom: var(--space-md);">
+            <label class="field-label" for="slider-beta">
+              <span>อัตราส่วนความเร็วต่อแสง (β = u/c = v/c)</span>
+              <strong id="readout-beta-c">0.800 c</strong>
+            </label>
+            <div class="slider-number-row">
+              <input type="range" id="slider-beta" min="0.000" max="0.999" step="0.001" value="0.800" oninput="syncBetaFromSlider(this.value)">
+              <input type="number" id="input-beta" class="num-input" min="0" max="0.999" step="0.001" value="0.800" oninput="syncBetaFromNumber(this.value)" aria-label="ค่าอัตราส่วนความเร็วเบตา">
+            </div>
+          </div>
+
+          <div class="control-field" style="margin-bottom: var(--space-md);">
+            <label class="field-label" for="select-particle">
+              <span>ชนิดอนุภาค / มวลหยุดนิ่ง (m₀)</span>
+              <strong id="readout-m0-kg">1.00 m₀</strong>
+            </label>
+            <select id="select-particle" class="select-input" onchange="onParticleChange(this.value)">
+              <option value="unit">มวลสมมติมาตรฐาน (m₀ = 1.00 หน่วย)</option>
+              <option value="proton">โปรตอน — ตัวอย่าง 9.1 (m₀ = 1.67×10⁻²⁷ kg)</option>
+              <option value="electron">อิเล็กตรอน — ตัวอย่าง 9.2 (m₀ = 9.11×10⁻³¹ kg)</option>
+            </select>
+          </div>
+
+          <div class="status-note" id="physics-status-note">
+            ที่ความเร็ว 0.800c มวลยังผลเพิ่มขึ้นเป็น 1.667 เท่าของมวลหยุดนิ่ง และออร่าพลังงานขยายตัวตาม γ
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-header">
+            <h2 class="section-title">ค่าตรวจวัดแบบเรียลไทม์</h2>
+            <span class="coord-label mono-en">LIVE TELEMETRY</span>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric-tile accent-brass">
+              <span class="metric-kicker">ตัวประกอบโลเร็นตซ์ (γ)</span>
+              <span class="metric-value brass" id="val-gamma">1.667</span>
+              <span class="metric-sub" id="sub-gamma">γ = 1 / √(1 − β²)</span>
+            </div>
+
+            <div class="metric-tile accent-brass">
+              <span class="metric-kicker">มวลยังผล (m = γm₀)</span>
+              <span class="metric-value brass" id="val-mass">1.667 m₀</span>
+              <span class="metric-sub" id="sub-mass">+66.7% จาก m₀</span>
+            </div>
+
+            <div class="metric-tile accent-sky">
+              <span class="metric-kicker">ความเร็วในกรอบ O′ (u′)</span>
+              <span class="metric-value sky" id="val-uprime">0.500 c</span>
+              <span class="metric-sub" id="sub-uprime">ความเร็วมวลรวม U = u′</span>
+            </div>
+
+            <div class="metric-tile accent-mint">
+              <span class="metric-kicker">มวลรวมหลังชน</span>
+              <span class="metric-value mint" id="val-merged-mass">2.667 m₀</span>
+              <span class="metric-sub" id="sub-merged-mass">M = m + m₀ (กรอบ O)</span>
+            </div>
+
+            <div class="metric-tile accent-brass">
+              <span class="metric-kicker">โมเมนตัมสัมพัทธ์ (p_R)</span>
+              <span class="metric-value" id="val-p-rel">1.333 m₀c</span>
+              <span class="metric-sub" id="sub-p-rel">p_R = γm₀v</span>
+            </div>
+
+            <div class="metric-tile accent-coral">
+              <span class="metric-kicker">นิวโตเนียน (p_N) · ต่าง</span>
+              <span class="metric-value coral" id="val-p-newt">0.800 m₀c</span>
+              <span class="metric-sub" id="sub-p-diff">ความคลาดเคลื่อน 40.00%</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Section 2: Figure 9.2 Graph & Live Particle Racers -->
+    <section class="panel" aria-label="การเปรียบเทียบกลศาสตร์นิวโตเนียนกับสัมพัทธภาพพิเศษ">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">การเปรียบเทียบมวลและโมเมนตัม: นิวโตเนียน กับ สัมพัทธภาพพิเศษ (ภาพที่ 9.2)</h2>
+          <div class="coord-label">เส้นโค้งของ m และ p เข้าสู่อนันต์เมื่อความเร็วเข้าใกล้อัตราเร็วแสง c</div>
+        </div>
+
+        <div class="segmented-group" role="group" aria-label="เลือกชนิดกราฟภาพที่ 9.2">
+          <button type="button" class="btn btn-compact is-active" id="chart-tab-momentum" onclick="setChartMode('momentum')">
+            (ข) โมเมนตัม p / (m₀c)
+          </button>
+          <button type="button" class="btn btn-compact" id="chart-tab-mass" onclick="setChartMode('mass')">
+            (ก) มวลสัมพัทธ์ m / m₀
+          </button>
+          <button type="button" class="btn btn-compact" id="chart-tab-error" onclick="setChartMode('error')">
+            ความคลาดเคลื่อน (%)
+          </button>
+        </div>
+      </div>
+
+      <div class="comparison-grid">
+        <div class="chart-well">
+          <canvas id="fig92-chart"></canvas>
+        </div>
+
+        <div class="racer-well">
+          <div class="section-header" style="margin-bottom: 0;">
+            <h3 class="section-title" style="font-size: var(--subhead-size);">ตัวเร่งอนุภาคเปรียบเทียบ (Particle Racers)</h3>
+            <span class="coord-label mono-en">AT CURRENT p_R</span>
+          </div>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+            เมื่อป้อนโมเมนตัมเท่ากับ <strong id="racer-target-p" style="color: var(--primary);">1.333 m₀c</strong>:
+            กลศาสตร์นิวตันทำนายว่าความเร็วจะทะลุกำแพงแสง (v_N = p_R / m₀) ขณะที่ธรรมชาติจริงความเร็วจะลู่เข้าใกล้ c โดยมวลเพิ่มขึ้นแทน
+          </p>
+
+          <div class="racer-lane">
+            <div class="field-label">
+              <span style="color: var(--data-4);">1. นิวโตเนียน (v_N = p_R / m₀ = γv)</span>
+              <strong id="racer-vn-text" style="color: var(--data-4);">1.333 c (เกิน c!)</strong>
+            </div>
+            <div class="racer-track">
+              <div class="racer-limit-line" title="ขีดจำกัดความเร็วแสง 1.00c"></div>
+              <div class="racer-bar newton" id="racer-bar-newton" style="width: 88%;">1.333c</div>
+            </div>
+          </div>
+
+          <div class="racer-lane">
+            <div class="field-label">
+              <span style="color: var(--primary);">2. สัมพัทธภาพพิเศษ (v จริง <span class="mono-en">&lt; c</span>)</span>
+              <strong id="racer-vr-text" style="color: var(--primary);">0.800 c</strong>
+            </div>
+            <div class="racer-track">
+              <div class="racer-limit-line" title="ขีดจำกัดความเร็วแสง 1.00c"></div>
+              <div class="racer-bar rel" id="racer-bar-rel" style="width: 53.3%;">0.800c</div>
+            </div>
+          </div>
+
+          <div class="discrepancy-box">
+            <div class="field-label">
+              <span>สูตรความคลาดเคลื่อนสัมพัทธ์ (ตัวอย่าง 9.4)</span>
+              <strong id="discrepancy-pct" style="color: var(--primary);">40.00%</strong>
+            </div>
+            <div id="tex-discrepancy" class="tex-block" style="padding: var(--space-xs) var(--space-sm);"></div>
+            <div class="live-calc-line" id="live-discrepancy-calc">
+              (p_R − p_N) / p_R = 1 − √(1 − 0.800²) = 40.00%
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Derivation & Textbook Examples -->
+    <section class="panel" aria-label="การพิสูจน์สมการและตัวอย่างในตำรา">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">การพิสูจน์สูตรมวลยังผลจากกฎอนุรักษ์โมเมนตัมในกรอบ O และ O′</h2>
+          <div class="coord-label">สมการ (9.1) – (9.10) คำนวณแทนค่าสดตามตัวเลื่อนความเร็ว β ของคุณ</div>
+        </div>
+      </div>
+
+      <div class="derivation-grid">
+        <article class="step-card">
+          <span class="step-num">ขั้นที่ 1 · กรอบศูนย์กลางโมเมนตัม O′ (ภาพ 9.1 ก–ข)</span>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+            มวล m′ สองก้อนเคลื่อนที่เข้าหากันด้วยอัตราเร็วเท่ากัน +u′ และ −u′ เมื่อชนติดกันแล้วจะหยุดนิ่งสนิท (U′ = 0, มวลรวม M₀ = 2m′) ทำให้โมเมนตัมรวมเป็นศูนย์ทั้งก่อนและหลังชน
+          </p>
+          <div class="tex-block" id="tex-step-1"></div>
+          <div class="live-calc-line" id="calc-step-1">u′ = 0.500 c · มวลรวมหยุดนิ่ง M₀</div>
+        </article>
+
+        <article class="step-card">
+          <span class="step-num">ขั้นที่ 2 · แปลงความเร็วสู่กรอบ O (สมการ 9.1 – 9.3)</span>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+            ผู้สังเกตในกรอบห้องปฏิบัติการ O เคลื่อนที่ด้วยอัตราเร็ว u′ เทียบกับ O′ จะเห็นมวลก้อนขวาหยุดนิ่ง (m₀) และก้อนซ้ายเคลื่อนที่ด้วยอัตราเร็ว u จากสูตรบวกความเร็วเชิงสัมพัทธ์
+          </p>
+          <div class="tex-block" id="tex-step-2"></div>
+          <div class="live-calc-line" id="calc-step-2">u = 0.800 c ⇔ u′ = 0.500 c</div>
+        </article>
+
+        <article class="step-card">
+          <span class="step-num">ขั้นที่ 3 · กฎทรงมวลและอนุรักษ์โมเมนตัม (สมการ 9.5 – 9.6)</span>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+            หลังชนในกรอบ O มวลรวม M = m + m₀ เคลื่อนที่ไปด้วยความเร็ว U = u′ กฎอนุรักษ์โมเมนตัม mu = (m + m₀)u′ ให้ความสัมพันธ์ของมวล m/m₀ = u′/(u − u′)
+          </p>
+          <div class="tex-block" id="tex-step-3"></div>
+          <div class="live-calc-line" id="calc-step-3">u′/(u − u′) = 0.500 / 0.300 = 1.667 = γ</div>
+        </article>
+
+        <article class="step-card">
+          <span class="step-num">ขั้นที่ 4 · นิยามโมเมนตัมเชิงสัมพัทธ์ (สมการ 9.7, 9.10)</span>
+          <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+            เพื่อให้กฎอนุรักษ์โมเมนตัมเป็นจริงภายใต้การแปลงโลเร็นตซ์ มวลขณะเคลื่อนที่ต้องเป็น m = γm₀ และโมเมนตัมเชิงสัมพัทธ์คือ p⃗ = γm₀v⃗
+          </p>
+          <div class="tex-block" id="tex-step-4"></div>
+          <div class="live-calc-line" id="calc-step-4">m = 1.667 m₀ · p = 1.333 m₀c</div>
+        </article>
+      </div>
+
+      <div class="section-header" style="margin-top: var(--space-xl);">
+        <h3 class="section-title" style="font-size: var(--subhead-size);">ตัวอย่างโจทย์จากบทที่ 9 (คลิกเพื่อจำลองค่าจริงในฉาก 3 มิติ)</h3>
+        <span class="coord-label mono-en">WORKED EXAMPLES 9.1 – 9.4</span>
+      </div>
+
+      <div class="examples-grid">
+        <div class="example-card">
+          <div>
+            <h3>ตัวอย่างที่ 9.1 โปรตอนความเร็วสูง</h3>
+            <p>หาโมเมนตัมของโปรตอน (m₀ = 1.67×10⁻²⁷ kg) ที่เคลื่อนที่ด้วยอัตราเร็ว v = 0.86c</p>
+          </div>
+          <div class="example-answer">คำตอบตำรา: p = 8.45×10⁻¹⁹ kg·m/s (γ = 1.96)</div>
+          <button type="button" class="btn btn-compact" onclick="applyPreset('ex91')">จำลองตัวอย่าง 9.1</button>
+        </div>
+
+        <div class="example-card">
+          <div>
+            <h3>ตัวอย่างที่ 9.2 มวลเป็น 3 เท่า</h3>
+            <p>หาอัตราเร็วของอิเล็กตรอนที่ทำให้มวลยังผล m = 3m₀</p>
+          </div>
+          <div class="example-answer">คำตอบตำรา: v = 0.943c = 2.83×10⁸ m/s</div>
+          <button type="button" class="btn btn-compact" onclick="applyPreset('ex92')">จำลองตัวอย่าง 9.2</button>
+        </div>
+
+        <div class="example-card">
+          <div>
+            <h3>ตัวอย่างที่ 9.3 อัตราเร็วจากโมเมนตัม</h3>
+            <p>แสดงความสัมพันธ์ v = pc / √(p² + m₀²c²) สำหรับอนุภาคที่มีโมเมนตัม p</p>
+          </div>
+          <div class="example-answer">เอกลักษณ์: จาก p = γm₀v แก้สมการได้ v(p) &lt; c เสมอ</div>
+          <button type="button" class="btn btn-compact" onclick="applyPreset('ex93')">ดูค่าที่ p = 1.50 m₀c (0.832c)</button>
+        </div>
+
+        <div class="example-card">
+          <div>
+            <h3>ตัวอย่างที่ 9.4 ต่างจากนิวตัน 2.00%</h3>
+            <p>หาอัตราเร็วที่ทำให้โมเมนตัมนิวโตเนียน (p_N) ต่างจากโมเมนตัมเชิงสัมพัทธ์ (p_R) อยู่ 2.00%</p>
+          </div>
+          <div class="example-answer">คำตอบตำรา: v = 0.20c = 6.0×10⁷ m/s</div>
+          <button type="button" class="btn btn-compact" onclick="applyPreset('ex94')">จำลองตัวอย่าง 9.4</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-source">
+      <span>อ้างอิงเนื้อหาและสมการ: ชีวะ ทัศนา (2557). <em>สัมพัทธภาพพิเศษ</em> — บทที่ 9 มวลและโมเมนตัมเชิงสัมพัทธ์. คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี.</span>
+      <span class="coord-label mono-en">c = 3.00 × 10⁸ m/s · NOCTURNE OBSERVATORY SIMULATOR</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    (function () {
+      'use strict';
+    })();
+
+    // =========================================================
+    // 1. CONSTANTS, PALETTE TOKENS & APPLICATION STATE
+    // =========================================================
+    var C_LIGHT = 3.00e8;
+    var MASS_VALUES = {
+      unit: { label: '1.00 m₀', kg: 1, unitText: 'm₀c', massUnitText: 'm₀', isUnit: true },
+      proton: { label: '1.67×10⁻²⁷ kg', kg: 1.67e-27, unitText: 'kg·m/s', massUnitText: 'kg', isUnit: false },
+      electron: { label: '9.11×10⁻³¹ kg', kg: 9.11e-31, unitText: 'kg·m/s', massUnitText: 'kg', isUnit: false }
+    };
+
+    var appState = {
+      beta: 0.800,
+      particleType: 'unit',
+      frameMode: 'dual',       // 'dual' | 'O' | 'Oprime'
+      cameraPreset: 'iso',     // 'iso' | 'lab' | 'moving' | 'vector'
+      chartMode: 'momentum',   // 'momentum' | 'mass' | 'error'
+      showNewtonVec: true,
+      playing: true,
+      simTime: -2.40,
+      playbackSpeed: 1.00
+    };
+
+    var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      appState.playing = false;
+    }
+
+    function readCssToken(name, fallback) {
+      var val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    }
+
+    var PALETTE = {
+      bg: readCssToken('--background', '#0a101d'),
+      surfaceLow: readCssToken('--surface-container-low', '#0e1626'),
+      surface: readCssToken('--surface-container', '#111b2e'),
+      outline: readCssToken('--outline', '#384d73'),
+      outlineVar: readCssToken('--outline-variant', '#21304d'),
+      text: readCssToken('--on-surface', '#f2ece1'),
+      textVar: readCssToken('--on-surface-variant', '#9ba8bf'),
+      brass: readCssToken('--data-1', '#dfaa5b'),
+      sky: readCssToken('--data-2', '#7cc4e8'),
+      mint: readCssToken('--data-3', '#52d19c'),
+      coral: readCssToken('--data-4', '#e07a5f'),
+      context: readCssToken('--data-context', '#4a5d80')
+    };
+
+    // =========================================================
+    // 2. RELATIVISTIC PHYSICS CALCULATIONS (CHAPTER 9)
+    // =========================================================
+    function computePhysics(beta) {
+      var b = Math.max(0, Math.min(0.999, Number(beta) || 0));
+      var oneMinusB2 = Math.max(1e-9, 1 - b * b);
+      var sqrtTerm = Math.sqrt(oneMinusB2);
+      var gamma = 1 / sqrtTerm;
+
+      // Eq. 9.3: u'/c = (1 - sqrt(1 - b^2)) / b  (limit b->0 is b/2)
+      var betaPrime = b < 1e-6 ? 0 : (1 - sqrtTerm) / b;
+      var gammaPrime = 1 / Math.sqrt(Math.max(1e-9, 1 - betaPrime * betaPrime));
+
+      // Relativistic vs Newtonian momentum in units of m0*c
+      var pRelNorm = gamma * b;
+      var pNewtNorm = b;
+      var diffFrac = b < 1e-9 ? 0 : (1 - sqrtTerm); // (p_R - p_N)/p_R = 1 - sqrt(1-b^2)
+      var diffPct = diffFrac * 100;
+
+      // Speed Newtonian would predict for the same momentum p_R: v_N / c = p_R / (m0 c) = gamma * b
+      var vNewtForSameP = pRelNorm;
+
+      return {
+        beta: b,
+        sqrtTerm: sqrtTerm,
+        gamma: gamma,
+        betaPrime: betaPrime,
+        gammaPrime: gammaPrime,
+        pRelNorm: pRelNorm,
+        pNewtNorm: pNewtNorm,
+        diffFrac: diffFrac,
+        diffPct: diffPct,
+        vNewtForSameP: vNewtForSameP,
+        mergedMassNormO: gamma + 1,      // M / m0 = gamma + 1
+        mergedMassNormOprime: 2 * gammaPrime // M0 / m0 = 2 * m' / m0
+      };
+    }
+
+    function formatSci(num) {
+      if (num === 0) return '0.00';
+      var exp = Math.floor(Math.log10(Math.abs(num)));
+      var mant = num / Math.pow(10, exp);
+      return mant.toFixed(2) + '×10' + toSuperscript(exp);
+    }
+
+    function toSuperscript(n) {
+      var map = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+      return String(n).split('').map(function (ch) { return map[ch] || ch; }).join('');
+    }
+
+    function safeRenderTex(elId, tex, displayMode) {
+      var el = document.getElementById(elId);
+      if (!el) return;
+      if (window.katex && typeof window.katex.render === 'function') {
+        try {
+          window.katex.render(tex, el, { throwOnError: false, displayMode: !!displayMode });
+          return;
+        } catch (e) {}
+      }
+      el.textContent = tex;
+    }
+
+    // =========================================================
+    // 3. STATE PERSISTENCE (notebookAppApi)
+    // =========================================================
+    var saveTimer = null;
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async function () {
+        try {
+          await window.notebookAppApi.setAppState({
+            beta: appState.beta,
+            particleType: appState.particleType,
+            frameMode: appState.frameMode,
+            cameraPreset: appState.cameraPreset,
+            chartMode: appState.chartMode,
+            showNewtonVec: appState.showNewtonVec,
+            playbackSpeed: appState.playbackSpeed
+          });
+        } catch (e) {}
+      }, 150);
+    }
+
+    async function loadPersistedState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.getAppState !== 'function') return;
+      try {
+        var saved = await window.notebookAppApi.getAppState();
+        if (saved && typeof saved === 'object') {
+          if (typeof saved.beta === 'number') appState.beta = Math.max(0, Math.min(0.999, saved.beta));
+          if (saved.particleType && MASS_VALUES[saved.particleType]) appState.particleType = saved.particleType;
+          if (saved.frameMode) appState.frameMode = saved.frameMode;
+          if (saved.cameraPreset) appState.cameraPreset = saved.cameraPreset;
+          if (saved.chartMode) appState.chartMode = saved.chartMode;
+          if (typeof saved.showNewtonVec === 'boolean') appState.showNewtonVec = saved.showNewtonVec;
+          if (typeof saved.playbackSpeed === 'number') appState.playbackSpeed = Math.max(0.25, Math.min(2.5, saved.playbackSpeed));
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // 4. THREE.JS 3D INELASTIC COLLISION ENGINE + FALLBACK
+    // =========================================================
+    var simEngine = {
+      mode: 'webgl', // 'webgl' or 'canvas2d'
+      scene: null,
+      camera: null,
+      renderer: null,
+      ctx2d: null,
+      canvas2d: null,
+      animId: null,
+      lastTs: 0,
+      camSpherical: { theta: 0.42, phi: 1.12, radius: 13.5 },
+      camTarget: { x: 0, y: 0, z: 0 },
+      goalSpherical: { theta: 0.42, phi: 1.12, radius: 13.5 },
+      goalTarget: { x: 0, y: 0, z: 0 },
+      camAnimating: false,
+      dragging: false,
+      panning: false,
+      lastMouse: { x: 0, y: 0 },
+      objects: {}
+    };
+
+    function hexToThreeInt(hexStr) {
+      return parseInt(hexStr.replace('#', ''), 16);
+    }
+
+    function createArrowGroup(colorHex, dashed) {
+      var group = new THREE.Group();
+      var mat = new THREE.MeshStandardMaterial({
+        color: hexToThreeInt(colorHex),
+        emissive: hexToThreeInt(colorHex),
+        emissiveIntensity: dashed ? 0.25 : 0.45,
+        transparent: !!dashed,
+        opacity: dashed ? 0.55 : 0.95,
+        roughness: 0.3
+      });
+      var shaftGeo = new THREE.CylinderGeometry(0.055, 0.055, 1, 14);
+      shaftGeo.translate(0, 0.5, 0);
+      var shaft = new THREE.Mesh(shaftGeo, mat);
+      shaft.rotation.z = -Math.PI / 2;
+
+      var headGeo = new THREE.ConeGeometry(0.14, 0.34, 16);
+      headGeo.translate(0, 0.17, 0);
+      var head = new THREE.Mesh(headGeo, mat);
+      head.rotation.z = -Math.PI / 2;
+
+      group.add(shaft);
+      group.add(head);
+      group.userData = { shaft: shaft, head: head };
+      return group;
+    }
+
+    function setArrowVector(arrowGroup, originX, originY, originZ, dirSign, length) {
+      if (!arrowGroup) return;
+      if (length < 0.08) {
+        arrowGroup.visible = false;
+        return;
+      }
+      arrowGroup.visible = true;
+      arrowGroup.position.set(originX, originY, originZ);
+      var shaftLen = Math.max(0.05, length - 0.32);
+      var shaft = arrowGroup.userData.shaft;
+      var head = arrowGroup.userData.head;
+      shaft.scale.set(1, shaftLen, 1);
+      head.position.set(shaftLen, 0, 0);
+      arrowGroup.rotation.y = dirSign >= 0 ? 0 : Math.PI;
+    }
+
+    function createParticleMesh(coreColorHex, auraColorHex) {
+      var group = new THREE.Group();
+
+      var coreGeo = new THREE.SphereGeometry(0.38, 32, 24);
+      var coreMat = new THREE.MeshStandardMaterial({
+        color: hexToThreeInt(coreColorHex),
+        emissive: hexToThreeInt(coreColorHex),
+        emissiveIntensity: 0.35,
+        roughness: 0.22,
+        metalness: 0.35
+      });
+      var core = new THREE.Mesh(coreGeo, coreMat);
+
+      var auraGeo = new THREE.SphereGeometry(0.46, 28, 20);
+      var auraMat = new THREE.MeshBasicMaterial({
+        color: hexToThreeInt(auraColorHex),
+        transparent: true,
+        opacity: 0.22,
+        wireframe: false,
+        depthWrite: false
+      });
+      var aura = new THREE.Mesh(auraGeo, auraMat);
+
+      var ringGeo = new THREE.TorusGeometry(0.54, 0.022, 10, 48);
+      var ringMat = new THREE.MeshBasicMaterial({
+        color: hexToThreeInt(auraColorHex),
+        transparent: true,
+        opacity: 0.65
+      });
+      var ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.y = Math.PI / 2;
+
+      group.add(core);
+      group.add(aura);
+      group.add(ring);
+      group.userData = { core: core, aura: aura, ring: ring };
+      return group;
+    }
+
+    function scaleParticleByGamma(particleGroup, gammaVal, isMerged) {
+      if (!particleGroup) return;
+      var baseScale = isMerged ? 1.18 : 1.0;
+      var core = particleGroup.userData.core;
+      var aura = particleGroup.userData.aura;
+      var ring = particleGroup.userData.ring;
+
+      // Core grows subtly with cube root of gamma; aura expands dramatically to signify relativistic mass/energy
+      var coreRadiusScale = baseScale * (1 + 0.18 * Math.min(gammaVal - 1, 5));
+      core.scale.set(coreRadiusScale, coreRadiusScale, coreRadiusScale);
+
+      var auraScale = baseScale * (1 + 0.45 * Math.log(1 + (gammaVal - 1) * 1.4));
+      // Subtle Lorentz contraction flattening along X axis at high gamma
+      var lorentzFlatX = Math.max(0.48, 1 / Math.pow(gammaVal, 0.32));
+      aura.scale.set(auraScale * lorentzFlatX, auraScale, auraScale);
+      aura.material.opacity = Math.min(0.62, 0.16 + 0.12 * Math.log(gammaVal));
+
+      ring.scale.set(auraScale * 1.05, auraScale * 1.05, 1);
+      ring.material.opacity = Math.min(0.95, 0.35 + 0.18 * Math.log(gammaVal));
+    }
+
+    function init3DScene() {
+      var host = document.getElementById('sim-canvas-host');
+      if (!host) return;
+
+      if (typeof THREE === 'undefined') {
+        init2DFallback(host);
+        return;
+      }
+
+      try {
+        var width = host.clientWidth || 720;
+        var height = host.clientHeight || 500;
+        var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height);
+        renderer.setClearColor(hexToThreeInt(PALETTE.bg), 1);
+
+        host.innerHTML = '';
+        host.appendChild(renderer.domElement);
+
+        var scene = new THREE.Scene();
+        var camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+
+        // Lighting
+        var ambLight = new THREE.AmbientLight(0xf2ece1, 0.72);
+        scene.add(ambLight);
+        var keyLight = new THREE.DirectionalLight(0xfff1d6, 1.35);
+        keyLight.position.set(6, 10, 8);
+        scene.add(keyLight);
+        var rimLight = new THREE.DirectionalLight(0x7cc4e8, 0.75);
+        rimLight.position.set(-7, -4, -6);
+        scene.add(rimLight);
+
+        // Coordinate Grids & Track Rails
+        var gridTop = new THREE.GridHelper(16, 16, hexToThreeInt(PALETTE.outline), hexToThreeInt(PALETTE.outlineVar));
+        gridTop.position.y = 2.0;
+        scene.add(gridTop);
+
+        var gridBottom = new THREE.GridHelper(16, 16, hexToThreeInt(PALETTE.outline), hexToThreeInt(PALETTE.outlineVar));
+        gridBottom.position.y = -2.2;
+        scene.add(gridBottom);
+
+        // Center x=0 impact plane ring markers
+        var impactMatTop = new THREE.MeshBasicMaterial({ color: hexToThreeInt(PALETTE.sky), transparent: true, opacity: 0.4, side: THREE.DoubleSide });
+        var impactPlaneTop = new THREE.Mesh(new THREE.RingGeometry(0.85, 0.92, 48), impactMatTop);
+        impactPlaneTop.position.set(0, 2.5, 0);
+        impactPlaneTop.rotation.y = Math.PI / 2;
+        scene.add(impactPlaneTop);
+
+        var impactMatBot = new THREE.MeshBasicMaterial({ color: hexToThreeInt(PALETTE.brass), transparent: true, opacity: 0.4, side: THREE.DoubleSide });
+        var impactPlaneBot = new THREE.Mesh(new THREE.RingGeometry(0.85, 0.92, 48), impactMatBot);
+        impactPlaneBot.position.set(0, -1.7, 0);
+        impactPlaneBot.rotation.y = Math.PI / 2;
+        scene.add(impactPlaneBot);
+
+        // Shockwave rings
+        var shockTop = new THREE.Mesh(
+          new THREE.RingGeometry(0.3, 0.48, 48),
+          new THREE.MeshBasicMaterial({ color: hexToThreeInt(PALETTE.mint), transparent: true, opacity: 0, side: THREE.DoubleSide })
+        );
+        shockTop.position.set(0, 2.5, 0);
+        shockTop.rotation.y = Math.PI / 2;
+        scene.add(shockTop);
+
+        var shockBot = new THREE.Mesh(
+          new THREE.RingGeometry(0.3, 0.48, 48),
+          new THREE.MeshBasicMaterial({ color: hexToThreeInt(PALETTE.brass), transparent: true, opacity: 0, side: THREE.DoubleSide })
+        );
+        shockBot.position.set(0, -1.7, 0);
+        shockBot.rotation.y = Math.PI / 2;
+        scene.add(shockBot);
+
+        // Frame O' Group (Top Lane, y = 2.5)
+        var groupOprime = new THREE.Group();
+        var pOprimeLeft = createParticleMesh(PALETTE.sky, PALETTE.sky);
+        var pOprimeRight = createParticleMesh(PALETTE.sky, PALETTE.sky);
+        var pOprimeMerged = createParticleMesh(PALETTE.mint, PALETTE.mint);
+        var vecOprimeLeftR = createArrowGroup(PALETTE.brass, false);
+        var vecOprimeRightR = createArrowGroup(PALETTE.brass, false);
+        var vecOprimeLeftN = createArrowGroup(PALETTE.coral, true);
+        var vecOprimeRightN = createArrowGroup(PALETTE.coral, true);
+        groupOprime.add(pOprimeLeft, pOprimeRight, pOprimeMerged, vecOprimeLeftR, vecOprimeRightR, vecOprimeLeftN, vecOprimeRightN);
+        scene.add(groupOprime);
+
+        // Frame O Group (Bottom Lane, y = -1.7)
+        var groupO = new THREE.Group();
+        var pOLeft = createParticleMesh(PALETTE.brass, PALETTE.brass);
+        var pORight = createParticleMesh(PALETTE.sky, PALETTE.sky);
+        var pOMerged = createParticleMesh(PALETTE.mint, PALETTE.brass);
+        var vecOLeftR = createArrowGroup(PALETTE.brass, false);
+        var vecOLeftN = createArrowGroup(PALETTE.coral, true);
+        var vecOMergedR = createArrowGroup(PALETTE.brass, false);
+        var vecOMergedN = createArrowGroup(PALETTE.coral, true);
+        groupO.add(pOLeft, pORight, pOMerged, vecOLeftR, vecOLeftN, vecOMergedR, vecOMergedN);
+        scene.add(groupO);
+
+        simEngine.mode = 'webgl';
+        simEngine.scene = scene;
+        simEngine.camera = camera;
+        simEngine.renderer = renderer;
+        simEngine.objects = {
+          gridTop: gridTop,
+          gridBottom: gridBottom,
+          impactPlaneTop: impactPlaneTop,
+          impactPlaneBot: impactPlaneBot,
+          shockTop: shockTop,
+          shockBot: shockBot,
+          groupOprime: groupOprime,
+          pOprimeLeft: pOprimeLeft,
+          pOprimeRight: pOprimeRight,
+          pOprimeMerged: pOprimeMerged,
+          vecOprimeLeftR: vecOprimeLeftR,
+          vecOprimeRightR: vecOprimeRightR,
+          vecOprimeLeftN: vecOprimeLeftN,
+          vecOprimeRightN: vecOprimeRightN,
+          groupO: groupO,
+          pOLeft: pOLeft,
+          pORight: pORight,
+          pOMerged: pOMerged,
+          vecOLeftR: vecOLeftR,
+          vecOLeftN: vecOLeftN,
+          vecOMergedR: vecOMergedR,
+          vecOMergedN: vecOMergedN
+        };
+
+        attachOrbitListeners(document.getElementById('sim-well'));
+        updateCameraTransform();
+      } catch (err) {
+        init2DFallback(host);
+      }
+    }
+
+    function init2DFallback(host) {
+      simEngine.mode = 'canvas2d';
+      host.innerHTML = '';
+      var canvas = document.createElement('canvas');
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      host.appendChild(canvas);
+      simEngine.canvas2d = canvas;
+      simEngine.ctx2d = canvas.getContext('2d');
+      resizeViewport();
+    }
+
+    function resizeViewport() {
+      var well = document.getElementById('sim-well');
+      if (!well) return;
+      var w = well.clientWidth || 720;
+      var h = well.clientHeight || 500;
+      if (simEngine.mode === 'webgl' && simEngine.renderer && simEngine.camera) {
+        simEngine.camera.aspect = w / h;
+        simEngine.camera.updateProjectionMatrix();
+        simEngine.renderer.setSize(w, h);
+      } else if (simEngine.mode === 'canvas2d' && simEngine.canvas2d) {
+        simEngine.canvas2d.width = w;
+        simEngine.canvas2d.height = h;
+      }
+    }
+
+    // Custom Smooth Orbit / Pan / Zoom Controller
+    function attachOrbitListeners(el) {
+      if (!el) return;
+      el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      el.addEventListener('pointerdown', function (e) {
+        simEngine.dragging = true;
+        simEngine.panning = (e.button === 2 || e.shiftKey);
+        simEngine.camAnimating = false;
+        simEngine.lastMouse = { x: e.clientX, y: e.clientY };
+        el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener('pointermove', function (e) {
+        if (!simEngine.dragging) return;
+        var dx = e.clientX - simEngine.lastMouse.x;
+        var dy = e.clientY - simEngine.lastMouse.y;
+        simEngine.lastMouse = { x: e.clientX, y: e.clientY };
+        if (simEngine.panning) {
+          simEngine.camTarget.x -= dx * 0.014;
+          simEngine.camTarget.y += dy * 0.014;
+        } else {
+          simEngine.camSpherical.theta -= dx * 0.0075;
+          simEngine.camSpherical.phi = Math.max(0.18, Math.min(Math.PI - 0.18, simEngine.camSpherical.phi - dy * 0.0075));
+        }
+        updateCameraTransform();
+      });
+      el.addEventListener('pointerup', function (e) {
+        simEngine.dragging = false;
+        try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+      });
+      el.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        simEngine.camAnimating = false;
+        simEngine.camSpherical.radius = Math.max(5.5, Math.min(26, simEngine.camSpherical.radius + e.deltaY * 0.01));
+        updateCameraTransform();
+      }, { passive: false });
+    }
+
+    function updateCameraTransform() {
+      if (!simEngine.camera) return;
+      var s = simEngine.camSpherical;
+      var t = simEngine.camTarget;
+      var sinPhi = Math.sin(s.phi);
+      simEngine.camera.position.set(
+        t.x + s.radius * sinPhi * Math.sin(s.theta),
+        t.y + s.radius * Math.cos(s.phi),
+        t.z + s.radius * sinPhi * Math.cos(s.theta)
+      );
+      simEngine.camera.lookAt(t.x, t.y, t.z);
+    }
+
+    function applyCameraPresetTarget(preset) {
+      var laneOffset = appState.frameMode === 'O' ? -1.7 : (appState.frameMode === 'Oprime' ? 2.5 : 0.3);
+      if (preset === 'iso') {
+        simEngine.goalSpherical = { theta: 0.38, phi: 1.15, radius: 13.8 };
+        simEngine.goalTarget = { x: 0, y: laneOffset, z: 0 };
+      } else if (preset === 'lab') {
+        simEngine.goalSpherical = { theta: 0.08, phi: 1.38, radius: 11.2 };
+        simEngine.goalTarget = { x: 0, y: appState.frameMode === 'Oprime' ? 2.5 : -1.7, z: 0 };
+      } else if (preset === 'moving') {
+        simEngine.goalSpherical = { theta: -0.18, phi: 1.28, radius: 11.2 };
+        simEngine.goalTarget = { x: 0, y: appState.frameMode === 'O' ? -1.7 : 2.5, z: 0 };
+      } else if (preset === 'vector') {
+        simEngine.goalSpherical = { theta: 0.0, phi: 1.52, radius: 14.2 };
+        simEngine.goalTarget = { x: 0, y: laneOffset, z: 0 };
+      }
+      if (prefersReducedMotion) {
+        simEngine.camSpherical = Object.assign({}, simEngine.goalSpherical);
+        simEngine.camTarget = Object.assign({}, simEngine.goalTarget);
+        simEngine.camAnimating = false;
+        updateCameraTransform();
+      } else {
+        simEngine.camAnimating = true;
+      }
+    }
+
+    // Project 3D coordinates to 2D overlay labels
+    function updateHudMarkers(markers) {
+      var layer = document.getElementById('sim-labels-layer');
+      if (!layer) return;
+      if (simEngine.mode !== 'webgl' || !simEngine.camera) {
+        layer.innerHTML = '';
+        return;
+      }
+      var well = document.getElementById('sim-well');
+      var w = well ? well.clientWidth : 720;
+      var h = well ? well.clientHeight : 500;
+
+      var html = '';
+      for (var i = 0; i < markers.length; i++) {
+        var m = markers[i];
+        var v = new THREE.Vector3(m.x, m.y, m.z);
+        v.project(simEngine.camera);
+        if (v.z > 1) continue;
+        var sx = (v.x * 0.5 + 0.5) * w;
+        var sy = (-v.y * 0.5 + 0.5) * h;
+        if (sx < 10 || sx > w - 10 || sy < 10 || sy > h - 10) continue;
+        html += '<div class="hud-marker ' + m.cls + '" style="left:' + sx.toFixed(1) + 'px;top:' + sy.toFixed(1) + 'px;">' + m.text + '</div>';
+      }
+      layer.innerHTML = html;
+    }
+
+    function renderSimulationFrame(dtSeconds) {
+      var phys = computePhysics(appState.beta);
+      var t = appState.simTime;
+
+      // Smooth camera transition
+      if (simEngine.camAnimating) {
+        var lerpK = Math.min(1, dtSeconds * 6.5);
+        simEngine.camSpherical.theta += (simEngine.goalSpherical.theta - simEngine.camSpherical.theta) * lerpK;
+        simEngine.camSpherical.phi += (simEngine.goalSpherical.phi - simEngine.camSpherical.phi) * lerpK;
+        simEngine.camSpherical.radius += (simEngine.goalSpherical.radius - simEngine.camSpherical.radius) * lerpK;
+        simEngine.camTarget.x += (simEngine.goalTarget.x - simEngine.camTarget.x) * lerpK;
+        simEngine.camTarget.y += (simEngine.goalTarget.y - simEngine.camTarget.y) * lerpK;
+        simEngine.camTarget.z += (simEngine.goalTarget.z - simEngine.camTarget.z) * lerpK;
+        updateCameraTransform();
+        if (Math.abs(simEngine.camSpherical.radius - simEngine.goalSpherical.radius) < 0.02 &&
+            Math.abs(simEngine.camSpherical.theta - simEngine.goalSpherical.theta) < 0.005) {
+          simEngine.camAnimating = false;
+        }
+      }
+
+      // Compute normalized visual travel scale so particles stay in [-5.5, 5.5]
+      var travelScale = phys.beta < 0.001 ? 0 : (1.85 / Math.max(phys.beta, 0.18));
+      var preCollision = t < 0;
+      var impactIntensity = Math.max(0, 1 - Math.abs(t) / 0.45);
+
+      var showOprime = (appState.frameMode === 'dual' || appState.frameMode === 'Oprime');
+      var showO = (appState.frameMode === 'dual' || appState.frameMode === 'O');
+      var yOprime = appState.frameMode === 'Oprime' ? 0 : 2.5;
+      var yO = appState.frameMode === 'O' ? 0 : -1.7;
+
+      var markers = [];
+
+      if (simEngine.mode === 'webgl' && simEngine.renderer) {
+        var obj = simEngine.objects;
+        obj.groupOprime.visible = showOprime;
+        obj.gridTop.visible = showOprime;
+        obj.impactPlaneTop.visible = showOprime;
+        obj.shockTop.visible = showOprime && t >= 0 && t < 1.1;
+
+        obj.groupO.visible = showO;
+        obj.gridBottom.visible = showO;
+        obj.impactPlaneBot.visible = showO;
+        obj.shockBot.visible = showO && t >= 0 && t < 1.1;
+
+        obj.gridTop.position.y = yOprime - 0.5;
+        obj.impactPlaneTop.position.y = yOprime;
+        obj.shockTop.position.y = yOprime;
+        obj.gridBottom.position.y = yO - 0.5;
+        obj.impactPlaneBot.position.y = yO;
+        obj.shockBot.position.y = yO;
+
+        // Shockwave animation
+        if (t >= 0 && t < 1.1) {
+          var sScale = 1 + t * 2.8;
+          obj.shockTop.scale.set(sScale, sScale, 1);
+          obj.shockTop.material.opacity = Math.max(0, 0.85 * (1 - t / 1.1));
+          obj.shockBot.scale.set(sScale, sScale, 1);
+          obj.shockBot.material.opacity = Math.max(0, 0.85 * (1 - t / 1.1));
+        }
+
+        // Vector visual length scaling (log compressed at extreme gamma so arrows stay on screen)
+        var pRelLen = phys.beta < 0.001 ? 0 : Math.min(3.6, 0.9 + 0.85 * Math.log(1 + phys.pRelNorm * 2.2));
+        var pNewtLen = phys.beta < 0.001 ? 0 : Math.min(3.6, 0.9 + 0.85 * Math.log(1 + phys.pNewtNorm * 2.2));
+        var pPrimeLen = phys.beta < 0.001 ? 0 : Math.min(2.8, 0.65 + 0.75 * Math.log(1 + phys.gammaPrime * phys.betaPrime * 2.2));
+        var pPrimeNewtLen = phys.beta < 0.001 ? 0 : Math.min(2.8, 0.65 + 0.75 * Math.log(1 + phys.betaPrime * 2.2));
+
+        // --- FRAME O' (Center of Momentum) ---
+        if (showOprime) {
+          if (preCollision) {
+            var xOffsetP = phys.beta < 0.001 ? 1.4 : (travelScale * phys.betaPrime * t);
+            var xLeftP = phys.beta < 0.001 ? -1.4 : xOffsetP;
+            var xRightP = phys.beta < 0.001 ? 1.4 : -xOffsetP;
+
+            obj.pOprimeLeft.visible = true;
+            obj.pOprimeRight.visible = true;
+            obj.pOprimeMerged.visible = false;
+
+            obj.pOprimeLeft.position.set(xLeftP, yOprime, 0);
+            obj.pOprimeRight.position.set(xRightP, yOprime, 0);
+            scaleParticleByGamma(obj.pOprimeLeft, phys.gammaPrime, false);
+            scaleParticleByGamma(obj.pOprimeRight, phys.gammaPrime, false);
+
+            setArrowVector(obj.vecOprimeLeftR, xLeftP, yOprime + 0.52, 0, 1, pPrimeLen);
+            setArrowVector(obj.vecOprimeRightR, xRightP, yOprime + 0.52, 0, -1, pPrimeLen);
+            setArrowVector(obj.vecOprimeLeftN, xLeftP, yOprime - 0.52, 0, 1, appState.showNewtonVec ? pPrimeNewtLen : 0);
+            setArrowVector(obj.vecOprimeRightN, xRightP, yOprime - 0.52, 0, -1, appState.showNewtonVec ? pPrimeNewtLen : 0);
+
+            markers.push({ x: xLeftP, y: yOprime + 0.9, z: 0, text: 'm′ (+u′=' + phys.betaPrime.toFixed(3) + 'c)', cls: 'sky' });
+            markers.push({ x: xRightP, y: yOprime + 0.9, z: 0, text: 'm′ (−u′=−' + phys.betaPrime.toFixed(3) + 'c)', cls: 'sky' });
+          } else {
+            obj.pOprimeLeft.visible = false;
+            obj.pOprimeRight.visible = false;
+            obj.pOprimeMerged.visible = true;
+            obj.pOprimeMerged.position.set(0, yOprime, 0);
+            scaleParticleByGamma(obj.pOprimeMerged, phys.gammaPrime, true);
+
+            obj.vecOprimeLeftR.visible = false;
+            obj.vecOprimeRightR.visible = false;
+            obj.vecOprimeLeftN.visible = false;
+            obj.vecOprimeRightN.visible = false;
+
+            markers.push({ x: 0, y: yOprime + 1.0, z: 0, text: 'M₀ = 2m′ (หยุดนิ่ง U′ = 0)', cls: 'mint' });
+          }
+        }
+
+        // --- FRAME O (Laboratory Frame) ---
+        if (showO) {
+          if (preCollision) {
+            var xLeftO = phys.beta < 0.001 ? -1.8 : (travelScale * phys.beta * t);
+            obj.pOLeft.visible = true;
+            obj.pORight.visible = true;
+            obj.pOMerged.visible = false;
+
+            obj.pOLeft.position.set(xLeftO, yO, 0);
+            obj.pORight.position.set(0, yO, 0);
+            scaleParticleByGamma(obj.pOLeft, phys.gamma, false);
+            scaleParticleByGamma(obj.pORight, 1.0, false);
+
+            setArrowVector(obj.vecOLeftR, xLeftO, yO + 0.55, 0, 1, pRelLen);
+            setArrowVector(obj.vecOLeftN, xLeftO, yO - 0.55, 0, 1, appState.showNewtonVec ? pNewtLen : 0);
+            obj.vecOMergedR.visible = false;
+            obj.vecOMergedN.visible = false;
+
+            markers.push({ x: xLeftO, y: yO + 0.95, z: 0, text: 'm = ' + phys.gamma.toFixed(2) + 'm₀ (u=' + phys.beta.toFixed(3) + 'c)', cls: 'brass' });
+            markers.push({ x: 0, y: yO + 0.85, z: 0, text: 'm₀ (หยุดนิ่ง v=0)', cls: 'sky' });
+          } else {
+            var xMergedO = phys.beta < 0.001 ? 0 : (travelScale * phys.betaPrime * t);
+            obj.pOLeft.visible = false;
+            obj.pORight.visible = false;
+            obj.pOMerged.visible = true;
+
+            obj.pOMerged.position.set(xMergedO, yO, 0);
+            scaleParticleByGamma(obj.pOMerged, phys.gammaPrime, true);
+
+            obj.vecOLeftR.visible = false;
+            obj.vecOLeftN.visible = false;
+            setArrowVector(obj.vecOMergedR, xMergedO, yO + 0.62, 0, 1, pRelLen);
+            setArrowVector(obj.vecOMergedN, xMergedO, yO - 0.62, 0, 1, appState.showNewtonVec ? pNewtLen : 0);
+
+            markers.push({
+              x: xMergedO,
+              y: yO + 1.05,
+              z: 0,
+              text: 'M = m + m₀ = ' + phys.mergedMassNormO.toFixed(2) + 'm₀ (U = u′ = ' + phys.betaPrime.toFixed(3) + 'c)',
+              cls: 'mint'
+            });
+          }
+        }
+
+        // Gentle aura ring rotation
+        var spin = performance.now() * 0.0012;
+        obj.pOLeft.userData.ring.rotation.x = spin;
+        obj.pOprimeLeft.userData.ring.rotation.x = spin;
+        obj.pOprimeRight.userData.ring.rotation.x = -spin;
+        obj.pOMerged.userData.ring.rotation.x = spin * 0.6;
+
+        simEngine.renderer.render(simEngine.scene, simEngine.camera);
+        updateHudMarkers(markers);
+      } else if (simEngine.mode === 'canvas2d' && simEngine.ctx2d) {
+        render2DFallback(phys, t, travelScale, showOprime, showO, impactIntensity);
+      }
+    }
+
+    function render2DFallback(phys, t, travelScale, showOprime, showO, impactIntensity) {
+      var canvas = simEngine.canvas2d;
+      var ctx = simEngine.ctx2d;
+      var w = canvas.width;
+      var h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = PALETTE.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      var cx = w / 2;
+      var scalePx = w / 12;
+
+      function drawSphere2D(xWorld, yPx, radius, color, label) {
+        var x = cx + xWorld * scalePx;
+        ctx.beginPath();
+        ctx.arc(x, yPx, radius * 1.45, 0, Math.PI * 2);
+        ctx.fillStyle = color + '33';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x, yPx, radius, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.fillStyle = PALETTE.text;
+        ctx.font = '12px JetBrains Mono, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, x, yPx - radius - 12);
+      }
+
+      if (showOprime) {
+        var yTop = appState.frameMode === 'Oprime' ? h * 0.5 : h * 0.30;
+        ctx.strokeStyle = PALETTE.outlineVar;
+        ctx.beginPath();
+        ctx.moveTo(20, yTop);
+        ctx.lineTo(w - 20, yTop);
+        ctx.stroke();
+
+        if (t < 0) {
+          var xo = phys.beta < 0.001 ? 1.4 : travelScale * phys.betaPrime * t;
+          drawSphere2D(phys.beta < 0.001 ? -1.4 : xo, yTop, 16, PALETTE.sky, 'm′ (+u′)');
+          drawSphere2D(phys.beta < 0.001 ? 1.4 : -xo, yTop, 16, PALETTE.sky, 'm′ (-u′)');
+        } else {
+          drawSphere2D(0, yTop, 22, PALETTE.mint, 'M₀ = 2m′ (หยุดนิ่ง)');
+        }
+      }
+
+      if (showO) {
+        var yBot = appState.frameMode === 'O' ? h * 0.5 : h * 0.72;
+        ctx.strokeStyle = PALETTE.outlineVar;
+        ctx.beginPath();
+        ctx.moveTo(20, yBot);
+        ctx.lineTo(w - 20, yBot);
+        ctx.stroke();
+
+        if (t < 0) {
+          var xl = phys.beta < 0.001 ? -1.8 : travelScale * phys.beta * t;
+          drawSphere2D(xl, yBot, 16 + Math.min(12, (phys.gamma - 1) * 4), PALETTE.brass, 'm = γm₀');
+          drawSphere2D(0, yBot, 16, PALETTE.sky, 'm₀');
+        } else {
+          var xm = phys.beta < 0.001 ? 0 : travelScale * phys.betaPrime * t;
+          drawSphere2D(xm, yBot, 22, PALETTE.mint, 'M = m + m₀');
+        }
+      }
+    }
+
+    function startSimLoop() {
+      if (simEngine.animId) cancelAnimationFrame(simEngine.animId);
+      simEngine.lastTs = performance.now();
+
+      function tick(now) {
+        var dt = Math.min(0.05, (now - simEngine.lastTs) / 1000);
+        simEngine.lastTs = now;
+
+        if (appState.playing) {
+          appState.simTime += dt * appState.playbackSpeed;
+          if (appState.simTime > 3.0) {
+            appState.simTime = -3.0;
+          }
+          updateTimelineUI();
+        }
+
+        renderSimulationFrame(dt);
+        simEngine.animId = requestAnimationFrame(tick);
+      }
+
+      simEngine.animId = requestAnimationFrame(tick);
+    }
+
+    // =========================================================
+    // 5. CHART.JS FIGURE 9.2 (MASS & MOMENTUM VS BETA)
+    // =========================================================
+    var figChart = null;
+
+    function buildChartData() {
+      var labels = [];
+      var relSeries = [];
+      var newtSeries = [];
+      var errSeries = [];
+      var step = 0.02;
+
+      for (var b = 0; b <= 0.9601; b += step) {
+        var bb = Number(b.toFixed(2));
+        labels.push(bb.toFixed(2));
+        var g = 1 / Math.sqrt(1 - bb * bb);
+        if (appState.chartMode === 'mass') {
+          relSeries.push(Number(g.toFixed(3)));
+          newtSeries.push(1.0);
+        } else if (appState.chartMode === 'momentum') {
+          relSeries.push(Number((g * bb).toFixed(3)));
+          newtSeries.push(Number(bb.toFixed(3)));
+        } else {
+          var errPct = (1 - Math.sqrt(1 - bb * bb)) * 100;
+          errSeries.push(Number(errPct.toFixed(2)));
+        }
+      }
+
+      // Add high-beta tail points cleanly
+      var tail = [0.97, 0.98, 0.985];
+      for (var i = 0; i < tail.length; i++) {
+        var tb = tail[i];
+        labels.push(tb.toFixed(3));
+        var tg = 1 / Math.sqrt(1 - tb * tb);
+        if (appState.chartMode === 'mass') {
+          relSeries.push(Number(tg.toFixed(3)));
+          newtSeries.push(1.0);
+        } else if (appState.chartMode === 'momentum') {
+          relSeries.push(Number((tg * tb).toFixed(3)));
+          newtSeries.push(Number(tb.toFixed(3)));
+        } else {
+          errSeries.push(Number(((1 - Math.sqrt(1 - tb * tb)) * 100).toFixed(2)));
+        }
+      }
+
+      return { labels: labels, relSeries: relSeries, newtSeries: newtSeries, errSeries: errSeries };
+    }
+
+    function initOrUpdateChart() {
+      var canvas = document.getElementById('fig92-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      var dataObj = buildChartData();
+      var phys = computePhysics(appState.beta);
+
+      // Find nearest index to current beta for highlight point
+      var closestIdx = 0;
+      var bestDist = 999;
+      for (var i = 0; i < dataObj.labels.length; i++) {
+        var d = Math.abs(parseFloat(dataObj.labels[i]) - phys.beta);
+        if (d < bestDist) { bestDist = d; closestIdx = i; }
+      }
+
+      var pointRadii = dataObj.labels.map(function (_, idx) { return idx === closestIdx ? 7 : 0; });
+      var pointColors = dataObj.labels.map(function (_, idx) { return idx === closestIdx ? PALETTE.sky : PALETTE.brass; });
+
+      var datasets = [];
+      var yTitle = '';
+      if (appState.chartMode === 'mass') {
+        yTitle = 'มวลสัมพัทธ์ (m / m₀)';
+        datasets = [
+          {
+            label: 'สัมพัทธภาพพิเศษ: m = γm₀',
+            data: dataObj.relSeries,
+            borderColor: PALETTE.brass,
+            backgroundColor: PALETTE.brass + '1f',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.25,
+            pointRadius: pointRadii,
+            pointBackgroundColor: pointColors,
+            pointBorderColor: PALETTE.bg,
+            pointBorderWidth: 2
+          },
+          {
+            label: 'นิวโตเนียน: m = m₀ (คงตัว)',
+            data: dataObj.newtSeries,
+            borderColor: PALETTE.coral,
+            borderDash: [6, 5],
+            borderWidth: 2,
+            fill: false,
+            pointRadius: 0
+          }
+        ];
+      } else if (appState.chartMode === 'momentum') {
+        yTitle = 'โมเมนตัม (p / m₀c)';
+        datasets = [
+          {
+            label: 'โมเมนตัมเชิงสัมพัทธ์: p_R = γm₀v',
+            data: dataObj.relSeries,
+            borderColor: PALETTE.brass,
+            backgroundColor: PALETTE.brass + '1f',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.25,
+            pointRadius: pointRadii,
+            pointBackgroundColor: pointColors,
+            pointBorderColor: PALETTE.bg,
+            pointBorderWidth: 2
+          },
+          {
+            label: 'โมเมนตัมนิวโตเนียน: p_N = m₀v (เส้นตรง)',
+            data: dataObj.newtSeries,
+            borderColor: PALETTE.coral,
+            borderDash: [6, 5],
+            borderWidth: 2,
+            fill: false,
+            pointRadius: 0
+          }
+        ];
+      } else {
+        yTitle = 'ความคลาดเคลื่อน (p_R − p_N) / p_R (%)';
+        datasets = [
+          {
+            label: 'ร้อยละความแตกต่างของนิวโตเนียนเทียบกับสัมพัทธภาพ (%)',
+            data: dataObj.errSeries,
+            borderColor: PALETTE.sky,
+            backgroundColor: PALETTE.sky + '22',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.25,
+            pointRadius: pointRadii,
+            pointBackgroundColor: pointColors,
+            pointBorderColor: PALETTE.bg,
+            pointBorderWidth: 2
+          }
+        ];
+      }
+
+      if (figChart) {
+        figChart.data.labels = dataObj.labels;
+        figChart.data.datasets = datasets;
+        figChart.options.scales.y.title.text = yTitle;
+        figChart.update('none');
+        return;
+      }
+
+      figChart = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: { labels: dataObj.labels, datasets: datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              labels: {
+                color: PALETTE.text,
+                font: { family: "'Noto Sans Thai', 'JetBrains Mono', sans-serif", size: 12 }
+              }
+            },
+            tooltip: {
+              backgroundColor: PALETTE.surface,
+              titleColor: PALETTE.brass,
+              bodyColor: PALETTE.text,
+              borderColor: PALETTE.outline,
+              borderWidth: 1,
+              callbacks: {
+                title: function (items) {
+                  return items.length ? ('อัตราเร็ว v = ' + items[0].label + 'c') : '';
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: 'อัตราส่วนความเร็วต่อแสง (v / c)',
+                color: PALETTE.textVar,
+                font: { family: "'Noto Sans Thai', 'JetBrains Mono', sans-serif", size: 12 }
+              },
+              ticks: {
+                color: PALETTE.textVar,
+                maxTicksLimit: 10,
+                font: { family: "'JetBrains Mono', monospace", size: 11 }
+              },
+              grid: { color: PALETTE.outlineVar }
+            },
+            y: {
+              title: {
+                display: true,
+                text: yTitle,
+                color: PALETTE.textVar,
+                font: { family: "'Noto Sans Thai', 'JetBrains Mono', sans-serif", size: 12 }
+              },
+              ticks: {
+                color: PALETTE.textVar,
+                font: { family: "'JetBrains Mono', monospace", size: 11 }
+              },
+              grid: { color: PALETTE.outlineVar }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================
+    // 6. UI SYNCHRONIZATION & MATH READOUTS
+    // =========================================================
+    function updateTimelineUI() {
+      var tSlider = document.getElementById('slider-time');
+      var tReadout = document.getElementById('readout-time');
+      var pill = document.getElementById('hud-phase-pill');
+      var t = appState.simTime;
+
+      if (tSlider) tSlider.value = t.toFixed(2);
+      if (tReadout) {
+        tReadout.textContent = 't = ' + (t < 0 ? '−' + Math.abs(t).toFixed(2) : '+' + t.toFixed(2));
+      }
+      if (pill) {
+        if (Math.abs(t) < 0.22) {
+          pill.textContent = 'ขณะชน! (t ≈ 0) · อนุภาครวมตัว';
+          pill.classList.add('impact');
+        } else if (t < 0) {
+          pill.textContent = 'ก่อนชน (Pre-Collision)';
+          pill.classList.remove('impact');
+        } else {
+          pill.textContent = 'หลังชน (Post-Collision)';
+          pill.classList.remove('impact');
+        }
+      }
+    }
+
+    function updateAllUI() {
+      var phys = computePhysics(appState.beta);
+      var pInfo = MASS_VALUES[appState.particleType] || MASS_VALUES.unit;
+
+      // Sync beta inputs
+      var bSlider = document.getElementById('slider-beta');
+      var bInput = document.getElementById('input-beta');
+      var bReadout = document.getElementById('readout-beta-c');
+      if (bSlider) bSlider.value = phys.beta.toFixed(3);
+      if (bInput && document.activeElement !== bInput) bInput.value = phys.beta.toFixed(3);
+      if (bReadout) bReadout.textContent = phys.beta.toFixed(3) + ' c';
+
+      // Particle selector & m0 readout
+      var pSelect = document.getElementById('select-particle');
+      var m0Readout = document.getElementById('readout-m0-kg');
+      if (pSelect) pSelect.value = appState.particleType;
+      if (m0Readout) m0Readout.textContent = pInfo.label;
+
+      // Status Note
+      var noteEl = document.getElementById('physics-status-note');
+      if (noteEl) {
+        if (phys.beta < 0.01) {
+          noteEl.textContent = 'อนุภาคหยุดนิ่ง (β ≈ 0): มวลยังผลเท่ากับมวลหยุดนิ่ง m₀ และไม่มีความแตกต่างจากกลศาสตร์นิวตัน';
+        } else {
+          var vActual = formatSci(phys.beta * C_LIGHT);
+          noteEl.textContent = 'v = ' + vActual + ' m/s · มวลยังผลเพิ่มขึ้นเป็น ' + phys.gamma.toFixed(3) + ' เท่าของ m₀ (+' + ((phys.gamma - 1) * 100).toFixed(1) + '%)';
+        }
+      }
+
+      // Telemetry Tiles
+      var elGamma = document.getElementById('val-gamma');
+      var elMass = document.getElementById('val-mass');
+      var elSubMass = document.getElementById('sub-mass');
+      var elUprime = document.getElementById('val-uprime');
+      var elMerged = document.getElementById('val-merged-mass');
+      var elPRel = document.getElementById('val-p-rel');
+      var elSubPRel = document.getElementById('sub-p-rel');
+      var elPNewt = document.getElementById('val-p-newt');
+      var elPDiff = document.getElementById('sub-p-diff');
+
+      if (elGamma) elGamma.textContent = phys.gamma.toFixed(3);
+      if (elMass) {
+        elMass.textContent = pInfo.isUnit ? (phys.gamma.toFixed(3) + ' m₀') : (formatSci(phys.gamma * pInfo.kg) + ' kg');
+      }
+      if (elSubMass) {
+        elSubMass.textContent = '+' + ((phys.gamma - 1) * 100).toFixed(1) + '% จาก m₀';
+      }
+      if (elUprime) elUprime.textContent = phys.betaPrime.toFixed(3) + ' c';
+      if (elMerged) {
+        elMerged.textContent = pInfo.isUnit ? (phys.mergedMassNormO.toFixed(3) + ' m₀') : (formatSci(phys.mergedMassNormO * pInfo.kg) + ' kg');
+      }
+
+      if (pInfo.isUnit) {
+        if (elPRel) elPRel.textContent = phys.pRelNorm.toFixed(3) + ' m₀c';
+        if (elSubPRel) elSubPRel.textContent = 'p_R = γm₀v';
+        if (elPNewt) elPNewt.textContent = phys.pNewtNorm.toFixed(3) + ' m₀c';
+      } else {
+        var pR_SI = phys.pRelNorm * pInfo.kg * C_LIGHT;
+        var pN_SI = phys.pNewtNorm * pInfo.kg * C_LIGHT;
+        if (elPRel) elPRel.textContent = formatSci(pR_SI) + ' kg·m/s';
+        if (elSubPRel) elSubPRel.textContent = phys.pRelNorm.toFixed(3) + ' m₀c';
+        if (elPNewt) elPNewt.textContent = formatSci(pN_SI) + ' kg·m/s';
+      }
+
+      if (elPDiff) {
+        elPDiff.textContent = 'ความคลาดเคลื่อน ' + phys.diffPct.toFixed(2) + '%';
+      }
+
+      // Live Particle Racers
+      var rTarget = document.getElementById('racer-target-p');
+      var rVnText = document.getElementById('racer-vn-text');
+      var rVrText = document.getElementById('racer-vr-text');
+      var rBarN = document.getElementById('racer-bar-newton');
+      var rBarR = document.getElementById('racer-bar-rel');
+      var discPct = document.getElementById('discrepancy-pct');
+      var discCalc = document.getElementById('live-discrepancy-calc');
+
+      if (rTarget) rTarget.textContent = phys.pRelNorm.toFixed(3) + ' m₀c';
+      if (rVnText) {
+        rVnText.textContent = phys.vNewtForSameP.toFixed(3) + ' c' + (phys.vNewtForSameP > 1 ? ' (ทะลุ c เป็นไปไม่ได้!)' : '');
+      }
+      if (rVrText) rVrText.textContent = phys.beta.toFixed(3) + ' c (< c)';
+
+      // Map speed scale where 1.0c sits at 66.67% of track width (max visual bar = 1.5c)
+      var pctN = Math.min(100, (phys.vNewtForSameP / 1.5) * 100);
+      var pctR = Math.min(100, (phys.beta / 1.5) * 100);
+      if (rBarN) {
+        rBarN.style.width = Math.max(8, pctN).toFixed(1) + '%';
+        rBarN.textContent = phys.vNewtForSameP.toFixed(2) + 'c';
+      }
+      if (rBarR) {
+        rBarR.style.width = Math.max(8, pctR).toFixed(1) + '%';
+        rBarR.textContent = phys.beta.toFixed(2) + 'c';
+      }
+
+      if (discPct) discPct.textContent = phys.diffPct.toFixed(2) + '%';
+      if (discCalc) {
+        discCalc.textContent = '(p_R − p_N)/p_R = 1 − √(1 − ' + phys.beta.toFixed(3) + '²) = ' + phys.diffPct.toFixed(2) + '%';
+      }
+
+      // Live Derivation Step Calculations
+      var c1 = document.getElementById('calc-step-1');
+      var c2 = document.getElementById('calc-step-2');
+      var c3 = document.getElementById('calc-step-3');
+      var c4 = document.getElementById('calc-step-4');
+
+      if (c1) c1.textContent = 'u′ = ' + phys.betaPrime.toFixed(3) + 'c · γ′ = ' + phys.gammaPrime.toFixed(3) + ' · M₀ = ' + phys.mergedMassNormOprime.toFixed(3) + ' m₀';
+      if (c2) c2.textContent = 'u = 2(' + phys.betaPrime.toFixed(3) + 'c)/(1 + ' + (phys.betaPrime * phys.betaPrime).toFixed(3) + ') = ' + phys.beta.toFixed(3) + ' c';
+      if (c3) {
+        var denom = phys.beta - phys.betaPrime;
+        c3.textContent = phys.beta < 0.001
+          ? 'เมื่อ u → 0 จะได้ m/m₀ → 1.000'
+          : ('m/m₀ = u′/(u − u′) = ' + phys.betaPrime.toFixed(3) + ' / ' + denom.toFixed(3) + ' = ' + phys.gamma.toFixed(3) + ' = γ');
+      }
+      if (c4) c4.textContent = 'm = ' + phys.gamma.toFixed(3) + ' m₀ · p_R = ' + phys.pRelNorm.toFixed(3) + ' m₀c';
+
+      // Frame lane HUD overlays
+      var topTag = document.getElementById('hud-top-tag');
+      var botTag = document.getElementById('hud-bottom-tag');
+      if (topTag) topTag.style.display = (appState.frameMode === 'dual' || appState.frameMode === 'Oprime') ? 'block' : 'none';
+      if (botTag) {
+        botTag.style.display = (appState.frameMode === 'dual' || appState.frameMode === 'O') ? 'block' : 'none';
+        botTag.style.top = appState.frameMode === 'O' ? 'var(--space-md)' : '52%';
+      }
+
+      // Active button states
+      ['dual', 'O', 'Oprime'].forEach(function (mode) {
+        var btn = document.getElementById('frame-btn-' + mode);
+        if (btn) btn.classList.toggle('is-active', appState.frameMode === mode);
+      });
+      ['iso', 'lab', 'moving', 'vector'].forEach(function (cp) {
+        var btn = document.getElementById('cam-btn-' + cp);
+        if (btn) btn.classList.toggle('is-active', appState.cameraPreset === cp);
+      });
+      ['momentum', 'mass', 'error'].forEach(function (cm) {
+        var btn = document.getElementById('chart-tab-' + cm);
+        if (btn) btn.classList.toggle('is-active', appState.chartMode === cm);
+      });
+
+      var chkNewton = document.getElementById('toggle-newton-vec');
+      if (chkNewton) chkNewton.checked = appState.showNewtonVec;
+
+      var spdSlider = document.getElementById('slider-speed');
+      var spdText = document.getElementById('readout-playback-speed');
+      if (spdSlider) spdSlider.value = appState.playbackSpeed.toFixed(2);
+      if (spdText) spdText.textContent = appState.playbackSpeed.toFixed(2) + '×';
+
+      updatePlayButtonUI();
+      updateTimelineUI();
+      initOrUpdateChart();
+    }
+
+    function updatePlayButtonUI() {
+      var lbl = document.getElementById('play-label');
+      if (lbl) lbl.textContent = appState.playing ? 'หยุดชั่วคราว' : 'เล่นต่อ';
+    }
+
+    function renderAllStaticTex() {
+      safeRenderTex('tex-step-1', `\\sum p'_i = m'u' + m'(-u') = 0 = M_0(0)`, true);
+      safeRenderTex('tex-step-2', `u = \\frac{2u'}{1 + u'^2/c^2} \\implies u' = \\frac{c^2}{u}\\left(1 - \\sqrt{1 - \\frac{u^2}{c^2}}\\right)`, true);
+      safeRenderTex('tex-step-3', `mu = (m + m_0)u' \\implies \\frac{m}{m_0} = \\frac{u'}{u - u'} = \\frac{1}{\\sqrt{1 - u^2/c^2}}`, true);
+      safeRenderTex('tex-step-4', `m = \\gamma m_0 = \\frac{m_0}{\\sqrt{1 - v^2/c^2}}, \\quad \\vec{p} = \\gamma m_0 \\vec{v}`, true);
+      safeRenderTex('tex-discrepancy', `\\frac{p_R - p_N}{p_R} = 1 - \\sqrt{1 - \\beta^2}`, false);
+    }
+
+    // =========================================================
+    // 7. HOISTED EVENT HANDLERS (defensive_js.md compliant)
+    // =========================================================
+    function syncBetaFromSlider(val) {
+      var num = parseFloat(val);
+      if (isNaN(num)) return;
+      appState.beta = Math.max(0, Math.min(0.999, num));
+      var inputEl = document.getElementById('input-beta');
+      if (inputEl) inputEl.value = appState.beta.toFixed(3);
+      updateAllUI();
+      persistState();
+    }
+
+    function syncBetaFromNumber(val) {
+      var num = parseFloat(val);
+      if (isNaN(num)) return;
+      appState.beta = Math.max(0, Math.min(0.999, num));
+      var sliderEl = document.getElementById('slider-beta');
+      if (sliderEl) sliderEl.value = appState.beta.toFixed(3);
+      updateAllUI();
+      persistState();
+    }
+
+    function onParticleChange(val) {
+      if (!MASS_VALUES[val]) return;
+      appState.particleType = val;
+      updateAllUI();
+      persistState();
+    }
+
+    function setFrameMode(mode) {
+      appState.frameMode = mode;
+      applyCameraPresetTarget(appState.cameraPreset);
+      updateAllUI();
+      persistState();
+    }
+
+    function setCameraPreset(preset) {
+      appState.cameraPreset = preset;
+      applyCameraPresetTarget(preset);
+      updateAllUI();
+      persistState();
+    }
+
+    function setChartMode(mode) {
+      appState.chartMode = mode;
+      updateAllUI();
+      persistState();
+    }
+
+    function onToggleNewtonVector(checked) {
+      appState.showNewtonVec = !!checked;
+      updateAllUI();
+      persistState();
+    }
+
+    function togglePlayPause() {
+      appState.playing = !appState.playing;
+      updatePlayButtonUI();
+    }
+
+    function rewindSimulation() {
+      appState.simTime = -3.00;
+      updateTimelineUI();
+      renderSimulationFrame(0);
+    }
+
+    function stepSimulation() {
+      appState.playing = false;
+      appState.simTime += 0.20;
+      if (appState.simTime > 3.00) appState.simTime = -3.00;
+      updatePlayButtonUI();
+      updateTimelineUI();
+      renderSimulationFrame(0);
+    }
+
+    function onTimeScrub(val) {
+      var num = parseFloat(val);
+      if (isNaN(num)) return;
+      appState.playing = false;
+      appState.simTime = Math.max(-3.00, Math.min(3.00, num));
+      updatePlayButtonUI();
+      updateTimelineUI();
+      renderSimulationFrame(0);
+    }
+
+    function onPlaybackSpeedChange(val) {
+      var num = parseFloat(val);
+      if (isNaN(num)) return;
+      appState.playbackSpeed = Math.max(0.25, Math.min(2.50, num));
+      updateAllUI();
+      persistState();
+    }
+
+    function applyPreset(key) {
+      if (key === 'ex94') {
+        appState.beta = 0.200;
+        appState.particleType = 'unit';
+      } else if (key === 'ex91') {
+        appState.beta = 0.860;
+        appState.particleType = 'proton';
+      } else if (key === 'ex92') {
+        appState.beta = 0.943;
+        appState.particleType = 'electron';
+      } else if (key === 'ex93') {
+        // v = pc / sqrt(p^2 + m0^2 c^2) for p = 1.50 m0 c => v = 1.5/sqrt(3.25) = 0.832c
+        appState.beta = 0.832;
+        appState.particleType = 'unit';
+      } else if (key === 'ultra') {
+        appState.beta = 0.990;
+        appState.particleType = 'unit';
+      }
+      appState.simTime = -2.40;
+      appState.playing = !prefersReducedMotion;
+      updateAllUI();
+      persistState();
+    }
+
+    function handleResetState(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'คลิกอีกครั้งเพื่อรีเซ็ต';
+        setTimeout(function () {
+          if (btn && btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = 'รีเซ็ต';
+          }
+        }, 3000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = 'รีเซ็ต';
+      }
+      appState.beta = 0.800;
+      appState.particleType = 'unit';
+      appState.frameMode = 'dual';
+      appState.cameraPreset = 'iso';
+      appState.chartMode = 'momentum';
+      appState.showNewtonVec = true;
+      appState.playbackSpeed = 1.00;
+      appState.simTime = -2.40;
+      appState.playing = !prefersReducedMotion;
+      applyCameraPresetTarget('iso');
+      updateAllUI();
+      persistState();
+    }
+
+    // =========================================================
+    // 8. BOOTSTRAP INITIALIZATION
+    // =========================================================
+    window.addEventListener('resize', resizeViewport);
+
+    document.addEventListener('DOMContentLoaded', async function () {
+      await loadPersistedState();
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        try { window.lucide.createIcons(); } catch (e) {}
+      }
+
+      init3DScene();
+      applyCameraPresetTarget(appState.cameraPreset);
+      renderAllStaticTex();
+      updateAllUI();
+      startSimLoop();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    });
+  </script>
+</body>
+</html>

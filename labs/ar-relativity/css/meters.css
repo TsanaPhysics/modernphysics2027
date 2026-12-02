@@ -1,0 +1,17 @@
+/* Digital LCD Readouts */
+.lcd-screen {
+  background: linear-gradient(180deg, #03140e 0%, #062217 100%);
+  border: 1px solid var(--theme-emerald);
+  box-shadow: inset 0 0 14px rgba(16, 185, 129, 0.22);
+}
+
+.amber-lcd {
+  background: linear-gradient(180deg, #181003 0%, #291a04 100%);
+  border: 1px solid var(--theme-amber);
+  box-shadow: inset 0 0 14px rgba(245, 158, 11, 0.2);
+}
+
+/* Analog Needle Gauges Container */
+#analog-meters-container canvas {
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+}

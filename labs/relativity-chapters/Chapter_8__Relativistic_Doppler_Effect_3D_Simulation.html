@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>ห้องปฏิบัติการ 3 มิติ: ปรากฏการณ์ดอปเปลอร์ของแสงเชิงสัมพัทธภาพ (บทที่ 8)</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Spectral indicators */
+      --shift-blue: #6fb8ff;
+      --shift-red: #f27474;
+      --shift-transverse: #dfaa5b;
+      --shift-uv: #b388ff;
+      --shift-ir: #d9534f;
+
+      /* Fonts (Thai-first paired with Nocturne voices) */
+      --font-headline: 'Noto Serif Thai', 'EB Garamond', serif;
+      --font-body: 'Noto Sans Thai', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', 'Noto Sans Thai', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --surface-translucent: color-mix(in srgb, var(--background) 84%, transparent);
+
+      /* Shared semantic tokens */
+      --positive: #52d19c;
+      --warning: #e09f3e;
+      --focus: #dfaa5b;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: 0;
+      line-height: 1.16;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .title em {
+      font-style: italic;
+      color: var(--primary);
+      font-weight: 400;
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .subhead {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-top: var(--space-xs);
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+    .th-label {
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--on-surface-variant);
+    }
+    .mono-num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+    }
+    .muted {
+      color: var(--on-surface-variant);
+    }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding: var(--space-lg) var(--space-lg) var(--space-md);
+    }
+    .hero-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      gap: var(--space-md);
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .hero-lede {
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0;
+      font-size: var(--body-size);
+    }
+
+    /* Panels & Wells */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-low {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Badges & Buttons */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+    }
+    .badge-blue {
+      background: color-mix(in srgb, var(--shift-blue) 14%, transparent);
+      color: var(--shift-blue);
+      border-color: color-mix(in srgb, var(--shift-blue) 40%, transparent);
+    }
+    .badge-red {
+      background: var(--coral-tint);
+      color: var(--shift-red);
+      border-color: color-mix(in srgb, var(--shift-red) 40%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 40%, transparent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      background: var(--surface-container-high);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary) 88%, var(--on-surface));
+      border-color: var(--primary);
+    }
+    .btn-active {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Primary Workbench Layout */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* 3D Viewport */
+    .viewport-wrap {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    #three-stage {
+      width: 100%;
+      min-height: 460px;
+      height: clamp(420px, 52vh, 560px);
+      cursor: grab;
+      touch-action: none;
+    }
+    #three-stage:active {
+      cursor: grabbing;
+    }
+    .stage-hud-top {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      pointer-events: none;
+      z-index: 4;
+    }
+    .stage-hud-chip {
+      background: var(--surface-translucent);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      pointer-events: auto;
+    }
+    .stage-hud-bottom {
+      position: absolute;
+      bottom: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm);
+      pointer-events: none;
+      z-index: 4;
+    }
+    .stage-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      background: var(--surface-translucent);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: var(--rounded-full);
+      margin-right: var(--space-xs);
+      vertical-align: middle;
+    }
+    .dot-source { background: var(--primary); }
+    .dot-observer { background: var(--tertiary); }
+    .dot-wave { background: var(--positive); }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+
+    /* Telemetry & Controls Rail */
+    .rail-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .kpi-val {
+      font-family: var(--font-label);
+      font-size: clamp(1.2rem, 1rem + 0.6vw, 1.5rem);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+    .kpi-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .swatch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .color-chip {
+      width: 14px;
+      height: 14px;
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      flex-shrink: 0;
+    }
+
+    /* Form Controls */
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .control-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .control-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 36px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      background: transparent;
+      margin: 0;
+    }
+    input[type="number"] {
+      width: 100%;
+      min-height: 40px;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    input[type="number"]:focus {
+      border-color: var(--primary);
+    }
+
+    /* Spectrum Visualizer & Formula Strip */
+    .spectrum-formula-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .spectrum-canvas-wrap {
+      min-height: 170px;
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    #spectrum-canvas {
+      width: 100%;
+      height: 120px;
+      display: block;
+    }
+    .formula-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .formula-card-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .math-display {
+      overflow-x: auto;
+      padding: var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    /* Aberration Section */
+    .aberration-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .polar-dual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .polar-well {
+      min-height: 300px;
+      padding: var(--space-sm);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    #canvas-aberration-src,
+    #canvas-aberration-obs {
+      width: 100%;
+      height: 270px;
+      display: block;
+    }
+
+    /* Hydra Galaxy Case Study */
+    .hydra-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .hydra-inputs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .input-field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .input-field label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .spectro-bars {
+      display: grid;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+    }
+    #canvas-hydra-spec {
+      width: 100%;
+      height: 112px;
+      display: block;
+    }
+    .step-list {
+      display: grid;
+      gap: var(--space-sm);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .step-item {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .step-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th, td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    th {
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+    td {
+      font-size: 0.9375rem;
+    }
+
+    /* Container query adaptation */
+    .card-wrapper {
+      container-type: inline-size;
+    }
+    @container (max-width: 480px) {
+      .kpi-grid,
+      .formula-card-row,
+      .polar-dual-grid,
+      .hydra-inputs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--hairline);
+      padding: var(--space-lg) 0 var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .workbench-grid,
+      .spectrum-formula-grid,
+      .aberration-grid,
+      .hydra-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .hero-header {
+        padding: var(--space-md) var(--space-sm);
+      }
+      .panel {
+        padding: var(--space-md);
+      }
+      .polar-dual-grid,
+      .kpi-grid,
+      .formula-card-row,
+      .hydra-inputs {
+        grid-template-columns: 1fr;
+      }
+      #three-stage {
+        min-height: 360px;
+        height: 380px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div>
+          <h1 class="title">ปรากฏการณ์ดอปเปลอร์ของแสง <em>เชิงสัมพัทธภาพ</em></h1>
+          <div class="deck-brass">CHAPTER 8 · RELATIVISTIC DOPPLER EFFECT &amp; ABERRATION OF LIGHT · OBSERVATORY LAB</div>
+          <p class="hero-lede">
+            แบบจำลอง 3 มิติแสดงการแผ่หน้าคลื่นแม่เหล็กไฟฟ้าจากแหล่งกำเนิดแสงที่เคลื่อนที่ด้วยอัตราเร็วใกล้แสง ($\beta = u/c$)
+            เปรียบเทียบการเลื่อนไปทางน้ำเงิน การเลื่อนไปทางแดง ปรากฏการณ์ดอปเปลอร์ตามขวาง และความคลาดแสง
+          </p>
+        </div>
+        <div class="btn-row" aria-label="สถานะปรากฏการณ์ปัจจุบัน">
+          <span id="regime-badge" class="badge badge-brass">กำลังประมวลผล...</span>
+          <button type="button" class="btn btn-sm" onclick="resetAllDefaults()">
+            <i data-lucide="rotate-ccw" aria-hidden="true" style="width:15px;height:15px;"></i>
+            <span>คืนค่าเริ่มต้น</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="btn-row" role="group" aria-label="ชุดจำลองกรณีศึกษา">
+        <span class="th-label">กรณีศึกษาลัด:</span>
+        <button type="button" class="btn btn-sm" id="preset-blue" onclick="applyPreset('blue')">
+          เคลื่อนที่เข้าหา (Blue Shift · $\theta = 0^\circ$)
+        </button>
+        <button type="button" class="btn btn-sm" id="preset-red" onclick="applyPreset('red')">
+          เคลื่อนที่ออก (Red Shift · $\theta = 180^\circ$)
+        </button>
+        <button type="button" class="btn btn-sm" id="preset-transverse" onclick="applyPreset('transverse')">
+          ดอปเปลอร์ตามขวาง (Transverse · $\theta = 90^\circ$)
+        </button>
+        <button type="button" class="btn btn-sm" id="preset-hydra" onclick="applyPreset('hydra')">
+          กาแล็กซีไฮดรา (Hydra · $\beta = 0.185$)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <!-- SECTION 1: 3D WAVEFRONT & DOPPLER CONTROL DECK -->
+    <section class="workbench-grid" aria-label="ห้องทดลองการแผ่หน้าคลื่น 3 มิติ">
+      <!-- 3D Viewport -->
+      <div class="panel viewport-wrap">
+        <div class="control-header">
+          <div>
+            <h2 class="section-title">แบบจำลองการแผ่หน้าคลื่น 3 มิติ</h2>
+            <div class="coord-label">3D SPHERICAL WAVEFRONTS · LORENTZ TIME DILATION &amp; CONSTANT c</div>
+          </div>
+          <span class="badge">ลากเพื่อหมุน · เลื่อนลูกกลิ้งเพื่อซูม</span>
+        </div>
+
+        <div id="three-stage" class="observation-well" aria-label="ภาพจำลอง 3 มิติหน้าคลื่นแสง">
+          <div class="stage-hud-top">
+            <div class="stage-hud-chip mono-num" id="hud-camera-label">มุมมอง: อิสระ (Orbit)</div>
+            <div class="stage-hud-chip mono-num" id="hud-gamma-label">&gamma; = 1.250 | &beta; = 0.60</div>
+          </div>
+          <div class="stage-hud-bottom">
+            <div class="stage-legend">
+              <span><span class="legend-dot dot-source"></span>แหล่งกำเนิดแสง ($O'$)</span>
+              <span><span class="legend-dot dot-observer"></span>ผู้สังเกต ($O$) ที่มุม $\theta$</span>
+              <span><span class="legend-dot dot-wave"></span>หน้าคลื่นทรงกลม (สีตาม $\lambda_{ob}$)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-toolbar">
+          <div class="btn-row" role="group" aria-label="มุมมองกล้อง 3 มิติ">
+            <button type="button" class="btn btn-sm btn-active" id="cam-orbit" onclick="setCameraMode('orbit')">
+              <i data-lucide="orbit" aria-hidden="true" style="width:15px;height:15px;"></i>
+              <span>มุมมองอิสระ</span>
+            </button>
+            <button type="button" class="btn btn-sm" id="cam-observer" onclick="setCameraMode('observer')">
+              <i data-lucide="eye" aria-hidden="true" style="width:15px;height:15px;"></i>
+              <span>มุมมองผู้สังเกต ($O$)</span>
+            </button>
+            <button type="button" class="btn btn-sm" id="cam-source" onclick="setCameraMode('source')">
+              <i data-lucide="sparkles" aria-hidden="true" style="width:15px;height:15px;"></i>
+              <span>มุมมองแหล่งกำเนิด ($O'$)</span>
+            </button>
+          </div>
+
+          <div class="btn-row" role="group" aria-label="ควบคุมเวลาการเคลื่อนที่">
+            <button type="button" class="btn btn-sm btn-primary" id="btn-play-pause" onclick="togglePlayPause()">
+              <i data-lucide="pause" aria-hidden="true" style="width:15px;height:15px;"></i>
+              <span id="play-pause-text">หยุดชั่วคราว</span>
+            </button>
+            <button type="button" class="btn btn-sm" onclick="resetWavefronts()">
+              <i data-lucide="refresh-cw" aria-hidden="true" style="width:15px;height:15px;"></i>
+              <span>ปล่อยคลื่นใหม่</span>
+            </button>
+            <button type="button" class="btn btn-sm" id="speed-025" onclick="setSimSpeed(0.25)">0.25&times;</button>
+            <button type="button" class="btn btn-sm btn-active" id="speed-100" onclick="setSimSpeed(1.0)">1&times;</button>
+            <button type="button" class="btn btn-sm" id="speed-200" onclick="setSimSpeed(2.0)">2&times;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Telemetry & Parameter Controls Rail -->
+      <div class="panel rail-stack card-wrapper">
+        <div>
+          <h2 class="section-title">ค่าตรวจวัดและตัวแปรควบคุม</h2>
+          <div class="coord-label">LIVE TELEMETRY &amp; PARAMETER CONTROLS</div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-tile">
+            <span class="th-label">อัตราส่วนความถี่ ($f_{ob} / f_{so}$)</span>
+            <div class="kpi-val" id="kpi-freq-ratio">2.000&times;</div>
+            <div class="kpi-sub mono-num" id="kpi-freq-hz">f_ob = 1090.2 THz</div>
+          </div>
+          <div class="kpi-tile">
+            <span class="th-label">ความยาวคลื่นที่วัดได้ ($\lambda_{ob}$)</span>
+            <div class="kpi-val swatch-pill">
+              <span class="color-chip" id="kpi-obs-swatch"></span>
+              <span id="kpi-obs-lambda">275.0 nm</span>
+            </div>
+            <div class="kpi-sub" id="kpi-obs-band">อัลตราไวโอเลต (UV)</div>
+          </div>
+          <div class="kpi-tile">
+            <span class="th-label">ตัวประกอบลอเรนตซ์ ($\gamma$)</span>
+            <div class="kpi-val" id="kpi-gamma">1.2500</div>
+            <div class="kpi-sub mono-num" id="kpi-speed-ms">u = 1.80 &times; 10^8 m/s</div>
+          </div>
+          <div class="kpi-tile">
+            <span class="th-label">เทียบฟิสิกส์ยุคเก่า ($f_{classic}/f_{so}$)</span>
+            <div class="kpi-val" id="kpi-classical-ratio">1.600&times;</div>
+            <div class="kpi-sub mono-num" id="kpi-diff-pct">ต่างจากสัมพัทธภาพ +20.0%</div>
+          </div>
+        </div>
+
+        <!-- Beta Slider -->
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="slider-beta">อัตราเร็วสัมพัทธ์ $\beta = u / c$</label>
+            <span class="coord-label" id="beta-display">0.60 c</span>
+          </div>
+          <div class="control-row">
+            <input type="range" id="slider-beta" min="0" max="0.99" step="0.01" value="0.60" oninput="onBetaSlider(this.value)">
+            <input type="number" id="input-beta" min="0" max="0.99" step="0.01" value="0.60" aria-label="กรอกค่า beta" oninput="onBetaNumber(this.value)">
+          </div>
+        </div>
+
+        <!-- Theta Slider -->
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="slider-theta">มุมสังเกตการณ์ $\theta$ (เทียบทิศการเคลื่อนที่)</label>
+            <span class="coord-label" id="theta-display">0&deg; (เข้าหา)</span>
+          </div>
+          <div class="control-row">
+            <input type="range" id="slider-theta" min="0" max="180" step="1" value="0" oninput="onThetaSlider(this.value)">
+            <input type="number" id="input-theta" min="0" max="180" step="1" value="0" aria-label="กรอกค่ามุม theta" oninput="onThetaNumber(this.value)">
+          </div>
+        </div>
+
+        <!-- Source Wavelength Slider -->
+        <div class="control-group">
+          <div class="control-header">
+            <label class="control-label" for="slider-lambda">ความยาวคลื่นแหล่งกำเนิด $\lambda_{so}$ (ในกรอบ $O'$)</label>
+            <span class="coord-label swatch-pill">
+              <span class="color-chip" id="src-swatch"></span>
+              <span id="lambda-display">550 nm</span>
+            </span>
+          </div>
+          <div class="control-row">
+            <input type="range" id="slider-lambda" min="380" max="750" step="1" value="550" oninput="onLambdaSlider(this.value)">
+            <input type="number" id="input-lambda" min="380" max="750" step="1" value="550" aria-label="กรอกความยาวคลื่นแหล่งกำเนิด" oninput="onLambdaNumber(this.value)">
+          </div>
+        </div>
+
+        <div class="panel-low" id="dynamic-explanation">
+          <div class="th-label" style="color:var(--primary);margin-bottom:4px;">คำอธิบายปรากฏการณ์ ณ ค่าปัจจุบัน</div>
+          <div id="explanation-text" style="font-size:0.875rem;color:var(--on-surface);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: SPECTRUM VISUALIZER & RELATIVISTIC FORMULA BREAKDOWN -->
+    <section class="panel spectrum-formula-grid card-wrapper" aria-label="แถบสเปกตรัมแสงและสมการคณิตศาสตร์">
+      <div class="observation-well spectrum-canvas-wrap">
+        <div class="control-header">
+          <div>
+            <h2 class="section-title">แถบสเปกตรัมแสงและการเลื่อนคลื่น</h2>
+            <div class="coord-label">ELECTROMAGNETIC SPECTRUM (100 nm UV &ndash; 1200 nm IR)</div>
+          </div>
+          <span class="badge badge-brass mono-num" id="delta-lambda-badge">&Delta;&lambda; = -275.0 nm</span>
+        </div>
+        <canvas id="spectrum-canvas" aria-label="กราฟแสดงการเลื่อนตำแหน่งความยาวคลื่นบนแถบสเปกตรัม"></canvas>
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--space-sm);font-size:0.8125rem;color:var(--on-surface-variant);">
+          <span>เส้นประขาว: $\lambda_{so}$ (จากแหล่งกำเนิด $O'$)</span>
+          <span>เส้นทึบสว่าง: $\lambda_{ob}$ (ที่ผู้สังเกต $O$ วัดได้)</span>
+        </div>
+      </div>
+
+      <div class="formula-box">
+        <div class="control-header">
+          <h3 class="subhead">สมการดอปเปลอร์เชิงสัมพัทธ์ (สมการ 8.11)</h3>
+          <span class="coord-label" id="active-eq-tag">EQ 8.12 · BLUE SHIFT</span>
+        </div>
+        <div class="math-display" id="formula-general">
+          $$f = f' \frac{\sqrt{1 - \beta^2}}{1 - \beta\cos\theta}$$
+        </div>
+        <div class="formula-card-row">
+          <div class="panel-low">
+            <div class="th-label">กรณีเฉพาะปัจจุบัน</div>
+            <div class="math-display" id="formula-case" style="font-size:0.9rem;"></div>
+          </div>
+          <div class="panel-low">
+            <div class="th-label">แทนค่าตัวเลขจริง</div>
+            <div class="mono-num" id="formula-numeric" style="font-size:0.82rem;color:var(--tertiary);line-height:1.55;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: ABERRATION OF LIGHT & HEADLIGHT EFFECT -->
+    <section class="panel card-wrapper" aria-label="ความคลาดแสงและปรากฏการณ์ไฟหน้ารถ">
+      <div class="control-header" style="margin-bottom:var(--space-md);flex-wrap:wrap;">
+        <div>
+          <h2 class="section-title">ความคลาดแสง (Aberration of Light) และปรากฏการณ์ไฟหน้ารถ</h2>
+          <div class="coord-label">RELATIVISTIC BEAMING &amp; HEADLIGHT EFFECT · EQ 8.16 &amp; 8.17</div>
+        </div>
+        <span class="badge badge-brass mono-num" id="headlight-cone-badge">กรวยแสงครึ่งทรงกลม (&theta;' = 90&deg;) &rarr; &theta; = 53.1&deg;</span>
+      </div>
+
+      <div class="aberration-grid">
+        <div class="polar-dual-grid">
+          <div class="observation-well polar-well">
+            <div class="control-header">
+              <span class="th-label" style="color:var(--on-surface);">กรอบแหล่งกำเนิด $O'$ (แผ่สม่ำเสมอ)</span>
+              <span class="coord-label" id="src-angle-tag">&theta;' = 90&deg;</span>
+            </div>
+            <canvas id="canvas-aberration-src" aria-label="แผนภาพรังสีแสงสม่ำเสมอในกรอบแหล่งกำเนิด"></canvas>
+          </div>
+
+          <div class="observation-well polar-well">
+            <div class="control-header">
+              <span class="th-label" style="color:var(--primary);">กรอบผู้สังเกต $O$ (ลำแสงบีบไปข้างหน้า)</span>
+              <span class="coord-label" id="obs-angle-tag">&theta; = 53.1&deg;</span>
+            </div>
+            <canvas id="canvas-aberration-obs" aria-label="แผนภาพความคลาดแสงและปรากฏการณ์ไฟหน้ารถในกรอบผู้สังเกต"></canvas>
+          </div>
+        </div>
+
+        <div class="rail-stack">
+          <div class="panel-low">
+            <div class="th-label" style="color:var(--tertiary);margin-bottom:4px;">สมการความคลาดแสง (สมการ 8.16)</div>
+            <div class="math-display">
+              $$\tan\theta = \frac{\sin\theta'\sqrt{1-\beta^2}}{\cos\theta' + \beta}$$
+            </div>
+            <p style="margin:var(--space-xs) 0 0;font-size:0.875rem;color:var(--on-surface-variant);">
+              เมื่อแหล่งกำเนิดแสงเคลื่อนที่เร็วเข้าใกล้ความเร็วแสง รังสีแสงที่เคยแผ่เท่ากันทุกทิศทางในกรอบ $O'$
+              จะเบนมารวมกันในทิศทางเดียวกับการเคลื่อนที่ในกรอบ $O$ คล้ายลำแสงไฟหน้ารถ
+            </p>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="slider-theta-prime">มุมปล่อยแสงในกรอบแหล่งกำเนิด $\theta'$</label>
+              <span class="coord-label" id="theta-prime-display">90&deg;</span>
+            </div>
+            <div class="control-row">
+              <input type="range" id="slider-theta-prime" min="0" max="180" step="1" value="90" oninput="onThetaPrimeSlider(this.value)">
+              <input type="number" id="input-theta-prime" min="0" max="180" step="1" value="90" aria-label="กรอกมุมปล่อยแสง theta prime" oninput="onThetaPrimeNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-tile">
+              <span class="th-label">มุมที่ผู้สังเกตวัดได้ ($\theta$)</span>
+              <div class="kpi-val" id="kpi-aberration-theta">53.13&deg;</div>
+              <div class="kpi-sub mono-num" id="kpi-aberration-delta">เบนเข้าหาแกนหน้า 36.87&deg;</div>
+            </div>
+            <div class="kpi-tile">
+              <span class="th-label">มุมกรวยแสง 50% ($\theta' = 90^\circ$)</span>
+              <div class="kpi-val" id="kpi-halfcone">53.13&deg;</div>
+              <div class="kpi-sub">ความกว้างครึ่งมุมที่ $\beta$ ปัจจุบัน</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ASTRONOMICAL CASE STUDY - HYDRA GALAXY (EXERCISE 9) -->
+    <section class="panel card-wrapper" aria-label="กรณีศึกษาทางดาราศาสตร์ กาแล็กซีไฮดรา">
+      <div class="control-header" style="margin-bottom:var(--space-md);flex-wrap:wrap;">
+        <div>
+          <h2 class="section-title">กรณีศึกษาทางดาราศาสตร์: กาแล็กซีไฮดรา (แบบฝึกหัดที่ 9)</h2>
+          <div class="coord-label">HYDRA GALAXY · DISTANCE 200 MILLION LIGHT YEARS · SPECTRAL SHIFT SOLVER</div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" onclick="loadHydraPreset()">
+            <i data-lucide="telescope" aria-hidden="true" style="width:15px;height:15px;"></i>
+            <span>ค่าโจทย์กาแล็กซีไฮดรา (475 &rarr; 394 nm)</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-primary" onclick="syncHydraTo3D()">
+            <i data-lucide="play" aria-hidden="true" style="width:15px;height:15px;"></i>
+            <span>จำลองค่านี้ในห้องทดลอง 3 มิติ</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hydra-grid">
+        <div class="rail-stack">
+          <p style="margin:0;color:var(--on-surface-variant);font-size:0.9375rem;">
+            โจทย์จากแบบฝึกหัดข้อที่ 9: กาแล็กซีไฮดราอยู่ห่างจากโลก 200 ล้านปีแสง ปล่อยคลื่นแสงความยาวคลื่น
+            <strong style="color:var(--on-surface);">475 nm</strong> แต่ผู้สังเกตบนโลกวัดความยาวคลื่นได้เป็น
+            <strong style="color:var(--tertiary);">394 nm</strong> จงคำนวณหาอัตราเร็วสัมพัทธ์เทียบกับโลก
+          </p>
+
+          <div class="hydra-inputs">
+            <div class="input-field">
+              <label for="hydra-lambda-so">ความยาวคลื่นต้นกำเนิด $\lambda_{so}$ (nm)</label>
+              <input type="number" id="hydra-lambda-so" min="100" max="1500" step="1" value="475" oninput="updateHydraSolver()">
+            </div>
+            <div class="input-field">
+              <label for="hydra-lambda-ob">ความยาวคลื่นที่วัดได้ $\lambda_{ob}$ (nm)</label>
+              <input type="number" id="hydra-lambda-ob" min="100" max="1500" step="1" value="394" oninput="updateHydraSolver()">
+            </div>
+          </div>
+
+          <div class="observation-well spectro-bars">
+            <div class="control-header">
+              <span class="th-label">เปรียบเทียบแถบสเปกตรัมกาแล็กซี (Rest vs Observed)</span>
+              <span class="badge badge-blue" id="hydra-shift-badge">Blue Shift (เคลื่อนที่เข้าหา)</span>
+            </div>
+            <canvas id="canvas-hydra-spec" aria-label="สเปกตรัมเส้นการเลื่อนความยาวคลื่นของกาแล็กซีไฮดรา"></canvas>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-tile">
+              <span class="th-label">อัตราส่วนความเร็ว ($\beta = v/c$)</span>
+              <div class="kpi-val" style="color:var(--primary);" id="hydra-beta-out">0.185 c</div>
+              <div class="kpi-sub" id="hydra-dir-out">ทิศทาง: เคลื่อนที่เข้าหาโลก</div>
+            </div>
+            <div class="kpi-tile">
+              <span class="th-label">อัตราเร็วสัมพัทธ์ ($v$)</span>
+              <div class="kpi-val" id="hydra-v-out">5.54 &times; 10^7 m/s</div>
+              <div class="kpi-sub mono-num" id="hydra-z-out">z = &Delta;&lambda;/&lambda;_so = -0.171</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="th-label" style="color:var(--primary);margin-bottom:var(--space-sm);">ขั้นตอนการคำนวณเชิงสัมพัทธภาพ</div>
+          <ol class="step-list" id="hydra-steps-list">
+            <li class="step-item">
+              <span class="step-num">STEP 01 · ระบุชนิดของการเลื่อนคลื่น</span>
+              <div id="hydra-step-1" class="mono-num" style="font-size:0.875rem;"></div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">STEP 02 · ความสัมพันธ์ความถี่และความยาวคลื่น</span>
+              <div id="hydra-step-2" class="mono-num" style="font-size:0.875rem;"></div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">STEP 03 · แก้สมการหาค่า &beta;</span>
+              <div id="hydra-step-3" class="mono-num" style="font-size:0.875rem;"></div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">STEP 04 · คำนวณอัตราเร็วในหน่วย m/s</span>
+              <div id="hydra-step-4" class="mono-num" style="font-size:0.875rem;"></div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: REFERENCE SUMMARY TABLE -->
+    <section class="panel" aria-label="ตารางเปรียบเทียบสูตรบทที่ 8">
+      <div class="control-header" style="margin-bottom:var(--space-md);flex-wrap:wrap;">
+        <div>
+          <h2 class="section-title">สรุปเปรียบเทียบ: ดอปเปลอร์เชิงสัมพัทธ์ vs ฟิสิกส์ยุคเก่า</h2>
+          <div class="coord-label">CLASSICAL VS RELATIVISTIC PREDICTIONS (CHAPTER 8)</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ลักษณะการเคลื่อนที่สัมพัทธ์</th>
+              <th>มุม $\theta$</th>
+              <th>ดอปเปลอร์เชิงสัมพัทธ์ (สมการ 8.11&ndash;8.14)</th>
+              <th>ดอปเปลอร์ยุคเก่า (สมการ 8.15)</th>
+              <th>ผลลัพธ์ทางฟิสิกส์ที่สังเกตได้</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>เข้าหากันตามแนวยาว (Approaching)</td>
+              <td class="mono-num">$\theta = 0^\circ$</td>
+              <td class="mono-num">$f_{ob} = f_{so}\sqrt{\frac{1+\beta}{1-\beta}}$</td>
+              <td class="mono-num">$f = f'(1+\beta)$</td>
+              <td>ความถี่เพิ่มขึ้น ความยาวคลื่นสั้นลง (<strong>Blue Shift</strong>)</td>
+            </tr>
+            <tr>
+              <td>แยกออกจากกันตามแนวยาว (Receding)</td>
+              <td class="mono-num">$\theta = 180^\circ$</td>
+              <td class="mono-num">$f_{ob} = f_{so}\sqrt{\frac{1-\beta}{1+\beta}}$</td>
+              <td class="mono-num">$f = f'(1-\beta)$</td>
+              <td>ความถี่ลดลง ความยาวคลื่นยาวขึ้น (<strong>Red Shift</strong>)</td>
+            </tr>
+            <tr>
+              <td>ตั้งฉากกับแนวการเคลื่อนที่ (Transverse)</td>
+              <td class="mono-num">$\theta = 90^\circ$</td>
+              <td class="mono-num">$f_{ob} = f_{so}\sqrt{1-\beta^2}$</td>
+              <td class="mono-num">$f = f'$ (ไม่เปลี่ยน)</td>
+              <td>เกิดจากการยืดของเวลาล้วนๆ ความถี่ลดลงเสมอ (<strong>Transverse Red Shift</strong>)</td>
+            </tr>
+            <tr>
+              <td>ความคลาดแสง (Aberration of Light)</td>
+              <td class="mono-num">$0^\circ\text{–}180^\circ$</td>
+              <td class="mono-num">$\tan\theta = \frac{\sin\theta'\sqrt{1-\beta^2}}{\cos\theta' + \beta}$</td>
+              <td class="mono-num">$\tan\theta = \frac{\sin\theta'}{\cos\theta' + \beta}$</td>
+              <td>ลำแสงบีบตัวไปด้านหน้าเมื่อ $\beta \to 1$ (<strong>Headlight Effect</strong>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>
+        แหล่งข้อมูลอ้างอิง: ชีวะ ทัศนา (2557), <em>สัมพัทธภาพพิเศษ (Special Relativity)</em> บทที่ 8 ปรากฏการณ์ดอปเปลอร์ของแสง, คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี
+      </div>
+      <div class="mono-num" style="color:var(--tertiary);">c = 3.00 &times; 10^8 m/s</div>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & CONSTANTS
+    // =========================================================================
+    const SPEED_OF_LIGHT = 3.0e8;
+    const state = {
+      beta: 0.60,
+      theta: 0,
+      lambdaSo: 550,
+      thetaPrime: 90,
+      cameraMode: 'orbit',
+      simSpeed: 1.0,
+      isPlaying: true,
+      hydraSo: 475,
+      hydraOb: 394
+    };
+
+    let saveTimer = null;
+
+    // Theme palette synced from CSS tokens for Canvas / WebGL
+    function getCssToken(name, fallback) {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    }
+
+    function colorWithAlpha(hexColor, alpha) {
+      const clean = hexColor.replace('#', '');
+      if (clean.length !== 6) return hexColor;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    // =========================================================================
+    // 2. PHYSICS CALCULATIONS
+    // =========================================================================
+    function computeDoppler(beta, thetaDeg, lambdaSo) {
+      const b = Math.max(0, Math.min(0.99, Number(beta) || 0));
+      const thRad = (Math.max(0, Math.min(180, Number(thetaDeg) || 0)) * Math.PI) / 180;
+      const cosT = Math.cos(thRad);
+      const gamma = 1 / Math.sqrt(1 - b * b);
+
+      // Eq 8.11: f_ob = f_so * sqrt(1 - b^2) / (1 - b * cos(theta))
+      const relRatio = Math.sqrt(1 - b * b) / (1 - b * cosT);
+      // Classical approximation (Eq 8.15): f_classic = f' * (1 + b * cos(theta))
+      const classicRatio = 1 + b * cosT;
+
+      const fSoTHz = (SPEED_OF_LIGHT / (lambdaSo * 1e-9)) / 1e12;
+      const fObTHz = fSoTHz * relRatio;
+      const lambdaOb = lambdaSo / relRatio;
+
+      return {
+        beta: b,
+        thetaDeg: Number(thetaDeg),
+        thRad: thRad,
+        gamma: gamma,
+        relRatio: relRatio,
+        classicRatio: classicRatio,
+        fSoTHz: fSoTHz,
+        fObTHz: fObTHz,
+        lambdaSo: lambdaSo,
+        lambdaOb: lambdaOb
+      };
+    }
+
+    function computeAberration(beta, thetaPrimeDeg) {
+      const b = Math.max(0, Math.min(0.99, Number(beta) || 0));
+      const tpRad = (Math.max(0, Math.min(180, Number(thetaPrimeDeg) || 0)) * Math.PI) / 180;
+      const y = Math.sin(tpRad) * Math.sqrt(1 - b * b);
+      const x = Math.cos(tpRad) + b;
+      const tRad = Math.atan2(y, x);
+      const thetaDeg = (tRad * 180) / Math.PI;
+      const halfConeDeg = (Math.acos(b) * 180) / Math.PI;
+      return {
+        thetaPrimeDeg: Number(thetaPrimeDeg),
+        thetaDeg: thetaDeg,
+        deltaDeg: Number(thetaPrimeDeg) - thetaDeg,
+        halfConeDeg: halfConeDeg
+      };
+    }
+
+    // Physically accurate visible wavelength -> CSS RGB string
+    function wavelengthToRGB(nm) {
+      let r = 0, g = 0, b = 0;
+      if (nm < 380) {
+        // Ultraviolet indicator (violet-indigo glow)
+        const fade = Math.max(0.35, 1 - (380 - nm) / 280);
+        return { r: Math.round(165 * fade), g: Math.round(110 * fade), b: Math.round(255 * fade) };
+      } else if (nm > 750) {
+        // Infrared indicator (deep crimson glow)
+        const fade = Math.max(0.35, 1 - (nm - 750) / 500);
+        return { r: Math.round(230 * fade), g: Math.round(60 * fade), b: Math.round(55 * fade) };
+      }
+
+      if (nm >= 380 && nm < 440) {
+        r = -(nm - 440) / (440 - 380); g = 0; b = 1;
+      } else if (nm >= 440 && nm < 490) {
+        r = 0; g = (nm - 440) / (490 - 440); b = 1;
+      } else if (nm >= 490 && nm < 510) {
+        r = 0; g = 1; b = -(nm - 510) / (510 - 490);
+      } else if (nm >= 510 && nm < 580) {
+        r = (nm - 510) / (580 - 510); g = 1; b = 0;
+      } else if (nm >= 580 && nm < 645) {
+        r = 1; g = -(nm - 645) / (645 - 580); b = 0;
+      } else if (nm >= 645 && nm <= 750) {
+        r = 1; g = 0; b = 0;
+      }
+
+      let factor = 1.0;
+      if (nm >= 380 && nm < 420) {
+        factor = 0.35 + 0.65 * (nm - 380) / (420 - 380);
+      } else if (nm >= 700 && nm <= 750) {
+        factor = 0.35 + 0.65 * (750 - nm) / (750 - 700);
+      }
+      const gamma = 0.8;
+      return {
+        r: Math.round(255 * Math.pow(r * factor, gamma)),
+        g: Math.round(255 * Math.pow(g * factor, gamma)),
+        b: Math.round(255 * Math.pow(b * factor, gamma))
+      };
+    }
+
+    function rgbString(rgb) {
+      return `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+    }
+
+    function getBandNameThai(nm) {
+      if (nm < 380) return `อัลตราไวโอเลต (UV · นอกย่านตาเห็น)`;
+      if (nm < 450) return `แสงสีม่วง-คราม (Violet-Indigo)`;
+      if (nm < 495) return `แสงสีน้ำเงิน-ฟ้า (Blue)`;
+      if (nm < 570) return `แสงสีเขียว (Green)`;
+      if (nm < 590) return `แสงสีเหลือง (Yellow)`;
+      if (nm < 620) return `แสงสีส้ม (Orange)`;
+      if (nm <= 750) return `แสงสีแดง (Red)`;
+      return `อินฟราเรด (IR · นอกย่านตาเห็น)`;
+    }
+
+    // =========================================================================
+    // 3. THREE.JS 3D WAVEFRONT SIMULATION
+    // =========================================================================
+    const threeCtx = {
+      renderer: null,
+      scene: null,
+      camera: null,
+      sourceGroup: null,
+      sourceMesh: null,
+      observerGroup: null,
+      rayLine: null,
+      arcLine: null,
+      velArrow: null,
+      wavefronts: [],
+      animId: null,
+      lastTime: 0,
+      simClock: 0,
+      emitAccumulator: 0,
+      sourceX: -9,
+      orbitYaw: 0.42,
+      orbitPitch: 0.62,
+      orbitDist: 22,
+      isDragging: false,
+      lastPtrX: 0,
+      lastPtrY: 0,
+      shaderMaterialTemplate: null
+    };
+
+    const wavefrontVertexShader = `
+      varying vec3 vWorldNormal;
+      void main() {
+        vWorldNormal = normalize((modelMatrix * vec4(normal, 0.0)).xyz);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+
+    const wavefrontFragmentShader = `
+      uniform float uBeta;
+      uniform float uLambdaSo;
+      uniform float uOpacity;
+      varying vec3 vWorldNormal;
+
+      vec3 wavelengthToColor(float nm) {
+        float r = 0.0;
+        float g = 0.0;
+        float b = 0.0;
+        if (nm < 380.0) {
+          return vec3(0.65, 0.42, 1.0);
+        } else if (nm > 750.0) {
+          return vec3(0.92, 0.25, 0.22);
+        }
+        if (nm < 440.0) {
+          r = -(nm - 440.0) / 60.0; b = 1.0;
+        } else if (nm < 490.0) {
+          g = (nm - 440.0) / 50.0; b = 1.0;
+        } else if (nm < 510.0) {
+          g = 1.0; b = -(nm - 510.0) / 20.0;
+        } else if (nm < 580.0) {
+          r = (nm - 510.0) / 70.0; g = 1.0;
+        } else if (nm < 645.0) {
+          r = 1.0; g = -(nm - 645.0) / 65.0;
+        } else {
+          r = 1.0;
+        }
+        return vec3(r, g, b);
+      }
+
+      void main() {
+        float cosTheta = clamp(vWorldNormal.x, -1.0, 1.0);
+        float gammaInv = sqrt(max(0.0001, 1.0 - uBeta * uBeta));
+        float ratio = gammaInv / max(0.01, 1.0 - uBeta * cosTheta);
+        float lambdaLocal = uLambdaSo / ratio;
+        vec3 col = wavelengthToColor(lambdaLocal);
+        gl_FragColor = vec4(col, uOpacity);
+      }
+    `;
+
+    function initThreeScene() {
+      const container = document.getElementById('three-stage');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const width = container.clientWidth || 640;
+      const height = container.clientHeight || 460;
+
+      const bgHex = getCssToken('--background', '#0a101d');
+      const gridMainHex = getCssToken('--outline', '#384d73');
+      const gridSubHex = getCssToken('--outline-variant', '#21304d');
+      const primaryHex = getCssToken('--primary', '#dfaa5b');
+      const tertiaryHex = getCssToken('--tertiary', '#7cc4e8');
+      const ivoryHex = getCssToken('--on-surface', '#f2ece1');
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height);
+      renderer.setClearColor(new THREE.Color(bgHex), 1);
+      container.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(bgHex, 0.016);
+
+      const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 200);
+
+      // Ambient & Key Lights
+      scene.add(new THREE.AmbientLight(ivoryHex, 0.65));
+      const dirLight = new THREE.DirectionalLight(primaryHex, 1.2);
+      dirLight.position.set(10, 16, 12);
+      scene.add(dirLight);
+
+      // Spacetime reference grid (x-z plane)
+      const grid = new THREE.GridHelper(34, 34, gridMainHex, gridSubHex);
+      grid.position.y = -0.02;
+      grid.material.transparent = true;
+      grid.material.opacity = 0.42;
+      scene.add(grid);
+
+      // Subtle starfield background
+      const starGeo = new THREE.BufferGeometry();
+      const starCount = 320;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        const r = 36 + Math.random() * 44;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        starPos[i * 3 + 1] = r * Math.cos(phi);
+        starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      const starMat = new THREE.PointsMaterial({ color: ivoryHex, size: 0.22, transparent: true, opacity: 0.6 });
+      scene.add(new THREE.Points(starGeo, starMat));
+
+      // Moving Light Source O'
+      const sourceGroup = new THREE.Group();
+      const sourceGeo = new THREE.SphereGeometry(0.45, 24, 24);
+      const sourceMat = new THREE.MeshBasicMaterial({ color: primaryHex });
+      const sourceMesh = new THREE.Mesh(sourceGeo, sourceMat);
+      sourceGroup.add(sourceMesh);
+
+      // Halo ring on source
+      const haloGeo = new THREE.RingGeometry(0.62, 0.74, 32);
+      const haloMat = new THREE.MeshBasicMaterial({ color: primaryHex, side: THREE.DoubleSide, transparent: true, opacity: 0.7 });
+      const haloMesh = new THREE.Mesh(haloGeo, haloMat);
+      haloMesh.rotation.x = Math.PI / 2;
+      sourceGroup.add(haloMesh);
+
+      // Velocity vector arrow (+x direction)
+      const velArrow = new THREE.ArrowHelper(
+        new THREE.Vector3(1, 0, 0),
+        new THREE.Vector3(0, 0, 0),
+        2.5,
+        new THREE.Color(primaryHex).getHex(),
+        0.55,
+        0.28
+      );
+      sourceGroup.add(velArrow);
+      scene.add(sourceGroup);
+
+      // Observer Station O
+      const observerGroup = new THREE.Group();
+      const obsCore = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.42, 1),
+        new THREE.MeshStandardMaterial({ color: tertiaryHex, emissive: tertiaryHex, emissiveIntensity: 0.45, roughness: 0.25 })
+      );
+      observerGroup.add(obsCore);
+      const obsRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.68, 0.04, 12, 36),
+        new THREE.MeshBasicMaterial({ color: tertiaryHex, transparent: true, opacity: 0.75 })
+      );
+      obsRing.rotation.x = Math.PI / 2;
+      observerGroup.add(obsRing);
+      scene.add(observerGroup);
+
+      // Observation Line-of-Sight Ray (Source -> Observer)
+      const rayGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(8, 0, 0)
+      ]);
+      const rayMat = new THREE.LineBasicMaterial({ color: tertiaryHex, transparent: true, opacity: 0.85 });
+      const rayLine = new THREE.Line(rayGeo, rayMat);
+      scene.add(rayLine);
+
+      // Angle Theta Arc near Source
+      const arcGeo = new THREE.BufferGeometry();
+      const arcMat = new THREE.LineBasicMaterial({ color: primaryHex, transparent: true, opacity: 0.85 });
+      const arcLine = new THREE.Line(arcGeo, arcMat);
+      scene.add(arcLine);
+
+      threeCtx.renderer = renderer;
+      threeCtx.scene = scene;
+      threeCtx.camera = camera;
+      threeCtx.sourceGroup = sourceGroup;
+      threeCtx.sourceMesh = sourceMesh;
+      threeCtx.velArrow = velArrow;
+      threeCtx.observerGroup = observerGroup;
+      threeCtx.rayLine = rayLine;
+      threeCtx.arcLine = arcLine;
+
+      setupStagePointerControls(container);
+
+      window.addEventListener('resize', handleResize);
+      threeCtx.lastTime = performance.now();
+      spawnWavefront(threeCtx.sourceX);
+
+      if (threeCtx.animId) cancelAnimationFrame(threeCtx.animId);
+      threeCtx.animId = requestAnimationFrame(animateThree);
+    }
+
+    function setupStagePointerControls(el) {
+      el.addEventListener('pointerdown', function (e) {
+        threeCtx.isDragging = true;
+        threeCtx.lastPtrX = e.clientX;
+        threeCtx.lastPtrY = e.clientY;
+        if (state.cameraMode !== 'orbit') {
+          setCameraMode('orbit');
+        }
+      });
+
+      window.addEventListener('pointermove', function (e) {
+        if (!threeCtx.isDragging) return;
+        const dx = e.clientX - threeCtx.lastPtrX;
+        const dy = e.clientY - threeCtx.lastPtrY;
+        threeCtx.lastPtrX = e.clientX;
+        threeCtx.lastPtrY = e.clientY;
+        threeCtx.orbitYaw -= dx * 0.007;
+        threeCtx.orbitPitch = Math.max(0.12, Math.min(1.48, threeCtx.orbitPitch + dy * 0.007));
+      });
+
+      window.addEventListener('pointerup', function () {
+        threeCtx.isDragging = false;
+      });
+
+      el.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        threeCtx.orbitDist = Math.max(8, Math.min(38, threeCtx.orbitDist + e.deltaY * 0.02));
+      }, { passive: false });
+    }
+
+    function handleResize() {
+      const container = document.getElementById('three-stage');
+      if (container && threeCtx.renderer && threeCtx.camera) {
+        const w = container.clientWidth || 640;
+        const h = container.clientHeight || 460;
+        threeCtx.camera.aspect = w / h;
+        threeCtx.camera.updateProjectionMatrix();
+        threeCtx.renderer.setSize(w, h);
+      }
+      drawSpectrumCanvas();
+      drawAberrationCanvases();
+      drawHydraSpectrum();
+    }
+
+    function spawnWavefront(xPos) {
+      if (!threeCtx.scene) return;
+      const geo = new THREE.SphereGeometry(1, 32, 20);
+      const wireMat = new THREE.ShaderMaterial({
+        vertexShader: wavefrontVertexShader,
+        fragmentShader: wavefrontFragmentShader,
+        uniforms: {
+          uBeta: { value: state.beta },
+          uLambdaSo: { value: state.lambdaSo },
+          uOpacity: { value: 0.42 }
+        },
+        transparent: true,
+        wireframe: true,
+        depthWrite: false
+      });
+
+      const mesh = new THREE.Mesh(geo, wireMat);
+      mesh.position.set(xPos, 0, 0);
+      mesh.scale.setScalar(0.15);
+
+      // Equatorial crisp ring in x-z plane for unmistakable wavelength spacing
+      const ringGeo = new THREE.RingGeometry(0.985, 1.015, 64);
+      const ringMat = new THREE.ShaderMaterial({
+        vertexShader: `
+          varying vec2 vLocalPos;
+          void main() {
+            vLocalPos = position.xy;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uBeta;
+          uniform float uLambdaSo;
+          uniform float uOpacity;
+          varying vec2 vLocalPos;
+          vec3 wavelengthToColor(float nm) {
+            float r = 0.0; float g = 0.0; float b = 0.0;
+            if (nm < 380.0) return vec3(0.65, 0.42, 1.0);
+            if (nm > 750.0) return vec3(0.92, 0.25, 0.22);
+            if (nm < 440.0) { r = -(nm - 440.0) / 60.0; b = 1.0; }
+            else if (nm < 490.0) { g = (nm - 440.0) / 50.0; b = 1.0; }
+            else if (nm < 510.0) { g = 1.0; b = -(nm - 510.0) / 20.0; }
+            else if (nm < 580.0) { r = (nm - 510.0) / 70.0; g = 1.0; }
+            else if (nm < 645.0) { r = 1.0; g = -(nm - 645.0) / 65.0; }
+            else { r = 1.0; }
+            return vec3(r, g, b);
+          }
+          void main() {
+            float cosTheta = clamp(vLocalPos.x / max(0.001, length(vLocalPos)), -1.0, 1.0);
+            float gammaInv = sqrt(max(0.0001, 1.0 - uBeta * uBeta));
+            float ratio = gammaInv / max(0.01, 1.0 - uBeta * cosTheta);
+            float lambdaLocal = uLambdaSo / ratio;
+            gl_FragColor = vec4(wavelengthToColor(lambdaLocal), min(1.0, uOpacity * 1.9));
+          }
+        `,
+        uniforms: {
+          uBeta: { value: state.beta },
+          uLambdaSo: { value: state.lambdaSo },
+          uOpacity: { value: 0.75 }
+        },
+        transparent: true,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = -Math.PI / 2;
+      mesh.add(ring);
+
+      threeCtx.scene.add(mesh);
+      threeCtx.wavefronts.push({
+        mesh: mesh,
+        wireMat: wireMat,
+        ringMat: ringMat,
+        radius: 0.15,
+        maxRadius: 20
+      });
+
+      // Limit maximum active wavefronts for smooth performance
+      if (threeCtx.wavefronts.length > 26) {
+        const oldest = threeCtx.wavefronts.shift();
+        if (oldest) {
+          threeCtx.scene.remove(oldest.mesh);
+          oldest.mesh.geometry.dispose();
+          oldest.wireMat.dispose();
+          oldest.ringMat.dispose();
+        }
+      }
+    }
+
+    function clearWavefronts() {
+      if (!threeCtx.scene) return;
+      for (let i = 0; i < threeCtx.wavefronts.length; i++) {
+        const wf = threeCtx.wavefronts[i];
+        threeCtx.scene.remove(wf.mesh);
+        wf.mesh.geometry.dispose();
+        wf.wireMat.dispose();
+        wf.ringMat.dispose();
+      }
+      threeCtx.wavefronts = [];
+      threeCtx.sourceX = -9;
+      threeCtx.emitAccumulator = 0;
+      spawnWavefront(threeCtx.sourceX);
+    }
+
+    function animateThree(now) {
+      threeCtx.animId = requestAnimationFrame(animateThree);
+      const rawDt = Math.min(0.05, Math.max(0.001, (now - threeCtx.lastTime) / 1000));
+      threeCtx.lastTime = now;
+
+      const cVisual = 4.2; // Visual speed of light (units/sec)
+      const dt = state.isPlaying ? rawDt * state.simSpeed : 0;
+
+      if (dt > 0) {
+        threeCtx.simClock += dt;
+        const uVisual = state.beta * cVisual;
+        threeCtx.sourceX += uVisual * dt;
+
+        // Smooth wrap when source exits arena
+        if (threeCtx.sourceX > 11.5) {
+          clearWavefronts();
+        }
+
+        // Relativistic Time Dilation in emission period: T_O = gamma * T_0
+        const gamma = 1 / Math.sqrt(Math.max(0.0001, 1 - state.beta * state.beta));
+        const basePeriod = 0.68;
+        const dilatedPeriod = basePeriod * gamma;
+        threeCtx.emitAccumulator += dt;
+        if (threeCtx.emitAccumulator >= dilatedPeriod) {
+          threeCtx.emitAccumulator -= dilatedPeriod;
+          spawnWavefront(threeCtx.sourceX);
+        }
+
+        // Expand every wavefront at constant c regardless of source speed
+        for (let i = threeCtx.wavefronts.length - 1; i >= 0; i--) {
+          const wf = threeCtx.wavefronts[i];
+          wf.radius += cVisual * dt;
+          wf.mesh.scale.setScalar(wf.radius);
+          const fade = Math.max(0, 1 - wf.radius / wf.maxRadius);
+          wf.wireMat.uniforms.uBeta.value = state.beta;
+          wf.wireMat.uniforms.uLambdaSo.value = state.lambdaSo;
+          wf.wireMat.uniforms.uOpacity.value = 0.34 * fade;
+          wf.ringMat.uniforms.uBeta.value = state.beta;
+          wf.ringMat.uniforms.uLambdaSo.value = state.lambdaSo;
+          wf.ringMat.uniforms.uOpacity.value = 0.85 * fade;
+
+          if (wf.radius >= wf.maxRadius) {
+            threeCtx.scene.remove(wf.mesh);
+            wf.mesh.geometry.dispose();
+            wf.wireMat.dispose();
+            wf.ringMat.dispose();
+            threeCtx.wavefronts.splice(i, 1);
+          }
+        }
+      }
+
+      // Position Source, Observer, Ray & Angle Arc
+      const dop = computeDoppler(state.beta, state.theta, state.lambdaSo);
+      const srcRGB = wavelengthToRGB(state.lambdaSo);
+      const obsRGB = wavelengthToRGB(dop.lambdaOb);
+
+      if (threeCtx.sourceGroup && threeCtx.sourceMesh) {
+        threeCtx.sourceGroup.position.set(threeCtx.sourceX, 0, 0);
+        threeCtx.sourceMesh.material.color.setRGB(srcRGB.r / 255, srcRGB.g / 255, srcRGB.b / 255);
+        if (threeCtx.velArrow) {
+          const arrowLen = Math.max(0.8, state.beta * 3.6);
+          threeCtx.velArrow.setLength(arrowLen, 0.5, 0.25);
+          threeCtx.velArrow.visible = state.beta > 0.005;
+        }
+      }
+
+      const obsDist = 7.5;
+      const obsX = threeCtx.sourceX + obsDist * Math.cos(dop.thRad);
+      const obsZ = obsDist * Math.sin(dop.thRad);
+
+      if (threeCtx.observerGroup) {
+        threeCtx.observerGroup.position.set(obsX, 0, obsZ);
+        threeCtx.observerGroup.rotation.y += rawDt * 0.9;
+      }
+
+      if (threeCtx.rayLine) {
+        const pts = [new THREE.Vector3(threeCtx.sourceX, 0, 0), new THREE.Vector3(obsX, 0, obsZ)];
+        threeCtx.rayLine.geometry.setFromPoints(pts);
+        threeCtx.rayLine.material.color.setRGB(obsRGB.r / 255, obsRGB.g / 255, obsRGB.b / 255);
+      }
+
+      if (threeCtx.arcLine) {
+        const arcPts = [];
+        const arcSteps = 20;
+        const arcR = 2.1;
+        for (let k = 0; k <= arcSteps; k++) {
+          const a = (k / arcSteps) * dop.thRad;
+          arcPts.push(new THREE.Vector3(threeCtx.sourceX + arcR * Math.cos(a), 0.04, arcR * Math.sin(a)));
+        }
+        threeCtx.arcLine.geometry.setFromPoints(arcPts);
+        threeCtx.arcLine.visible = state.theta > 1;
+      }
+
+      // Camera positioning by mode
+      if (threeCtx.camera) {
+        if (state.cameraMode === 'orbit') {
+          const cx = threeCtx.sourceX * 0.45;
+          const camX = cx + threeCtx.orbitDist * Math.cos(threeCtx.orbitPitch) * Math.sin(threeCtx.orbitYaw);
+          const camY = threeCtx.orbitDist * Math.sin(threeCtx.orbitPitch);
+          const camZ = threeCtx.orbitDist * Math.cos(threeCtx.orbitPitch) * Math.cos(threeCtx.orbitYaw);
+          threeCtx.camera.position.set(camX, camY, camZ);
+          threeCtx.camera.lookAt(cx, 0, 0);
+        } else if (state.cameraMode === 'observer') {
+          const camX = obsX + Math.cos(dop.thRad) * 1.4;
+          const camZ = obsZ + Math.sin(dop.thRad) * 1.4;
+          threeCtx.camera.position.set(camX, 1.4, camZ);
+          threeCtx.camera.lookAt(threeCtx.sourceX, 0, 0);
+        } else if (state.cameraMode === 'source') {
+          threeCtx.camera.position.set(threeCtx.sourceX, 1.8, 0.2);
+          threeCtx.camera.lookAt(obsX, 0, obsZ);
+        }
+      }
+
+      if (threeCtx.renderer && threeCtx.scene && threeCtx.camera) {
+        threeCtx.renderer.render(threeCtx.scene, threeCtx.camera);
+      }
+    }
+
+    // =========================================================================
+    // 4. SPECTRUM VISUALIZER CANVAS
+    // =========================================================================
+    function drawSpectrumCanvas() {
+      const canvas = document.getElementById('spectrum-canvas');
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 500;
+      const h = canvas.clientHeight || 120;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const minNm = 100;
+      const maxNm = 1200;
+      const padL = 16;
+      const padR = 16;
+      const barX = padL;
+      const barW = w - padL - padR;
+      const barY = 38;
+      const barH = 38;
+
+      const nmToX = function (nm) {
+        const clamped = Math.max(minNm, Math.min(maxNm, nm));
+        return barX + ((clamped - minNm) / (maxNm - minNm)) * barW;
+      };
+
+      const borderCol = getCssToken('--outline', '#384d73');
+      const labelCol = getCssToken('--on-surface-variant', '#9ba8bf');
+      const textCol = getCssToken('--on-surface', '#f2ece1');
+      const brassCol = getCssToken('--primary', '#dfaa5b');
+      const uvCol = getCssToken('--shift-uv', '#b388ff');
+      const irCol = getCssToken('--shift-ir', '#d9534f');
+
+      // Draw UV / Visible / IR continuous band
+      const visStart = nmToX(380);
+      const visEnd = nmToX(750);
+
+      // UV zone
+      const uvGrad = ctx.createLinearGradient(barX, 0, visStart, 0);
+      uvGrad.addColorStop(0, colorWithAlpha(uvCol, 0.14));
+      uvGrad.addColorStop(1, colorWithAlpha(uvCol, 0.45));
+      ctx.fillStyle = uvGrad;
+      ctx.fillRect(barX, barY, visStart - barX, barH);
+
+      // Visible spectrum
+      const steps = 120;
+      for (let i = 0; i < steps; i++) {
+        const nm1 = 380 + (i / steps) * (750 - 380);
+        const nm2 = 380 + ((i + 1) / steps) * (750 - 380);
+        const x1 = nmToX(nm1);
+        const x2 = nmToX(nm2);
+        const rgb = wavelengthToRGB((nm1 + nm2) * 0.5);
+        ctx.fillStyle = rgbString(rgb);
+        ctx.fillRect(x1, barY, Math.max(1.5, x2 - x1 + 0.5), barH);
+      }
+
+      // IR zone
+      const irGrad = ctx.createLinearGradient(visEnd, 0, barX + barW, 0);
+      irGrad.addColorStop(0, colorWithAlpha(irCol, 0.45));
+      irGrad.addColorStop(1, colorWithAlpha(irCol, 0.14));
+      ctx.fillStyle = irGrad;
+      ctx.fillRect(visEnd, barY, (barX + barW) - visEnd, barH);
+
+      // Border frame
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(barX, barY, barW, barH);
+
+      // Ticks
+      ctx.font = '500 11px JetBrains Mono, monospace';
+      ctx.fillStyle = labelCol;
+      ctx.textAlign = 'center';
+      const ticks = [100, 380, 550, 750, 1000, 1200];
+      for (let i = 0; i < ticks.length; i++) {
+        const tx = nmToX(ticks[i]);
+        ctx.beginPath();
+        ctx.moveTo(tx, barY + barH);
+        ctx.lineTo(tx, barY + barH + 5);
+        ctx.stroke();
+        ctx.fillText(ticks[i] + 'nm', tx, barY + barH + 17);
+      }
+
+      ctx.fillStyle = uvCol;
+      ctx.fillText('UV', (barX + visStart) * 0.5, barY + barH * 0.58);
+      ctx.fillStyle = irCol;
+      ctx.fillText('IR', (visEnd + barX + barW) * 0.5, barY + barH * 0.58);
+
+      // Markers
+      const dop = computeDoppler(state.beta, state.theta, state.lambdaSo);
+      const xSo = nmToX(dop.lambdaSo);
+      const xOb = nmToX(dop.lambdaOb);
+
+      // Source dashed line
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = textCol;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xSo, barY - 12);
+      ctx.lineTo(xSo, barY + barH + 4);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = textCol;
+      ctx.font = '600 11px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`λ_so=${Math.round(dop.lambdaSo)}`, xSo, barY - 16);
+
+      // Observed solid line
+      const obsRGB = wavelengthToRGB(dop.lambdaOb);
+      const obsStr = rgbString(obsRGB);
+      ctx.strokeStyle = brassCol;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(xOb, barY - 4);
+      ctx.lineTo(xOb, barY + barH + 10);
+      ctx.stroke();
+
+      ctx.fillStyle = obsStr;
+      ctx.beginPath();
+      ctx.arc(xOb, barY + barH * 0.5, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = textCol;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      const obClampLabel = dop.lambdaOb > maxNm ? `>${maxNm}` : (dop.lambdaOb < minNm ? `<${minNm}` : dop.lambdaOb.toFixed(0));
+      ctx.fillStyle = brassCol;
+      ctx.fillText(`λ_ob=${obClampLabel}nm`, Math.max(46, Math.min(w - 46, xOb)), 15);
+
+      // Shift Arrow
+      if (Math.abs(xOb - xSo) > 8) {
+        ctx.strokeStyle = brassCol;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(xSo, barY - 6);
+        ctx.lineTo(xOb, barY - 6);
+        ctx.stroke();
+        const dir = xOb > xSo ? 1 : -1;
+        ctx.beginPath();
+        ctx.moveTo(xOb, barY - 6);
+        ctx.lineTo(xOb - dir * 5, barY - 9);
+        ctx.lineTo(xOb - dir * 5, barY - 3);
+        ctx.closePath();
+        ctx.fillStyle = brassCol;
+        ctx.fill();
+      }
+    }
+
+    // =========================================================================
+    // 5. ABERRATION OF LIGHT DUAL POLAR CANVASES
+    // =========================================================================
+    function drawAberrationCanvases() {
+      drawPolarDiagram('canvas-aberration-src', false);
+      drawPolarDiagram('canvas-aberration-obs', true);
+    }
+
+    function drawPolarDiagram(canvasId, isObserverFrame) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 300;
+      const h = canvas.clientHeight || 270;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.44;
+      const cy = h * 0.5;
+      const R = Math.min(w, h) * 0.38;
+
+      const outlineCol = getCssToken('--outline-variant', '#21304d');
+      const axisCol = getCssToken('--outline', '#384d73');
+      const rayCol = getCssToken('--tertiary', '#7cc4e8');
+      const primaryCol = getCssToken('--primary', '#dfaa5b');
+      const ivoryCol = getCssToken('--on-surface', '#f2ece1');
+      const mutedCol = getCssToken('--on-surface-variant', '#9ba8bf');
+
+      // Polar rings
+      ctx.strokeStyle = outlineCol;
+      ctx.lineWidth = 1;
+      for (let rFrac = 0.5; rFrac <= 1; rFrac += 0.5) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * rFrac, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Crosshairs
+      ctx.strokeStyle = axisCol;
+      ctx.beginPath();
+      ctx.moveTo(cx - R * 1.15, cy);
+      ctx.lineTo(cx + R * 1.25, cy);
+      ctx.moveTo(cx, cy - R * 1.12);
+      ctx.lineTo(cx, cy + R * 1.12);
+      ctx.stroke();
+
+      // Forward velocity direction label (+x)
+      ctx.fillStyle = mutedCol;
+      ctx.font = '500 10px JetBrains Mono, monospace';
+      ctx.fillText('u (+x)', cx + R * 1.05, cy - 6);
+
+      // Draw 24 rays (15 deg intervals in O')
+      const numRays = 24;
+      for (let i = 0; i < numRays; i++) {
+        const tpDeg = (i / numRays) * 360;
+        const sign = tpDeg > 180 ? -1 : 1;
+        const tpAbs = tpDeg > 180 ? 360 - tpDeg : tpDeg;
+        const ab = computeAberration(state.beta, tpAbs);
+        const angleRad = isObserverFrame ? (sign * ab.thetaDeg * Math.PI) / 180 : (tpDeg * Math.PI) / 180;
+
+        ctx.strokeStyle = isObserverFrame ? colorWithAlpha(primaryCol, 0.5) : colorWithAlpha(rayCol, 0.48);
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + R * Math.cos(angleRad), cy - R * Math.sin(angleRad));
+        ctx.stroke();
+      }
+
+      // Highlighted interactive ray (theta' -> theta)
+      const abSelected = computeAberration(state.beta, state.thetaPrime);
+      const selAngle = isObserverFrame ? (abSelected.thetaDeg * Math.PI) / 180 : (state.thetaPrime * Math.PI) / 180;
+
+      ctx.strokeStyle = primaryCol;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + R * 1.05 * Math.cos(selAngle), cy - R * 1.05 * Math.sin(selAngle));
+      ctx.stroke();
+
+      // Arrow head on highlighted ray
+      const hx = cx + R * 1.05 * Math.cos(selAngle);
+      const hy = cy - R * 1.05 * Math.sin(selAngle);
+      ctx.fillStyle = primaryCol;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Angle arc
+      ctx.strokeStyle = ivoryCol;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 0.32, 0, -selAngle, true);
+      ctx.stroke();
+
+      // Source center dot
+      ctx.fillStyle = ivoryCol;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Label angle
+      const dispDeg = isObserverFrame ? abSelected.thetaDeg.toFixed(1) : state.thetaPrime.toFixed(0);
+      const sym = isObserverFrame ? 'θ' : "θ'";
+      ctx.fillStyle = primaryCol;
+      ctx.font = '600 12px JetBrains Mono, monospace';
+      ctx.fillText(`${sym}=${dispDeg}°`, cx + R * 0.42 * Math.cos(selAngle * 0.5), cy - R * 0.42 * Math.sin(selAngle * 0.5) - 4);
+
+      if (isObserverFrame && state.beta > 0.05) {
+        // Draw 50% headlight cone dashed boundary
+        const hcRad = (abSelected.halfConeDeg * Math.PI) / 180;
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = rayCol;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + R * Math.cos(hcRad), cy - R * Math.sin(hcRad));
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + R * Math.cos(hcRad), cy + R * Math.sin(hcRad));
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 6. HYDRA GALAXY SPECTROGRAPH & SOLVER (EXERCISE 9)
+    // =========================================================================
+    function solveHydra(lambdaSo, lambdaOb) {
+      const lSo = Math.max(10, Number(lambdaSo) || 475);
+      const lOb = Math.max(10, Number(lambdaOb) || 394);
+      const ratio = lSo / lOb; // f_ob / f_so
+      const sq = ratio * ratio;
+      // If ratio >= 1 -> blue shift (approaching), else red shift (receding)
+      const isBlue = ratio >= 1;
+      const betaSigned = (sq - 1) / (sq + 1); // positive = approaching, negative = receding
+      const betaMag = Math.abs(betaSigned);
+      const v = betaMag * SPEED_OF_LIGHT;
+      const z = (lOb - lSo) / lSo;
+
+      return { lSo, lOb, ratio, sq, isBlue, betaMag, v, z };
+    }
+
+    function drawHydraSpectrum() {
+      const canvas = document.getElementById('canvas-hydra-spec');
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 440;
+      const h = canvas.clientHeight || 112;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const minNm = 350;
+      const maxNm = 750;
+      const padL = 78;
+      const padR = 16;
+      const trackW = w - padL - padR;
+
+      const nmToX = function (nm) {
+        const clamped = Math.max(minNm, Math.min(maxNm, nm));
+        return padL + ((clamped - minNm) / (maxNm - minNm)) * trackW;
+      };
+
+      const bgStrip = getCssToken('--surface-container', '#111b2e');
+      const borderCol = getCssToken('--outline', '#384d73');
+      const labelCol = getCssToken('--on-surface-variant', '#9ba8bf');
+      const ivoryCol = getCssToken('--on-surface', '#f2ece1');
+      const brassCol = getCssToken('--primary', '#dfaa5b');
+
+      // Row 1: Rest Frame (Emitted)
+      // Row 2: Earth Observed
+      const rows = [
+        { label: 'แหล่งกำเนิด', nm: state.hydraSo, y: 12 },
+        { label: 'โลก (วัดได้)', nm: state.hydraOb, y: 58 }
+      ];
+
+      for (let r = 0; r < rows.length; r++) {
+        const row = rows[r];
+        ctx.fillStyle = labelCol;
+        ctx.font = '500 11px Noto Sans Thai, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(row.label, 4, row.y + 20);
+
+        ctx.fillStyle = bgStrip;
+        ctx.fillRect(padL, row.y, trackW, 30);
+        ctx.strokeStyle = borderCol;
+        ctx.strokeRect(padL, row.y, trackW, 30);
+
+        const lx = nmToX(row.nm);
+        const col = rgbString(wavelengthToRGB(row.nm));
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(lx, row.y + 2);
+        ctx.lineTo(lx, row.y + 28);
+        ctx.stroke();
+
+        ctx.fillStyle = ivoryCol;
+        ctx.font = '600 11px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${row.nm}nm`, Math.max(padL + 26, Math.min(w - 28, lx)), row.y + 42);
+      }
+
+      // Shift connecting arrow
+      const x1 = nmToX(state.hydraSo);
+      const x2 = nmToX(state.hydraOb);
+      ctx.strokeStyle = brassCol;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x1, 42);
+      ctx.lineTo(x2, 58);
+      ctx.stroke();
+    }
+
+    function updateHydraSolver() {
+      const elSo = document.getElementById('hydra-lambda-so');
+      const elOb = document.getElementById('hydra-lambda-ob');
+      if (!elSo || !elOb) return;
+
+      state.hydraSo = Math.max(100, Math.min(1500, Number(elSo.value) || 475));
+      state.hydraOb = Math.max(100, Math.min(1500, Number(elOb.value) || 394));
+
+      const res = solveHydra(state.hydraSo, state.hydraOb);
+
+      const badge = document.getElementById('hydra-shift-badge');
+      if (badge) {
+        if (Math.abs(res.lSo - res.lOb) < 0.5) {
+          badge.className = 'badge badge-mint';
+          badge.textContent = `หยุดนิ่งเทียบกัน (ไม่มีการเลื่อน)`;
+        } else if (res.isBlue) {
+          badge.className = 'badge badge-blue';
+          badge.textContent = `Blue Shift (เคลื่อนที่เข้าหาโลก)`;
+        } else {
+          badge.className = 'badge badge-red';
+          badge.textContent = `Red Shift (เคลื่อนที่ออกห่างโลก)`;
+        }
+      }
+
+      const betaOut = document.getElementById('hydra-beta-out');
+      const dirOut = document.getElementById('hydra-dir-out');
+      const vOut = document.getElementById('hydra-v-out');
+      const zOut = document.getElementById('hydra-z-out');
+
+      if (betaOut) betaOut.textContent = `${res.betaMag.toFixed(3)} c`;
+      if (dirOut) dirOut.textContent = res.isBlue ? `ทิศทาง: เคลื่อนที่เข้าหาโลก (θ = 0°)` : `ทิศทาง: เคลื่อนที่ออกห่างโลก (θ = 180°)`;
+      if (vOut) {
+        const exp = res.v > 0 ? Math.floor(Math.log10(res.v)) : 0;
+        const mant = res.v > 0 ? (res.v / Math.pow(10, exp)).toFixed(2) : '0.00';
+        vOut.innerHTML = `${mant} &times; 10^${exp} m/s`;
+      }
+      if (zOut) zOut.textContent = `z = Δλ/λ_so = ${res.z >= 0 ? '+' : ''}${res.z.toFixed(3)}`;
+
+      const s1 = document.getElementById('hydra-step-1');
+      const s2 = document.getElementById('hydra-step-2');
+      const s3 = document.getElementById('hydra-step-3');
+      const s4 = document.getElementById('hydra-step-4');
+
+      if (s1) {
+        s1.textContent = res.isBlue
+          ? `λ_ob (${res.lOb} nm) < λ_so (${res.lSo} nm) → ความถี่เพิ่มขึ้น (Blue Shift)`
+          : `λ_ob (${res.lOb} nm) > λ_so (${res.lSo} nm) → ความถี่ลดลง (Red Shift)`;
+      }
+      if (s2) {
+        const signTop = res.isBlue ? '1 + β' : '1 - β';
+        const signBot = res.isBlue ? '1 - β' : '1 + β';
+        s2.textContent = `f_ob / f_so = λ_so / λ_ob = ${res.lSo}/${res.lOb} = ${res.ratio.toFixed(4)} = √((${signTop}) / (${signBot}))`;
+      }
+      if (s3) {
+        s3.textContent = `ยกกำลังสอง: (${res.ratio.toFixed(4)})² = ${res.sq.toFixed(4)} → β = |${res.sq.toFixed(4)} - 1| / (${res.sq.toFixed(4)} + 1) = ${res.betaMag.toFixed(4)}`;
+      }
+      if (s4) {
+        const exp = res.v > 0 ? Math.floor(Math.log10(res.v)) : 0;
+        const mant = res.v > 0 ? (res.v / Math.pow(10, exp)).toFixed(2) : '0.00';
+        s4.textContent = `v = β·c = ${res.betaMag.toFixed(3)} × (3.00 × 10⁸ m/s) = ${mant} × 10^${exp} m/s`;
+      }
+
+      drawHydraSpectrum();
+      scheduleSaveState();
+    }
+
+    // =========================================================================
+    // 7. UI UPDATE & SYNCHRONIZATION
+    // =========================================================================
+    function updateAllViews() {
+      const dop = computeDoppler(state.beta, state.theta, state.lambdaSo);
+      const ab = computeAberration(state.beta, state.thetaPrime);
+
+      // Header Regime Badge & HUD
+      const badge = document.getElementById('regime-badge');
+      const hudGamma = document.getElementById('hud-gamma-label');
+      if (hudGamma) hudGamma.textContent = `γ = ${dop.gamma.toFixed(3)} | β = ${dop.beta.toFixed(2)}`;
+
+      if (badge) {
+        if (dop.beta < 0.005) {
+          badge.className = 'badge badge-mint';
+          badge.textContent = `หยุดนิ่ง (β = 0.00) · ไม่มีการเลื่อนความถี่`;
+        } else if (dop.thetaDeg === 90) {
+          badge.className = 'badge badge-brass';
+          badge.textContent = `ดอปเปลอร์ตามขวาง (θ = 90°) · ยืดของเวลาล้วนๆ`;
+        } else if (dop.relRatio > 1.0005) {
+          badge.className = 'badge badge-blue';
+          badge.textContent = `Blue Shift · ความถี่สูงขึ้น (${dop.relRatio.toFixed(2)}×)`;
+        } else {
+          badge.className = 'badge badge-red';
+          badge.textContent = `Red Shift · ความถี่ลดลง (${dop.relRatio.toFixed(2)}×)`;
+        }
+      }
+
+      // KPI Tiles
+      const kpiRatio = document.getElementById('kpi-freq-ratio');
+      const kpiHz = document.getElementById('kpi-freq-hz');
+      const kpiObsLam = document.getElementById('kpi-obs-lambda');
+      const kpiObsBand = document.getElementById('kpi-obs-band');
+      const kpiObsSwatch = document.getElementById('kpi-obs-swatch');
+      const kpiGamma = document.getElementById('kpi-gamma');
+      const kpiSpeedMs = document.getElementById('kpi-speed-ms');
+      const kpiClassRatio = document.getElementById('kpi-classical-ratio');
+      const kpiDiffPct = document.getElementById('kpi-diff-pct');
+
+      if (kpiRatio) kpiRatio.textContent = `${dop.relRatio.toFixed(3)}×`;
+      if (kpiHz) kpiHz.textContent = `f_ob = ${dop.fObTHz.toFixed(1)} THz (f_so = ${dop.fSoTHz.toFixed(1)} THz)`;
+      if (kpiObsLam) kpiObsLam.textContent = `${dop.lambdaOb.toFixed(1)} nm`;
+      if (kpiObsBand) kpiObsBand.textContent = getBandNameThai(dop.lambdaOb);
+      if (kpiObsSwatch) kpiObsSwatch.style.backgroundColor = rgbString(wavelengthToRGB(dop.lambdaOb));
+      if (kpiGamma) kpiGamma.textContent = dop.gamma.toFixed(4);
+      if (kpiSpeedMs) {
+        const uMs = dop.beta * SPEED_OF_LIGHT;
+        if (uMs === 0) {
+          kpiSpeedMs.textContent = `u = 0 m/s`;
+        } else {
+          const exp = Math.floor(Math.log10(uMs));
+          const mant = (uMs / Math.pow(10, exp)).toFixed(2);
+          kpiSpeedMs.textContent = `u = ${mant} × 10^${exp} m/s`;
+        }
+      }
+      if (kpiClassRatio) kpiClassRatio.textContent = `${dop.classicRatio.toFixed(3)}×`;
+      if (kpiDiffPct) {
+        const diff = ((dop.relRatio - dop.classicRatio) / dop.relRatio) * 100;
+        kpiDiffPct.textContent = dop.beta < 0.005
+          ? `ตรงกันเมื่อ v ≪ c`
+          : `ต่างจากสัมพัทธภาพ ${diff >= 0 ? '+' : ''}${diff.toFixed(1)}%`;
+      }
+
+      // Slider labels & swatches
+      const betaDisp = document.getElementById('beta-display');
+      const thetaDisp = document.getElementById('theta-display');
+      const lambdaDisp = document.getElementById('lambda-display');
+      const srcSwatch = document.getElementById('src-swatch');
+      if (betaDisp) betaDisp.textContent = `${dop.beta.toFixed(2)} c`;
+      if (thetaDisp) {
+        const dirTag = dop.thetaDeg === 0 ? ' (เข้าหาตรง)' : (dop.thetaDeg === 180 ? ' (ออกห่างตรง)' : (dop.thetaDeg === 90 ? ' (ตั้งฉาก)' : ''));
+        thetaDisp.textContent = `${dop.thetaDeg}°${dirTag}`;
+      }
+      if (lambdaDisp) lambdaDisp.textContent = `${dop.lambdaSo} nm`;
+      if (srcSwatch) srcSwatch.style.backgroundColor = rgbString(wavelengthToRGB(dop.lambdaSo));
+
+      // Dynamic Explanation Box
+      const expEl = document.getElementById('explanation-text');
+      if (expEl) {
+        if (dop.beta < 0.005) {
+          expEl.textContent = `แหล่งกำเนิดแสงหยุดนิ่งเทียบกับผู้สังเกต (β = 0) หน้าคลื่นทรงกลมแผ่ออกทุกทิศทางด้วยระยะห่างเท่ากัน ความถี่และความยาวคลื่นที่วัดได้จึงเท่ากับแหล่งกำเนิดเดิม`;
+        } else if (dop.thetaDeg === 90) {
+          expEl.textContent = `ที่มุม θ = 90° ความเร็วตามแนวสายตาเป็นศูนย์ แต่ความถี่ยังลดลงเหลือ ${dop.relRatio.toFixed(3)} เท่า เนื่องจากนาฬิกาของแหล่งกำเนิดเดินช้าลงด้วยตัวประกอบ γ = ${dop.gamma.toFixed(3)} (Time Dilation) ซึ่งเป็นผลทางสัมพัทธภาพแท้จริงที่ฟิสิกส์ยุคเก่าทำนายว่าไม่เลื่อน`;
+        } else if (dop.relRatio > 1) {
+          expEl.textContent = `ผู้สังเกตรับคลื่นจากด้านหน้าการเคลื่อนที่ (θ = ${dop.thetaDeg}°) หน้าคลื่นถูกบีบอัดให้ชิดกันมากขึ้น ความถี่เพิ่มขึ้น ${dop.relRatio.toFixed(3)} เท่า และความยาวคลื่นหดสั้นลงจาก ${dop.lambdaSo} nm เหลือ ${dop.lambdaOb.toFixed(1)} nm (Blue Shift)`;
+        } else {
+          expEl.textContent = `แหล่งกำเนิดเคลื่อนที่ถอยห่างจากผู้สังเกต (θ = ${dop.thetaDeg}°) ระยะระหว่างหน้าคลื่นยืดห่างออก ความถี่ลดลงเหลือ ${dop.relRatio.toFixed(3)} เท่า และความยาวคลื่นยืดออกเป็น ${dop.lambdaOb.toFixed(1)} nm (Red Shift)`;
+        }
+      }
+
+      // Spectrum delta badge
+      const deltaBadge = document.getElementById('delta-lambda-badge');
+      if (deltaBadge) {
+        const dLam = dop.lambdaOb - dop.lambdaSo;
+        deltaBadge.textContent = `Δλ = ${dLam >= 0 ? '+' : ''}${dLam.toFixed(1)} nm`;
+        deltaBadge.className = dLam < -0.5 ? 'badge badge-blue mono-num' : (dLam > 0.5 ? 'badge badge-red mono-num' : 'badge badge-brass mono-num');
+      }
+
+      // Formula Case Box & Numeric Substitution
+      const eqTag = document.getElementById('active-eq-tag');
+      const fCase = document.getElementById('formula-case');
+      const fNum = document.getElementById('formula-numeric');
+
+      if (fCase && eqTag) {
+        let tex = '';
+        if (dop.thetaDeg === 0) {
+          eqTag.textContent = 'EQ 8.12 · BLUE SHIFT (θ = 0°)';
+          tex = `f_{ob} = \\sqrt{\\frac{1+\\beta}{1-\\beta}}\\,f_{so}`;
+        } else if (dop.thetaDeg === 180) {
+          eqTag.textContent = 'EQ 8.13 · RED SHIFT (θ = 180°)';
+          tex = `f_{ob} = \\sqrt{\\frac{1-\\beta}{1+\\beta}}\\,f_{so}`;
+        } else if (dop.thetaDeg === 90) {
+          eqTag.textContent = 'EQ 8.14 · TRANSVERSE (θ = 90°)';
+          tex = `f_{ob} = f_{so}\\sqrt{1-\\beta^2}`;
+        } else {
+          eqTag.textContent = `EQ 8.11 · GENERAL (θ = ${dop.thetaDeg}°)`;
+          tex = `f_{ob} = f_{so}\\frac{\\sqrt{1-\\beta^2}}{1-\\beta\\cos${dop.thetaDeg}^\\circ}`;
+        }
+        if (typeof katex !== 'undefined') {
+          katex.render(tex, fCase, { displayMode: true, throwOnError: false });
+        } else {
+          fCase.textContent = tex;
+        }
+      }
+
+      if (fNum) {
+        const cosVal = Math.cos(dop.thRad).toFixed(3);
+        const numSqrt = Math.sqrt(1 - dop.beta * dop.beta).toFixed(4);
+        const denom = (1 - dop.beta * Math.cos(dop.thRad)).toFixed(4);
+        fNum.innerHTML =
+          `√(1 - ${dop.beta.toFixed(2)}²) = ${numSqrt}<br>` +
+          `1 - (${dop.beta.toFixed(2)})(${cosVal}) = ${denom}<br>` +
+          `f_ob / f_so = ${numSqrt} / ${denom} = <strong>${dop.relRatio.toFixed(4)}</strong>`;
+      }
+
+      // Aberration readouts
+      const tpDisp = document.getElementById('theta-prime-display');
+      const srcAngleTag = document.getElementById('src-angle-tag');
+      const obsAngleTag = document.getElementById('obs-angle-tag');
+      const kpiAbTheta = document.getElementById('kpi-aberration-theta');
+      const kpiAbDelta = document.getElementById('kpi-aberration-delta');
+      const kpiHalfCone = document.getElementById('kpi-halfcone');
+      const hcBadge = document.getElementById('headlight-cone-badge');
+
+      if (tpDisp) tpDisp.textContent = `${ab.thetaPrimeDeg}°`;
+      if (srcAngleTag) srcAngleTag.textContent = `θ' = ${ab.thetaPrimeDeg}°`;
+      if (obsAngleTag) obsAngleTag.textContent = `θ = ${ab.thetaDeg.toFixed(1)}°`;
+      if (kpiAbTheta) kpiAbTheta.textContent = `${ab.thetaDeg.toFixed(2)}°`;
+      if (kpiAbDelta) kpiAbDelta.textContent = `เบนเข้าหาแกนหน้า ${ab.deltaDeg.toFixed(2)}°`;
+      if (kpiHalfCone) kpiHalfCone.textContent = `${ab.halfConeDeg.toFixed(2)}°`;
+      if (hcBadge) hcBadge.textContent = `กรวยแสงครึ่งทรงกลม (θ' = 90°) → θ = ${ab.halfConeDeg.toFixed(1)}°`;
+
+      drawSpectrumCanvas();
+      drawAberrationCanvases();
+      scheduleSaveState();
+    }
+
+    // =========================================================================
+    // 8. HOISTED EVENT HANDLERS (NO SNAP-BACK, EXPLICIT FUNCTION DECLARATIONS)
+    // =========================================================================
+    function onBetaSlider(val) {
+      const num = Math.max(0, Math.min(0.99, parseFloat(val) || 0));
+      state.beta = num;
+      const numInput = document.getElementById('input-beta');
+      if (numInput) numInput.value = num.toFixed(2);
+      updateAllViews();
+    }
+
+    function onBetaNumber(val) {
+      const num = Math.max(0, Math.min(0.99, parseFloat(val) || 0));
+      state.beta = num;
+      const slider = document.getElementById('slider-beta');
+      if (slider) slider.value = num;
+      updateAllViews();
+    }
+
+    function onThetaSlider(val) {
+      const num = Math.max(0, Math.min(180, Math.round(parseFloat(val) || 0)));
+      state.theta = num;
+      const numInput = document.getElementById('input-theta');
+      if (numInput) numInput.value = num;
+      updateAllViews();
+    }
+
+    function onThetaNumber(val) {
+      const num = Math.max(0, Math.min(180, Math.round(parseFloat(val) || 0)));
+      state.theta = num;
+      const slider = document.getElementById('slider-theta');
+      if (slider) slider.value = num;
+      updateAllViews();
+    }
+
+    function onLambdaSlider(val) {
+      const num = Math.max(380, Math.min(750, Math.round(parseFloat(val) || 550)));
+      state.lambdaSo = num;
+      const numInput = document.getElementById('input-lambda');
+      if (numInput) numInput.value = num;
+      updateAllViews();
+    }
+
+    function onLambdaNumber(val) {
+      const num = Math.max(380, Math.min(750, Math.round(parseFloat(val) || 550)));
+      state.lambdaSo = num;
+      const slider = document.getElementById('slider-lambda');
+      if (slider) slider.value = num;
+      updateAllViews();
+    }
+
+    function onThetaPrimeSlider(val) {
+      const num = Math.max(0, Math.min(180, Math.round(parseFloat(val) || 0)));
+      state.thetaPrime = num;
+      const numInput = document.getElementById('input-theta-prime');
+      if (numInput) numInput.value = num;
+      updateAllViews();
+    }
+
+    function onThetaPrimeNumber(val) {
+      const num = Math.max(0, Math.min(180, Math.round(parseFloat(val) || 0)));
+      state.thetaPrime = num;
+      const slider = document.getElementById('slider-theta-prime');
+      if (slider) slider.value = num;
+      updateAllViews();
+    }
+
+    function syncControlDOMFromState() {
+      const sb = document.getElementById('slider-beta');
+      const ib = document.getElementById('input-beta');
+      const st = document.getElementById('slider-theta');
+      const it = document.getElementById('input-theta');
+      const sl = document.getElementById('slider-lambda');
+      const il = document.getElementById('input-lambda');
+      const stp = document.getElementById('slider-theta-prime');
+      const itp = document.getElementById('input-theta-prime');
+      const hso = document.getElementById('hydra-lambda-so');
+      const hob = document.getElementById('hydra-lambda-ob');
+
+      if (sb) sb.value = state.beta;
+      if (ib) ib.value = state.beta.toFixed(2);
+      if (st) st.value = state.theta;
+      if (it) it.value = state.theta;
+      if (sl) sl.value = state.lambdaSo;
+      if (il) il.value = state.lambdaSo;
+      if (stp) stp.value = state.thetaPrime;
+      if (itp) itp.value = state.thetaPrime;
+      if (hso) hso.value = state.hydraSo;
+      if (hob) hob.value = state.hydraOb;
+    }
+
+    function applyPreset(name) {
+      if (name === 'blue') {
+        state.beta = 0.60;
+        state.theta = 0;
+        state.lambdaSo = 550;
+      } else if (name === 'red') {
+        state.beta = 0.60;
+        state.theta = 180;
+        state.lambdaSo = 550;
+      } else if (name === 'transverse') {
+        state.beta = 0.80;
+        state.theta = 90;
+        state.lambdaSo = 550;
+      } else if (name === 'hydra') {
+        state.beta = 0.185;
+        state.theta = 0;
+        state.lambdaSo = 475;
+      }
+      syncControlDOMFromState();
+      clearWavefronts();
+      updateAllViews();
+    }
+
+    function setCameraMode(mode) {
+      state.cameraMode = mode;
+      const modes = ['orbit', 'observer', 'source'];
+      for (let i = 0; i < modes.length; i++) {
+        const btn = document.getElementById('cam-' + modes[i]);
+        if (btn) {
+          if (modes[i] === mode) btn.classList.add('btn-active');
+          else btn.classList.remove('btn-active');
+        }
+      }
+      const hud = document.getElementById('hud-camera-label');
+      if (hud) {
+        const labels = {
+          orbit: `มุมมอง: อิสระ (Orbit)`,
+          observer: `มุมมอง: ผู้สังเกต (O · θ=${state.theta}°)`,
+          source: `มุมมอง: แหล่งกำเนิด (O')`
+        };
+        hud.textContent = labels[mode] || labels.orbit;
+      }
+      scheduleSaveState();
+    }
+
+    function togglePlayPause() {
+      state.isPlaying = !state.isPlaying;
+      const btnText = document.getElementById('play-pause-text');
+      if (btnText) btnText.textContent = state.isPlaying ? `หยุดชั่วคราว` : `เล่นต่อ`;
+      scheduleSaveState();
+    }
+
+    function resetWavefronts() {
+      clearWavefronts();
+    }
+
+    function setSimSpeed(spd) {
+      state.simSpeed = spd;
+      const map = { '0.25': 'speed-025', '1': 'speed-100', '2': 'speed-200' };
+      const keys = Object.keys(map);
+      for (let i = 0; i < keys.length; i++) {
+        const btn = document.getElementById(map[keys[i]]);
+        if (btn) {
+          if (Math.abs(parseFloat(keys[i]) - spd) < 0.01) btn.classList.add('btn-active');
+          else btn.classList.remove('btn-active');
+        }
+      }
+      scheduleSaveState();
+    }
+
+    function loadHydraPreset() {
+      const hso = document.getElementById('hydra-lambda-so');
+      const hob = document.getElementById('hydra-lambda-ob');
+      if (hso) hso.value = 475;
+      if (hob) hob.value = 394;
+      updateHydraSolver();
+    }
+
+    function syncHydraTo3D() {
+      const res = solveHydra(state.hydraSo, state.hydraOb);
+      state.beta = Math.min(0.99, Math.max(0, Number(res.betaMag.toFixed(3))));
+      state.theta = res.isBlue ? 0 : 180;
+      state.lambdaSo = Math.min(750, Math.max(380, Math.round(res.lSo)));
+      syncControlDOMFromState();
+      clearWavefronts();
+      updateAllViews();
+      const stage = document.getElementById('three-stage');
+      if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function resetAllDefaults() {
+      state.beta = 0.60;
+      state.theta = 0;
+      state.lambdaSo = 550;
+      state.thetaPrime = 90;
+      state.cameraMode = 'orbit';
+      state.simSpeed = 1.0;
+      state.isPlaying = true;
+      state.hydraSo = 475;
+      state.hydraOb = 394;
+      syncControlDOMFromState();
+      setCameraMode('orbit');
+      setSimSpeed(1.0);
+      const btnText = document.getElementById('play-pause-text');
+      if (btnText) btnText.textContent = `หยุดชั่วคราว`;
+      clearWavefronts();
+      updateAllViews();
+      updateHydraSolver();
+    }
+
+    // =========================================================================
+    // 9. STATE PERSISTENCE (notebookAppApi) & INIT
+    // =========================================================================
+    function scheduleSaveState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        window.notebookAppApi.setAppState({
+          beta: state.beta,
+          theta: state.theta,
+          lambdaSo: state.lambdaSo,
+          thetaPrime: state.thetaPrime,
+          cameraMode: state.cameraMode,
+          simSpeed: state.simSpeed,
+          hydraSo: state.hydraSo,
+          hydraOb: state.hydraOb
+        }).catch(function () {});
+      }, 250);
+    }
+
+    async function initApp() {
+      // Restore saved state via Gemini Notebook Shim API
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (typeof saved.beta === 'number') state.beta = Math.max(0, Math.min(0.99, saved.beta));
+            if (typeof saved.theta === 'number') state.theta = Math.max(0, Math.min(180, saved.theta));
+            if (typeof saved.lambdaSo === 'number') state.lambdaSo = Math.max(380, Math.min(750, saved.lambdaSo));
+            if (typeof saved.thetaPrime === 'number') state.thetaPrime = Math.max(0, Math.min(180, saved.thetaPrime));
+            if (typeof saved.cameraMode === 'string') state.cameraMode = saved.cameraMode;
+            if (typeof saved.simSpeed === 'number') state.simSpeed = saved.simSpeed;
+            if (typeof saved.hydraSo === 'number') state.hydraSo = saved.hydraSo;
+            if (typeof saved.hydraOb === 'number') state.hydraOb = saved.hydraOb;
+          }
+        } catch (err) {
+          // Proceed cleanly with defaults
+        }
+      }
+
+      syncControlDOMFromState();
+      setCameraMode(state.cameraMode);
+      setSimSpeed(state.simSpeed);
+
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      initThreeScene();
+      updateAllViews();
+      updateHydraSolver();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>

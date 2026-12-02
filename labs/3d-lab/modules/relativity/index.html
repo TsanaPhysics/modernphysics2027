@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Special Relativity 3D Lab | Modern Physics 2027</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Sarabun:wght@300;400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Core Design System & Simulation Styles -->
+    <link rel="stylesheet" href="../../../../core/css/theme.css">
+    <link rel="stylesheet" href="css/sim.css">
+
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <!-- MathJax 3 for Scientific Typography -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        .top-nav-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            background: rgba(7, 9, 14, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0.6rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .theory-drawer {
+            position: absolute;
+            top: 60px;
+            right: -420px;
+            width: 390px;
+            height: calc(100vh - 80px);
+            background: rgba(14, 20, 34, 0.95);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid var(--border-glow);
+            border-radius: var(--radius-md) 0 0 var(--radius-md);
+            padding: 1.5rem;
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
+            transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 90;
+            overflow-y: auto;
+            color: var(--text-primary);
+        }
+
+        .theory-drawer.open {
+            right: 0;
+        }
+
+        .formula-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 0.8rem;
+            margin: 0.75rem 0;
+            font-family: var(--font-mono);
+            color: var(--accent-cyan);
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .clock-container {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .clock-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            flex: 1;
+        }
+
+        .clock-time {
+            font-family: var(--font-mono);
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #34d399;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Top Universal Navigation -->
+    <div class="top-nav-bar">
+        <div class="lab-breadcrumb">
+            <a href="../../../../index.html" style="display: flex; align-items: center; gap: 6px; font-weight: 600;">
+                <span>←</span>
+                <span>HUB 2027</span>
+            </a>
+            <span class="separator">/</span>
+            <span class="current">SPECIAL RELATIVITY 3D</span>
+        </div>
+
+        <div class="header-tools">
+            <button class="btn-tool" style="background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.5); color: #34d399; font-weight: 600;" onclick="recordRelativityToWorksheet()">📡 บันทึกค่าเข้าใบงาน (กิจกรรม ก)</button>
+            <a href="../../../special-relativity/index.html" class="btn-tool" style="background: rgba(6, 182, 212, 0.2); border-color: rgba(6, 182, 212, 0.5); color: #38bdf8; text-decoration: none; font-weight: 600;">✨ Hyper-Realistic Suite</a>
+            <button class="cmd-k-trigger" onclick="openCommandPalette()">
+                <span>🔍 ค้นหา</span>
+                <span class="kbd-badge">⌘K</span>
+            </button>
+            <button class="btn-tool" onclick="toggleTheoryDrawer()">📖 ทฤษฎี & สมการ</button>
+            <button class="btn-tool" onclick="LabShell.toggleTheme()">🌓 โหมด</button>
+            <button class="btn-tool primary" onclick="LabShell.toggleFullscreen()">⛶ เต็มจอ</button>
+        </div>
+    </div>
+
+    <!-- 3D Canvas -->
+    <div id="canvas-container" style="top: 50px;"></div>
+
+    <!-- Theory Drawer with Elegant LaTeX Math -->
+    <div class="theory-drawer" id="theoryDrawer">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.5rem;">
+            <h3 style="font-family: var(--font-heading); color: var(--accent-cyan);">📚 ทฤษฎีสัมพัทธภาพพิเศษ</h3>
+            <button onclick="toggleTheoryDrawer()" style="background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;">✕</button>
+        </div>
+
+        <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+            สมมติฐานสัมพัทธภาพพิเศษของไอน์สไตน์ (1905): กฎฟิสิกส์มีรูปแบบเหมือนกันในทุกกรอบอ้างอิงเฉื่อย และอัตราเร็วของแสงในสุญญากาศ ($c$) มีค่าคงที่เสมอสำหรับทุกผู้สังเกต
+        </p>
+
+        <div class="formula-card">$$\gamma = \frac{1}{\sqrt{1 - \frac{v^2}{c^2}}}$$</div>
+        <div class="formula-card">$$\Delta t = \gamma \Delta t_0 = \frac{\Delta t_0}{\sqrt{1 - \frac{v^2}{c^2}}}$$</div>
+        <div class="formula-card">$$L = \frac{L_0}{\gamma} = L_0 \sqrt{1 - \frac{v^2}{c^2}}$$</div>
+        <div class="formula-card">$$m_{\text{rel}} = \gamma m_0 = \frac{m_0}{\sqrt{1 - \frac{v^2}{c^2}}}$$</div>
+        <div class="formula-card">$$E = \gamma m_0 c^2 = \sqrt{(pc)^2 + (m_0 c^2)^2}$$</div>
+        <div class="formula-card">$$K = E - m_0 c^2 = (\gamma - 1)m_0 c^2$$</div>
+    </div>
+
+    <!-- UI Overlay Layer -->
+    <div id="ui-layer" style="padding-top: 60px;">
+        <header>
+            <h1 style="font-family: var(--font-heading); font-size: 1.6rem; margin-top: 10px;">Time Dilation & Length Contraction 3D</h1>
+            <p style="font-size: 0.85rem; color: var(--text-muted);">Real-time Relativistic Lorentz Clock & Moving Observer</p>
+        </header>
+
+        <div class="bottom-ui">
+            <div class="controls-container">
+                <div class="clock-container">
+                    <div class="clock-box">
+                        <div class="clock-label" style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">เวลาผู้สังเกตนิ่งบนโลก (Stationary $\Delta t$)</div>
+                        <div id="time-stat" class="clock-time">00:00</div>
+                    </div>
+                    <div class="clock-box" style="border-color: #3b82f6;">
+                        <div class="clock-label" style="font-size: 0.8rem; color: #93c5fd; margin-bottom: 4px;">เวลาแท้จริงบนยาน (Moving $\Delta t_0$)</div>
+                        <div id="time-mov" class="clock-time" style="color: #60a5fa;">00:00</div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label>ความเร็วสัมพัทธ์ ($v/c$) <span id="vel-display" class="value-display">0.500c</span></label>
+                    <input type="range" id="vel-slider" class="science-slider" min="0" max="0.999" step="0.001" value="0.5">
+                </div>
+
+                <div class="control-group" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 8px;">
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">Lorentz Factor:</span>
+                    <span id="gamma-display" class="value-display" style="font-size: 1.1rem; color: var(--accent-cyan); font-family: var(--font-mono);">γ = 1.155</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Scientific Engine -->
+    <script src="../../../../core/engine/constants.js"></script>
+    <script src="../../../../core/engine/sound-fx.js"></script>
+    <script src="../../../../core/engine/telemetry-bridge.js"></script>
+    <script src="../../../../core/js/lab-shell.js"></script>
+    <script src="../../../../core/js/command-palette.js"></script>
+    <script src="../../../../core/js/ai-copilot.js"></script>
+
+    <!-- Physics Engine & Main Module -->
+    <script src="js/physics.js"></script>
+    <script type="module" src="js/main.js"></script>
+
+    <script>
+        LabShell.init({
+            title: 'Special Relativity 3D',
+            moduleCode: '4012920'
+        });
+
+        const WS_BETAS = [0.2, 0.4, 0.6, 0.8, 0.95];
+
+        function getRelativityState() {
+            const beta = parseFloat(document.getElementById('vel-slider')?.value || '0.5');
+            const gamma = 1 / Math.sqrt(Math.max(1e-6, 1 - beta * beta));
+            return {
+                beta: +beta.toFixed(3),
+                gamma: +gamma.toFixed(3),
+                dilatedTime_us: +gamma.toFixed(3),
+                contractedLength_m: +(10.0 / gamma).toFixed(2)
+            };
+        }
+
+        function syncRelativityContext() {
+            if (window.LabTelemetry) {
+                const st = getRelativityState();
+                LabTelemetry.setContext({
+                    lab: 'Special Relativity 3D (กิจกรรม ก)',
+                    v_over_c: st.beta,
+                    lorentz_gamma: st.gamma,
+                    time_dilation_us_for_t0_1: st.dilatedTime_us,
+                    length_contraction_m_for_L0_10: st.contractedLength_m
+                });
+            }
+        }
+
+        function recordRelativityToWorksheet() {
+            const st = getRelativityState();
+            let bestIdx = 0, bestDiff = Infinity;
+            WS_BETAS.forEach((b, i) => {
+                const d = Math.abs(b - st.beta);
+                if (d < bestDiff) { bestDiff = d; bestIdx = i; }
+            });
+            LabTelemetry.record('A', {
+                rowIndex: bestIdx,
+                values: { t: st.dilatedTime_us, L: st.contractedLength_m },
+                label: `v = ${st.beta}c (γ = ${st.gamma}) → t = ${st.dilatedTime_us} μs, L = ${st.contractedLength_m} m (แถว ${WS_BETAS[bestIdx].toFixed(2)}c)`
+            });
+        }
+
+        document.getElementById('vel-slider')?.addEventListener('input', syncRelativityContext);
+        syncRelativityContext();
+
+        function toggleTheoryDrawer() {
+            const drawer = document.getElementById('theoryDrawer');
+            drawer.classList.toggle('open');
+            if (drawer.classList.contains('open') && window.LabShell && window.LabShell.renderMath) {
+                window.LabShell.renderMath(drawer);
+            }
+        }
+    </script>
+</body>
+
+</html>

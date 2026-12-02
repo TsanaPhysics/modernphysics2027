@@ -1,0 +1,3101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>Special Relativity — 3D Spacetime Observatory</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 12%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 12%, transparent);
+
+      /* Shared semantic & focus tokens */
+      --positive: #52d19c;
+      --warning: #e6b84c;
+      --focus: var(--primary);
+
+      /* Type scale: Focused Tool */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-medium: 320ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1360px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+    }
+
+    .title {
+      font-size: var(--display-size);
+      line-height: 1.08;
+    }
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .section-heading {
+      font-size: var(--headline-size);
+      line-height: 1.15;
+    }
+    .sub-heading {
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-top: var(--space-xs);
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding: var(--space-lg) var(--space-lg) var(--space-md);
+    }
+    .hero-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .hero-copy {
+      max-width: 68ch;
+    }
+    .hero-lede {
+      margin: var(--space-sm) 0 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      max-width: 65ch;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Nocturne Panels & Wells */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-compact {
+      padding: var(--space-md);
+    }
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      color: var(--on-surface);
+    }
+
+    /* Buttons */
+    button, input, select {
+      font-family: inherit;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .btn-pill-active {
+      background: var(--brass-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-sky-active {
+      background: var(--sky-tint);
+      border-color: var(--tertiary);
+      color: var(--tertiary);
+    }
+    .btn-armed {
+      background: var(--coral-tint);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .icon-sm {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--data-3);
+      border-color: color-mix(in srgb, var(--data-3) 35%, transparent);
+    }
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border-color: color-mix(in srgb, var(--data-4) 35%, transparent);
+    }
+
+    /* Master Control Deck */
+    .control-deck {
+      display: grid;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+    }
+    .deck-top-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .velocity-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .velocity-row input[type="range"] {
+      flex: 1;
+    }
+    .input-box, .select-box {
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--body-size);
+      font-variant-numeric: tabular-nums;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .select-box {
+      padding-right: var(--space-lg);
+      cursor: pointer;
+    }
+    .input-box:hover, .select-box:hover {
+      border-color: var(--tertiary);
+    }
+    .input-box-compact {
+      width: 96px;
+      text-align: right;
+    }
+
+    /* Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      cursor: pointer;
+      min-height: 24px;
+      background-clip: content-box;
+      padding: 9px 0;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--background);
+      box-shadow: 0 0 0 1px var(--primary);
+      cursor: grab;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--background);
+      cursor: grab;
+    }
+
+    /* Segmented Frame Toggle */
+    .segmented-group {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+    .playback-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+
+    /* Main Asymmetric Two-Column Simulation Workspace */
+    .sim-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .stage-column {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .telemetry-column {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Mode Selector Tabs */
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .mode-tab {
+      flex: 1 1 130px;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .mode-tab:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .mode-tab[aria-selected="true"] {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      color: var(--on-surface);
+      box-shadow: inset 0 2px 0 var(--primary);
+    }
+    .mode-tab-ch {
+      font-size: 0.6875rem;
+      color: var(--primary);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+
+    /* 3D Observation Well */
+    .stage-well {
+      position: relative;
+      padding: 0;
+      min-height: 510px;
+      height: 540px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+    }
+    #relativity-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #relativity-canvas:active {
+      cursor: grabbing;
+    }
+    .stage-hud-top {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      pointer-events: none;
+    }
+    .stage-hud-top > * {
+      pointer-events: auto;
+    }
+    .camera-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: color-mix(in srgb, var(--surface-container) 88%, transparent);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs);
+    }
+    .cam-btn {
+      min-height: 32px;
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      background: transparent;
+      color: var(--on-surface-variant);
+      border: 1px solid transparent;
+      border-radius: var(--rounded);
+      cursor: pointer;
+    }
+    .cam-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+    }
+    .cam-btn.active {
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+      background: var(--brass-tint);
+    }
+    .stage-hud-bottom {
+      position: absolute;
+      bottom: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      pointer-events: none;
+    }
+    .legend-pill {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+      background: color-mix(in srgb, var(--surface-container) 90%, transparent);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .swatch-brass { background: var(--data-1); }
+    .swatch-sky { background: var(--data-2); }
+    .swatch-mint { background: var(--data-3); }
+    .swatch-coral { background: var(--data-4); }
+
+    /* Insight Banner */
+    .insight-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+    }
+    .insight-banner p {
+      margin: 0;
+      color: var(--on-surface);
+      font-size: var(--body-size);
+    }
+
+    /* Key Metric Tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: clamp(1.5rem, 1.25rem + 0.8vw, 1.95rem);
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-value-accent {
+      color: var(--primary);
+    }
+    .kpi-note {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Mode Inspector & Math Well */
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .inspector-full {
+      grid-column: 1 / -1;
+    }
+    .math-well {
+      margin-top: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .eq-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--hairline);
+    }
+    .eq-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .eq-formula {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .eq-result {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .eq-classical {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--data-4);
+    }
+
+    /* Curve Plot Container */
+    .curve-container {
+      position: relative;
+      min-height: 195px;
+      height: 195px;
+      width: 100%;
+      margin-top: var(--space-sm);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    #curve-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Source Scenarios Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .scenario-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .scenario-card:hover {
+      background: var(--surface-container-high);
+      border-color: var(--tertiary);
+    }
+    .scenario-card.active {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      box-shadow: inset 0 2px 0 var(--primary);
+    }
+    .scenario-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .scenario-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .scenario-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--primary);
+    }
+
+    /* Reference Compendium Table */
+    details.panel summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      color: var(--on-surface);
+    }
+    details.panel summary::-webkit-details-marker { display: none; }
+    .ref-table-wrap {
+      overflow-x: auto;
+      margin-top: var(--space-md);
+    }
+    table.ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    table.ref-table th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--tertiary);
+      padding: var(--space-sm);
+      border-bottom: var(--hairline-strong);
+    }
+    table.ref-table td {
+      padding: var(--space-sm);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+      color: var(--on-surface-variant);
+    }
+    table.ref-table td.eq-cell {
+      font-family: var(--font-label);
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+    .source-footer {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    .status-toast {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--positive);
+      min-height: 1.2em;
+    }
+    .error-inline {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--error);
+      min-height: 1.2em;
+    }
+
+    /* Container queries for inspector & cards */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 360px) {
+      .inspector-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Responsive layout */
+    @media (max-width: 1024px) {
+      .deck-top-row {
+        grid-template-columns: 1fr;
+      }
+      .sim-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .hero-header {
+        padding: var(--space-md);
+      }
+      .stage-well {
+        min-height: 380px;
+        height: 400px;
+      }
+      .segmented-group {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <h1 class="title">Special Relativity: <em>3D Spacetime Observatory</em></h1>
+        <div class="deck-brass">Lorentz Transformation &middot; Length Contraction &middot; Time Dilation &middot; Relativistic Dynamics</div>
+        <p class="hero-lede">
+          Manipulate relative velocity, switch inertial frames of reference between stationary lab <em>O</em> and co-moving spacecraft <em>O&prime;</em>, and inspect how spacetime geometry, rulers, photon clocks, and energy-momentum reshape near the speed of light.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <span id="status-toast" class="status-toast" aria-live="polite"></span>
+        <button type="button" class="btn btn-sm" onclick="exportTelemetryCsv()">
+          <i data-lucide="download" class="icon-sm" aria-hidden="true"></i>
+          Export CSV
+        </button>
+        <button type="button" id="reset-all-btn" class="btn btn-sm" onclick="handleResetDefaults(this)">
+          <i data-lucide="rotate-ccw" class="icon-sm" aria-hidden="true"></i>
+          Reset Defaults
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- Master Control Deck -->
+    <section class="panel control-deck" aria-label="Master Relativity Controls">
+      <div class="deck-top-row">
+        <div class="field-group">
+          <div class="field-label">
+            <label for="beta-slider">Relative Velocity (&beta; = u / c)</label>
+            <span id="speed-ms-readout" class="coord-label tabular">u = +1.80 &times; 10&sup8; m/s</span>
+          </div>
+          <div class="velocity-row">
+            <input type="range" id="beta-slider" min="-0.995" max="0.995" step="0.001" value="0.600" oninput="syncBetaFromSlider(this.value)">
+            <input type="number" id="beta-number" class="input-box input-box-compact" min="-0.995" max="0.995" step="0.005" value="0.600" aria-label="Velocity beta numeric input" oninput="syncBetaFromNumber(this.value)">
+          </div>
+          <div id="beta-error" class="error-inline" role="alert"></div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">
+            <span>Observer Frame of Reference</span>
+            <span id="frame-badge" class="badge">Rest in O (Lab)</span>
+          </div>
+          <div class="segmented-group" role="group" aria-label="Observer Frame Selection">
+            <button type="button" id="frame-btn-O" class="btn btn-sky-active" onclick="setObserverFrame('O')">
+              Frame O (Stationary Lab)
+            </button>
+            <button type="button" id="frame-btn-Op" class="btn" onclick="setObserverFrame('Oprime')">
+              Frame O&prime; (Co-Moving Craft)
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">
+            <span>Coordinate Time Flow</span>
+            <span id="sim-clock-readout" class="coord-label tabular">ct = 0.00 m</span>
+          </div>
+          <div class="playback-row">
+            <button type="button" id="play-toggle-btn" class="btn btn-primary" onclick="togglePlayback()">
+              <i data-lucide="pause" class="icon-sm" aria-hidden="true"></i>
+              <span id="play-label">Pause</span>
+            </button>
+            <button type="button" class="btn" onclick="resetSimTime()">
+              t = 0
+            </button>
+            <label for="time-scale-select" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">Time rate</label>
+            <select id="time-scale-select" class="select-box" aria-label="Simulation speed multiplier" onchange="setTimeScale(this.value)">
+              <option value="0.25">0.25&times;</option>
+              <option value="1" selected>1.0&times;</option>
+              <option value="2">2.0&times;</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="preset-strip" role="group" aria-label="Quick Velocity Presets">
+        <span class="mono-label">Source Presets:</span>
+        <button type="button" class="btn btn-sm" onclick="applyQuickBeta(0.010, 'O')">Galilean Limit (0.01c)</button>
+        <button type="button" class="btn btn-sm" onclick="applyQuickBeta(0.500, 'O')">Simultaneity Null (0.50c)</button>
+        <button type="button" class="btn btn-sm" onclick="applyQuickBeta(0.600, 'O')">Lorentz Boost (0.60c)</button>
+        <button type="button" class="btn btn-sm" onclick="applyQuickBeta(0.800, 'O')">Twin Voyage (0.80c)</button>
+        <button type="button" class="btn btn-sm" onclick="applyQuickBeta(0.950, 'O')">Cube Contraction (0.95c)</button>
+        <button type="button" class="btn btn-sm" onclick="applyQuickBeta(0.998, 'O')">Muon Descent (0.998c)</button>
+      </div>
+    </section>
+
+    <!-- Main 3D Simulation & Telemetry Workspace -->
+    <div class="sim-workspace">
+
+      <!-- Left: 3D Observatory Stage -->
+      <div class="stage-column">
+        <div class="mode-tabs" role="tablist" aria-label="Relativistic Phenomenon Modes">
+          <button type="button" role="tab" id="tab-lorentz" class="mode-tab" aria-selected="true" onclick="setMode('lorentz')">
+            <span class="mode-tab-ch">Ch. 3 &amp; 7</span>
+            <span>Lorentz &amp; Spacetime</span>
+          </button>
+          <button type="button" role="tab" id="tab-contraction" class="mode-tab" aria-selected="false" onclick="setMode('contraction')">
+            <span class="mode-tab-ch">Ch. 5</span>
+            <span>Length Contraction</span>
+          </button>
+          <button type="button" role="tab" id="tab-dilation" class="mode-tab" aria-selected="false" onclick="setMode('dilation')">
+            <span class="mode-tab-ch">Ch. 6</span>
+            <span>Time Dilation</span>
+          </button>
+          <button type="button" role="tab" id="tab-velocity" class="mode-tab" aria-selected="false" onclick="setMode('velocity')">
+            <span class="mode-tab-ch">Ch. 4 &amp; 8</span>
+            <span>Velocity &amp; Doppler</span>
+          </button>
+          <button type="button" role="tab" id="tab-mechanics" class="mode-tab" aria-selected="false" onclick="setMode('mechanics')">
+            <span class="mode-tab-ch">Ch. 9 &amp; 10</span>
+            <span>Mass &amp; Energy</span>
+          </button>
+        </div>
+
+        <div class="stage-well" id="stage-well">
+          <canvas id="relativity-canvas" aria-label="Interactive 3D Special Relativity Visualization"></canvas>
+
+          <div class="stage-hud-top">
+            <div class="badge badge-brass" id="hud-mode-badge">FRAME O &middot; 3D MINKOWSKI SPACETIME</div>
+            <div class="camera-toolbar" role="group" aria-label="3D Camera Presets">
+              <button type="button" class="cam-btn active" id="cam-iso" onclick="setCameraView('iso')">Isometric</button>
+              <button type="button" class="cam-btn" id="cam-top" onclick="setCameraView('top')">Top</button>
+              <button type="button" class="cam-btn" id="cam-side" onclick="setCameraView('side')">Side</button>
+              <button type="button" class="cam-btn" onclick="resetCamera()">Reset</button>
+            </div>
+          </div>
+
+          <div class="stage-hud-bottom">
+            <div class="legend-pill" id="stage-legend">
+              <span class="legend-item"><span class="swatch swatch-sky"></span><span id="leg-1">O Frame / Light Cone</span></span>
+              <span class="legend-item"><span class="swatch swatch-brass"></span><span id="leg-2">O&prime; Moving Axes</span></span>
+              <span class="legend-item"><span class="swatch swatch-mint"></span><span id="leg-3">Invariant / Proper</span></span>
+              <span class="legend-item"><span class="swatch swatch-coral"></span><span id="leg-4">Classical / Event B</span></span>
+            </div>
+            <span class="badge" id="hud-drag-hint">Drag to orbit &middot; Scroll to zoom</span>
+          </div>
+        </div>
+
+        <div class="insight-banner" role="status" aria-live="polite">
+          <i data-lucide="compass" class="icon-sm" style="color: var(--primary); margin-top: 3px;" aria-hidden="true"></i>
+          <p id="scene-insight-text">
+            In Frame O, the moving frame O&prime; axes tilt inward toward the horizon-sky light cone by &theta; = arctan(&beta;). Simultaneity planes diverge: events that share t in O occur at different t&prime; in O&prime;.
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Live Telemetry, Equations & Curve -->
+      <aside class="telemetry-column card-wrapper" aria-label="Relativistic Telemetry and Equations">
+
+        <!-- Core 4 KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-tile">
+            <span class="mono-label">Lorentz Factor (&gamma;)</span>
+            <span class="kpi-value kpi-value-accent" id="kpi-gamma">1.2500</span>
+            <span class="kpi-note" id="kpi-gamma-note">1 / &radic;(1 &minus; &beta;&sup2;)</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="mono-label">Contraction (L / L&#x2080;)</span>
+            <span class="kpi-value" id="kpi-contract">0.8000</span>
+            <span class="kpi-note" id="kpi-contract-note">&minus;20.0% along motion</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="mono-label">Time Dilation (&Delta;t / &Delta;&tau;)</span>
+            <span class="kpi-value" id="kpi-dilate">1.2500&times;</span>
+            <span class="kpi-note" id="kpi-dilate-note">Moving clock ticks slower</span>
+          </div>
+          <div class="kpi-tile">
+            <span class="mono-label">Observer Velocity (u)</span>
+            <span class="kpi-value" id="kpi-beta">+0.600c</span>
+            <span class="kpi-note" id="kpi-speed-ms">1.800 &times; 10&sup8; m/s</span>
+          </div>
+        </div>
+
+        <!-- Dynamic Mode Parameters + Live Substituted Equations -->
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:var(--space-sm);">
+            <h2 class="section-heading" id="inspector-title">Lorentz Coordinates &amp; Simultaneity</h2>
+            <span class="coord-label" id="inspector-chapter">Ch. 3 &amp; 7</span>
+          </div>
+
+          <div id="mode-controls-mount" class="inspector-grid">
+            <!-- Populated dynamically per active mode -->
+          </div>
+
+          <div class="observation-well math-well" id="live-equations-mount">
+            <!-- Live substituted formulas -->
+          </div>
+        </div>
+
+        <!-- 2D Relativistic Curve Companion -->
+        <div class="panel panel-compact">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:var(--space-sm);">
+            <h3 class="sub-heading">Relativistic Scaling Curve</h3>
+            <span class="coord-label">Click or drag to scrub &beta;</span>
+          </div>
+          <div class="curve-container">
+            <canvas id="curve-canvas" aria-label="Graph of Lorentz factor gamma, length contraction ratio, and relativistic momentum against beta"></canvas>
+          </div>
+          <div class="legend-pill" style="margin-top:var(--space-sm); justify-content:space-between; width:100%;">
+            <span class="legend-item"><span class="swatch swatch-brass"></span>&gamma; (Time / Mass)</span>
+            <span class="legend-item"><span class="swatch swatch-sky"></span>L/L&#x2080; (Length)</span>
+            <span class="legend-item"><span class="swatch swatch-mint"></span>p/(m&#x2080;c)</span>
+            <span class="legend-item"><span class="swatch swatch-coral"></span>Newtonian p</span>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+
+    <!-- Source Textbook Scenarios -->
+    <section class="panel" aria-label="Textbook Benchmark Scenarios">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:var(--space-sm);">
+        <div>
+          <h2 class="section-heading">Textbook Benchmark Scenarios</h2>
+          <div class="deck-brass">Load Worked Examples &amp; Exercises Directly into the 3D Simulator</div>
+        </div>
+        <span class="mono-label">Click any scenario card to configure &beta;, mode, and parameters</span>
+      </div>
+
+      <div class="card-grid" id="scenario-grid">
+        <!-- Populated by script -->
+      </div>
+    </section>
+
+    <!-- Formula Compendium & Source Attribution -->
+    <details class="panel">
+      <summary>
+        <span>Special Relativity Formula Compendium &amp; Source Notes</span>
+        <span class="coord-label">Ch. 1 &ndash; 10 Reference</span>
+      </summary>
+      <div class="ref-table-wrap">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Chapter &amp; Phenomenon</th>
+              <th>Core Relativistic Relation</th>
+              <th>Physical Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ch. 1 &amp; 2 &middot; Galilean Limit &amp; Postulates</td>
+              <td class="eq-cell">x&prime; = x &minus; ut, &nbsp; c = 3.00 &times; 10&sup8; m/s</td>
+              <td>Low-speed approximation (&beta; &rarr; 0). Michelson-Morley null shift (&Delta;n = 0 vs. 0.37 predicted) disproved the aether; speed of light is invariant in all inertial frames.</td>
+            </tr>
+            <tr>
+              <td>Ch. 3 &middot; Lorentz Transformation</td>
+              <td class="eq-cell">x&prime; = &gamma;(x &minus; &beta;ct), &nbsp; t&prime; = &gamma;(t &minus; &beta;x/c)</td>
+              <td>Couples space and time across inertial frames; reduces to Galilean equations when u &laquo; c.</td>
+            </tr>
+            <tr>
+              <td>Ch. 4 &middot; Velocity Addition</td>
+              <td class="eq-cell">v<sub>x</sub>&prime; = (v<sub>x</sub> &minus; u) / (1 &minus; uv<sub>x</sub>/c&sup2;)</td>
+              <td>Guarantees combined velocities never exceed c; transverse components scale by &radic;(1 &minus; &beta;&sup2;).</td>
+            </tr>
+            <tr>
+              <td>Ch. 5 &middot; Length Contraction</td>
+              <td class="eq-cell">L = L&#x2080;&radic;(1 &minus; &beta;&sup2;) = L&#x2080; / &gamma;</td>
+              <td>Objects contract strictly parallel to relative motion; perpendicular dimensions remain L&#x2080;.</td>
+            </tr>
+            <tr>
+              <td>Ch. 6 &middot; Time Dilation</td>
+              <td class="eq-cell">&Delta;t = &gamma;&Delta;t&prime; = &Delta;t&prime; / &radic;(1 &minus; &beta;&sup2;)</td>
+              <td>Proper time &Delta;t&prime; measured at a single position in O&prime; is always shorter than coordinate time &Delta;t measured in O.</td>
+            </tr>
+            <tr>
+              <td>Ch. 7 &middot; Relativity of Simultaneity</td>
+              <td class="eq-cell">&Delta;t&prime; = &gamma;[&Delta;t &minus; (u/c&sup2;)&Delta;x]</td>
+              <td>Spatially separated events simultaneous in O (&Delta;t = 0, &Delta;x &ne; 0) are not simultaneous in O&prime;.</td>
+            </tr>
+            <tr>
+              <td>Ch. 8 &middot; Doppler Shift &amp; Aberration</td>
+              <td class="eq-cell">f<sub>ob</sub> = f<sub>so</sub>&radic;(1 &minus; &beta;&sup2;) / (1 &minus; &beta;cos&theta;)</td>
+              <td>Includes transverse redshift at &theta; = 90&deg; (f<sub>ob</sub> = f<sub>so</sub>&radic;(1 &minus; &beta;&sup2;)) and relativistic light-cone aberration.</td>
+            </tr>
+            <tr>
+              <td>Ch. 9 &amp; 10 &middot; Mass, Momentum &amp; Energy</td>
+              <td class="eq-cell">p = &gamma;m&#x2080;v, &nbsp; E&sup2; = (pc)&sup2; + (m&#x2080;c&sup2;)&sup2;</td>
+              <td>Relativistic mass m = &gamma;m&#x2080; and kinetic energy K = (&gamma; &minus; 1)m&#x2080;c&sup2; diverge as v &rarr; c; force and acceleration are not collinear unless F &parallel; v or F &perp; v.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="source-footer">
+        Source Grounding: All equations, numerical constants (c = 3.00 &times; 10&sup8; m/s), and worked benchmark scenarios are adapted from <em>Special Relativity</em> (<em>Sumpatthaphap Phiset</em>) by Cheewa Thatsana, Faculty of Science and Technology, Rambhai Barni Rajabhat University (2014).
+      </p>
+    </details>
+
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // CONSTANTS & APPLICATION STATE
+    // =========================================================================
+    const C_SPEED = 3.00e8; // m/s per Tsana (2014) textbook examples
+
+    const DEFAULT_STATE = {
+      mode: 'lorentz',      // 'lorentz' | 'contraction' | 'dilation' | 'velocity' | 'mechanics'
+      frame: 'O',           // 'O' | 'Oprime'
+      beta: 0.600,          // -0.995 .. +0.995
+      playing: true,
+      timeScale: 1.0,
+      simTime: 0.0,         // normalized ct units
+      camPreset: 'iso',
+      activeScenarioId: 'ex3_2',
+      lorentz: {
+        xA: 20, ctA: 6,
+        xB: 60, ctB: 9
+      },
+      contraction: {
+        shape: 'cube',      // 'craft' | 'cube' | 'rod'
+        L0: 5.0,
+        angleDeg: 45
+      },
+      dilation: {
+        scenario: 'clock',  // 'clock' | 'muon' | 'twins'
+        tau0: 2.20,         // microseconds for muon, years for twins, mirror H for clock
+        distanceLy: 4.20
+      },
+      velocity: {
+        vxPrime: 0.60,
+        vyPrime: 0.00,
+        lambda0: 475,       // nm
+        obsAngleDeg: 0      // 0 = head-on, 90 = transverse, 180 = receding
+      },
+      mechanics: {
+        particle: 'proton', // 'electron' | 'proton' | 'macro'
+        forceAngleDeg: 45
+      }
+    };
+
+    const SCENARIOS = [
+      {
+        id: 'ex3_2',
+        chapter: `Ch. 3 & 7 · Ex. 3.2`,
+        title: `Lorentz Event Pair in O & O'`,
+        desc: `Two events at xA = 20 m, ctA = 6 m (20 ns) and xB = 60 m, ctB = 9 m (30 ns) observed at 0.60c (γ = 1.25).`,
+        mode: 'lorentz',
+        frame: 'O',
+        beta: 0.600,
+        patch: { lorentz: { xA: 20, ctA: 6, xB: 60, ctB: 9 } }
+      },
+      {
+        id: 'ex7_2',
+        chapter: `Ch. 7 · Ex. 7.2`,
+        title: `Simultaneity Restorer (u = 0.50c)`,
+        desc: `Events at (24 m, 40 ns) and (48 m, 80 ns) are separated in O, but become simultaneous (Δt' = 0) at 0.50c.`,
+        mode: 'lorentz',
+        frame: 'Oprime',
+        beta: 0.500,
+        patch: { lorentz: { xA: 24, ctA: 12, xB: 48, ctB: 24 } }
+      },
+      {
+        id: 'ex5_3',
+        chapter: `Ch. 5 · Ex. 5.3`,
+        title: `5 m Cube Contraction at 0.95c`,
+        desc: `A 5.00 m isotropic cube traveling at 0.950c flattens along its motion axis to 1.56 m while transverse sides stay 5.00 m.`,
+        mode: 'contraction',
+        frame: 'O',
+        beta: 0.950,
+        patch: { contraction: { shape: 'cube', L0: 5.0, angleDeg: 45 } }
+      },
+      {
+        id: 'ex5_4',
+        chapter: `Ch. 5 · Ex. 5.4`,
+        title: `Angled Rod Apparent Rotation`,
+        desc: `A 1.00 m rod resting at 45° in O' moves at 0.30c, shrinking to 0.977 m and tilting steeper to 46.4° in O.`,
+        mode: 'contraction',
+        frame: 'O',
+        beta: 0.300,
+        patch: { contraction: { shape: 'rod', L0: 1.0, angleDeg: 45 } }
+      },
+      {
+        id: 'ex6_2',
+        chapter: `Ch. 6 · Ex. 6.2`,
+        title: `Atmospheric Muon Lifetime (0.998c)`,
+        desc: `Proper lifetime τ0 = 2.20 μs dilates 15.82× to 34.8 μs in Earth's frame, letting muons traverse 10.4 km.`,
+        mode: 'dilation',
+        frame: 'O',
+        beta: 0.995,
+        patch: { dilation: { scenario: 'muon', tau0: 2.20, distanceLy: 4.20 } }
+      },
+      {
+        id: 'exer8',
+        chapter: `Ch. 10 · Exer. 8`,
+        title: `Twin Voyage to Planet Navi`,
+        desc: `Leo departs Earth at 0.800c for Navi (4.20 ly). Twin Sing ages 5.25 yr while Leo's proper clock advances 3.15 yr.`,
+        mode: 'dilation',
+        frame: 'O',
+        beta: 0.800,
+        patch: { dilation: { scenario: 'twins', tau0: 3.15, distanceLy: 4.20 } }
+      },
+      {
+        id: 'ex4_5',
+        chapter: `Ch. 4 · Ex. 4.5`,
+        title: `Perpendicular Velocity Addition`,
+        desc: `Alpha (0.75c along +x) and Beta (−0.90c along y) yield a relativistic relative speed of 0.96c—never exceeding c.`,
+        mode: 'velocity',
+        frame: 'O',
+        beta: 0.750,
+        patch: { velocity: { vxPrime: 0.00, vyPrime: -0.90, lambda0: 475, obsAngleDeg: 90 } }
+      },
+      {
+        id: 'ex10_3',
+        chapter: `Ch. 10 · Ex. 10.3`,
+        title: `Relativistic Proton (0.86c)`,
+        desc: `Proton (E0 = 938 MeV) at 0.860c carries momentum pc = 1,580 MeV and total energy E = 1,840 MeV (K = 902 MeV).`,
+        mode: 'mechanics',
+        frame: 'O',
+        beta: 0.860,
+        patch: { mechanics: { particle: 'proton', forceAngleDeg: 45 } }
+      }
+    ];
+
+    let appState = deepClone(DEFAULT_STATE);
+    let saveDebounceTimer = null;
+    let renderer = null;
+    let scene = null;
+    let camera = null;
+    let sceneRootGroup = null;
+    let useWebGL = true;
+    let animFrameId = null;
+    let lastTimestamp = 0;
+
+    // Camera orbit spherical coordinates
+    let camSpherical = { theta: 0.72, phi: 1.08, radius: 17.5 };
+    let camTargetSpherical = { theta: 0.72, phi: 1.08, radius: 17.5 };
+    let isOrbitDragging = false;
+    let lastPointer = { x: 0, y: 0 };
+    let isCurveDragging = false;
+
+    // Theme palette extracted from :root
+    const THEME = {};
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function getGamma(beta) {
+      const b = clamp(beta, -0.9999, 0.9999);
+      return 1 / Math.sqrt(1 - b * b);
+    }
+
+    function getEffectiveBeta() {
+      // In Frame O, O' moves at +beta. In Frame O', O moves at -beta.
+      return appState.frame === 'O' ? appState.beta : -appState.beta;
+    }
+
+    function readCssPalette() {
+      const cs = getComputedStyle(document.documentElement);
+      THEME.bg = cs.getPropertyValue('--background').trim() || '#0a101d';
+      THEME.surface = cs.getPropertyValue('--surface-container').trim() || '#111b2e';
+      THEME.surfaceHigh = cs.getPropertyValue('--surface-container-high').trim() || '#17243c';
+      THEME.text = cs.getPropertyValue('--on-surface').trim() || '#f2ece1';
+      THEME.textMuted = cs.getPropertyValue('--on-surface-variant').trim() || '#9ba8bf';
+      THEME.outline = cs.getPropertyValue('--outline').trim() || '#384d73';
+      THEME.outlineVariant = cs.getPropertyValue('--outline-variant').trim() || '#21304d';
+      THEME.brass = cs.getPropertyValue('--data-1').trim() || '#dfaa5b';
+      THEME.sky = cs.getPropertyValue('--data-2').trim() || '#7cc4e8';
+      THEME.mint = cs.getPropertyValue('--data-3').trim() || '#52d19c';
+      THEME.coral = cs.getPropertyValue('--data-4').trim() || '#e07a5f';
+      THEME.context = cs.getPropertyValue('--data-context').trim() || '#4a5d80';
+    }
+
+    function prefersReducedMotion() {
+      return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    // =========================================================================
+    // STATE PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    async function loadPersistedState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = mergeDeep(deepClone(DEFAULT_STATE), saved);
+            appState.beta = clamp(Number(appState.beta) || 0.6, -0.995, 0.995);
+          }
+        }
+      } catch (err) {
+        // Fallback silently to DEFAULT_STATE
+      }
+    }
+
+    function mergeDeep(target, source) {
+      for (const key of Object.keys(source)) {
+        if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+          if (!target[key] || typeof target[key] !== 'object') target[key] = {};
+          mergeDeep(target[key], source[key]);
+        } else if (source[key] !== undefined) {
+          target[key] = source[key];
+        }
+      }
+      return target;
+    }
+
+    function scheduleStateSave(immediate) {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
+      const delay = immediate ? 0 : 250;
+      saveDebounceTimer = setTimeout(async function () {
+        try {
+          const snapshot = deepClone(appState);
+          await window.notebookAppApi.setAppState(snapshot);
+        } catch (err) {
+          // Ignore transient host errors
+        }
+      }, delay);
+    }
+
+    // =========================================================================
+    // HOISTED CONTROL HANDLERS
+    // =========================================================================
+    function syncBetaFromSlider(val) {
+      const parsed = parseFloat(val);
+      if (Number.isNaN(parsed)) return;
+      appState.beta = clamp(parsed, -0.995, 0.995);
+      appState.activeScenarioId = '';
+      const numEl = document.getElementById('beta-number');
+      if (numEl) numEl.value = appState.beta.toFixed(3);
+      const errEl = document.getElementById('beta-error');
+      if (errEl) errEl.textContent = '';
+      onStateMutated(false);
+    }
+
+    function syncBetaFromNumber(val) {
+      const errEl = document.getElementById('beta-error');
+      const parsed = parseFloat(val);
+      if (Number.isNaN(parsed)) {
+        if (errEl) errEl.textContent = `Enter a valid number between -0.995 and +0.995.`;
+        return;
+      }
+      if (parsed >= 1 || parsed <= -1) {
+        if (errEl) errEl.textContent = `Massive objects cannot reach or exceed c (|β| < 1). Clamped to ±0.995.`;
+      } else {
+        if (errEl) errEl.textContent = '';
+      }
+      appState.beta = clamp(parsed, -0.995, 0.995);
+      appState.activeScenarioId = '';
+      const sliderEl = document.getElementById('beta-slider');
+      if (sliderEl) sliderEl.value = appState.beta.toFixed(3);
+      onStateMutated(false);
+    }
+
+    function setObserverFrame(frameKey) {
+      appState.frame = frameKey === 'Oprime' ? 'Oprime' : 'O';
+      onStateMutated(true);
+    }
+
+    function togglePlayback() {
+      appState.playing = !appState.playing;
+      updatePlaybackUI();
+      scheduleStateSave(true);
+    }
+
+    function resetSimTime() {
+      appState.simTime = 0;
+      updateClockReadout();
+      rebuild3DScene();
+      scheduleStateSave(true);
+    }
+
+    function setTimeScale(val) {
+      const num = parseFloat(val);
+      if (!Number.isNaN(num)) {
+        appState.timeScale = num;
+        scheduleStateSave(true);
+      }
+    }
+
+    function applyQuickBeta(betaVal, frameKey) {
+      appState.beta = clamp(betaVal, -0.995, 0.995);
+      if (frameKey) appState.frame = frameKey;
+      appState.activeScenarioId = '';
+      syncBetaControls();
+      onStateMutated(true);
+    }
+
+    function setMode(modeKey) {
+      const valid = ['lorentz', 'contraction', 'dilation', 'velocity', 'mechanics'];
+      if (!valid.includes(modeKey)) return;
+      appState.mode = modeKey;
+      renderModeTabs();
+      renderModeInspector();
+      rebuild3DScene();
+      updateAllReadouts();
+      scheduleStateSave(true);
+    }
+
+    function setCameraView(preset) {
+      appState.camPreset = preset;
+      if (preset === 'iso') {
+        camTargetSpherical = { theta: 0.72, phi: 1.08, radius: 17.5 };
+      } else if (preset === 'top') {
+        camTargetSpherical = { theta: 0.01, phi: 0.14, radius: 19.0 };
+      } else if (preset === 'side') {
+        camTargetSpherical = { theta: 0.0, phi: 1.48, radius: 18.0 };
+      }
+      if (prefersReducedMotion()) {
+        camSpherical = Object.assign({}, camTargetSpherical);
+        applyCameraTransform();
+      }
+      updateCameraPresetButtons();
+      scheduleStateSave(true);
+    }
+
+    function resetCamera() {
+      setCameraView('iso');
+    }
+
+    function applyScenario(scenarioId) {
+      const sc = SCENARIOS.find(function (item) { return item.id === scenarioId; });
+      if (!sc) return;
+      appState.mode = sc.mode;
+      appState.frame = sc.frame;
+      appState.beta = sc.beta;
+      appState.activeScenarioId = sc.id;
+      appState.simTime = 0;
+      if (sc.patch) {
+        appState = mergeDeep(appState, deepClone(sc.patch));
+      }
+      syncBetaControls();
+      renderModeTabs();
+      renderModeInspector();
+      renderScenarioCards();
+      rebuild3DScene();
+      updateAllReadouts();
+      showToast(`Loaded: ${sc.title}`);
+      scheduleStateSave(true);
+    }
+
+    function updateLorentzParam(field, val) {
+      const num = parseFloat(val);
+      if (Number.isNaN(num)) return;
+      appState.lorentz[field] = clamp(num, -80, 80);
+      appState.activeScenarioId = '';
+      updateAllReadouts();
+      rebuild3DScene();
+      scheduleStateSave(false);
+    }
+
+    function updateContractionShape(val) {
+      appState.contraction.shape = val;
+      if (val === 'craft') appState.contraction.L0 = 100;
+      if (val === 'cube') appState.contraction.L0 = 5.0;
+      if (val === 'rod') appState.contraction.L0 = 1.0;
+      appState.activeScenarioId = '';
+      renderModeInspector();
+      updateAllReadouts();
+      rebuild3DScene();
+      scheduleStateSave(true);
+    }
+
+    function updateContractionParam(field, val) {
+      const num = parseFloat(val);
+      if (Number.isNaN(num)) return;
+      if (field === 'L0') appState.contraction.L0 = clamp(num, 0.5, 500);
+      if (field === 'angleDeg') appState.contraction.angleDeg = clamp(num, 0, 90);
+      appState.activeScenarioId = '';
+      updateAllReadouts();
+      rebuild3DScene();
+      scheduleStateSave(false);
+    }
+
+    function updateDilationScenario(val) {
+      appState.dilation.scenario = val;
+      if (val === 'muon') appState.dilation.tau0 = 2.20;
+      if (val === 'twins') { appState.dilation.tau0 = 3.15; appState.dilation.distanceLy = 4.20; }
+      if (val === 'clock') appState.dilation.tau0 = 2.00;
+      appState.activeScenarioId = '';
+      renderModeInspector();
+      updateAllReadouts();
+      rebuild3DScene();
+      scheduleStateSave(true);
+    }
+
+    function updateDilationParam(field, val) {
+      const num = parseFloat(val);
+      if (Number.isNaN(num)) return;
+      if (field === 'tau0') appState.dilation.tau0 = clamp(num, 0.2, 50);
+      if (field === 'distanceLy') appState.dilation.distanceLy = clamp(num, 0.5, 50);
+      appState.activeScenarioId = '';
+      updateAllReadouts();
+      rebuild3DScene();
+      scheduleStateSave(false);
+    }
+
+    function updateVelocityParam(field, val) {
+      const num = parseFloat(val);
+      if (Number.isNaN(num)) return;
+      if (field === 'vxPrime') appState.velocity.vxPrime = clamp(num, -0.99, 0.99);
+      if (field === 'vyPrime') appState.velocity.vyPrime = clamp(num, -0.99, 0.99);
+      if (field === 'lambda0') appState.velocity.lambda0 = clamp(num, 380, 750);
+      if (field === 'obsAngleDeg') appState.velocity.obsAngleDeg = clamp(num, 0, 180);
+      appState.activeScenarioId = '';
+      updateAllReadouts();
+      rebuild3DScene();
+      scheduleStateSave(false);
+    }
+
+    function updateMechanicsParticle(val) {
+      appState.mechanics.particle = val;
+      appState.activeScenarioId = '';
+      updateAllReadouts();
+      rebuild3DScene();
+      scheduleStateSave(true);
+    }
+
+    function updateMechanicsAngle(val) {
+      const num = parseFloat(val);
+      if (Number.isNaN(num)) return;
+      appState.mechanics.forceAngleDeg = clamp(num, 0, 90);
+      appState.activeScenarioId = '';
+      updateAllReadouts();
+      rebuild3DScene();
+      scheduleStateSave(false);
+    }
+
+    function handleResetDefaults(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.classList.add('btn-armed');
+        btn.textContent = `Confirm Reset?`;
+        setTimeout(function () {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.classList.remove('btn-armed');
+            btn.innerHTML = `<i data-lucide="rotate-ccw" class="icon-sm" aria-hidden="true"></i> Reset Defaults`;
+            refreshIcons();
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.classList.remove('btn-armed');
+      btn.innerHTML = `<i data-lucide="rotate-ccw" class="icon-sm" aria-hidden="true"></i> Reset Defaults`;
+      refreshIcons();
+
+      appState = deepClone(DEFAULT_STATE);
+      syncBetaControls();
+      renderModeTabs();
+      renderModeInspector();
+      renderScenarioCards();
+      setCameraView('iso');
+      rebuild3DScene();
+      onStateMutated(true);
+      showToast(`Observatory restored to defaults`);
+    }
+
+    function exportTelemetryCsv() {
+      const b = appState.beta;
+      const g = getGamma(b);
+      const u = b * C_SPEED;
+      const rows = [
+        [`Parameter`, `Value`, `Units`, `Notes`],
+        [`Active Mode`, appState.mode, `-`, `Special Relativity 3D Observatory`],
+        [`Observer Frame`, appState.frame, `-`, `O = Lab, Oprime = Co-Moving Craft`],
+        [`Beta (u/c)`, b.toFixed(4), `c`, `Relative velocity ratio`],
+        [`Speed (u)`, u.toExponential(4), `m/s`, `Using c = 3.00e8 m/s`],
+        [`Lorentz Factor (gamma)`, g.toFixed(6), `-`, `1 / sqrt(1 - beta^2)`],
+        [`Length Ratio (L/L0)`, (1 / g).toFixed(6), `-`, `Parallel contraction factor`],
+        [`Time Dilation (dt/dtau)`, g.toFixed(6), `-`, `Coordinate vs proper time`]
+      ];
+      const csv = rows.map(function (r) {
+        return r.map(function (cell) { return `"${String(cell).replace(/"/g, '""')}"`; }).join(',');
+      }).join('\n');
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: `relativity_telemetry_beta_${b.toFixed(3)}.csv`
+        });
+        showToast(`Exported telemetry CSV`);
+      } else {
+        showToast(`Telemetry CSV prepared (${rows.length - 1} metrics)`);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('status-toast');
+      if (!el) return;
+      el.textContent = msg;
+      setTimeout(function () {
+        if (el.textContent === msg) el.textContent = '';
+      }, 3000);
+    }
+
+    // =========================================================================
+    // UI RENDERING & LIVE MATH
+    // =========================================================================
+    function onStateMutated(immediateSave) {
+      updateFrameButtons();
+      updatePlaybackUI();
+      updateAllReadouts();
+      renderScenarioCards();
+      rebuild3DScene();
+      drawCurvePlot();
+      scheduleStateSave(immediateSave);
+    }
+
+    function syncBetaControls() {
+      const sliderEl = document.getElementById('beta-slider');
+      const numEl = document.getElementById('beta-number');
+      const errEl = document.getElementById('beta-error');
+      if (sliderEl) sliderEl.value = appState.beta.toFixed(3);
+      if (numEl) numEl.value = appState.beta.toFixed(3);
+      if (errEl) errEl.textContent = '';
+    }
+
+    function updateFrameButtons() {
+      const btnO = document.getElementById('frame-btn-O');
+      const btnOp = document.getElementById('frame-btn-Op');
+      const badge = document.getElementById('frame-badge');
+      if (btnO && btnOp) {
+        if (appState.frame === 'O') {
+          btnO.classList.add('btn-sky-active');
+          btnOp.classList.remove('btn-pill-active');
+        } else {
+          btnO.classList.remove('btn-sky-active');
+          btnOp.classList.add('btn-pill-active');
+        }
+      }
+      if (badge) {
+        badge.className = appState.frame === 'O' ? 'badge' : 'badge badge-brass';
+        badge.textContent = appState.frame === 'O' ? `Rest in O (Lab)` : `Rest in O' (Craft)`;
+      }
+    }
+
+    function updatePlaybackUI() {
+      const btn = document.getElementById('play-toggle-btn');
+      const sel = document.getElementById('time-scale-select');
+      if (btn) {
+        const iconName = appState.playing ? 'pause' : 'play';
+        const txt = appState.playing ? 'Pause' : 'Play';
+        btn.innerHTML = `<i data-lucide="${iconName}" class="icon-sm" aria-hidden="true"></i><span id="play-label">${txt}</span>`;
+        refreshIcons();
+      }
+      if (sel) sel.value = String(appState.timeScale);
+    }
+
+    function updateClockReadout() {
+      const el = document.getElementById('sim-clock-readout');
+      if (el) el.textContent = `ct = ${appState.simTime.toFixed(2)} m`;
+    }
+
+    function updateCameraPresetButtons() {
+      ['iso', 'top', 'side'].forEach(function (key) {
+        const b = document.getElementById(`cam-${key}`);
+        if (b) b.classList.toggle('active', appState.camPreset === key);
+      });
+    }
+
+    function renderModeTabs() {
+      const modes = ['lorentz', 'contraction', 'dilation', 'velocity', 'mechanics'];
+      modes.forEach(function (m) {
+        const el = document.getElementById(`tab-${m}`);
+        if (el) el.setAttribute('aria-selected', appState.mode === m ? 'true' : 'false');
+      });
+    }
+
+    function renderScenarioCards() {
+      const grid = document.getElementById('scenario-grid');
+      if (!grid) return;
+      grid.innerHTML = SCENARIOS.map(function (sc) {
+        const isActive = appState.activeScenarioId === sc.id;
+        return `
+          <button type="button" class="scenario-card ${isActive ? 'active' : ''}" onclick="applyScenario('${sc.id}')">
+            <div>
+              <span class="coord-label">${sc.chapter}</span>
+              <div class="scenario-title">${sc.title}</div>
+            </div>
+            <p class="scenario-desc">${sc.desc}</p>
+            <div class="scenario-meta">
+              <span>&beta; = ${sc.beta.toFixed(3)}c</span>
+              <span>Load in 3D &rarr;</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderModeInspector() {
+      const titleEl = document.getElementById('inspector-title');
+      const chapEl = document.getElementById('inspector-chapter');
+      const mount = document.getElementById('mode-controls-mount');
+      if (!mount) return;
+
+      if (appState.mode === 'lorentz') {
+        if (titleEl) titleEl.textContent = `Lorentz Coordinates & Simultaneity`;
+        if (chapEl) chapEl.textContent = `Ch. 3 & 7`;
+        const L = appState.lorentz;
+        mount.innerHTML = `
+          <div class="field-group">
+            <label class="field-label" for="inp-xA">Event A Position xA (m)</label>
+            <input type="number" id="inp-xA" class="input-box" step="2" min="-80" max="80" value="${L.xA}" oninput="updateLorentzParam('xA', this.value)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inp-ctA">Event A Time ctA (m)</label>
+            <input type="number" id="inp-ctA" class="input-box" step="1" min="-60" max="60" value="${L.ctA}" oninput="updateLorentzParam('ctA', this.value)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inp-xB">Event B Position xB (m)</label>
+            <input type="number" id="inp-xB" class="input-box" step="2" min="-80" max="80" value="${L.xB}" oninput="updateLorentzParam('xB', this.value)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inp-ctB">Event B Time ctB (m)</label>
+            <input type="number" id="inp-ctB" class="input-box" step="1" min="-60" max="60" value="${L.ctB}" oninput="updateLorentzParam('ctB', this.value)">
+          </div>
+        `;
+      } else if (appState.mode === 'contraction') {
+        if (titleEl) titleEl.textContent = `3D Length Contraction Geometry`;
+        if (chapEl) chapEl.textContent = `Ch. 5`;
+        const C = appState.contraction;
+        mount.innerHTML = `
+          <div class="field-group inspector-full">
+            <label class="field-label" for="sel-shape">3D Reference Body</label>
+            <select id="sel-shape" class="select-box" onchange="updateContractionShape(this.value)">
+              <option value="cube" ${C.shape === 'cube' ? 'selected' : ''}>Isotropic Calibration Cube (Ex. 5.3)</option>
+              <option value="craft" ${C.shape === 'craft' ? 'selected' : ''}>Interstellar Spacecraft (Ex. 5.1)</option>
+              <option value="rod" ${C.shape === 'rod' ? 'selected' : ''}>Angled Meter Rod (Ex. 5.4)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inp-L0">Rest Length L0 (m)</label>
+            <input type="number" id="inp-L0" class="input-box" step="0.5" min="0.5" max="500" value="${C.L0}" oninput="updateContractionParam('L0', this.value)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inp-angle">Rest Angle &theta;&prime; (deg)</label>
+            <input type="number" id="inp-angle" class="input-box" step="1" min="0" max="90" value="${C.angleDeg}" ${C.shape === 'rod' ? '' : 'disabled'} oninput="updateContractionParam('angleDeg', this.value)">
+          </div>
+        `;
+      } else if (appState.mode === 'dilation') {
+        if (titleEl) titleEl.textContent = `Photon Light Clock & Proper Time`;
+        if (chapEl) chapEl.textContent = `Ch. 6 & Exer. 8`;
+        const D = appState.dilation;
+        const tauLabel = D.scenario === 'twins' ? 'Voyage Distance (ly)' : 'Proper Interval τ0 (μs)';
+        mount.innerHTML = `
+          <div class="field-group inspector-full">
+            <label class="field-label" for="sel-dilation">Time Dilation Experiment</label>
+            <select id="sel-dilation" class="select-box" onchange="updateDilationScenario(this.value)">
+              <option value="clock" ${D.scenario === 'clock' ? 'selected' : ''}>Twin 3D Photon Light Clocks</option>
+              <option value="muon" ${D.scenario === 'muon' ? 'selected' : ''}>Atmospheric Muon Decay (Ex. 6.2)</option>
+              <option value="twins" ${D.scenario === 'twins' ? 'selected' : ''}>Twin Voyage to Planet Navi (Exer. 8)</option>
+            </select>
+          </div>
+          <div class="field-group inspector-full">
+            <label class="field-label" for="inp-tau">${tauLabel}</label>
+            <input type="number" id="inp-tau" class="input-box" step="0.1" min="0.2" max="50"
+              value="${D.scenario === 'twins' ? D.distanceLy : D.tau0}"
+              oninput="updateDilationParam('${D.scenario === 'twins' ? 'distanceLy' : 'tau0'}', this.value)">
+          </div>
+        `;
+      } else if (appState.mode === 'velocity') {
+        if (titleEl) titleEl.textContent = `Velocity Addition & Light Doppler`;
+        if (chapEl) chapEl.textContent = `Ch. 4 & 8`;
+        const V = appState.velocity;
+        mount.innerHTML = `
+          <div class="field-group">
+            <label class="field-label" for="inp-vx">Probe vx&prime; (c)</label>
+            <input type="number" id="inp-vx" class="input-box" step="0.05" min="-0.99" max="0.99" value="${V.vxPrime}" oninput="updateVelocityParam('vxPrime', this.value)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inp-vy">Probe vy&prime; (c)</label>
+            <input type="number" id="inp-vy" class="input-box" step="0.05" min="-0.99" max="0.99" value="${V.vyPrime}" oninput="updateVelocityParam('vyPrime', this.value)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inp-lambda0">Emitted &lambda;0 (nm)</label>
+            <input type="number" id="inp-lambda0" class="input-box" step="5" min="380" max="750" value="${V.lambda0}" oninput="updateVelocityParam('lambda0', this.value)">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inp-obsang">Wave Angle &theta; (deg)</label>
+            <input type="number" id="inp-obsang" class="input-box" step="5" min="0" max="180" value="${V.obsAngleDeg}" oninput="updateVelocityParam('obsAngleDeg', this.value)">
+          </div>
+        `;
+      } else if (appState.mode === 'mechanics') {
+        if (titleEl) titleEl.textContent = `Relativistic Mass, Momentum & Energy`;
+        if (chapEl) chapEl.textContent = `Ch. 9 & 10`;
+        const M = appState.mechanics;
+        mount.innerHTML = `
+          <div class="field-group">
+            <label class="field-label" for="sel-particle">Test Particle (Rest Energy E0)</label>
+            <select id="sel-particle" class="select-box" onchange="updateMechanicsParticle(this.value)">
+              <option value="electron" ${M.particle === 'electron' ? 'selected' : ''}>Electron (0.511 MeV)</option>
+              <option value="proton" ${M.particle === 'proton' ? 'selected' : ''}>Proton (938 MeV)</option>
+              <option value="macro" ${M.particle === 'macro' ? 'selected' : ''}>1.00 kg Probe</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inp-fangle">Force Angle to v (deg)</label>
+            <input type="number" id="inp-fangle" class="input-box" step="5" min="0" max="90" value="${M.forceAngleDeg}" oninput="updateMechanicsAngle(this.value)">
+          </div>
+        `;
+      }
+    }
+
+    function updateAllReadouts() {
+      const b = appState.beta;
+      const absB = Math.abs(b);
+      const g = getGamma(b);
+      const uMs = b * C_SPEED;
+      const contractRatio = 1 / g;
+
+      // Top deck speed readout
+      const speedReadout = document.getElementById('speed-ms-readout');
+      if (speedReadout) {
+        const expVal = (uMs / 1e8).toFixed(3);
+        speedReadout.textContent = `u = ${b >= 0 ? '+' : ''}${expVal} × 10⁸ m/s`;
+      }
+
+      // 4 KPI Tiles
+      const kGamma = document.getElementById('kpi-gamma');
+      const kContract = document.getElementById('kpi-contract');
+      const kContractNote = document.getElementById('kpi-contract-note');
+      const kDilate = document.getElementById('kpi-dilate');
+      const kDilateNote = document.getElementById('kpi-dilate-note');
+      const kBeta = document.getElementById('kpi-beta');
+      const kSpeedMs = document.getElementById('kpi-speed-ms');
+
+      if (kGamma) kGamma.textContent = g.toFixed(4);
+      if (kContract) kContract.textContent = contractRatio.toFixed(4);
+      if (kContractNote) {
+        const pct = ((1 - contractRatio) * 100).toFixed(1);
+        kContractNote.textContent = `−${pct}% along motion axis`;
+      }
+      if (kDilate) kDilate.textContent = `${g.toFixed(4)}×`;
+      if (kDilateNote) {
+        kDilateNote.textContent = appState.frame === 'O' ? `O' clock ticks ${(100 / g).toFixed(1)}% rate` : `O clock ticks ${(100 / g).toFixed(1)}% rate`;
+      }
+      if (kBeta) kBeta.textContent = `${b >= 0 ? '+' : ''}${b.toFixed(3)}c`;
+      if (kSpeedMs) kSpeedMs.textContent = `${(Math.abs(uMs) / 1e8).toFixed(3)} × 10⁸ m/s`;
+
+      // Update Mode-Specific Live Equations, HUD Badge, Legend & Insight Banner
+      const eqMount = document.getElementById('live-equations-mount');
+      const hudBadge = document.getElementById('hud-mode-badge');
+      const insightEl = document.getElementById('scene-insight-text');
+      const l1 = document.getElementById('leg-1');
+      const l2 = document.getElementById('leg-2');
+      const l3 = document.getElementById('leg-3');
+      const l4 = document.getElementById('leg-4');
+
+      const frameTag = appState.frame === 'O' ? 'FRAME O (LAB)' : `FRAME O' (CRAFT)`;
+
+      if (appState.mode === 'lorentz') {
+        if (hudBadge) hudBadge.textContent = `${frameTag} · 3D MINKOWSKI SPACETIME`;
+        if (l1) l1.textContent = `O Axes & Light Cone`;
+        if (l2) l2.textContent = `O' Skewed Axes & Event A`;
+        if (l3) l3.textContent = `Invariant Hyperbola`;
+        if (l4) l4.textContent = `Event B & Simultaneity`;
+
+        const L = appState.lorentz;
+        const xAp = g * (L.xA - b * L.ctA);
+        const ctAp = g * (L.ctA - b * L.xA);
+        const xBp = g * (L.xB - b * L.ctB);
+        const ctBp = g * (L.ctB - b * L.xB);
+        const dCt = L.ctB - L.ctA;
+        const dX = L.xB - L.xA;
+        const dCtp = ctBp - ctAp;
+        const dXp = xBp - xAp;
+        const invSq = dCt * dCt - dX * dX;
+        const tiltDeg = (Math.atan(b) * 180 / Math.PI).toFixed(1);
+
+        if (insightEl) {
+          if (Math.abs(dCtp) < 0.08 && Math.abs(dX) > 0.1) {
+            insightEl.textContent = `Simultaneity restored! At β = ${b.toFixed(3)}, events A and B share Δt' = 0.00 ns in O' even though they occur ${(dCt / 0.3).toFixed(1)} ns apart in O.`;
+          } else {
+            insightEl.textContent = `Axes of O' tilt by ${tiltDeg}° toward the horizon-sky light cone. The spacetime interval s² = (cΔt)² − Δx² = ${invSq.toFixed(1)} m² remains strictly identical in both frames.`;
+          }
+        }
+        if (eqMount) {
+          eqMount.innerHTML = `
+            <div class="eq-row">
+              <span class="eq-formula">Event A&prime;: x&prime; = &gamma;(x &minus; &beta;ct)</span>
+              <span class="eq-result">(${xAp.toFixed(2)} m, ${(ctAp / 0.3).toFixed(2)} ns)</span>
+            </div>
+            <div class="eq-row">
+              <span class="eq-formula">Event B&prime;: t&prime; = &gamma;(t &minus; &beta;x/c)</span>
+              <span class="eq-result">(${xBp.toFixed(2)} m, ${(ctBp / 0.3).toFixed(2)} ns)</span>
+            </div>
+            <div class="eq-row">
+              <span class="eq-formula">&Delta;x&prime; = ${dXp.toFixed(2)} m &middot; &Delta;t&prime; = ${(dCtp / 0.3).toFixed(2)} ns</span>
+              <span class="eq-classical">Galilean &Delta;t&prime; = ${(dCt / 0.3).toFixed(2)} ns</span>
+            </div>
+            <div class="eq-row">
+              <span class="eq-formula">Invariant (c&Delta;t)&sup2; &minus; &Delta;x&sup2;</span>
+              <span class="eq-result" style="color:var(--data-3);">${invSq.toFixed(2)} m&sup2;</span>
+            </div>
+          `;
+        }
+      } else if (appState.mode === 'contraction') {
+        if (hudBadge) hudBadge.textContent = `${frameTag} · 3D LENGTH CONTRACTION`;
+        if (l1) l1.textContent = `Rest Ghost (L0)`;
+        if (l2) l2.textContent = `Contracted Body (L)`;
+        if (l3) l3.textContent = `Transverse (Unchanged)`;
+        if (l4) l4.textContent = `Galilean Reference`;
+
+        const C = appState.contraction;
+        const Lx = C.L0 / g;
+        if (C.shape === 'rod') {
+          const rad = C.angleDeg * Math.PI / 180;
+          const compX = C.L0 * Math.cos(rad) / g;
+          const compY = C.L0 * Math.sin(rad);
+          const Ltot = Math.hypot(compX, compY);
+          const thetaObs = Math.atan2(compY, compX) * 180 / Math.PI;
+          if (insightEl) {
+            insightEl.textContent = `Only the horizontal projection contracts (L₀cosθ'/γ = ${compX.toFixed(3)} m), while vertical height (${compY.toFixed(3)} m) is invariant. Thus the rod shrinks to ${Ltot.toFixed(3)} m and appears tilted to ${thetaObs.toFixed(1)}°.`;
+          }
+          if (eqMount) {
+            eqMount.innerHTML = `
+              <div class="eq-row">
+                <span class="eq-formula">L<sub>x</sub> = L&#x2080;cos&theta;&prime;&radic;(1&minus;&beta;&sup2;)</span>
+                <span class="eq-result">${compX.toFixed(3)} m</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-formula">L<sub>y</sub> = L&#x2080;sin&theta;&prime; (Invariant)</span>
+                <span class="eq-result" style="color:var(--data-3);">${compY.toFixed(3)} m</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-formula">Contracted Length L</span>
+                <span class="eq-result">${Ltot.toFixed(3)} m</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-formula">Apparent Angle &theta;</span>
+                <span class="eq-result">${thetaObs.toFixed(2)}&deg; <span class="eq-classical">(Rest: ${C.angleDeg}&deg;)</span></span>
+              </div>
+            `;
+          }
+        } else {
+          const shapeWord = C.shape === 'cube' ? 'cube' : 'spacecraft';
+          if (insightEl) {
+            insightEl.textContent = `In ${appState.frame === 'O' ? 'Frame O' : "Frame O'"}, the moving ${shapeWord} contracts along X from ${C.L0.toFixed(2)} m to ${Lx.toFixed(2)} m, while Y and Z dimensions remain ${C.L0.toFixed(2)} m.`;
+          }
+          if (eqMount) {
+            eqMount.innerHTML = `
+              <div class="eq-row">
+                <span class="eq-formula">L<sub>&parallel;</sub> = L&#x2080;&radic;(1 &minus; &beta;&sup2;)</span>
+                <span class="eq-result">${Lx.toFixed(3)} m</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-formula">L<sub>&perp;</sub> (y &amp; z axes)</span>
+                <span class="eq-result" style="color:var(--data-3);">${C.L0.toFixed(3)} m</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-formula">3D Volume Ratio (V / V&#x2080;)</span>
+                <span class="eq-result">${(1 / g).toFixed(4)} <span class="eq-classical">(Galilean: 1.000)</span></span>
+              </div>
+            `;
+          }
+        }
+      } else if (appState.mode === 'dilation') {
+        if (hudBadge) hudBadge.textContent = `${frameTag} · 3D PHOTON LIGHT CLOCKS`;
+        if (l1) l1.textContent = `Stationary Vertical Beam`;
+        if (l2) l2.textContent = `Moving Diagonal Sawtooth`;
+        if (l3) l3.textContent = `Proper Time Frame`;
+        if (l4) l4.textContent = `Classical Absolute Time`;
+
+        const D = appState.dilation;
+        if (D.scenario === 'twins') {
+          const safeB = Math.max(0.05, absB);
+          const earthYr = D.distanceLy / safeB;
+          const leoYr = earthYr / g;
+          if (insightEl) {
+            insightEl.textContent = `Traveling ${D.distanceLy.toFixed(2)} ly at ${safeB.toFixed(3)}c takes ${earthYr.toFixed(2)} yr on Earth (Sing's clock), while Leo's proper clock onboard advances only ${leoYr.toFixed(2)} yr.`;
+          }
+          if (eqMount) {
+            eqMount.innerHTML = `
+              <div class="eq-row">
+                <span class="eq-formula">Earth Time &Delta;t = d / u</span>
+                <span class="eq-result">${earthYr.toFixed(3)} yr</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-formula">Twin Proper Time &Delta;&tau; = &Delta;t / &gamma;</span>
+                <span class="eq-result" style="color:var(--data-3);">${leoYr.toFixed(3)} yr</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-formula">Age Divergence (&Delta;t &minus; &Delta;&tau;)</span>
+                <span class="eq-result">${(earthYr - leoYr).toFixed(3)} yr <span class="eq-classical">(Galilean: 0.00 yr)</span></span>
+              </div>
+            `;
+          }
+        } else {
+          const tau = D.tau0;
+          const dt = g * tau;
+          const distKm = absB * C_SPEED * (dt * 1e-6) / 1000;
+          const galDistKm = absB * C_SPEED * (tau * 1e-6) / 1000;
+          if (insightEl) {
+            insightEl.textContent = `Because light speed c is invariant, the moving clock's photon travels a longer diagonal hypotenuse, stretching each tick by γ = ${g.toFixed(3)}× (Δt = ${dt.toFixed(2)} μs, range ${distKm.toFixed(2)} km).`;
+          }
+          if (eqMount) {
+            eqMount.innerHTML = `
+              <div class="eq-row">
+                <span class="eq-formula">Proper Time &Delta;&tau;&#x2080;</span>
+                <span class="eq-result" style="color:var(--data-3);">${tau.toFixed(3)} &mu;s</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-formula">Dilated Time &Delta;t = &gamma;&Delta;&tau;&#x2080;</span>
+                <span class="eq-result">${dt.toFixed(3)} &mu;s</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-formula">Travel Distance d = u&Delta;t</span>
+                <span class="eq-result">${distKm.toFixed(3)} km <span class="eq-classical">(Gal: ${galDistKm.toFixed(3)} km)</span></span>
+              </div>
+            `;
+          }
+        }
+      } else if (appState.mode === 'velocity') {
+        if (hudBadge) hudBadge.textContent = `${frameTag} · 3D VELOCITY SPHERE & DOPPLER`;
+        if (l1) l1.textContent = `Light Barrier Sphere (c) & Wavefronts`;
+        if (l2) l2.textContent = `Frame Boost Vector u`;
+        if (l3) l3.textContent = `Relativistic Resultant v`;
+        if (l4) l4.textContent = `Galilean Vector (vGal)`;
+
+        const V = appState.velocity;
+        const u = getEffectiveBeta();
+        const denom = 1 + u * V.vxPrime;
+        const vx = (V.vxPrime + u) / denom;
+        const vy = (V.vyPrime * Math.sqrt(1 - u * u)) / denom;
+        const vMag = Math.hypot(vx, vy);
+        const vGal = Math.hypot(V.vxPrime + u, V.vyPrime);
+
+        // Relativistic Doppler (source eq 8.11)
+        const thetaRad = V.obsAngleDeg * Math.PI / 180;
+        const doppFactor = Math.sqrt(1 - b * b) / (1 - b * Math.cos(thetaRad));
+        const lambdaObs = V.lambda0 / doppFactor;
+        const shiftType = lambdaObs < V.lambda0 - 0.5 ? 'Blueshift' : (lambdaObs > V.lambda0 + 0.5 ? 'Redshift' : 'Unshifted');
+
+        if (insightEl) {
+          insightEl.textContent = `Relativistic addition keeps resultant speed |v| = ${vMag.toFixed(4)}c strictly inside the c-sphere, whereas Galilean addition predicts ${vGal.toFixed(4)}c. Wavefronts at ${V.obsAngleDeg}° shift λ₀ = ${V.lambda0} nm to ${lambdaObs.toFixed(1)} nm (${shiftType}).`;
+        }
+        if (eqMount) {
+          eqMount.innerHTML = `
+            <div class="eq-row">
+              <span class="eq-formula">v<sub>x</sub> = (v<sub>x</sub>&prime;+u)/(1+uv<sub>x</sub>&prime;/c&sup2;)</span>
+              <span class="eq-result">${vx.toFixed(4)}c</span>
+            </div>
+            <div class="eq-row">
+              <span class="eq-formula">v<sub>y</sub> = v<sub>y</sub>&prime;&radic;(1&minus;&beta;&sup2;)/(1+uv<sub>x</sub>&prime;/c&sup2;)</span>
+              <span class="eq-result">${vy.toFixed(4)}c</span>
+            </div>
+            <div class="eq-row">
+              <span class="eq-formula">Total |v| vs Galilean</span>
+              <span class="eq-result" style="color:var(--data-3);">${vMag.toFixed(4)}c <span class="eq-classical">(Gal: ${vGal.toFixed(4)}c)</span></span>
+            </div>
+            <div class="eq-row">
+              <span class="eq-formula">Doppler &lambda;<sub>obs</sub> (${shiftType})</span>
+              <span class="eq-result">${lambdaObs.toFixed(1)} nm</span>
+            </div>
+          `;
+        }
+      } else if (appState.mode === 'mechanics') {
+        if (hudBadge) hudBadge.textContent = `${frameTag} · 3D ENERGY-MOMENTUM TRIANGLE`;
+        if (l1) l1.textContent = `Rest Energy E0 = m0c²`;
+        if (l2) l2.textContent = `Total Energy E = γm0c²`;
+        if (l3) l3.textContent = `Momentum Term pc`;
+        if (l4) l4.textContent = `Newtonian pN / Accel Divergence`;
+
+        const M = appState.mechanics;
+        let E0 = 938.27;
+        let unit = 'MeV';
+        if (M.particle === 'electron') { E0 = 0.511; unit = 'MeV'; }
+        if (M.particle === 'macro') { E0 = 9.00e16; unit = 'J'; }
+
+        const E = g * E0;
+        const K = (g - 1) * E0;
+        const Knewt = 0.5 * b * b * E0;
+        const pc = g * absB * E0;
+        const pNewtC = absB * E0;
+
+        // Force-acceleration divergence (Ch. 10 Eq 10.3 & 10.4): a_par = F_par/(gamma^3 m0), a_perp = F_perp/(gamma m0)
+        const fRad = M.forceAngleDeg * Math.PI / 180;
+        const fPar = Math.cos(fRad);
+        const fPerp = Math.sin(fRad);
+        const aPar = fPar / (g * g * g);
+        const aPerp = fPerp / g;
+        const aAngleDeg = Math.atan2(aPerp, aPar) * 180 / Math.PI;
+        const divDeg = Math.abs(aAngleDeg - M.forceAngleDeg);
+
+        const fmtVal = function (v) {
+          return M.particle === 'macro' ? v.toExponential(2) : v.toFixed(2);
+        };
+
+        if (insightEl) {
+          insightEl.textContent = `Rest energy E₀, momentum pc, and total energy E form a right triangle (E² = (pc)² + E₀²). Applying force at ${M.forceAngleDeg}° yields acceleration at ${aAngleDeg.toFixed(1)}°—a ${divDeg.toFixed(1)}° relativistic divergence!`;
+        }
+        if (eqMount) {
+          eqMount.innerHTML = `
+            <div class="eq-row">
+              <span class="eq-formula">Relativistic Mass m = &gamma;m&#x2080;</span>
+              <span class="eq-result">${g.toFixed(3)} m&#x2080;</span>
+            </div>
+            <div class="eq-row">
+              <span class="eq-formula">Momentum pc = &gamma;&beta;m&#x2080;c&sup2;</span>
+              <span class="eq-result" style="color:var(--data-3);">${fmtVal(pc)} ${unit} <span class="eq-classical">(Newt: ${fmtVal(pNewtC)})</span></span>
+            </div>
+            <div class="eq-row">
+              <span class="eq-formula">Total Energy E = &gamma;m&#x2080;c&sup2;</span>
+              <span class="eq-result">${fmtVal(E)} ${unit}</span>
+            </div>
+            <div class="eq-row">
+              <span class="eq-formula">Kinetic K = (&gamma;&minus;1)m&#x2080;c&sup2;</span>
+              <span class="eq-result">${fmtVal(K)} ${unit} <span class="eq-classical">(Newt: ${fmtVal(Knewt)})</span></span>
+            </div>
+          `;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 2D CURVE EXPLORER CANVAS (Interactive Beta Scrubber)
+    // =========================================================================
+    function drawCurvePlot() {
+      const canvas = document.getElementById('curve-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: 380, height: 195 };
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(240, Math.floor(rect.width));
+      const h = Math.max(180, Math.floor(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = THEME.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = { l: 36, r: 14, t: 14, b: 26 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+      const yMax = 5.0;
+
+      // Grid lines
+      ctx.strokeStyle = THEME.outlineVariant;
+      ctx.lineWidth = 1;
+      for (let yv = 1; yv <= 5; yv += 1) {
+        const py = pad.t + ph - (yv / yMax) * ph;
+        ctx.beginPath();
+        ctx.moveTo(pad.l, py);
+        ctx.lineTo(w - pad.r, py);
+        ctx.stroke();
+        ctx.fillStyle = THEME.textMuted;
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillText(String(yv), 10, py + 3);
+      }
+      for (let xv = 0; xv <= 1.0; xv += 0.25) {
+        const px = pad.l + xv * pw;
+        ctx.beginPath();
+        ctx.moveTo(px, pad.t);
+        ctx.lineTo(px, h - pad.b);
+        ctx.stroke();
+        ctx.fillStyle = THEME.textMuted;
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillText(xv.toFixed(2), px - 12, h - 8);
+      }
+
+      function plotCurve(fn, color, dashed) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        if (dashed) ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= 140; i++) {
+          const b = (i / 140) * 0.99;
+          const val = fn(b);
+          if (val > yMax * 1.15) continue;
+          const px = pad.l + b * pw;
+          const py = pad.t + ph - Math.min(val, yMax) / yMax * ph;
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      plotCurve(function (b) { return b; }, THEME.coral, true);
+      plotCurve(function (b) { return Math.sqrt(1 - b * b); }, THEME.sky, false);
+      plotCurve(function (b) { return b / Math.sqrt(1 - b * b); }, THEME.mint, false);
+      plotCurve(function (b) { return 1 / Math.sqrt(1 - b * b); }, THEME.brass, false);
+
+      // Current Beta Crosshair
+      const absB = Math.abs(appState.beta);
+      const cx = pad.l + absB * pw;
+      const g = getGamma(absB);
+      const cy = pad.t + ph - Math.min(g, yMax) / yMax * ph;
+
+      ctx.strokeStyle = THEME.brass;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(cx, pad.t);
+      ctx.lineTo(cx, h - pad.b);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = THEME.brass;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = THEME.bg;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = THEME.text;
+      ctx.font = '10px "JetBrains Mono", monospace';
+      const labelX = cx > w - 105 ? cx - 98 : cx + 8;
+      ctx.fillText(`|β|=${absB.toFixed(2)} γ=${g.toFixed(2)}`, labelX, Math.max(pad.t + 12, cy - 8));
+
+      ctx.restore();
+    }
+
+    function initCurveScrubber() {
+      const canvas = document.getElementById('curve-canvas');
+      if (!canvas) return;
+      function scrubFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        const padL = 36, padR = 14;
+        const pw = rect.width - padL - padR;
+        const raw = (e.clientX - rect.left - padL) / pw;
+        const sign = appState.beta < 0 ? -1 : 1;
+        const nextB = clamp(raw, 0, 0.995) * sign;
+        appState.beta = Number(nextB.toFixed(3));
+        appState.activeScenarioId = '';
+        syncBetaControls();
+        onStateMutated(false);
+      }
+      canvas.addEventListener('pointerdown', function (e) {
+        isCurveDragging = true;
+        canvas.setPointerCapture(e.pointerId);
+        scrubFromEvent(e);
+      });
+      canvas.addEventListener('pointermove', function (e) {
+        if (isCurveDragging) scrubFromEvent(e);
+      });
+      canvas.addEventListener('pointerup', function () { isCurveDragging = false; });
+      canvas.addEventListener('pointercancel', function () { isCurveDragging = false; });
+    }
+
+    // =========================================================================
+    // THREE.JS 3D ENGINE & DYNAMIC RELATIVITY MODELS
+    // =========================================================================
+    function initThreeEngine() {
+      const canvas = document.getElementById('relativity-canvas');
+      const well = document.getElementById('stage-well');
+      if (!canvas || !well || typeof THREE === 'undefined') {
+        useWebGL = false;
+        return;
+      }
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setClearColor(new THREE.Color(THEME.bg), 1);
+
+        scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(THEME.bg, 0.016);
+
+        const rect = well.getBoundingClientRect();
+        const w = Math.max(300, rect.width);
+        const h = Math.max(380, rect.height);
+        camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 200);
+        renderer.setSize(w, h, false);
+
+        // Observatory lighting
+        const ambient = new THREE.AmbientLight(0xdce6f7, 0.72);
+        scene.add(ambient);
+        const keyLight = new THREE.DirectionalLight(0xf5dcb0, 1.15);
+        keyLight.position.set(12, 18, 10);
+        scene.add(keyLight);
+        const rimLight = new THREE.DirectionalLight(0x7cc4e8, 0.65);
+        rimLight.position.set(-14, 8, -12);
+        scene.add(rimLight);
+
+        sceneRootGroup = new THREE.Group();
+        scene.add(sceneRootGroup);
+
+        applyCameraTransform();
+        initOrbitControls(canvas);
+
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(function () { resize3DViewport(); });
+          ro.observe(well);
+        }
+        window.addEventListener('resize', resize3DViewport);
+      } catch (err) {
+        useWebGL = false;
+      }
+    }
+
+    function resize3DViewport() {
+      const well = document.getElementById('stage-well');
+      if (!well) return;
+      const rect = well.getBoundingClientRect();
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(380, Math.floor(rect.height));
+      if (useWebGL && renderer && camera) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+      drawCurvePlot();
+    }
+
+    function initOrbitControls(canvas) {
+      canvas.addEventListener('pointerdown', function (e) {
+        isOrbitDragging = true;
+        lastPointer = { x: e.clientX, y: e.clientY };
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', function (e) {
+        if (!isOrbitDragging) return;
+        const dx = e.clientX - lastPointer.x;
+        const dy = e.clientY - lastPointer.y;
+        lastPointer = { x: e.clientX, y: e.clientY };
+        camTargetSpherical.theta -= dx * 0.008;
+        camTargetSpherical.phi = clamp(camTargetSpherical.phi - dy * 0.008, 0.12, Math.PI * 0.48);
+        if (prefersReducedMotion()) {
+          camSpherical = Object.assign({}, camTargetSpherical);
+          applyCameraTransform();
+        }
+      });
+      canvas.addEventListener('pointerup', function () { isOrbitDragging = false; });
+      canvas.addEventListener('pointercancel', function () { isOrbitDragging = false; });
+      canvas.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        camTargetSpherical.radius = clamp(camTargetSpherical.radius + e.deltaY * 0.015, 7.5, 34);
+        if (prefersReducedMotion()) {
+          camSpherical = Object.assign({}, camTargetSpherical);
+          applyCameraTransform();
+        }
+      }, { passive: false });
+    }
+
+    function applyCameraTransform() {
+      if (!camera) return;
+      const r = camSpherical.radius;
+      const sinP = Math.sin(camSpherical.phi);
+      camera.position.set(
+        r * sinP * Math.sin(camSpherical.theta),
+        r * Math.cos(camSpherical.phi),
+        r * sinP * Math.cos(camSpherical.theta)
+      );
+      camera.lookAt(0, 0.5, 0);
+    }
+
+    // Dynamic handles updated per frame inside animate()
+    let dynamicRefs = {};
+
+    function clearGroup(group) {
+      while (group.children.length > 0) {
+        const child = group.children[0];
+        group.remove(child);
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          if (Array.isArray(child.material)) child.material.forEach(function (m) { m.dispose(); });
+          else child.material.dispose();
+        }
+      }
+    }
+
+    function makeLine(pts, colorHex, opacity, dashed) {
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = dashed
+        ? new THREE.LineDashedMaterial({ color: colorHex, dashSize: 0.35, gapSize: 0.2, transparent: opacity < 1, opacity: opacity })
+        : new THREE.LineBasicMaterial({ color: colorHex, transparent: opacity < 1, opacity: opacity });
+      const line = new THREE.Line(geo, mat);
+      if (dashed) line.computeLineDistances();
+      return line;
+    }
+
+    function makeTextSprite(text, colorHex, scaleVal) {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 64;
+      const ctx = c.getContext('2d');
+      if (ctx) {
+        ctx.font = 'bold 26px "JetBrains Mono", monospace';
+        ctx.fillStyle = colorHex;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 128, 32);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sp = new THREE.Sprite(mat);
+      const s = scaleVal || 2.6;
+      sp.scale.set(s, s * 0.25, 1);
+      return sp;
+    }
+
+    function rebuild3DScene() {
+      if (!useWebGL || !sceneRootGroup) return;
+      clearGroup(sceneRootGroup);
+      dynamicRefs = {};
+
+      const bEff = getEffectiveBeta();
+      const g = getGamma(bEff);
+
+      // Subtle reference observatory floor grid
+      const floorGrid = new THREE.GridHelper(22, 22, THEME.outline, THEME.outlineVariant);
+      floorGrid.position.y = -3.8;
+      sceneRootGroup.add(floorGrid);
+
+      if (appState.mode === 'lorentz') {
+        buildLorentz3D(bEff, g);
+      } else if (appState.mode === 'contraction') {
+        buildContraction3D(bEff, g);
+      } else if (appState.mode === 'dilation') {
+        buildDilation3D(bEff, g);
+      } else if (appState.mode === 'velocity') {
+        buildVelocity3D(bEff, g);
+      } else if (appState.mode === 'mechanics') {
+        buildMechanics3D(bEff, g);
+      }
+    }
+
+    // --- 1. 3D MINKOWSKI SPACETIME & SIMULTANEITY ---
+    function buildLorentz3D(bEff, g) {
+      // Origin at (0, -0.5, 0). Spatial X along X, Spatial Z along Z, Vertical Y = ct!
+      const originY = -0.5;
+      const coneH = 5.2;
+
+      // 3D Light Cone (future & past double cone)
+      const coneMat = new THREE.MeshBasicMaterial({
+        color: THEME.sky,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.22
+      });
+      const futureCone = new THREE.Mesh(new THREE.ConeGeometry(coneH, coneH, 28, 6, true), coneMat);
+      futureCone.position.y = originY + coneH / 2;
+      futureCone.rotation.x = Math.PI;
+      sceneRootGroup.add(futureCone);
+
+      const pastCone = new THREE.Mesh(new THREE.ConeGeometry(coneH * 0.65, coneH * 0.65, 28, 4, true), coneMat);
+      pastCone.position.y = originY - (coneH * 0.65) / 2;
+      sceneRootGroup.add(pastCone);
+
+      // Stationary O axes (Sky)
+      sceneRootGroup.add(makeLine([new THREE.Vector3(-7, originY, 0), new THREE.Vector3(7, originY, 0)], THEME.sky, 0.9, false));
+      sceneRootGroup.add(makeLine([new THREE.Vector3(0, originY - 3.2, 0), new THREE.Vector3(0, originY + 5.6, 0)], THEME.sky, 0.9, false));
+
+      const lblX = makeTextSprite('x (Space)', THEME.sky, 2.5);
+      lblX.position.set(7.2, originY + 0.4, 0);
+      sceneRootGroup.add(lblX);
+      const lblT = makeTextSprite('ct (Time)', THEME.sky, 2.5);
+      lblT.position.set(0, originY + 6.0, 0);
+      sceneRootGroup.add(lblT);
+
+      // Skewed O' axes (Brass): ct' has slope dx/dct = bEff, x' has slope dct/dx = bEff
+      const len = 5.5;
+      const ctpStart = new THREE.Vector3(-bEff * len * 0.55, originY - len * 0.55, 0);
+      const ctpEnd = new THREE.Vector3(bEff * len, originY + len, 0);
+      sceneRootGroup.add(makeLine([ctpStart, ctpEnd], THEME.brass, 1.0, false));
+
+      const xpStart = new THREE.Vector3(-len * 1.15, originY - bEff * len * 1.15, 0);
+      const xpEnd = new THREE.Vector3(len * 1.15, originY + bEff * len * 1.15, 0);
+      sceneRootGroup.add(makeLine([xpStart, xpEnd], THEME.brass, 1.0, false));
+
+      const lblXp = makeTextSprite("x'", THEME.brass, 2.0);
+      lblXp.position.set(len * 1.2, originY + bEff * len * 1.2 + 0.4, 0);
+      sceneRootGroup.add(lblXp);
+      const lblTp = makeTextSprite("ct'", THEME.brass, 2.0);
+      lblTp.position.set(bEff * len, originY + len + 0.45, 0);
+      sceneRootGroup.add(lblTp);
+
+      // Invariant Calibration Hyperbolas (ct)^2 - x^2 = 4 and x^2 - (ct)^2 = 4
+      const hypTimePts = [];
+      const hypSpacePts = [];
+      for (let i = -30; i <= 30; i++) {
+        const s = i * 0.14;
+        hypTimePts.push(new THREE.Vector3(s, originY + Math.sqrt(4 + s * s), 0));
+        hypSpacePts.push(new THREE.Vector3(Math.sqrt(4 + s * s), originY + s, 0));
+      }
+      sceneRootGroup.add(makeLine(hypTimePts, THEME.mint, 0.75, false));
+      sceneRootGroup.add(makeLine(hypSpacePts, THEME.mint, 0.75, true));
+
+      // Plot Event A & Event B (scaled 10m -> 1 scene unit)
+      const L = appState.lorentz;
+      const scale = 0.085;
+      const posA = new THREE.Vector3(L.xA * scale, originY + L.ctA * scale * 2.2, 0.4);
+      const posB = new THREE.Vector3(L.xB * scale, originY + L.ctB * scale * 2.2, -0.4);
+
+      // If viewing from O', apply Lorentz boost visually to event coordinates
+      function boostPos(x, ct) {
+        if (appState.frame === 'O') return { x: x, ct: ct };
+        return {
+          x: g * (x - appState.beta * ct),
+          ct: g * (ct - appState.beta * x)
+        };
+      }
+      const pA = boostPos(L.xA, L.ctA);
+      const pB = boostPos(L.xB, L.ctB);
+
+      const sphereA = new THREE.Mesh(
+        new THREE.SphereGeometry(0.26, 20, 20),
+        new THREE.MeshStandardMaterial({ color: THEME.brass, emissive: THEME.brass, emissiveIntensity: 0.4 })
+      );
+      sphereA.position.set(pA.x * scale, originY + pA.ct * scale * 2.2, 0.25);
+      sceneRootGroup.add(sphereA);
+
+      const lblA = makeTextSprite('Event A', THEME.brass, 2.0);
+      lblA.position.copy(sphereA.position).add(new THREE.Vector3(0, 0.55, 0));
+      sceneRootGroup.add(lblA);
+
+      const sphereB = new THREE.Mesh(
+        new THREE.SphereGeometry(0.26, 20, 20),
+        new THREE.MeshStandardMaterial({ color: THEME.coral, emissive: THEME.coral, emissiveIntensity: 0.4 })
+      );
+      sphereB.position.set(pB.x * scale, originY + pB.ct * scale * 2.2, -0.25);
+      sceneRootGroup.add(sphereB);
+
+      const lblB = makeTextSprite('Event B', THEME.coral, 2.0);
+      lblB.position.copy(sphereB.position).add(new THREE.Vector3(0, 0.55, 0));
+      sceneRootGroup.add(lblB);
+
+      // Connect Events A & B to show simultaneity line
+      sceneRootGroup.add(makeLine([sphereA.position, sphereB.position], THEME.text, 0.7, true));
+
+      // Sweeping Simultaneity Plane (horizontal in active frame)
+      const planeGeo = new THREE.PlaneGeometry(12, 6);
+      const planeMat = new THREE.MeshBasicMaterial({
+        color: THEME.brass,
+        transparent: true,
+        opacity: 0.16,
+        side: THREE.DoubleSide
+      });
+      const simPlane = new THREE.Mesh(planeGeo, planeMat);
+      simPlane.rotation.x = Math.PI / 2;
+      simPlane.position.y = originY;
+      sceneRootGroup.add(simPlane);
+      dynamicRefs.simPlane = simPlane;
+      dynamicRefs.originY = originY;
+    }
+
+    // --- 2. 3D LENGTH CONTRACTION ---
+    function buildContraction3D(bEff, g) {
+      const C = appState.contraction;
+      const ratio = 1 / g;
+
+      // Track rails along X
+      sceneRootGroup.add(makeLine([new THREE.Vector3(-9, -2.5, 1.8), new THREE.Vector3(9, -2.5, 1.8)], THEME.outline, 0.8, false));
+      sceneRootGroup.add(makeLine([new THREE.Vector3(-9, -2.5, -1.8), new THREE.Vector3(9, -2.5, -1.8)], THEME.outline, 0.8, false));
+
+      // Group for moving/observed object
+      const bodyGroup = new THREE.Group();
+      sceneRootGroup.add(bodyGroup);
+      dynamicRefs.movingBody = bodyGroup;
+      dynamicRefs.bEff = bEff;
+
+      if (C.shape === 'cube') {
+        const size = 3.2;
+        const ghostGeo = new THREE.BoxGeometry(size, size, size);
+        const ghostEdges = new THREE.EdgesGeometry(ghostGeo);
+        const ghost = new THREE.LineSegments(ghostEdges, new THREE.LineBasicMaterial({ color: THEME.sky, transparent: true, opacity: 0.6 }));
+        bodyGroup.add(ghost);
+
+        const solidGeo = new THREE.BoxGeometry(size * ratio, size, size);
+        const solidMat = new THREE.MeshStandardMaterial({
+          color: THEME.brass,
+          transparent: true,
+          opacity: 0.55,
+          roughness: 0.3,
+          metalness: 0.25
+        });
+        const solidMesh = new THREE.Mesh(solidGeo, solidMat);
+        bodyGroup.add(solidMesh);
+        const solidEdges = new THREE.LineSegments(new THREE.EdgesGeometry(solidGeo), new THREE.LineBasicMaterial({ color: THEME.brass }));
+        bodyGroup.add(solidEdges);
+      } else if (C.shape === 'craft') {
+        // Sleek 3D spacecraft hull along X
+        const ghostGroup = createCraftMesh(THEME.sky, true);
+        bodyGroup.add(ghostGroup);
+
+        const realGroup = createCraftMesh(THEME.brass, false);
+        realGroup.scale.set(ratio, 1, 1);
+        bodyGroup.add(realGroup);
+      } else {
+        // Angled Rod (Ex. 5.4)
+        const rodLen = 4.6;
+        const rad = C.angleDeg * Math.PI / 180;
+        const x0 = rodLen * Math.cos(rad);
+        const y0 = rodLen * Math.sin(rad);
+
+        // Rest ghost rod
+        sceneRootGroup.add(makeLine(
+          [new THREE.Vector3(-x0 / 2, -y0 / 2, 0), new THREE.Vector3(x0 / 2, y0 / 2, 0)],
+          THEME.sky, 0.75, true
+        ));
+        // Contracted moving rod
+        const xc = x0 * ratio;
+        const yc = y0;
+        const cylLen = Math.hypot(xc, yc);
+        const rodGeo = new THREE.CylinderGeometry(0.14, 0.14, cylLen, 16);
+        const rodMat = new THREE.MeshStandardMaterial({ color: THEME.brass, metalness: 0.35, roughness: 0.3 });
+        const rodMesh = new THREE.Mesh(rodGeo, rodMat);
+        rodMesh.rotation.z = Math.atan2(yc, xc) - Math.PI / 2;
+        bodyGroup.add(rodMesh);
+
+        // Reference triangle legs
+        bodyGroup.add(makeLine([new THREE.Vector3(-xc / 2, -yc / 2, 0), new THREE.Vector3(xc / 2, -yc / 2, 0)], THEME.brass, 0.9, false));
+        bodyGroup.add(makeLine([new THREE.Vector3(xc / 2, -yc / 2, 0), new THREE.Vector3(xc / 2, yc / 2, 0)], THEME.mint, 0.9, false));
+      }
+
+      const lblGhost = makeTextSprite(`Rest L0 = ${C.L0.toFixed(1)}m`, THEME.sky, 2.8);
+      lblGhost.position.set(0, 2.7, 0);
+      bodyGroup.add(lblGhost);
+      const lblReal = makeTextSprite(`Observed L = ${(C.L0 * ratio).toFixed(2)}m`, THEME.brass, 3.0);
+      lblReal.position.set(0, -2.1, 0);
+      bodyGroup.add(lblReal);
+    }
+
+    function createCraftMesh(colorHex, wireframeOnly) {
+      const grp = new THREE.Group();
+      const hullGeo = new THREE.CylinderGeometry(0.45, 0.85, 5.4, 16);
+      hullGeo.rotateZ(-Math.PI / 2);
+      if (wireframeOnly) {
+        grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(hullGeo), new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.45 })));
+      } else {
+        grp.add(new THREE.Mesh(hullGeo, new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.4, roughness: 0.3, transparent: true, opacity: 0.85 })));
+        const wingGeo = new THREE.BoxGeometry(1.6, 0.12, 3.4);
+        const wing = new THREE.Mesh(wingGeo, new THREE.MeshStandardMaterial({ color: THEME.mint, metalness: 0.3, roughness: 0.4 }));
+        wing.position.x = -0.8;
+        grp.add(wing);
+      }
+      return grp;
+    }
+
+    // --- 3. 3D TIME DILATION & PHOTON LIGHT CLOCKS ---
+    function buildDilation3D(bEff, g) {
+      const mirrorH = 4.2;
+      // Stationary Reference Clock (Back-Left in Z = -2.2)
+      const statZ = -2.0;
+      const statX = -3.0;
+      const mirrorMatSky = new THREE.MeshStandardMaterial({ color: THEME.sky, metalness: 0.5, roughness: 0.25 });
+      const topM1 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.16, 1.2), mirrorMatSky);
+      topM1.position.set(statX, mirrorH / 2, statZ);
+      const botM1 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.16, 1.2), mirrorMatSky);
+      botM1.position.set(statX, -mirrorH / 2, statZ);
+      sceneRootGroup.add(topM1, botM1);
+      sceneRootGroup.add(makeLine([new THREE.Vector3(statX, -mirrorH / 2, statZ), new THREE.Vector3(statX, mirrorH / 2, statZ)], THEME.sky, 0.5, true));
+
+      const photon1 = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 16, 16),
+        new THREE.MeshStandardMaterial({ color: THEME.sky, emissive: THEME.sky, emissiveIntensity: 0.7 })
+      );
+      photon1.position.set(statX, 0, statZ);
+      sceneRootGroup.add(photon1);
+
+      const lblStat = makeTextSprite(appState.frame === 'O' ? 'O Rest Clock' : "O' Rest Clock", THEME.sky, 2.7);
+      lblStat.position.set(statX, mirrorH / 2 + 0.7, statZ);
+      sceneRootGroup.add(lblStat);
+
+      // Moving Photon Clock (Front in Z = +1.5)
+      const movZ = 1.4;
+      const mirrorMatBrass = new THREE.MeshStandardMaterial({ color: THEME.brass, metalness: 0.5, roughness: 0.25 });
+      const movGroup = new THREE.Group();
+      const topM2 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.16, 1.2), mirrorMatBrass);
+      topM2.position.set(0, mirrorH / 2, movZ);
+      const botM2 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.16, 1.2), mirrorMatBrass);
+      botM2.position.set(0, -mirrorH / 2, movZ);
+      movGroup.add(topM2, botM2);
+      sceneRootGroup.add(movGroup);
+
+      const photon2 = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 16, 16),
+        new THREE.MeshStandardMaterial({ color: THEME.brass, emissive: THEME.brass, emissiveIntensity: 0.8 })
+      );
+      photon2.position.set(0, 0, movZ);
+      sceneRootGroup.add(photon2);
+
+      // Diagonal sawtooth trace buffer
+      const tracePts = [];
+      const absB = Math.abs(bEff);
+      const halfSpan = 5.5;
+      const segments = 60;
+      for (let i = 0; i <= segments; i++) {
+        const frac = i / segments;
+        const x = -halfSpan + frac * (halfSpan * 2);
+        // Zig-zag bounce scaled by 1/gamma along time
+        const cycle = (frac * 3.0) / g;
+        const tri = Math.abs((cycle % 2) - 1) * 2 - 1;
+        tracePts.push(new THREE.Vector3(x, tri * (mirrorH / 2), movZ));
+      }
+      if (absB > 0.02) {
+        sceneRootGroup.add(makeLine(tracePts, THEME.mint, 0.55, true));
+      }
+
+      const lblMov = makeTextSprite(appState.frame === 'O' ? "O' Moving Clock" : 'O Moving Clock', THEME.brass, 2.9);
+      lblMov.position.set(0, mirrorH / 2 + 0.7, movZ);
+      movGroup.add(lblMov);
+
+      dynamicRefs.dilation = {
+        mirrorH: mirrorH,
+        statX: statX,
+        statZ: statZ,
+        movZ: movZ,
+        photon1: photon1,
+        photon2: photon2,
+        movGroup: movGroup,
+        bEff: bEff,
+        g: g
+      };
+    }
+
+    // --- 4. 3D VELOCITY ADDITION & DOPPLER WAVEFRONTS ---
+    function buildVelocity3D(bEff, g) {
+      const R = 4.6; // radius = speed of light c
+
+      // Speed-of-light spherical barrier
+      const cSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(R, 28, 20),
+        new THREE.MeshBasicMaterial({ color: THEME.sky, wireframe: true, transparent: true, opacity: 0.16 })
+      );
+      sceneRootGroup.add(cSphere);
+
+      const lblC = makeTextSprite('Speed of Light Sphere |v| = c', THEME.sky, 3.6);
+      lblC.position.set(0, R + 0.65, 0);
+      sceneRootGroup.add(lblC);
+
+      const V = appState.velocity;
+      const denom = 1 + bEff * V.vxPrime;
+      const vx = (V.vxPrime + bEff) / denom;
+      const vy = (V.vyPrime * Math.sqrt(1 - bEff * bEff)) / denom;
+
+      // Boost vector u (Brass)
+      const uVec = new THREE.Vector3(bEff * R, 0, 0);
+      sceneRootGroup.add(makeLine([new THREE.Vector3(0, 0, 0), uVec], THEME.brass, 1.0, false));
+      const uTip = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), new THREE.MeshStandardMaterial({ color: THEME.brass }));
+      uTip.position.copy(uVec);
+      sceneRootGroup.add(uTip);
+
+      // Relativistic resultant v (Mint)
+      const vRelVec = new THREE.Vector3(vx * R, vy * R, 0);
+      sceneRootGroup.add(makeLine([new THREE.Vector3(0, 0, 0), vRelVec], THEME.mint, 1.0, false));
+      const vTip = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshStandardMaterial({ color: THEME.mint, emissive: THEME.mint, emissiveIntensity: 0.5 }));
+      vTip.position.copy(vRelVec);
+      sceneRootGroup.add(vTip);
+
+      // Galilean resultant v_Gal (Coral dashed — can pierce outside sphere!)
+      const vGalVec = new THREE.Vector3((V.vxPrime + bEff) * R, V.vyPrime * R, 0);
+      sceneRootGroup.add(makeLine([new THREE.Vector3(0, 0, 0), vGalVec], THEME.coral, 0.9, true));
+      const gTip = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), new THREE.MeshStandardMaterial({ color: THEME.coral }));
+      gTip.position.copy(vGalVec);
+      sceneRootGroup.add(gTip);
+
+      // Animated Doppler Wavefront Rings emitted from moving source
+      const waveRings = [];
+      for (let i = 0; i < 6; i++) {
+        const ringGeo = new THREE.RingGeometry(0.96, 1.02, 48);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: THEME.sky,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.65
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = -2.2;
+        sceneRootGroup.add(ring);
+        waveRings.push({ mesh: ring, phaseOffset: i / 6 });
+      }
+      const emitter = new THREE.Mesh(
+        new THREE.SphereGeometry(0.22, 16, 16),
+        new THREE.MeshStandardMaterial({ color: THEME.brass, emissive: THEME.brass, emissiveIntensity: 0.6 })
+      );
+      emitter.position.set(0, -2.2, 0);
+      sceneRootGroup.add(emitter);
+
+      dynamicRefs.doppler = {
+        waveRings: waveRings,
+        emitter: emitter,
+        bEff: bEff
+      };
+    }
+
+    // --- 5. 3D ENERGY-MOMENTUM TRIANGLE & MASS ---
+    function buildMechanics3D(bEff, g) {
+      const absB = Math.abs(bEff);
+      // Energy-momentum triangle: Base = E0 (2.5 units), Height = pc (2.5 * g * absB), Hypotenuse = E (2.5 * g)
+      const base = 2.5;
+      const scaleFactor = Math.min(2.6, 5.5 / g);
+      const bLen = base * scaleFactor;
+      const pcLen = base * g * absB * scaleFactor;
+
+      const p0 = new THREE.Vector3(-bLen / 2, -2.0, 0);
+      const p1 = new THREE.Vector3(bLen / 2, -2.0, 0);
+      const p2 = new THREE.Vector3(bLen / 2, -2.0 + pcLen, 0);
+
+      // E0 base (Sky), pc height (Mint), E hypotenuse (Brass)
+      sceneRootGroup.add(makeLine([p0, p1], THEME.sky, 1.0, false));
+      sceneRootGroup.add(makeLine([p1, p2], THEME.mint, 1.0, false));
+      sceneRootGroup.add(makeLine([p0, p2], THEME.brass, 1.0, false));
+
+      const lblE0 = makeTextSprite(`E0 = m0c²`, THEME.sky, 2.4);
+      lblE0.position.set(0, -2.55, 0);
+      sceneRootGroup.add(lblE0);
+
+      const lblPc = makeTextSprite(`pc = ${(g * absB).toFixed(2)} E0`, THEME.mint, 2.7);
+      lblPc.position.set(bLen / 2 + 1.6, -2.0 + pcLen / 2, 0);
+      sceneRootGroup.add(lblPc);
+
+      const lblE = makeTextSprite(`E = ${g.toFixed(2)} E0`, THEME.brass, 2.7);
+      lblE.position.set(-0.9, -2.0 + pcLen / 2 + 0.5, 0);
+      sceneRootGroup.add(lblE);
+
+      // Relativistic Mass Sphere (radius scales with cbrt(gamma) to show effective inertia)
+      const sphereR = 0.65 * Math.cbrt(g);
+      const massSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(sphereR, 28, 22),
+        new THREE.MeshStandardMaterial({ color: THEME.brass, metalness: 0.45, roughness: 0.25, transparent: true, opacity: 0.85 })
+      );
+      massSphere.position.set(-4.2, 0.5, 1.2);
+      sceneRootGroup.add(massSphere);
+
+      const restGhost = new THREE.Mesh(
+        new THREE.SphereGeometry(0.65, 18, 14),
+        new THREE.MeshBasicMaterial({ color: THEME.sky, wireframe: true, transparent: true, opacity: 0.55 })
+      );
+      restGhost.position.copy(massSphere.position);
+      sceneRootGroup.add(restGhost);
+
+      // Force vs Acceleration Vectors (Ch. 10 Fig. 10.1)
+      const fRad = appState.mechanics.forceAngleDeg * Math.PI / 180;
+      const fVec = new THREE.Vector3(Math.cos(fRad) * 2.4, Math.sin(fRad) * 2.4, 0).add(massSphere.position);
+      sceneRootGroup.add(makeLine([massSphere.position, fVec], THEME.coral, 1.0, false));
+
+      const aPar = Math.cos(fRad) / (g * g * g);
+      const aPerp = Math.sin(fRad) / g;
+      const aNorm = Math.hypot(aPar, aPerp) || 1;
+      const aVec = new THREE.Vector3((aPar / aNorm) * 2.4, (aPerp / aNorm) * 2.4, 0).add(massSphere.position);
+      sceneRootGroup.add(makeLine([massSphere.position, aVec], THEME.mint, 1.0, false));
+
+      const lblF = makeTextSprite('Force F', THEME.coral, 2.0);
+      lblF.position.copy(fVec).add(new THREE.Vector3(0.4, 0.35, 0));
+      sceneRootGroup.add(lblF);
+
+      const lblA = makeTextSprite('Accel a', THEME.mint, 2.0);
+      lblA.position.copy(aVec).add(new THREE.Vector3(0.4, -0.35, 0));
+      sceneRootGroup.add(lblA);
+
+      dynamicRefs.massSphere = massSphere;
+    }
+
+    // =========================================================================
+    // ANIMATION LOOP (Single Owner)
+    // =========================================================================
+    function startAnimationLoop() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      function tick(ts) {
+        const dt = lastTimestamp ? Math.min(0.05, (ts - lastTimestamp) / 1000) : 0.016;
+        lastTimestamp = ts;
+
+        // Smooth camera damping
+        if (!prefersReducedMotion()) {
+          camSpherical.theta += (camTargetSpherical.theta - camSpherical.theta) * 0.14;
+          camSpherical.phi += (camTargetSpherical.phi - camSpherical.phi) * 0.14;
+          camSpherical.radius += (camTargetSpherical.radius - camSpherical.radius) * 0.14;
+          applyCameraTransform();
+        }
+
+        if (appState.playing) {
+          appState.simTime += dt * 1.6 * appState.timeScale;
+          updateClockReadout();
+        }
+
+        updateDynamic3DObjects();
+
+        if (useWebGL && renderer && scene && camera) {
+          renderer.render(scene, camera);
+        } else {
+          drawFallback2DStage();
+        }
+
+        animFrameId = requestAnimationFrame(tick);
+      }
+      animFrameId = requestAnimationFrame(tick);
+    }
+
+    function updateDynamic3DObjects() {
+      const t = appState.simTime;
+
+      if (appState.mode === 'lorentz' && dynamicRefs.simPlane) {
+        const cyc = ((t * 0.65) % 5.2) - 0.5;
+        dynamicRefs.simPlane.position.y = dynamicRefs.originY + cyc;
+      } else if (appState.mode === 'contraction' && dynamicRefs.movingBody) {
+        const b = dynamicRefs.bEff || 0;
+        if (Math.abs(b) > 0.005) {
+          const span = 12.0;
+          const pos = (((t * b * 3.5 + span / 2) % span) + span) % span - span / 2;
+          dynamicRefs.movingBody.position.x = pos;
+        } else {
+          dynamicRefs.movingBody.position.x = 0;
+        }
+      } else if (appState.mode === 'dilation' && dynamicRefs.dilation) {
+        const d = dynamicRefs.dilation;
+        const halfH = d.mirrorH / 2;
+        // Stationary clock bounces vertically at c
+        const phase1 = (t * 0.8) % 2;
+        const y1 = (phase1 < 1 ? phase1 : 2 - phase1) * 2 - 1;
+        d.photon1.position.y = y1 * halfH;
+
+        // Moving clock traverses x and bounces vertically slowed by 1/gamma
+        const span = 11.0;
+        const xMov = Math.abs(d.bEff) > 0.01
+          ? ((((t * d.bEff * 2.2 + span / 2) % span) + span) % span - span / 2)
+          : 2.5;
+        d.movGroup.position.x = xMov;
+
+        const phase2 = ((t * 0.8) / d.g) % 2;
+        const y2 = (phase2 < 1 ? phase2 : 2 - phase2) * 2 - 1;
+        d.photon2.position.set(xMov, y2 * halfH, d.movZ);
+      } else if (appState.mode === 'velocity' && dynamicRefs.doppler) {
+        const dp = dynamicRefs.doppler;
+        const srcSpeed = dp.bEff * 1.4;
+        const period = 3.2;
+        const srcX = (((t * srcSpeed + 4) % 8) + 8) % 8 - 4;
+        dp.emitter.position.x = srcX;
+        dp.waveRings.forEach(function (wr) {
+          const age = (t * 0.35 + wr.phaseOffset) % 1;
+          const emitT = t - age * (1 / 0.35);
+          const emitX = (((emitT * srcSpeed + 4) % 8) + 8) % 8 - 4;
+          const rad = Math.max(0.08, age * 4.5);
+          wr.mesh.scale.set(rad, rad, 1);
+          wr.mesh.position.x = emitX;
+          wr.mesh.material.opacity = (1 - age) * 0.65;
+        });
+      } else if (appState.mode === 'mechanics' && dynamicRefs.massSphere) {
+        dynamicRefs.massSphere.rotation.y = t * 0.6;
+      }
+    }
+
+    function drawFallback2DStage() {
+      const canvas = document.getElementById('relativity-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const w = canvas.clientWidth || 640;
+      const h = canvas.clientHeight || 480;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx.fillStyle = THEME.bg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = THEME.sky;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(w / 2 - 160, h / 2 + 120);
+      ctx.lineTo(w / 2, h / 2);
+      ctx.lineTo(w / 2 + 160, h / 2 + 120);
+      ctx.stroke();
+      ctx.fillStyle = THEME.text;
+      ctx.font = '14px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`2D Projection Fallback (β = ${appState.beta.toFixed(3)}, γ = ${getGamma(appState.beta).toFixed(3)})`, w / 2, 42);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    async function bootstrapApp() {
+      readCssPalette();
+      await loadPersistedState();
+
+      syncBetaControls();
+      updateFrameButtons();
+      updatePlaybackUI();
+      renderModeTabs();
+      renderModeInspector();
+      renderScenarioCards();
+      updateCameraPresetButtons();
+      updateAllReadouts();
+
+      initThreeEngine();
+      initCurveScrubber();
+      rebuild3DScene();
+      drawCurvePlot();
+      refreshIcons();
+      startAnimationLoop();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', bootstrapApp);
+  </script>
+</body>
+</html>

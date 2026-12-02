@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>ห้องปฏิบัติการจำลอง 3 มิติ: การแปลงโลเร็นตซ์ — สัมพัทธภาพพิเศษ</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Nocturne style tokens */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      --font-headline: 'Noto Sans Thai', 'EB Garamond', serif;
+      --font-serif-num: 'EB Garamond', 'Noto Sans Thai', serif;
+      --font-body: 'Noto Sans Thai', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', 'Noto Sans Thai', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --hud-backdrop: rgba(10, 16, 29, 0.84);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* 3. Shared foundation tokens */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: #dfaa5b;
+
+      /* Focused Tool type scale */
+      --display-size: clamp(1.65rem, 1.3rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --subhead-size: clamp(1.02rem, 0.96rem + 0.25vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout shell */
+    .app-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .app-shell * { min-width: 0; }
+
+      /* HUD & Layout Helper Classes */
+    .accent-sky { color: var(--tertiary); font-weight: 600; }
+    .accent-brass { color: var(--primary); font-weight: 600; }
+    .accent-mint { color: var(--data-3); font-weight: 600; }
+    .input-mt { margin-top: var(--space-md); }
+    .input-mt-sm { margin-top: var(--space-sm); }
+    .pill-readonly { min-height: 36px; justify-content: flex-end; }
+    .section-desc { margin: 0 0 var(--space-md) 0; color: var(--on-surface-variant); font-size: 0.9rem; }
+    .bar-axis-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .chart-legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md) var(--space-xl);
+      align-items: end;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .title-accent {
+      font-family: var(--font-serif-num);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      margin-top: var(--space-xs);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .hero-subtitle {
+      margin: var(--space-sm) 0 0 0;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      font-size: var(--body-size);
+    }
+
+    /* Preset Ribbon */
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .preset-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-right: var(--space-xs);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn:hover {
+      background: var(--surface-container-high);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+    }
+    .btn-active {
+      background: var(--brass-tint);
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .btn-sky-active {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      box-shadow: inset 0 0 0 1px var(--tertiary);
+    }
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    /* Panels */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .panel-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      display: inline-block;
+    }
+
+    /* Main Simulator Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* 3D Observation Well */
+    .viewport-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .mode-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .observation-well {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      min-height: 520px;
+      height: 560px;
+      overflow: hidden;
+    }
+    #three-canvas-host {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #three-canvas-host:active {
+      cursor: grabbing;
+    }
+
+    /* Canvas HUDs */
+    .hud-top-left {
+      position: absolute;
+      top: var(--space-md);
+      left: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      pointer-events: none;
+    }
+    .hud-pill {
+      background: var(--hud-backdrop);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .hud-dot-sky {
+      width: 8px; height: 8px; border-radius: var(--rounded-full);
+      background: var(--tertiary);
+    }
+    .hud-dot-brass {
+      width: 8px; height: 8px; border-radius: var(--rounded-full);
+      background: var(--primary);
+    }
+    .hud-dot-mint {
+      width: 8px; height: 8px; border-radius: var(--rounded-full);
+      background: var(--data-3);
+    }
+
+    .hud-top-right {
+      position: absolute;
+      top: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      gap: var(--space-xs);
+    }
+    .hud-bottom {
+      position: absolute;
+      bottom: var(--space-md);
+      left: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm);
+      pointer-events: none;
+    }
+    .hud-caption {
+      background: var(--hud-backdrop);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      max-width: 520px;
+      font-size: 0.85rem;
+      color: var(--on-surface);
+      pointer-events: auto;
+    }
+    .hud-caption strong {
+      color: var(--primary);
+    }
+    .hud-hint {
+      background: var(--hud-backdrop);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Telemetry & Control Rail */
+    .control-rail {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .hero-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .metric-tile {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .metric-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .metric-value {
+      font-family: var(--font-serif-num);
+      font-size: 1.85rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      color: var(--primary);
+    }
+    .metric-value-sky {
+      color: var(--tertiary);
+    }
+    .metric-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Limit / Regime badge */
+    .regime-banner {
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      border: var(--hairline);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+    }
+    .regime-banner.relativistic {
+      background: var(--brass-tint);
+      color: var(--primary);
+    }
+
+    /* Form Controls */
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .control-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-full);
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      border: 2px solid var(--background);
+      cursor: pointer;
+    }
+    input[type="number"] {
+      width: 100%;
+      min-height: 36px;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .coords-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* Transformation Comparison Table */
+    .transform-table-wrap {
+      overflow-x: auto;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    table.data-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-xs);
+      border-bottom: var(--hairline-strong);
+      font-weight: 500;
+    }
+    table.data-table th.num,
+    table.data-table td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    table.data-table td {
+      padding: var(--space-sm) var(--space-xs);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+    }
+    .val-lorentz { color: var(--primary); font-weight: 600; }
+    .val-frame-o { color: var(--tertiary); }
+    .val-galilean { color: var(--on-surface-variant); }
+
+    /* Formula Box */
+    .formula-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .formula-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-xs);
+      border-bottom: var(--hairline);
+    }
+    .formula-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .formula-eval {
+      font-family: var(--font-label);
+      font-size: 0.82rem;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Lower Modules Grid */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Velocity Addition Bar Visualizer */
+    .speed-bar-container {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .bar-track-wrap {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+    }
+    .bar-track {
+      position: relative;
+      height: 14px;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .bar-fill-rel {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .bar-fill-gal {
+      height: 100%;
+      background: var(--tertiary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .bar-fill-gal.superluminal {
+      background: var(--error);
+    }
+    .c-limit-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: var(--data-3);
+    }
+
+    /* Chart SVG Container */
+    .chart-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 290px;
+    }
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Textbook Reference Cards */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .ref-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .ref-card h4 {
+      margin: 0;
+      font-family: var(--font-headline);
+      color: var(--primary);
+      font-size: 1.05rem;
+    }
+    .ref-card p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Phenomenon Detail Box */
+    .phenom-readout {
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .phenom-readout-title {
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 0.92rem;
+    }
+    .phenom-readout-body {
+      font-size: 0.85rem;
+      color: var(--on-surface);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .badge {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--data-3);
+      border: 1px solid color-mix(in srgb, var(--data-3) 35%, transparent);
+    }
+    .badge-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
+    }
+
+    .footer-note {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .observation-well {
+        height: 460px;
+        min-height: 440px;
+      }
+    }
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm);
+      }
+      .hero-header {
+        grid-template-columns: 1fr;
+      }
+      .observation-well {
+        height: 380px;
+        min-height: 360px;
+      }
+      .coords-grid, .hero-metrics-row {
+        grid-template-columns: 1fr;
+      }
+      .slider-row {
+        grid-template-columns: minmax(0, 1fr) 76px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Hero Header -->
+    <header class="hero-header">
+      <div>
+        <h1 class="title">
+          ห้องปฏิบัติการปริภูมิ-เวลา 3 มิติ: <span class="title-accent">Lorentz Transformation</span>
+        </h1>
+        <div class="deck-brass">
+          <span>บทที่ 3 การแปลงโลเร็นตซ์ • สัมพัทธภาพพิเศษ (อัลเบิร์ต ไอน์สไตน์, 1905)</span>
+        </div>
+        <p class="hero-subtitle">
+          สำรวจความสัมพันธ์ของพิกัดเหตุการณ์ <span class="coord-label">(x, y, z, ct)</span> และ <span class="coord-label">(x′, y′, z′, ct′)</span> ระหว่างกรอบเฉื่อย <span class="accent-sky">O</span> กับกรอบเฉื่อย <span class="accent-brass">O′</span> ที่เคลื่อนที่สัมพัทธ์ด้วยอัตราเร็ว <span class="coord-label">u = βc</span> พร้อมการสาธิตความเป็นเวลาเดียวกัน การหดของความยาว และนาฬิกาแสง
+        </p>
+      </div>
+      <div class="preset-bar">
+        <span class="preset-label">โจทย์ตัวอย่าง:</span>
+        <button type="button" class="btn btn-sm" onclick="loadPreset('galilean')">ลิมิตกาลิเลียน (β = 0)</button>
+        <button type="button" class="btn btn-sm" onclick="loadPreset('ex31')">ตัวอย่าง 3.1 (0.60c)</button>
+        <button type="button" class="btn btn-sm" onclick="loadPreset('ex32')">ตัวอย่าง 3.2 (Δx, Δt)</button>
+        <button type="button" class="btn btn-sm" onclick="loadPreset('fast')">0.86c (γ ≈ 1.96)</button>
+        <button type="button" class="btn btn-sm" onclick="loadPreset('ultra')">0.99c (γ ≈ 7.09)</button>
+      </div>
+    </header>
+
+    <!-- Primary 3D Workspace -->
+    <main class="workspace-grid">
+      <!-- Left: 3D Canvas & Phenomenon/Camera Switchers -->
+      <section class="viewport-card" aria-label="พื้นที่จำลอง 3 มิติ">
+        <!-- Phenomenon Mode Tabs -->
+        <div class="mode-toolbar">
+          <div class="btn-group" role="group" aria-label="เลือกปรากฏการณ์ที่จำลอง">
+            <button type="button" class="btn btn-sm btn-active" id="mode-btn-lorentz" onclick="setSimMode('lorentz')">
+              <i data-lucide="axis-3d" width="15" height="15"></i> พิกัดเหตุการณ์ (บทที่ 3)
+            </button>
+            <button type="button" class="btn btn-sm" id="mode-btn-simultaneity" onclick="setSimMode('simultaneity')">
+              <i data-lucide="zap" width="15" height="15"></i> ความเป็นเวลาเดียวกัน (บทที่ 7)
+            </button>
+            <button type="button" class="btn btn-sm" id="mode-btn-contraction" onclick="setSimMode('contraction')">
+              <i data-lucide="move-horizontal" width="15" height="15"></i> การหดของความยาว (บทที่ 5)
+            </button>
+            <button type="button" class="btn btn-sm" id="mode-btn-dilation" onclick="setSimMode('dilation')">
+              <i data-lucide="clock" width="15" height="15"></i> การยืดของเวลา / นาฬิกาแสง (บทที่ 6)
+            </button>
+          </div>
+        </div>
+
+        <!-- Camera Perspective Bar -->
+        <div class="mode-toolbar">
+          <div class="btn-group" role="group" aria-label="มุมมองกรอบอ้างอิง">
+            <button type="button" class="btn btn-sm btn-sky-active" id="cam-btn-O" onclick="setCameraMode('O')">
+              <i data-lucide="eye" width="15" height="15"></i> มุมมองกรอบ O (หยุดนิ่ง)
+            </button>
+            <button type="button" class="btn btn-sm" id="cam-btn-Op" onclick="setCameraMode('Op')">
+              <i data-lucide="rocket" width="15" height="15"></i> มุมมองกรอบ O′ (ผู้สังเกตเคลื่อนที่)
+            </button>
+            <button type="button" class="btn btn-sm" id="cam-btn-minkowski" onclick="setCameraMode('minkowski')">
+              <i data-lucide="triangle" width="15" height="15"></i> แผนภาพปริภูมิ-เวลา มิงกอฟสกี
+            </button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-sm btn-primary" id="btn-play-pause" onclick="togglePlay()">
+              <i data-lucide="pause" width="15" height="15"></i> <span id="play-btn-text">หยุดชั่วคราว</span>
+            </button>
+            <button type="button" class="btn btn-sm" onclick="resetCamera()">
+              <i data-lucide="rotate-ccw" width="15" height="15"></i> รีเซ็ตมุมกล้อง
+            </button>
+          </div>
+        </div>
+
+        <!-- Three.js Observation Well -->
+        <div class="observation-well">
+          <div id="three-canvas-host" aria-label="แบบจำลอง 3 มิติ การแปลงโลเร็นตซ์"></div>
+
+          <div class="hud-top-left">
+            <span class="hud-pill"><span class="hud-dot-sky"></span> กรอบ O (x, y, z, ct)</span>
+            <span class="hud-pill"><span class="hud-dot-brass"></span> กรอบ O′ (x′, y′, z′, ct′)</span>
+            <span class="hud-pill" id="hud-third-legend"><span class="hud-dot-mint"></span> <span id="hud-third-text">เหตุการณ์ P / โฟตอน</span></span>
+          </div>
+
+          <div class="hud-top-right">
+            <span class="hud-pill" id="hud-beta-gamma">β = 0.600 • γ = 1.250</span>
+          </div>
+
+          <div class="hud-bottom">
+            <div class="hud-caption" id="hud-caption-box">
+              <strong>โหมดพิกัดเหตุการณ์:</strong> เส้นกริดสีฟ้าแทนกรอบเฉื่อย O และเส้นกริดสีทองแทนกรอบ O′ ที่เคลื่อนที่ไปตามแนวแกน +x ด้วยความเร็ว u = 0.60c
+            </div>
+            <div class="hud-hint">
+              ลากซ้ายเพื่อหมุน • เลื่อนลูกกลิ้งเพื่อซูม • ลากขวาเพื่อเลื่อน
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Parameter Engine, Live Equations & Readouts -->
+      <aside class="control-rail" aria-label="แผงควบคุมและสมการ">
+        <!-- Hero Gamma & Beta Readout -->
+        <div class="panel">
+          <div class="hero-metrics-row">
+            <div class="metric-tile">
+              <span class="metric-label">ตัวประกอบโลเร็นตซ์ (γ)</span>
+              <div class="metric-value" id="readout-gamma">1.2500</div>
+              <span class="metric-sub" id="readout-inv-gamma">1/γ = 0.8000</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label">อัตราส่วนความเร็ว (β = u/c)</span>
+              <div class="metric-value metric-value-sky" id="readout-beta">0.600</div>
+              <span class="metric-sub" id="readout-u-ms">u = 1.80 × 10⁸ m/s</span>
+            </div>
+          </div>
+
+          <div id="regime-banner" class="regime-banner relativistic" style="margin-top: var(--space-sm);">
+            <i data-lucide="sparkles" width="16" height="16"></i>
+            <span id="regime-text">ช่วงเชิงสัมพัทธภาพ: เวลาและระยะทางขึ้นกับกรอบอ้างอิงอย่างชัดเจน (γ = 1.250)</span>
+          </div>
+
+          <!-- Beta Slider & Input -->
+          <div class="control-group" style="margin-top: var(--space-md);">
+            <div class="control-header">
+              <label for="slider-beta" class="control-label">ความเร็วสัมพัทธ์ระหว่างกรอบ β = u/c</label>
+              <span class="coord-label">0.00c — 0.99c</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="slider-beta" min="0" max="0.99" step="0.005" value="0.60" oninput="syncBetaFromSlider(this.value)">
+              <input type="number" id="input-beta" min="0" max="0.99" step="0.01" value="0.60" oninput="syncBetaFromNumber(this.value)">
+            </div>
+          </div>
+
+          <!-- Time Slider -->
+          <div class="control-group" style="margin-top: var(--space-md);">
+            <div class="control-header">
+              <label for="slider-time" class="control-label">เวลาในกรอบ O (t นาโนวินาที / ct เมตร)</label>
+              <span class="coord-label" id="readout-ct">ct = 15.0 m</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="slider-time" min="0" max="120" step="1" value="50" oninput="syncTimeFromSlider(this.value)">
+              <input type="number" id="input-time" min="0" max="120" step="1" value="50" oninput="syncTimeFromNumber(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode-specific Input & Phenomenon Summary -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <span class="coord-label" id="panel-mode-tag">SPACETIME COORDINATES</span>
+              <h2 class="panel-title" id="panel-mode-title">พิกัดเหตุการณ์ P และการแปลงโลเร็นตซ์</h2>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-transform-dir" onclick="toggleTransformDir()">
+              <i data-lucide="arrow-left-right" width="14" height="14"></i> <span id="dir-btn-text">O → O′</span>
+            </button>
+          </div>
+
+          <!-- Mode 1 Inputs: Event P (x, y, z) -->
+          <div id="inputs-lorentz" class="coords-grid">
+            <div class="control-group">
+              <label for="input-ev-x" class="control-label">พิกัด x (เมตร)</label>
+              <input type="number" id="input-ev-x" min="-150" max="150" step="1" value="50" oninput="onEventCoordChange()">
+            </div>
+            <div class="control-group">
+              <label for="input-ev-y" class="control-label">พิกัด y (เมตร)</label>
+              <input type="number" id="input-ev-y" min="-60" max="60" step="1" value="20" oninput="onEventCoordChange()">
+            </div>
+            <div class="control-group">
+              <label for="input-ev-z" class="control-label">พิกัด z (เมตร)</label>
+              <input type="number" id="input-ev-z" min="-60" max="60" step="1" value="10" oninput="onEventCoordChange()">
+            </div>
+            <div class="control-group">
+              <label for="input-ev-t" class="control-label">เวลาเหตุการณ์ t (ns)</label>
+              <input type="number" id="input-ev-t" min="-200" max="200" step="1" value="50" oninput="onEventCoordChange()">
+            </div>
+          </div>
+
+          <!-- Mode 2 Inputs: Simultaneity -->
+          <div id="inputs-simultaneity" class="coords-grid" style="display:none;">
+            <div class="control-group">
+              <label for="input-sim-dx" class="control-label">ระยะห่าง Δx = x_B − x_A (เมตร)</label>
+              <input type="number" id="input-sim-dx" min="10" max="120" step="2" value="60" oninput="onSimParamChange()">
+            </div>
+            <div class="control-group">
+              <label for="input-sim-t0" class="control-label">เวลาเกิดพร้อมกัน t_A = t_B (ns)</label>
+              <input type="number" id="input-sim-t0" min="0" max="100" step="2" value="20" oninput="onSimParamChange()">
+            </div>
+          </div>
+
+          <!-- Mode 3 Inputs: Length Contraction -->
+          <div id="inputs-contraction" class="coords-grid" style="display:none;">
+            <div class="control-group">
+              <label for="input-len-l0" class="control-label">ความยาวหยุดนิ่ง L₀ (เมตร)</label>
+              <input type="number" id="input-len-l0" min="10" max="150" step="5" value="100" oninput="onSimParamChange()">
+            </div>
+            <div class="control-group">
+              <label class="control-label">ความยาวที่วัดได้ในกรอบ O</label>
+              <div class="hud-pill" id="pill-len-contracted" style="min-height:36px; justify-content:flex-end;">80.00 m</div>
+            </div>
+          </div>
+
+          <!-- Mode 4 Inputs: Time Dilation -->
+          <div id="inputs-dilation" class="coords-grid" style="display:none;">
+            <div class="control-group">
+              <label for="input-clk-d" class="control-label">ระยะห่างกระจก d (เมตร)</label>
+              <input type="number" id="input-clk-d" min="5" max="40" step="1" value="15" oninput="onSimParamChange()">
+            </div>
+            <div class="control-group">
+              <label class="control-label">คาบไป-กลับ Δt₀ → Δt</label>
+              <div class="hud-pill" id="pill-clk-period" style="min-height:36px; justify-content:flex-end;">100 ns → 125 ns</div>
+            </div>
+          </div>
+
+          <!-- Live Phenomenon Insight Readout -->
+          <div class="phenom-readout" style="margin-top: var(--space-md);">
+            <div class="phenom-readout-title" id="phenom-title">ผลลัพธ์การแปลงพิกัด (เทียบกับลิมิตกาลิเลียน)</div>
+            <div class="phenom-readout-body" id="phenom-body">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Comparison Table -->
+          <div class="transform-table-wrap" style="margin-top: var(--space-md);">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>พิกัด</th>
+                  <th class="num" id="th-col-src">กรอบ O (ต้นทาง)</th>
+                  <th class="num" id="th-col-lor">โลเร็นตซ์ (O′)</th>
+                  <th class="num" id="th-col-gal">กาลิเลียน (O′)</th>
+                </tr>
+              </thead>
+              <tbody id="coord-table-body">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Live Equations Box -->
+          <div class="formula-box" style="margin-top: var(--space-md);">
+            <div class="formula-row">
+              <div id="katex-eq-x"></div>
+              <div class="formula-eval" id="eval-eq-x"></div>
+            </div>
+            <div class="formula-row">
+              <div id="katex-eq-yz"></div>
+              <div class="formula-eval" id="eval-eq-yz"></div>
+            </div>
+            <div class="formula-row">
+              <div id="katex-eq-t"></div>
+              <div class="formula-eval" id="eval-eq-t"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Lower Section: Velocity Addition & Relativistic Curve -->
+    <section class="lower-grid" aria-label="การคำนวณความเร็วเชิงสัมพัทธ์และกราฟ">
+      <!-- Relativistic Velocity Addition Module (Chapter 4) -->
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <span class="coord-label">CHAPTER 4 • RELATIVISTIC VELOCITY ADDITION</span>
+            <h2 class="panel-title">การรวมความเร็วเชิงสัมพัทธ์เทียบกับกาลิเลียน</h2>
+          </div>
+          <button type="button" class="btn btn-sm" id="btn-vel-dir" onclick="toggleVelDir()">
+            <span id="vel-dir-text">O → O′ (หา vₓ′)</span>
+          </button>
+        </div>
+
+        <p style="margin:0 0 var(--space-md) 0; color:var(--on-surface-variant); font-size:0.9rem;">
+          ทดสอบการแปลงความเร็วตามแนวแกน x ระหว่างกรอบ O และ O′ ที่เคลื่อนที่ด้วยความเร็ว <strong style="color:var(--primary)">u = βc</strong> เพื่อเปรียบเทียบสูตรสัมพัทธภาพพิเศษกับฟิสิกส์ยุคเก่าของกาลิเลียน
+        </p>
+
+        <div class="btn-group" style="margin-bottom: var(--space-md);">
+          <button type="button" class="btn btn-sm" onclick="loadVelPreset(0.95, -0.95, 'ex41')">ตัวอย่าง 4.1 (ฮิกซ์ชนกัน 0.95c)</button>
+          <button type="button" class="btn btn-sm" onclick="loadVelPreset(0.60, 0.80, 'ex42')">ตัวอย่าง 4.2 (กระสวย 0.80c &amp; 0.60c)</button>
+          <button type="button" class="btn btn-sm" onclick="loadVelPreset(0.80, 0.60, 'ex43')">ตัวอย่าง 4.3 (ยิงมิสไซล์)</button>
+          <button type="button" class="btn btn-sm" onclick="loadVelPreset(0.80, 1.00, 'photon')">ลำแสงโฟตอน (v = c)</button>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="slider-vx" class="control-label" id="label-vel-input">ความเร็ววัตถุในกรอบ O (vₓ / c)</label>
+            <span class="coord-label">-1.00c — +1.00c</span>
+          </div>
+          <div class="slider-row">
+            <input type="range" id="slider-vx" min="-1" max="1" step="0.01" value="0.80" oninput="syncVxFromSlider(this.value)">
+            <input type="number" id="input-vx" min="-1" max="1" step="0.01" value="0.80" oninput="syncVxFromNumber(this.value)">
+          </div>
+        </div>
+
+        <div class="formula-box" style="margin-top: var(--space-md);">
+          <div class="formula-row">
+            <div id="katex-vel-rel"></div>
+            <div class="formula-eval" id="eval-vel-rel">+0.385 c</div>
+          </div>
+          <div class="formula-row">
+            <div id="katex-vel-gal"></div>
+            <div class="formula-eval" style="color:var(--tertiary);" id="eval-vel-gal">+0.200 c</div>
+          </div>
+        </div>
+
+        <div class="speed-bar-container" style="margin-top: var(--space-md);">
+          <div class="bar-track-wrap">
+            <div class="bar-meta">
+              <span>ผลลัพธ์เชิงสัมพัทธภาพพิเศษ <strong style="color:var(--primary)" id="vel-rel-label">+0.385 c</strong></span>
+              <span class="badge badge-mint">≤ c เสมอ</span>
+            </div>
+            <div class="bar-track" aria-label="แถบขนาดความเร็วสัมพัทธภาพ">
+              <div class="bar-fill-rel" id="bar-vel-rel" style="width: 19%;"></div>
+              <div class="c-limit-marker" title="ขีดจำกัดความเร็วแสง 1.00c"></div>
+            </div>
+          </div>
+
+          <div class="bar-track-wrap">
+            <div class="bar-meta">
+              <span>ผลลัพธ์แบบกาลิเลียน <strong style="color:var(--tertiary)" id="vel-gal-label">+0.200 c</strong></span>
+              <span class="badge" id="vel-gal-badge">ปกติ (≤ c)</span>
+            </div>
+            <div class="bar-track" aria-label="แถบขนาดความเร็วกาลิเลียน">
+              <div class="bar-fill-gal" id="bar-vel-gal" style="width: 10%;"></div>
+              <div class="c-limit-marker" title="ขีดจำกัดความเร็วแสง 1.00c"></div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-family:var(--font-label); font-size:var(--label-size); color:var(--on-surface-variant);">
+            <span>0.00c</span>
+            <span style="color:var(--data-3);">ขีดจำกัดแสง c = 1.00c</span>
+            <span>2.00c (เกินขอบเขตฟิสิกส์)</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Lorentz Factor & Contraction Curve -->
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <span class="coord-label">LORENTZ FACTOR &amp; GALILEAN LIMIT</span>
+            <h2 class="panel-title">กราฟความสัมพันธ์ γ(β) และการลู่เข้าลิมิตกาลิเลียน</h2>
+          </div>
+          <span class="badge badge-brass" id="chart-badge-gamma">γ = 1.250</span>
+        </div>
+
+        <p style="margin:0 0 var(--space-md) 0; color:var(--on-surface-variant); font-size:0.9rem;">
+          เมื่อ <span class="coord-label">u ≪ c (β → 0)</span> ค่า <span class="coord-label">γ → 1</span> การแปลงโลเร็นตซ์จะลดรูปเป็นการแปลงกาลิเลียน แต่เมื่อ <span class="coord-label">u → c</span> ค่า <span class="coord-label">γ → ∞</span> ทำให้อนุภาคที่มีมวลไม่สามารถเร่งถึงความเร็วแสงได้
+        </p>
+
+        <div class="chart-well">
+          <svg id="lorentz-chart-svg" class="chart-svg" viewBox="0 0 560 270" role="img" aria-label="กราฟแสดงค่าตัวประกอบโลเร็นตซ์และการหดตัวของความยาวเทียบกับอัตราส่วนความเร็ว">
+            <!-- Dynamically populated by JS -->
+          </svg>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-md); margin-top:var(--space-sm); font-size:0.82rem; color:var(--on-surface-variant);">
+          <span><strong style="color:var(--primary)">━━</strong> γ = 1/√(1 − β²) (การยืดของเวลา)</span>
+          <span><strong style="color:var(--data-3)">━━</strong> L/L₀ = √(1 − β²) (การหดของความยาว)</span>
+          <span><strong style="color:var(--tertiary)">- - -</strong> ลิมิตกาลิเลียน (γ = 1)</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Textbook Reference & Equations Summary -->
+    <section class="panel" aria-label="สรุปทฤษฎีและสมการจากตำรา">
+      <div class="panel-header">
+        <div>
+          <span class="coord-label">TEXTBOOK REFERENCE • ชีวะ ทัศนา (2557)</span>
+          <h2 class="panel-title">สรุปสัจพจน์และสมการหลักจากบทที่ 2–7</h2>
+        </div>
+      </div>
+
+      <div class="ref-grid">
+        <div class="ref-card">
+          <h4>1. สัจพจน์ของไอน์สไตน์ (1905)</h4>
+          <p><strong>หลักของสัมพัทธภาพ:</strong> กฎทางฟิสิกส์มีรูปแบบสมการเหมือนกันในทุกกรอบเฉื่อย</p>
+          <p><strong>อัตราเร็วแสงสากล:</strong> อัตราเร็วของแสงในสุญญากาศมีค่าเท่ากับ c = 3.00 × 10⁸ m/s เสมอ ไม่ขึ้นกับความเร็วของแหล่งกำเนิดหรือผู้สังเกต</p>
+        </div>
+        <div class="ref-card">
+          <h4>2. ตารางที่ 3.1 การแปลงโลเร็นตซ์ &amp; ผกผัน</h4>
+          <div id="katex-ref-table" style="margin-top:var(--space-xs);"></div>
+          <p>ตำแหน่งและเวลาในสัมพัทธภาพไม่สามารถแยกออกจากกันได้ (Space-Time)</p>
+        </div>
+        <div class="ref-card">
+          <h4>3. ปรากฏการณ์เชิงสัมพัทธภาพที่สังเกตได้</h4>
+          <p><strong>ความเป็นเวลาเดียวกัน (บทที่ 7):</strong> เหตุการณ์ที่พร้อมกันใน O (Δt = 0) จะไม่พร้อมกันใน O′ เมื่อ Δx ≠ 0</p>
+          <p><strong>การหดสั้น &amp; การยืดของเวลา (บทที่ 5–6):</strong> L = L₀/γ เฉพาะแนวการเคลื่อนที่ และ Δt = γΔt′</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>อ้างอิงเนื้อหาและตัวอย่างคำนวณ: หนังสือ “สัมพัทธภาพพิเศษ (Special Relativity)” โดย ชีวะ ทัศนา, คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี (2557)</span>
+      <span class="coord-label">c = 3.00 × 10⁸ m/s • L-TRANSFORMATION 3D ENGINE</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & APPLICATION STATE
+    // =========================================================================
+    const C_LIGHT = 3.0e8; // m/s
+    const C_NS = 0.3;      // meters per nanosecond (c * 1e-9 s = 0.3 m/ns)
+
+    const appState = {
+      beta: 0.60,
+      simMode: 'lorentz',      // 'lorentz' | 'simultaneity' | 'contraction' | 'dilation'
+      cameraMode: 'O',         // 'O' | 'Op' | 'minkowski'
+      transformDir: 'forward', // 'forward' (O -> O') | 'inverse' (O' -> O)
+      isPlaying: true,
+      timeNs: 50,              // Global animation / simulation clock in ns (0..120)
+      // Mode 1: Event P
+      evX: 50,
+      evY: 20,
+      evZ: 10,
+      evT: 50,
+      // Mode 2: Simultaneity
+      simDx: 60,
+      simT0: 20,
+      // Mode 3: Length Contraction
+      lenL0: 100,
+      // Mode 4: Light Clock
+      clkD: 15,
+      // Velocity Addition
+      velVx: 0.80,
+      velDir: 'forward'        // 'forward' | 'inverse'
+    };
+
+    function getThemeColors() {
+      const s = getComputedStyle(document.documentElement);
+      return {
+        bg: s.getPropertyValue('--background').trim() || '#0a101d',
+        surface: s.getPropertyValue('--surface-container').trim() || '#111b2e',
+        primary: s.getPropertyValue('--primary').trim() || '#dfaa5b',
+        tertiary: s.getPropertyValue('--tertiary').trim() || '#7cc4e8',
+        mint: s.getPropertyValue('--data-3').trim() || '#52d19c',
+        coral: s.getPropertyValue('--data-4').trim() || '#e07a5f',
+        onSurface: s.getPropertyValue('--on-surface').trim() || '#f2ece1',
+        variant: s.getPropertyValue('--on-surface-variant').trim() || '#9ba8bf',
+        outline: s.getPropertyValue('--outline').trim() || '#384d73',
+        outlineVariant: s.getPropertyValue('--outline-variant').trim() || '#21304d'
+      };
+    }
+
+    function computeGamma(beta) {
+      const b = Math.min(0.99, Math.max(0, Number(beta) || 0));
+      return 1 / Math.sqrt(1 - b * b);
+    }
+
+    // =========================================================================
+    // PERSISTENCE SHIM INTEGRATION
+    // =========================================================================
+    let saveDebounceTimer = null;
+    function scheduleStateSave() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(function() {
+        try {
+          window.notebookAppApi.setAppState({
+            beta: appState.beta,
+            simMode: appState.simMode,
+            cameraMode: appState.cameraMode,
+            transformDir: appState.transformDir,
+            isPlaying: appState.isPlaying,
+            timeNs: appState.timeNs,
+            evX: appState.evX,
+            evY: appState.evY,
+            evZ: appState.evZ,
+            evT: appState.evT,
+            simDx: appState.simDx,
+            simT0: appState.simT0,
+            lenL0: appState.lenL0,
+            clkD: appState.clkD,
+            velVx: appState.velVx,
+            velDir: appState.velDir
+          });
+        } catch (err) {
+          // Ignore transient persistence errors
+        }
+      }, 250);
+    }
+
+    function applyStateToInputs() {
+      const setVal = function(id, v) {
+        const el = document.getElementById(id);
+        if (el) el.value = v;
+      };
+      setVal('slider-beta', appState.beta.toFixed(3));
+      setVal('input-beta', appState.beta.toFixed(2));
+      setVal('slider-time', Math.round(appState.timeNs));
+      setVal('input-time', Math.round(appState.timeNs));
+      setVal('input-ev-x', appState.evX);
+      setVal('input-ev-y', appState.evY);
+      setVal('input-ev-z', appState.evZ);
+      setVal('input-ev-t', appState.evT);
+      setVal('input-sim-dx', appState.simDx);
+      setVal('input-sim-t0', appState.simT0);
+      setVal('input-len-l0', appState.lenL0);
+      setVal('input-clk-d', appState.clkD);
+      setVal('slider-vx', appState.velVx.toFixed(2));
+      setVal('input-vx', appState.velVx.toFixed(2));
+    }
+
+    // =========================================================================
+    // THREE.JS 3D SCENE & CUSTOM ORBIT CONTROLLER
+    // =========================================================================
+    let scene, camera, renderer;
+    let hostEl = null;
+    let colors = null;
+
+    // Scene Groups
+    let frameOGroup, frameOpGroup, minkowskiGroup;
+    let eventPGroup, simGroup, contractGroup, clockGroup;
+
+    // Dynamic Mesh Handles
+    let eventMarker, eventProjO, eventProjOp;
+    let simBulbA, simBulbB, simWaveA, simWaveB, simObserverOp;
+    let rodMesh, rodGhostMesh, rodNoseMesh;
+    let clkMirrorTop, clkMirrorBot, clkPhoton, clkTrailLine, clkGhostTrailLine;
+    let minkAxisXp, minkAxisCtp, minkEventDot, minkEventLineO, minkEventLineOp, minkLightCone;
+
+    // Custom Spherical Orbit State (zero external OrbitControls dependency)
+    const orbit = {
+      theta: 0.72,
+      phi: 1.05,
+      radius: 175,
+      target: new THREE.Vector3(0, 12, 0),
+      goalTarget: new THREE.Vector3(0, 12, 0),
+      isDragging: false,
+      dragButton: 0,
+      lastX: 0,
+      lastY: 0,
+      pinchDist: 0
+    };
+
+    function createAxisArrow(dirVec, length, colorHex) {
+      const origin = new THREE.Vector3(0, 0, 0);
+      return new THREE.ArrowHelper(dirVec.clone().normalize(), origin, length, colorHex, 6, 3.2);
+    }
+
+    function createTextSprite(text, colorHex, scaleVal) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 96;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, 256, 96);
+      ctx.font = '600 42px "JetBrains Mono", "Noto Sans Thai", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = colorHex;
+      ctx.fillText(text, 128, 48);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      const sc = scaleVal || 18;
+      sprite.scale.set(sc * 2.2, sc * 0.85, 1);
+      return sprite;
+    }
+
+    function buildThreeScene() {
+      hostEl = document.getElementById('three-canvas-host');
+      if (!hostEl || typeof THREE === 'undefined') return;
+
+      colors = getThemeColors();
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(colors.bg);
+      scene.fog = new THREE.FogExp2(colors.bg, 0.0018);
+
+      const w = hostEl.clientWidth || 720;
+      const h = hostEl.clientHeight || 520;
+      camera = new THREE.PerspectiveCamera(44, w / h, 0.5, 1200);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      hostEl.innerHTML = '';
+      hostEl.appendChild(renderer.domElement);
+
+      // Lighting
+      const amb = new THREE.AmbientLight(0xf2ece1, 0.72);
+      scene.add(amb);
+      const dirLight = new THREE.DirectionalLight(0xf2ece1, 0.9);
+      dirLight.position.set(80, 140, 100);
+      scene.add(dirLight);
+      const rimLight = new THREE.DirectionalLight(colors.tertiary, 0.45);
+      rimLight.position.set(-100, 60, -80);
+      scene.add(rimLight);
+
+      // Subtle starfield background
+      const starGeo = new THREE.BufferGeometry();
+      const starPos = [];
+      for (let i = 0; i < 360; i++) {
+        const r = 320 + (i % 7) * 35;
+        const th = (i * 2.39996);
+        const ph = Math.acos(1 - 2 * ((i + 0.5) / 360));
+        starPos.push(
+          r * Math.sin(ph) * Math.cos(th),
+          r * Math.cos(ph),
+          r * Math.sin(ph) * Math.sin(th)
+        );
+      }
+      starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+      const starMat = new THREE.PointsMaterial({ color: colors.variant, size: 1.4, transparent: true, opacity: 0.45 });
+      scene.add(new THREE.Points(starGeo, starMat));
+
+      // -----------------------------------------------------------------------
+      // 1. FRAME O GROUP (Stationary Horizon Sky Blue)
+      // -----------------------------------------------------------------------
+      frameOGroup = new THREE.Group();
+      const gridO = new THREE.GridHelper(240, 24, colors.tertiary, colors.outlineVariant);
+      gridO.material.transparent = true;
+      gridO.material.opacity = 0.42;
+      frameOGroup.add(gridO);
+
+      frameOGroup.add(createAxisArrow(new THREE.Vector3(1, 0, 0), 95, colors.tertiary));
+      frameOGroup.add(createAxisArrow(new THREE.Vector3(0, 1, 0), 58, colors.tertiary));
+      frameOGroup.add(createAxisArrow(new THREE.Vector3(0, 0, 1), 65, colors.tertiary));
+
+      const lblOx = createTextSprite('x', colors.tertiary, 13);
+      lblOx.position.set(102, 4, 0);
+      frameOGroup.add(lblOx);
+
+      const lblOy = createTextSprite('y', colors.tertiary, 13);
+      lblOy.position.set(0, 64, 0);
+      frameOGroup.add(lblOy);
+
+      const lblOz = createTextSprite('z', colors.tertiary, 13);
+      lblOz.position.set(0, 4, 72);
+      frameOGroup.add(lblOz);
+
+      const lblO = createTextSprite('กรอบ O', colors.tertiary, 14);
+      lblO.position.set(-14, 14, -12);
+      frameOGroup.add(lblO);
+
+      // Observer O Beacon
+      const obsOGeo = new THREE.CylinderGeometry(2.2, 3.2, 9, 16);
+      const obsOMat = new THREE.MeshStandardMaterial({ color: colors.tertiary, roughness: 0.35, metalness: 0.5 });
+      const obsOMesh = new THREE.Mesh(obsOGeo, obsOMat);
+      obsOMesh.position.set(0, 4.5, 0);
+      frameOGroup.add(obsOMesh);
+      scene.add(frameOGroup);
+
+      // -----------------------------------------------------------------------
+      // 2. FRAME O' GROUP (Moving Celestial Brass)
+      // -----------------------------------------------------------------------
+      frameOpGroup = new THREE.Group();
+      const gridOp = new THREE.GridHelper(180, 18, colors.primary, colors.outline);
+      gridOp.position.y = 0.25;
+      gridOp.material.transparent = true;
+      gridOp.material.opacity = 0.32;
+      frameOpGroup.add(gridOp);
+
+      frameOpGroup.add(createAxisArrow(new THREE.Vector3(1, 0, 0), 82, colors.primary));
+      frameOpGroup.add(createAxisArrow(new THREE.Vector3(0, 1, 0), 52, colors.primary));
+      frameOpGroup.add(createAxisArrow(new THREE.Vector3(0, 0, 1), 58, colors.primary));
+
+      const lblOpx = createTextSprite(`x′`, colors.primary, 13);
+      lblOpx.position.set(88, 6, 0);
+      frameOpGroup.add(lblOpx);
+
+      const lblOpy = createTextSprite(`y′`, colors.primary, 13);
+      lblOpy.position.set(0, 58, 0);
+      frameOpGroup.add(lblOpy);
+
+      const lblOpz = createTextSprite(`z′`, colors.primary, 13);
+      lblOpz.position.set(0, 6, 64);
+      frameOpGroup.add(lblOpz);
+
+      const lblOp = createTextSprite(`กรอบ O′`, colors.primary, 14);
+      lblOp.position.set(0, 18, -10);
+      frameOpGroup.add(lblOp);
+
+      // Sleek Observer O' Shuttle Platform
+      const shutGeo = new THREE.ConeGeometry(3.4, 11, 12);
+      shutGeo.rotateZ(-Math.PI / 2);
+      const shutMat = new THREE.MeshStandardMaterial({ color: colors.primary, roughness: 0.3, metalness: 0.65 });
+      const shutMesh = new THREE.Mesh(shutGeo, shutMat);
+      shutMesh.position.set(0, 4.5, 0);
+      frameOpGroup.add(shutMesh);
+      scene.add(frameOpGroup);
+
+      // -----------------------------------------------------------------------
+      // 3. MODE-SPECIFIC SUB-GROUPS
+      // -----------------------------------------------------------------------
+      // 3A: Event P Group
+      eventPGroup = new THREE.Group();
+      const evGeo = new THREE.SphereGeometry(3.2, 24, 24);
+      const evMat = new THREE.MeshStandardMaterial({
+        color: colors.mint,
+        emissive: colors.mint,
+        emissiveIntensity: 0.45,
+        roughness: 0.2
+      });
+      eventMarker = new THREE.Mesh(evGeo, evMat);
+      eventPGroup.add(eventMarker);
+
+      const evHalo = new THREE.Mesh(
+        new THREE.RingGeometry(4.4, 5.5, 32),
+        new THREE.MeshBasicMaterial({ color: colors.mint, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
+      );
+      evHalo.rotation.x = Math.PI / 2;
+      eventMarker.add(evHalo);
+
+      const lblP = createTextSprite('เหตุการณ์ P', colors.mint, 12);
+      lblP.position.set(0, 8, 0);
+      eventMarker.add(lblP);
+
+      // Projection dashed/solid lines
+      eventProjO = new THREE.LineSegments(
+        new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({ color: colors.tertiary, transparent: true, opacity: 0.75 })
+      );
+      eventPGroup.add(eventProjO);
+
+      eventProjOp = new THREE.LineSegments(
+        new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({ color: colors.primary, transparent: true, opacity: 0.75 })
+      );
+      eventPGroup.add(eventProjOp);
+      scene.add(eventPGroup);
+
+      // 3B: Simultaneity Group
+      simGroup = new THREE.Group();
+      const bulbGeo = new THREE.SphereGeometry(2.6, 20, 20);
+      simBulbA = new THREE.Mesh(bulbGeo, new THREE.MeshStandardMaterial({ color: colors.tertiary, emissive: colors.tertiary, emissiveIntensity: 0.5 }));
+      simBulbB = new THREE.Mesh(bulbGeo, new THREE.MeshStandardMaterial({ color: colors.tertiary, emissive: colors.tertiary, emissiveIntensity: 0.5 }));
+      const lblA = createTextSprite('A', colors.tertiary, 12);
+      lblA.position.set(0, 6, 0);
+      simBulbA.add(lblA);
+      const lblB = createTextSprite('B', colors.tertiary, 12);
+      lblB.position.set(0, 6, 0);
+      simBulbB.add(lblB);
+      simGroup.add(simBulbA, simBulbB);
+
+      const waveGeo = new THREE.SphereGeometry(1, 28, 20);
+      const waveMatA = new THREE.MeshBasicMaterial({ color: colors.mint, wireframe: true, transparent: true, opacity: 0.42 });
+      const waveMatB = new THREE.MeshBasicMaterial({ color: colors.primary, wireframe: true, transparent: true, opacity: 0.42 });
+      simWaveA = new THREE.Mesh(waveGeo, waveMatA);
+      simWaveB = new THREE.Mesh(waveGeo, waveMatB);
+      simGroup.add(simWaveA, simWaveB);
+
+      simObserverOp = new THREE.Mesh(
+        new THREE.BoxGeometry(4, 10, 4),
+        new THREE.MeshStandardMaterial({ color: colors.primary, roughness: 0.35 })
+      );
+      simGroup.add(simObserverOp);
+      scene.add(simGroup);
+
+      // 3C: Length Contraction Group
+      contractGroup = new THREE.Group();
+      // Main contracted spacecraft/rod body (unit length 1 along X, scaled dynamically)
+      const rodGeo = new THREE.BoxGeometry(1, 7, 7);
+      const rodMat = new THREE.MeshStandardMaterial({ color: colors.primary, roughness: 0.32, metalness: 0.55 });
+      rodMesh = new THREE.Mesh(rodGeo, rodMat);
+      rodMesh.position.y = 12;
+      contractGroup.add(rodMesh);
+
+      rodNoseMesh = new THREE.Mesh(
+        new THREE.ConeGeometry(4.8, 8, 12),
+        new THREE.MeshStandardMaterial({ color: colors.coral, roughness: 0.3, metalness: 0.5 })
+      );
+      rodNoseMesh.rotation.z = -Math.PI / 2;
+      rodNoseMesh.position.y = 12;
+      contractGroup.add(rodNoseMesh);
+
+      // Ghosted Rest-Length L0 wireframe reference
+      const ghostGeo = new THREE.BoxGeometry(1, 8.2, 8.2);
+      const ghostEdges = new THREE.EdgesGeometry(ghostGeo);
+      rodGhostMesh = new THREE.LineSegments(
+        ghostEdges,
+        new THREE.LineBasicMaterial({ color: colors.tertiary, transparent: true, opacity: 0.72 })
+      );
+      rodGhostMesh.position.y = 12;
+      contractGroup.add(rodGhostMesh);
+      scene.add(contractGroup);
+
+      // 3D: Time Dilation Light Clock Group
+      clockGroup = new THREE.Group();
+      const mirGeo = new THREE.BoxGeometry(14, 1.8, 10);
+      const mirMat = new THREE.MeshStandardMaterial({ color: colors.tertiary, metalness: 0.75, roughness: 0.2 });
+      clkMirrorBot = new THREE.Mesh(mirGeo, mirMat);
+      clkMirrorBot.position.y = 3;
+      clkMirrorTop = new THREE.Mesh(mirGeo, mirMat);
+      clkMirrorTop.position.y = 33;
+      clockGroup.add(clkMirrorBot, clkMirrorTop);
+
+      clkPhoton = new THREE.Mesh(
+        new THREE.SphereGeometry(2.2, 20, 20),
+        new THREE.MeshStandardMaterial({ color: colors.mint, emissive: colors.mint, emissiveIntensity: 0.8 })
+      );
+      clockGroup.add(clkPhoton);
+
+      clkTrailLine = new THREE.Line(
+        new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({ color: colors.mint })
+      );
+      clkGhostTrailLine = new THREE.Line(
+        new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({ color: colors.primary, transparent: true, opacity: 0.55 })
+      );
+      clockGroup.add(clkTrailLine, clkGhostTrailLine);
+      scene.add(clockGroup);
+
+      // -----------------------------------------------------------------------
+      // 4. 3D MINKOWSKI SPACETIME DIAGRAM GROUP
+      // -----------------------------------------------------------------------
+      minkowskiGroup = new THREE.Group();
+      minkowskiGroup.visible = false;
+
+      const minkGrid = new THREE.GridHelper(220, 22, colors.outline, colors.outlineVariant);
+      minkGrid.material.transparent = true;
+      minkGrid.material.opacity = 0.35;
+      minkowskiGroup.add(minkGrid);
+
+      // Orthogonal O axes: X (horizontal), ct (vertical Y in Three.js), Y-space (Z in Three.js)
+      minkowskiGroup.add(createAxisArrow(new THREE.Vector3(1, 0, 0), 100, colors.tertiary));
+      minkowskiGroup.add(createAxisArrow(new THREE.Vector3(0, 1, 0), 95, colors.tertiary));
+      minkowskiGroup.add(createAxisArrow(new THREE.Vector3(0, 0, 1), 65, colors.outline));
+
+      const lblMx = createTextSprite('x', colors.tertiary, 13);
+      lblMx.position.set(106, 2, 0);
+      minkowskiGroup.add(lblMx);
+
+      const lblMct = createTextSprite('ct', colors.tertiary, 13);
+      lblMct.position.set(0, 102, 0);
+      minkowskiGroup.add(lblMct);
+
+      // Light Cone (45 deg, radius = height)
+      const coneGeo = new THREE.ConeGeometry(85, 85, 32, 4, true);
+      coneGeo.translate(0, -42.5, 0);
+      coneGeo.rotateX(Math.PI);
+      const coneMat = new THREE.MeshBasicMaterial({
+        color: colors.mint,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.22
+      });
+      minkLightCone = new THREE.Mesh(coneGeo, coneMat);
+      minkowskiGroup.add(minkLightCone);
+
+      // Skewed O' axes (x' and ct')
+      minkAxisXp = new THREE.Line(
+        new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({ color: colors.primary })
+      );
+      minkAxisCtp = new THREE.Line(
+        new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({ color: colors.primary })
+      );
+      minkowskiGroup.add(minkAxisXp, minkAxisCtp);
+
+      // Event dot in Minkowski space
+      minkEventDot = new THREE.Mesh(
+        new THREE.SphereGeometry(3.2, 20, 20),
+        new THREE.MeshStandardMaterial({ color: colors.mint, emissive: colors.mint, emissiveIntensity: 0.6 })
+      );
+      minkowskiGroup.add(minkEventDot);
+
+      minkEventLineO = new THREE.LineSegments(
+        new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({ color: colors.tertiary, transparent: true, opacity: 0.7 })
+      );
+      minkEventLineOp = new THREE.LineSegments(
+        new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({ color: colors.primary, transparent: true, opacity: 0.85 })
+      );
+      minkowskiGroup.add(minkEventLineO, minkEventLineOp);
+      scene.add(minkowskiGroup);
+
+      // Attach pointer & wheel listeners for custom orbit
+      attachOrbitListeners();
+
+      // Handle resize cleanly
+      window.addEventListener('resize', resizeThreeCanvas);
+      resizeThreeCanvas();
+    }
+
+    function resizeThreeCanvas() {
+      if (!hostEl || !renderer || !camera) return;
+      const w = hostEl.clientWidth;
+      const h = hostEl.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    function attachOrbitListeners() {
+      if (!hostEl) return;
+
+      hostEl.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+      });
+
+      hostEl.addEventListener('pointerdown', function(e) {
+        orbit.isDragging = true;
+        orbit.dragButton = e.button;
+        orbit.lastX = e.clientX;
+        orbit.lastY = e.clientY;
+        try { hostEl.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+
+      hostEl.addEventListener('pointermove', function(e) {
+        if (!orbit.isDragging) return;
+        const dx = e.clientX - orbit.lastX;
+        const dy = e.clientY - orbit.lastY;
+        orbit.lastX = e.clientX;
+        orbit.lastY = e.clientY;
+
+        if (orbit.dragButton === 2 || e.shiftKey) {
+          // Pan target
+          const right = new THREE.Vector3();
+          const up = new THREE.Vector3(0, 1, 0);
+          camera.getWorldDirection(right);
+          right.cross(up).normalize();
+          orbit.goalTarget.addScaledVector(right, -dx * 0.18);
+          orbit.goalTarget.y += dy * 0.18;
+        } else {
+          // Orbit theta & phi
+          orbit.theta -= dx * 0.0075;
+          orbit.phi = Math.max(0.18, Math.min(Math.PI * 0.48, orbit.phi - dy * 0.0075));
+        }
+      });
+
+      const endDrag = function() { orbit.isDragging = false; };
+      hostEl.addEventListener('pointerup', endDrag);
+      hostEl.addEventListener('pointercancel', endDrag);
+
+      hostEl.addEventListener('wheel', function(e) {
+        e.preventDefault();
+        orbit.radius = Math.max(65, Math.min(360, orbit.radius + e.deltaY * 0.14));
+      }, { passive: false });
+    }
+
+    function updateCameraPosition() {
+      if (!camera) return;
+      orbit.target.lerp(orbit.goalTarget, 0.14);
+      const sinPhi = Math.sin(orbit.phi);
+      const x = orbit.target.x + orbit.radius * sinPhi * Math.sin(orbit.theta);
+      const y = orbit.target.y + orbit.radius * Math.cos(orbit.phi);
+      const z = orbit.target.z + orbit.radius * sinPhi * Math.cos(orbit.theta);
+      camera.position.set(x, y, z);
+      camera.lookAt(orbit.target);
+    }
+
+    // =========================================================================
+    // 3D SCENE UPDATE LOGIC (CALLED EVERY FRAME & ON PARAMETER CHANGE)
+    // =========================================================================
+    function update3DScene() {
+      if (!scene) return;
+      const beta = appState.beta;
+      const gamma = computeGamma(beta);
+      const ct = appState.timeNs * C_NS; // c*t in meters (0..36 m)
+      // Visual travel displacement: scale slightly for clear visual travel across grid
+      const shiftX = beta * ct;
+
+      const isMink = (appState.cameraMode === 'minkowski');
+      frameOGroup.visible = !isMink;
+      frameOpGroup.visible = !isMink;
+      minkowskiGroup.visible = isMink;
+
+      eventPGroup.visible = !isMink && appState.simMode === 'lorentz';
+      simGroup.visible = !isMink && appState.simMode === 'simultaneity';
+      contractGroup.visible = !isMink && appState.simMode === 'contraction';
+      clockGroup.visible = !isMink && appState.simMode === 'dilation';
+
+      // Camera target frame offset:
+      // In Frame O mode: O is at (0,0,0), O' moves to (+shiftX * 1.8, 0, 0) for visual clarity
+      const visualScale = 1.6;
+      const dispX = shiftX * visualScale;
+
+      if (!isMink) {
+        if (appState.cameraMode === 'O') {
+          frameOGroup.position.set(0, 0, 0);
+          frameOpGroup.position.set(dispX, 0, 0);
+          orbit.goalTarget.set(dispX * 0.35, 12, 0);
+        } else {
+          // Camera attached to O' (O' stays at origin, O moves backward!)
+          frameOpGroup.position.set(0, 0, 0);
+          frameOGroup.position.set(-dispX, 0, 0);
+          orbit.goalTarget.set(-dispX * 0.25, 12, 0);
+        }
+
+        const oPos = frameOGroup.position;
+        const opPos = frameOpGroup.position;
+
+        // 1) Event P mode
+        if (appState.simMode === 'lorentz') {
+          // Event P world position relative to Frame O: (evX, evY, evZ)
+          const px = oPos.x + appState.evX;
+          const py = Math.max(2, appState.evY);
+          const pz = appState.evZ;
+          eventMarker.position.set(px, py, pz);
+
+          // Projection lines to O
+          const ptsO = new Float32Array([
+            px, py, pz,  px, 0, pz,
+            px, 0, pz,   oPos.x, 0, pz,
+            px, 0, pz,   px, 0, oPos.z
+          ]);
+          eventProjO.geometry.setAttribute('position', new THREE.BufferAttribute(ptsO, 3));
+
+          // Projection lines to O'
+          const ptsOp = new Float32Array([
+            px, py, pz,  px, 0.3, pz,
+            px, 0.3, pz, opPos.x, 0.3, pz
+          ]);
+          eventProjOp.geometry.setAttribute('position', new THREE.BufferAttribute(ptsOp, 3));
+        }
+
+        // 2) Relativity of Simultaneity mode
+        if (appState.simMode === 'simultaneity') {
+          const halfDx = appState.simDx * 0.5;
+          const flashAx = oPos.x - halfDx;
+          const flashBx = oPos.x + halfDx;
+          simBulbA.position.set(flashAx, 8, 0);
+          simBulbB.position.set(flashBx, 8, 0);
+
+          // Observer O' sits at opPos.x (moving right with u)
+          simObserverOp.position.set(opPos.x, 5, 0);
+
+          // Light spheres expand from t0 onward at speed c
+          const dtLight = Math.max(0, appState.timeNs - appState.simT0);
+          const radiusLight = Math.max(0.5, dtLight * C_NS * 1.4);
+          const showWaves = dtLight > 0;
+          simWaveA.visible = showWaves;
+          simWaveB.visible = showWaves;
+          simWaveA.position.copy(simBulbA.position);
+          simWaveB.position.copy(simBulbB.position);
+          simWaveA.scale.setScalar(radiusLight);
+          simWaveB.scale.setScalar(radiusLight);
+        }
+
+        // 3) Length Contraction mode
+        if (appState.simMode === 'contraction') {
+          const L0 = appState.lenL0;
+          const L = (appState.cameraMode === 'O') ? (L0 / gamma) : L0;
+          rodMesh.position.set(opPos.x, 12, 0);
+          rodMesh.scale.set(L, 1, 1);
+
+          rodNoseMesh.position.set(opPos.x + L * 0.5 + 4, 12, 0);
+
+          // Ghost reference shows rest length L0 (in O' view they match; in O view L < L0!)
+          rodGhostMesh.position.set(opPos.x, 12, 0);
+          rodGhostMesh.scale.set(L0, 1, 1);
+        }
+
+        // 4) Time Dilation Light Clock mode
+        if (appState.simMode === 'dilation') {
+          const dHeight = appState.clkD * 1.5; // scaled height for clear visibility
+          const botY = 4;
+          const topY = botY + dHeight;
+
+          clkMirrorBot.position.set(opPos.x, botY, 0);
+          clkMirrorTop.position.set(opPos.x, topY, 0);
+
+          // Proper half-period in ns: t0_half = d / C_NS
+          // Observed half-period in O: t_half = gamma * t0_half
+          const tHalfO = gamma * (appState.clkD / C_NS);
+          const cycle = (appState.timeNs % (2 * tHalfO)) / tHalfO; // 0..2
+          const fracY = cycle <= 1 ? cycle : (2 - cycle);
+          const photonY = botY + 1.2 + fracY * (dHeight - 2.4);
+
+          clkPhoton.position.set(opPos.x, photonY, 0);
+
+          // Diagonal zigzag path trail in current frame
+          const pathPts = [];
+          const steps = 24;
+          for (let i = 0; i <= steps; i++) {
+            const tSample = (i / steps) * appState.timeNs;
+            const cSample = (tSample % (2 * tHalfO)) / tHalfO;
+            const fy = cSample <= 1 ? cSample : (2 - cSample);
+            const py = botY + 1.2 + fy * (dHeight - 2.4);
+            const px = (appState.cameraMode === 'O')
+              ? (oPos.x + beta * (tSample * C_NS) * visualScale)
+              : opPos.x;
+            pathPts.push(new THREE.Vector3(px, py, 0));
+          }
+          clkTrailLine.geometry.setFromPoints(pathPts);
+
+          // Straight vertical reference inside O'
+          clkGhostTrailLine.geometry.setFromPoints([
+            new THREE.Vector3(opPos.x, botY + 1.2, 0),
+            new THREE.Vector3(opPos.x, topY - 1.2, 0)
+          ]);
+        }
+      } else {
+        // MINKOWSKI 3D SPACETIME DIAGRAM (x, ct, z)
+        orbit.goalTarget.set(0, 30, 0);
+
+        // Tilt of ct' axis: slope dx/d(ct) = beta -> vector (beta, 1, 0)
+        // Tilt of x' axis: slope d(ct)/dx = beta -> vector (1, beta, 0)
+        const axisLen = 90;
+        minkAxisCtp.geometry.setFromPoints([
+          new THREE.Vector3(-axisLen * beta * 0.35, -axisLen * 0.35, 0),
+          new THREE.Vector3(axisLen * beta, axisLen, 0)
+        ]);
+        minkAxisXp.geometry.setFromPoints([
+          new THREE.Vector3(-axisLen * 0.35, -axisLen * beta * 0.35, 0),
+          new THREE.Vector3(axisLen, axisLen * beta, 0)
+        ]);
+
+        // Plot Event P in Minkowski (x, ct, z)
+        const mx = appState.evX * 0.8;
+        const mct = appState.evT * C_NS * 2.2;
+        const mz = appState.evZ * 0.6;
+        minkEventDot.position.set(mx, mct, mz);
+
+        // Projections to O axes (drop to x-z plane and ct axis)
+        const pO = new Float32Array([
+          mx, mct, mz,  mx, 0, mz,
+          mx, mct, mz,  0, mct, 0
+        ]);
+        minkEventLineO.geometry.setAttribute('position', new THREE.BufferAttribute(pO, 3));
+
+        // Parallel projections onto skewed x' and ct' axes (2D slice projected at z=mz)
+        const ctVal = appState.evT * C_NS;
+        const xVal = appState.evX;
+        const xpVal = gamma * (xVal - beta * ctVal);
+        const ctpVal = gamma * (ctVal - beta * xVal);
+        // Point on x' axis corresponding to xp': (gamma * xp', gamma * beta * xp') -> scaled
+        const xAxisPtX = (gamma * xpVal) * 0.8;
+        const xAxisPtY = (gamma * beta * xpVal) * 2.2;
+        const tAxisPtX = (gamma * beta * ctpVal) * 0.8;
+        const tAxisPtY = (gamma * ctpVal) * 2.2;
+
+        const pOp = new Float32Array([
+          mx, mct, mz,  xAxisPtX, xAxisPtY, 0,
+          mx, mct, mz,  tAxisPtX, tAxisPtY, 0
+        ]);
+        minkEventLineOp.geometry.setAttribute('position', new THREE.BufferAttribute(pOp, 3));
+      }
+    }
+
+    let animFrameId = null;
+    let lastFrameTime = performance.now();
+    function animateLoop(now) {
+      const dtSec = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      if (appState.isPlaying) {
+        appState.timeNs = (appState.timeNs + dtSec * 18) % 120;
+        const slT = document.getElementById('slider-time');
+        const inT = document.getElementById('input-time');
+        if (slT && document.activeElement !== slT) slT.value = Math.round(appState.timeNs);
+        if (inT && document.activeElement !== inT) inT.value = Math.round(appState.timeNs);
+        const ctEl = document.getElementById('readout-ct');
+        if (ctEl) ctEl.textContent = `ct = ${(appState.timeNs * C_NS).toFixed(1)} m`;
+      }
+
+      update3DScene();
+      updateCameraPosition();
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+      animFrameId = requestAnimationFrame(animateLoop);
+    }
+
+    // =========================================================================
+    // UI & PHYSICS CALCULATIONS UPDATE
+    // =========================================================================
+    function renderKaTeX(elId, latex) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (window.katex && typeof window.katex.render === 'function') {
+        try {
+          window.katex.render(latex, el, { throwOnError: false, displayMode: false });
+        } catch (err) {
+          el.textContent = latex;
+        }
+      } else {
+        el.textContent = latex;
+      }
+    }
+
+    function updateAllPhysicsUI() {
+      const beta = appState.beta;
+      const gamma = computeGamma(beta);
+      const uMs = beta * C_LIGHT;
+      const isGalilean = beta < 0.05;
+
+      // Top metrics
+      const rGamma = document.getElementById('readout-gamma');
+      const rInvGamma = document.getElementById('readout-inv-gamma');
+      const rBeta = document.getElementById('readout-beta');
+      const rUMs = document.getElementById('readout-u-ms');
+      const hudBG = document.getElementById('hud-beta-gamma');
+      const chartBadge = document.getElementById('chart-badge-gamma');
+
+      if (rGamma) rGamma.textContent = gamma.toFixed(4);
+      if (rInvGamma) rInvGamma.textContent = `1/γ = ${(1 / gamma).toFixed(4)}`;
+      if (rBeta) rBeta.textContent = beta.toFixed(3);
+      if (rUMs) rUMs.textContent = `u = ${(uMs / 1e8).toFixed(2)} × 10⁸ m/s`;
+      if (hudBG) hudBG.textContent = `β = ${beta.toFixed(3)} • γ = ${gamma.toFixed(3)}`;
+      if (chartBadge) chartBadge.textContent = `γ = ${gamma.toFixed(3)}`;
+
+      // Regime banner
+      const regBanner = document.getElementById('regime-banner');
+      const regText = document.getElementById('regime-text');
+      if (regBanner && regText) {
+        if (isGalilean) {
+          regBanner.classList.remove('relativistic');
+          regText.textContent = `ลิมิตกาลิเลียน (u ≪ c): γ ≈ ${gamma.toFixed(4)} → 1 สมการลดรูปเป็นการแปลงแบบกาลิเลียน`;
+        } else {
+          regBanner.classList.add('relativistic');
+          regText.textContent = `ช่วงเชิงสัมพัทธภาพ: เอฟเฟกต์โลเร็นตซ์ชัดเจน (γ = ${gamma.toFixed(3)}, หดสั้น ${((1 - 1 / gamma) * 100).toFixed(1)}%)`;
+        }
+      }
+
+      // Lorentz Transformation Table & Formulas (Forward vs Inverse)
+      const isFwd = (appState.transformDir === 'forward');
+      const srcLabel = isFwd ? `กรอบ O (ต้นทาง)` : `กรอบ O′ (ต้นทาง)`;
+      const dstLorLabel = isFwd ? `โลเร็นตซ์ (O′)` : `โลเร็นตซ์ (O)`;
+      const dstGalLabel = isFwd ? `กาลิเลียน (O′)` : `กาลิเลียน (O)`;
+
+      const thSrc = document.getElementById('th-col-src');
+      const thLor = document.getElementById('th-col-lor');
+      const thGal = document.getElementById('th-col-gal');
+      if (thSrc) thSrc.textContent = srcLabel;
+      if (thLor) thLor.textContent = dstLorLabel;
+      if (thGal) thGal.textContent = dstGalLabel;
+
+      const xIn = appState.evX;
+      const yIn = appState.evY;
+      const zIn = appState.evZ;
+      const tInNs = appState.evT;
+      const ctIn = tInNs * C_NS; // meters
+
+      const sign = isFwd ? -1 : 1;
+      const xOutLor = gamma * (xIn + sign * beta * ctIn);
+      const tOutLorNs = gamma * (tInNs + sign * (beta * xIn) / C_NS);
+      const xOutGal = xIn + sign * beta * ctIn;
+      const tOutGalNs = tInNs;
+
+      const tbody = document.getElementById('coord-table-body');
+      if (tbody) {
+        const symX = isFwd ? `x → x′` : `x′ → x`;
+        const symY = isFwd ? `y → y′` : `y′ → y`;
+        const symZ = isFwd ? `z → z′` : `z′ → z`;
+        const symT = isFwd ? `t → t′` : `t′ → t`;
+        tbody.innerHTML = `
+          <tr>
+            <td><strong>${symX}</strong> (m)</td>
+            <td class="num val-frame-o">${xIn.toFixed(2)}</td>
+            <td class="num val-lorentz">${xOutLor.toFixed(2)}</td>
+            <td class="num val-galilean">${xOutGal.toFixed(2)}</td>
+          </tr>
+          <tr>
+            <td><strong>${symY}</strong> (m)</td>
+            <td class="num val-frame-o">${yIn.toFixed(2)}</td>
+            <td class="num val-lorentz">${yIn.toFixed(2)}</td>
+            <td class="num val-galilean">${yIn.toFixed(2)}</td>
+          </tr>
+          <tr>
+            <td><strong>${symZ}</strong> (m)</td>
+            <td class="num val-frame-o">${zIn.toFixed(2)}</td>
+            <td class="num val-lorentz">${zIn.toFixed(2)}</td>
+            <td class="num val-galilean">${zIn.toFixed(2)}</td>
+          </tr>
+          <tr>
+            <td><strong>${symT}</strong> (ns)</td>
+            <td class="num val-frame-o">${tInNs.toFixed(2)}</td>
+            <td class="num val-lorentz">${tOutLorNs.toFixed(2)}</td>
+            <td class="num val-galilean">${tOutGalNs.toFixed(2)}</td>
+          </tr>
+        `;
+      }
+
+      // KaTeX Formula Substitution
+      if (isFwd) {
+        renderKaTeX('katex-eq-x', `x' = \\gamma(x - ut)`);
+        renderKaTeX('katex-eq-yz', `y' = y,\\; z' = z`);
+        renderKaTeX('katex-eq-t', `t' = \\gamma\\left(t - \\frac{ux}{c^2}\\right)`);
+        document.getElementById('eval-eq-x').textContent = `= ${xOutLor.toFixed(2)} m`;
+        document.getElementById('eval-eq-yz').textContent = `= ${yIn.toFixed(1)}, ${zIn.toFixed(1)} m`;
+        document.getElementById('eval-eq-t').textContent = `= ${tOutLorNs.toFixed(2)} ns`;
+      } else {
+        renderKaTeX('katex-eq-x', `x = \\gamma(x' + ut')`);
+        renderKaTeX('katex-eq-yz', `y = y',\\; z = z'`);
+        renderKaTeX('katex-eq-t', `t = \\gamma\\left(t' + \\frac{ux'}{c^2}\\right)`);
+        document.getElementById('eval-eq-x').textContent = `= ${xOutLor.toFixed(2)} m`;
+        document.getElementById('eval-eq-yz').textContent = `= ${yIn.toFixed(1)}, ${zIn.toFixed(1)} m`;
+        document.getElementById('eval-eq-t').textContent = `= ${tOutLorNs.toFixed(2)} ns`;
+      }
+
+      // Mode-specific Phenomenon Insight
+      const pTitle = document.getElementById('phenom-title');
+      const pBody = document.getElementById('phenom-body');
+      const hudCap = document.getElementById('hud-caption-box');
+
+      if (appState.simMode === 'lorentz') {
+        if (pTitle) pTitle.textContent = `ความต่างจากกลศาสตร์กาลิเลียน ณ เหตุการณ์ P`;
+        const dxDiff = Math.abs(xOutLor - xOutGal);
+        const dtDiff = Math.abs(tOutLorNs - tOutGalNs);
+        if (pBody) {
+          pBody.innerHTML = `
+            <div>ระยะต่างตำแหน่ง Δ|x′ − x′_Galilean| = <strong>${dxDiff.toFixed(2)} m</strong></div>
+            <div>ความคลาดเคลื่อนเวลาสัมพัทธ์ = <strong>${dtDiff.toFixed(2)} ns</strong> (กาลิเลียนถือว่า t′ = t)</div>
+          `;
+        }
+        if (hudCap) {
+          hudCap.innerHTML = appState.cameraMode === 'minkowski'
+            ? `<strong>แผนภาพมิงกอฟสกี 3 มิติ:</strong> แกนสีทอง x′ และ ct′ เอียงเข้าหากรวยแสงสีเขียว (มุม 45°) ตามค่า β = ${beta.toFixed(2)}`
+            : `<strong>โหมดพิกัดเหตุการณ์:</strong> เส้นกริดสีฟ้าแทนกรอบ O และกรอบ O′ สีทองเคลื่อนที่ด้วย u = ${beta.toFixed(2)}c (γ = ${gamma.toFixed(3)})`;
+        }
+      } else if (appState.simMode === 'simultaneity') {
+        const dtPrimeNs = -gamma * (beta / C_NS) * appState.simDx;
+        const dxPrime = gamma * appState.simDx;
+        if (pTitle) pTitle.textContent = `ผลต่างเวลา Δt′ = −γ(u/c²)Δx (บทที่ 7)`;
+        if (pBody) {
+          pBody.innerHTML = `
+            <div>ในกรอบ O: เหตุการณ์ A และ B เกิด<strong>พร้อมกัน</strong> (Δt = 0 ns, Δx = ${appState.simDx} m)</div>
+            <div>ในกรอบ O′: Δt′ = <strong style="color:var(--primary)">${dtPrimeNs.toFixed(2)} ns</strong> (B เกิดก่อน A) • Δx′ = <strong>${dxPrime.toFixed(2)} m</strong></div>
+          `;
+        }
+        if (hudCap) {
+          hudCap.innerHTML = `<strong>ความเป็นเวลาเดียวกัน:</strong> หลอดแฟลช A และ B สว่างพร้อมกันในกรอบ O แต่ผู้สังเกตใน O′ ที่พุ่งเข้าหา B จะรับแสงจาก B ก่อน A (Δt′ = ${dtPrimeNs.toFixed(1)} ns)`;
+        }
+      } else if (appState.simMode === 'contraction') {
+        const L0 = appState.lenL0;
+        const L = L0 / gamma;
+        const pillL = document.getElementById('pill-len-contracted');
+        if (pillL) pillL.textContent = `${L.toFixed(2)} m`;
+        if (pTitle) pTitle.textContent = `การหดสั้นของโลเร็นตซ์-ฟิตซ์เจอราลด์: L = L₀/γ (บทที่ 5)`;
+        if (pBody) {
+          pBody.innerHTML = `
+            <div>ความยาวหยุดนิ่ง L₀ (กรอบ O′) = <strong>${L0.toFixed(1)} m</strong></div>
+            <div>ความยาวที่วัดจากกรอบ O: L = <strong>${L.toFixed(2)} m</strong> (หดลง ${(L0 - L).toFixed(2)} m เฉพาะแนวแกน x)</div>
+          `;
+        }
+        if (hudCap) {
+          hudCap.innerHTML = `<strong>การหดของความยาว:</strong> โครงเส้นสีฟ้าแสดงความยาวเดิม L₀ = ${L0} m ส่วนยานสีทองหดเหลือ L = ${L.toFixed(2)} m ในกรอบ O ขณะที่ความสูงและความหนาแนวแกน y, z คงเดิม`;
+        }
+      } else if (appState.simMode === 'dilation') {
+        const dt0Ns = (2 * appState.clkD) / C_NS;
+        const dtNs = gamma * dt0Ns;
+        const pillClk = document.getElementById('pill-clk-period');
+        if (pillClk) pillClk.textContent = `${dt0Ns.toFixed(1)} → ${dtNs.toFixed(1)} ns`;
+        if (pTitle) pTitle.textContent = `การยืดของเวลาจากนาฬิกาแสง: Δt = γΔt₀ (บทที่ 6)`;
+        if (pBody) {
+          pBody.innerHTML = `
+            <div>คาบเวลาในกรอบเคลื่อนที่ Δt′ (proper time) = <strong>${dt0Ns.toFixed(2)} ns</strong></div>
+            <div>คาบเวลาที่วัดจากกรอบ O: Δt = <strong>${dtNs.toFixed(2)} ns</strong> (เวลาเดินช้าลง ${gamma.toFixed(3)} เท่า)</div>
+          `;
+        }
+        if (hudCap) {
+          hudCap.innerHTML = `<strong>นาฬิกาแสง 3 มิติ:</strong> ในกรอบ O′ โฟตอนวิ่งขึ้น-ลงเป็นเส้นตรง แต่ในกรอบ O โฟตอนต้องวิ่งเป็นแนวทแยงที่ยาวกว่าด้วยอัตราเร็ว c เท่าเดิม จึงใช้เวลานานขึ้นเป็น ${dtNs.toFixed(1)} ns`;
+        }
+      }
+
+      // Update Velocity Addition Section & SVG Chart
+      updateVelocityAdditionUI();
+      renderLorentzCurveSVG();
+    }
+
+    // =========================================================================
+    // VELOCITY ADDITION CALCULATOR (CHAPTER 4)
+    // =========================================================================
+    function updateVelocityAdditionUI() {
+      const u = appState.beta; // frame velocity in units of c
+      const vIn = appState.velVx;
+      const isFwd = (appState.velDir === 'forward');
+
+      let vRel, vGal;
+      if (isFwd) {
+        // v_x' = (v_x - u) / (1 - u * v_x / c^2)
+        const denom = 1 - u * vIn;
+        vRel = Math.abs(denom) < 1e-9 ? 0 : (vIn - u) / denom;
+        vGal = vIn - u;
+        renderKaTeX('katex-vel-rel', `v_x' = \\frac{v_x - u}{1 - \\frac{u v_x}{c^2}}`);
+        renderKaTeX('katex-vel-gal', `v'_{x,\\text{Galilean}} = v_x - u`);
+      } else {
+        // Inverse: v_x = (v_x' + u) / (1 + u * v_x' / c^2)
+        const denom = 1 + u * vIn;
+        vRel = Math.abs(denom) < 1e-9 ? 0 : (vIn + u) / denom;
+        vGal = vIn + u;
+        renderKaTeX('katex-vel-rel', `v_x = \\frac{v_x' + u}{1 + \\frac{u v_x'}{c^2}}`);
+        renderKaTeX('katex-vel-gal', `v_{x,\\text{Galilean}} = v_x' + u`);
+      }
+
+      const fmtSpeed = function(v) { return `${v >= 0 ? '+' : ''}${v.toFixed(3)} c`; };
+
+      const evalRel = document.getElementById('eval-vel-rel');
+      const evalGal = document.getElementById('eval-vel-gal');
+      const lblRel = document.getElementById('vel-rel-label');
+      const lblGal = document.getElementById('vel-gal-label');
+      if (evalRel) evalRel.textContent = fmtSpeed(vRel);
+      if (evalGal) evalGal.textContent = fmtSpeed(vGal);
+      if (lblRel) lblRel.textContent = fmtSpeed(vRel);
+      if (lblGal) lblGal.textContent = fmtSpeed(vGal);
+
+      // Speed bars scaled out of 2.00c max (so 1.00c is 50% mark)
+      const relPct = Math.min(100, (Math.abs(vRel) / 2.0) * 100);
+      const galPct = Math.min(100, (Math.abs(vGal) / 2.0) * 100);
+      const barRel = document.getElementById('bar-vel-rel');
+      const barGal = document.getElementById('bar-vel-gal');
+      const badgeGal = document.getElementById('vel-gal-badge');
+
+      if (barRel) barRel.style.width = `${relPct.toFixed(1)}%`;
+      if (barGal) {
+        barGal.style.width = `${galPct.toFixed(1)}%`;
+        if (Math.abs(vGal) > 1.0001) {
+          barGal.classList.add('superluminal');
+        } else {
+          barGal.classList.remove('superluminal');
+        }
+      }
+      if (badgeGal) {
+        if (Math.abs(vGal) > 1.0001) {
+          badgeGal.className = 'badge badge-error';
+          badgeGal.textContent = 'เกินอัตราเร็วแสง (> c)!';
+        } else {
+          badgeGal.className = 'badge';
+          badgeGal.textContent = 'ปกติ (≤ c)';
+        }
+      }
+    }
+
+    // =========================================================================
+    // SVG LORENTZ CURVE VISUALIZER
+    // =========================================================================
+    function renderLorentzCurveSVG() {
+      const svg = document.getElementById('lorentz-chart-svg');
+      if (!svg) return;
+      const c = getThemeColors();
+
+      const W = 560, H = 270;
+      const padL = 48, padR = 24, padT = 20, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxY = 5.0; // Display gamma up to 5.0 (annotating >5 at 0.99c)
+
+      const xPx = function(b) { return padL + (b / 1.0) * plotW; };
+      const yPx = function(val) {
+        const clamped = Math.min(maxY, Math.max(0, val));
+        return padT + plotH - (clamped / maxY) * plotH;
+      };
+
+      // Grid lines
+      let gridHTML = '';
+      [0, 1, 2, 3, 4, 5].forEach(function(yv) {
+        const y = yPx(yv);
+        gridHTML += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${c.outlineVariant}" stroke-width="1" stroke-dasharray="${yv === 1 ? '4 4' : '2 4'}" />`;
+        gridHTML += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="${c.variant}" font-family="JetBrains Mono, monospace" font-size="11">${yv}</text>`;
+      });
+      [0, 0.2, 0.4, 0.6, 0.8, 1.0].forEach(function(bv) {
+        const x = xPx(bv);
+        gridHTML += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="${c.outlineVariant}" stroke-width="1" stroke-dasharray="2 4" />`;
+        gridHTML += `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="${c.variant}" font-family="JetBrains Mono, monospace" font-size="11">${bv.toFixed(1)}c</text>`;
+      });
+
+      // Galilean baseline gamma = 1
+      const galY = yPx(1);
+      const galLine = `<line x1="${padL}" y1="${galY}" x2="${xPx(1.0)}" y2="${galY}" stroke="${c.tertiary}" stroke-width="1.5" stroke-dasharray="6 4" />`;
+
+      // Gamma curve & 1/gamma curve
+      let ptsGamma = [];
+      let ptsInv = [];
+      for (let i = 0; i <= 98; i++) {
+        const b = i / 100;
+        const g = computeGamma(b);
+        if (g <= maxY) {
+          ptsGamma.push(`${xPx(b).toFixed(1)},${yPx(g).toFixed(1)}`);
+        }
+        ptsInv.push(`${xPx(b).toFixed(1)},${yPx(1 / g).toFixed(1)}`);
+      }
+      // Top clip point for gamma = 5 -> beta = sqrt(1 - 1/25) = 0.9798
+      ptsGamma.push(`${xPx(0.9798).toFixed(1)},${yPx(5.0).toFixed(1)}`);
+
+      const curB = appState.beta;
+      const curG = computeGamma(curB);
+      const curX = xPx(curB);
+      const curGY = yPx(curG);
+      const curIY = yPx(1 / curG);
+
+      svg.innerHTML = `
+        ${gridHTML}
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="${c.outline}" stroke-width="1.5" />
+        <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="${c.outline}" stroke-width="1.5" />
+        ${galLine}
+        <polyline fill="none" stroke="${c.primary}" stroke-width="2.5" points="${ptsGamma.join(' ')}" />
+        <polyline fill="none" stroke="${c.mint}" stroke-width="2.2" points="${ptsInv.join(' ')}" />
+        <line x1="${curX}" y1="${padT}" x2="${curX}" y2="${padT + plotH}" stroke="${c.variant}" stroke-width="1" stroke-dasharray="3 3" />
+        <circle cx="${curX}" cy="${curGY}" r="5" fill="${c.primary}" stroke="${c.bg}" stroke-width="2" />
+        <circle cx="${curX}" cy="${curIY}" r="4.5" fill="${c.mint}" stroke="${c.bg}" stroke-width="2" />
+        <text x="${Math.min(curX + 8, W - 115)}" y="${Math.max(padT + 14, curGY - 8)}" fill="${c.primary}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">γ = ${curG.toFixed(2)}</text>
+        <text x="${Math.min(curX + 8, W - 115)}" y="${curIY + 14}" fill="${c.mint}" font-family="JetBrains Mono, monospace" font-size="11">1/γ = ${(1 / curG).toFixed(2)}</text>
+      `;
+    }
+
+    // =========================================================================
+    // EVENT HANDLERS (HOISTED FUNCTION DECLARATIONS)
+    // =========================================================================
+    function syncBetaFromSlider(val) {
+      const b = Math.min(0.99, Math.max(0, parseFloat(val) || 0));
+      appState.beta = b;
+      const numEl = document.getElementById('input-beta');
+      if (numEl) numEl.value = b.toFixed(2);
+      updateAllPhysicsUI();
+      scheduleStateSave();
+    }
+
+    function syncBetaFromNumber(val) {
+      const b = Math.min(0.99, Math.max(0, parseFloat(val) || 0));
+      appState.beta = b;
+      const slEl = document.getElementById('slider-beta');
+      if (slEl) slEl.value = b.toFixed(3);
+      updateAllPhysicsUI();
+      scheduleStateSave();
+    }
+
+    function syncTimeFromSlider(val) {
+      const t = Math.min(120, Math.max(0, parseFloat(val) || 0));
+      appState.timeNs = t;
+      const numEl = document.getElementById('input-time');
+      if (numEl) numEl.value = Math.round(t);
+      const ctEl = document.getElementById('readout-ct');
+      if (ctEl) ctEl.textContent = `ct = ${(t * C_NS).toFixed(1)} m`;
+      scheduleStateSave();
+    }
+
+    function syncTimeFromNumber(val) {
+      const t = Math.min(120, Math.max(0, parseFloat(val) || 0));
+      appState.timeNs = t;
+      const slEl = document.getElementById('slider-time');
+      if (slEl) slEl.value = Math.round(t);
+      const ctEl = document.getElementById('readout-ct');
+      if (ctEl) ctEl.textContent = `ct = ${(t * C_NS).toFixed(1)} m`;
+      scheduleStateSave();
+    }
+
+    function onEventCoordChange() {
+      const getNum = function(id, def) {
+        const el = document.getElementById(id);
+        return el ? (parseFloat(el.value) || 0) : def;
+      };
+      appState.evX = Math.max(-150, Math.min(150, getNum('input-ev-x', 50)));
+      appState.evY = Math.max(-60, Math.min(60, getNum('input-ev-y', 20)));
+      appState.evZ = Math.max(-60, Math.min(60, getNum('input-ev-z', 10)));
+      appState.evT = Math.max(-200, Math.min(200, getNum('input-ev-t', 50)));
+      updateAllPhysicsUI();
+      scheduleStateSave();
+    }
+
+    function onSimParamChange() {
+      const getNum = function(id, def) {
+        const el = document.getElementById(id);
+        return el ? (parseFloat(el.value) || 0) : def;
+      };
+      appState.simDx = Math.max(10, Math.min(120, getNum('input-sim-dx', 60)));
+      appState.simT0 = Math.max(0, Math.min(100, getNum('input-sim-t0', 20)));
+      appState.lenL0 = Math.max(10, Math.min(150, getNum('input-len-l0', 100)));
+      appState.clkD = Math.max(5, Math.min(40, getNum('input-clk-d', 15)));
+      updateAllPhysicsUI();
+      scheduleStateSave();
+    }
+
+    function setSimMode(mode) {
+      appState.simMode = mode;
+      const modes = ['lorentz', 'simultaneity', 'contraction', 'dilation'];
+      modes.forEach(function(m) {
+        const btn = document.getElementById(`mode-btn-${m}`);
+        const inp = document.getElementById(`inputs-${m}`);
+        if (btn) btn.classList.toggle('btn-active', m === mode);
+        if (inp) inp.style.display = (m === mode) ? 'grid' : 'none';
+      });
+
+      const tagEl = document.getElementById('panel-mode-tag');
+      const titleEl = document.getElementById('panel-mode-title');
+      const legendEl = document.getElementById('hud-third-text');
+
+      if (mode === 'lorentz') {
+        if (tagEl) tagEl.textContent = 'CHAPTER 3 • SPACETIME COORDINATES';
+        if (titleEl) titleEl.textContent = 'พิกัดเหตุการณ์ P และการแปลงโลเร็นตซ์';
+        if (legendEl) legendEl.textContent = 'เหตุการณ์ P(x, y, z, ct)';
+      } else if (mode === 'simultaneity') {
+        if (tagEl) tagEl.textContent = 'CHAPTER 7 • SIMULTANEITY';
+        if (titleEl) titleEl.textContent = 'ความเป็นเวลาเดียวกัน (Δt = 0 → Δt′ ≠ 0)';
+        if (legendEl) legendEl.textContent = 'หน้าคลื่นแสง A และ B';
+      } else if (mode === 'contraction') {
+        if (tagEl) tagEl.textContent = 'CHAPTER 5 • LENGTH CONTRACTION';
+        if (titleEl) titleEl.textContent = 'การหดของความยาวตามแนวการเคลื่อนที่';
+        if (legendEl) legendEl.textContent = 'ยาน L และโครงอ้างอิง L₀';
+      } else if (mode === 'dilation') {
+        if (tagEl) tagEl.textContent = 'CHAPTER 6 • TIME DILATION';
+        if (titleEl) titleEl.textContent = 'การยืดของเวลาด้วยนาฬิกาแสง';
+        if (legendEl) legendEl.textContent = 'โฟตอนในนาฬิกาแสง';
+      }
+
+      // If switching to a 3D physical demo while in Minkowski mode, return to Frame O view so user sees the 3D object
+      if (mode !== 'lorentz' && appState.cameraMode === 'minkowski') {
+        setCameraMode('O');
+      } else {
+        updateAllPhysicsUI();
+        scheduleStateSave();
+      }
+    }
+
+    function setCameraMode(camMode) {
+      appState.cameraMode = camMode;
+      ['O', 'Op', 'minkowski'].forEach(function(cm) {
+        const btn = document.getElementById(`cam-btn-${cm}`);
+        if (btn) btn.classList.toggle('btn-sky-active', cm === camMode);
+      });
+      if (camMode === 'minkowski') {
+        orbit.theta = 0.42;
+        orbit.phi = 1.15;
+        orbit.radius = 195;
+        if (appState.simMode !== 'lorentz') {
+          setSimMode('lorentz');
+          return;
+        }
+      }
+      updateAllPhysicsUI();
+      scheduleStateSave();
+    }
+
+    function toggleTransformDir() {
+      appState.transformDir = (appState.transformDir === 'forward') ? 'inverse' : 'forward';
+      const txtEl = document.getElementById('dir-btn-text');
+      if (txtEl) txtEl.textContent = (appState.transformDir === 'forward') ? 'O → O′' : 'O′ → O';
+      updateAllPhysicsUI();
+      scheduleStateSave();
+    }
+
+    function togglePlay() {
+      appState.isPlaying = !appState.isPlaying;
+      const txt = document.getElementById('play-btn-text');
+      if (txt) txt.textContent = appState.isPlaying ? 'หยุดชั่วคราว' : 'เล่นต่อ';
+      scheduleStateSave();
+    }
+
+    function resetCamera() {
+      orbit.theta = appState.cameraMode === 'minkowski' ? 0.42 : 0.72;
+      orbit.phi = appState.cameraMode === 'minkowski' ? 1.15 : 1.05;
+      orbit.radius = appState.cameraMode === 'minkowski' ? 195 : 175;
+    }
+
+    function loadPreset(name) {
+      if (name === 'galilean') {
+        appState.beta = 0.00;
+        appState.evX = 50; appState.evY = 20; appState.evZ = 10; appState.evT = 50;
+      } else if (name === 'ex31') {
+        // ตัวอย่าง 3.1: x=50, y=20, z=10, t=50 ns, u=0.60c -> x'=51.25 m, t'=-62.5 ns
+        appState.beta = 0.60;
+        appState.evX = 50; appState.evY = 20; appState.evZ = 10; appState.evT = 50;
+        appState.transformDir = 'forward';
+      } else if (name === 'ex32') {
+        // ตัวอย่าง 3.2: Δx = 60 - 20 = 40 m, Δt = 30 - 20 = 10 ns, u = 0.60c -> Δx' = 47.75 m, Δt' = -87.5 ns
+        appState.beta = 0.60;
+        appState.evX = 40; appState.evY = 0; appState.evZ = 0; appState.evT = 10;
+        appState.transformDir = 'forward';
+      } else if (name === 'fast') {
+        appState.beta = 0.86;
+        appState.lenL0 = 100;
+      } else if (name === 'ultra') {
+        appState.beta = 0.99;
+        appState.lenL0 = 100;
+      }
+      const txtEl = document.getElementById('dir-btn-text');
+      if (txtEl) txtEl.textContent = (appState.transformDir === 'forward') ? 'O → O′' : 'O′ → O';
+      applyStateToInputs();
+      updateAllPhysicsUI();
+      scheduleStateSave();
+    }
+
+    function syncVxFromSlider(val) {
+      const v = Math.min(1, Math.max(-1, parseFloat(val) || 0));
+      appState.velVx = v;
+      const numEl = document.getElementById('input-vx');
+      if (numEl) numEl.value = v.toFixed(2);
+      updateVelocityAdditionUI();
+      scheduleStateSave();
+    }
+
+    function syncVxFromNumber(val) {
+      const v = Math.min(1, Math.max(-1, parseFloat(val) || 0));
+      appState.velVx = v;
+      const slEl = document.getElementById('slider-vx');
+      if (slEl) slEl.value = v.toFixed(2);
+      updateVelocityAdditionUI();
+      scheduleStateSave();
+    }
+
+    function toggleVelDir() {
+      appState.velDir = (appState.velDir === 'forward') ? 'inverse' : 'forward';
+      const txt = document.getElementById('vel-dir-text');
+      const lbl = document.getElementById('label-vel-input');
+      if (txt) txt.textContent = (appState.velDir === 'forward') ? 'O → O′ (หา vₓ′)' : 'O′ → O (หา vₓ)';
+      if (lbl) lbl.textContent = (appState.velDir === 'forward') ? 'ความเร็ววัตถุในกรอบ O (vₓ / c)' : 'ความเร็ววัตถุในกรอบ O′ (vₓ′ / c)';
+      updateVelocityAdditionUI();
+      scheduleStateSave();
+    }
+
+    function loadVelPreset(uVal, vVal, presetId) {
+      appState.beta = uVal;
+      appState.velVx = vVal;
+      appState.velDir = (presetId === 'ex43') ? 'inverse' : 'forward';
+      const txt = document.getElementById('vel-dir-text');
+      const lbl = document.getElementById('label-vel-input');
+      if (txt) txt.textContent = (appState.velDir === 'forward') ? 'O → O′ (หา vₓ′)' : 'O′ → O (หา vₓ)';
+      if (lbl) lbl.textContent = (appState.velDir === 'forward') ? 'ความเร็ววัตถุในกรอบ O (vₓ / c)' : 'ความเร็ววัตถุในกรอบ O′ (vₓ′ / c)';
+      applyStateToInputs();
+      updateAllPhysicsUI();
+      scheduleStateSave();
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', async function() {
+      // Render static reference KaTeX table
+      renderKaTeX(
+        'katex-ref-table',
+        `x' = \\gamma(x - \\beta ct),\\quad t' = \\gamma\\left(t - \\frac{\\beta x}{c}\\right)`
+      );
+
+      // Restore persisted state if available
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            Object.keys(appState).forEach(function(k) {
+              if (saved[k] !== undefined) appState[k] = saved[k];
+            });
+          }
+        } catch (err) {
+          // Proceed with defaults
+        }
+      }
+
+      applyStateToInputs();
+      setSimMode(appState.simMode);
+      setCameraMode(appState.cameraMode);
+
+      const dirTxt = document.getElementById('dir-btn-text');
+      if (dirTxt) dirTxt.textContent = (appState.transformDir === 'forward') ? 'O → O′' : 'O′ → O';
+      const playTxt = document.getElementById('play-btn-text');
+      if (playTxt) playTxt.textContent = appState.isPlaying ? 'หยุดชั่วคราว' : 'เล่นต่อ';
+      const velTxt = document.getElementById('vel-dir-text');
+      if (velTxt) velTxt.textContent = (appState.velDir === 'forward') ? 'O → O′ (หา vₓ′)' : 'O′ → O (หา vₓ)';
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      buildThreeScene();
+      updateAllPhysicsUI();
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(animateLoop);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    });
+  </script>
+</body>
+</html>

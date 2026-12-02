@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ห้องปฏิบัติการเสมือนจริง 3 มิติ สัปดาห์ที่ 2: ทฤษฎีสัมพัทธภาพพิเศษ | 4012920 ฟิสิกส์ยุคใหม่</title>
+    <!-- โหลด Tailwind CSS สำหรับตกแต่ง UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทย Prompt และฟอนต์ตัวเลข JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- โหลด Three.js และ OrbitControls สำหรับเรนเดอร์ฉากอวกาศ 3 มิติ 60fps -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #050914;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* ตกแต่งแถบเลื่อน (Range Slider) ธีมห้องปฏิบัติการอวกาศ */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 999px;
+            background: #1e293b;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #090d16;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+        /* สกอร์บาร์เรียบหรู */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090e1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+    <!-- MathJax 3 for Scientific Typography -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\(', '\)']],
+                displayMath: [['9477', '9477'], ['\[', '\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- กล่องข้อความแจ้งเตือนแบบลอย (แทนการใช้ alert) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ส่วนหัวโปรแกรม (Header) -->
+    <header class="bg-slate-900/90 border-b border-slate-800/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-[1640px] mx-auto px-4 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 via-sky-600 to-indigo-700 flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/25 border border-sky-400/30">
+                    <!-- ไอคอนกรวยแสงกาล-อวกาศ SVG -->
+                    <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 12L4 4h16l-8 8zm0 0l-8 8h16l-8-8z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                            4012920 ฟิสิกส์ยุคใหม่ • สัปดาห์ที่ 2
+                        </span>
+                        <span class="text-xs text-slate-400">หลักสูตรครุศาสตรบัณฑิต สาขาวิชาฟิสิกส์ มหาวิทยาลัยราชภัฏรำไพพรรณี</span>
+                    </div>
+                    <h1 class="text-base sm:text-lg font-bold text-white tracking-wide mt-0.5">
+                        ห้องปฏิบัติการเสมือนจริง 3 มิติ: ทฤษฎีสัมพัทธภาพพิเศษ การยืดของเวลา การหดสั้นของความยาว และมิวออน
+                    </h1>
+                    <p class="text-xs text-amber-300/90 font-medium">
+                        ผู้รับผิดชอบรายวิชาและผู้สอน: ผศ.ดร.ชีวะ ทัศนา (คณะวิทยาศาสตร์และเทคโนโลยี / คณะครุศาสตร์)
+                    </p>
+                </div>
+            </div>
+
+            <!-- ปุ่มสลับ 3 โมดูลการทดลองหลัก -->
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
+                <button id="btnMod1" onclick="switchModule(1)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-lg shadow-sky-600/20">
+                    🚀 โมดูล 1: นาฬิกาแสง & การหดสั้น
+                </button>
+                <button id="btnMod2" onclick="switchModule(2)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-900">
+                    ⚡ โมดูล 2: ความพร้อมกัน & มินคอฟสกี
+                </button>
+                <button id="btnMod3" onclick="switchModule(3)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-900">
+                    ☄️ โมดูล 3: รังสีคอสมิกมิวออน 3 มิติ
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- พื้นที่ทำงานหลัก (Main Content) -->
+    <main class="flex-1 max-w-[1640px] w-full mx-auto p-3 sm:p-4 space-y-4">
+
+        <!-- โครงสร้างบน: ซ้าย (ฉาก 3 มิติ + กราฟวิเคราะห์ 2 มิติ) / ขวา (แผงควบคุมโมดูล) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+            <!-- คอลัมน์ซ้าย (7 ส่วน): WebGL 3D Viewport และกราฟ 2D ประจำโมดูล -->
+            <div class="lg:col-span-7 flex flex-col gap-4">
+
+                <!-- กล่องแสดงฉาก 3 มิติ (Three.js) -->
+                <div class="relative bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-2xl">
+                    <!-- แถบสถานะลอยด้านบนฉาก 3 มิติ -->
+                    <div class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                        <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
+                            <span id="badgeActiveFrame" class="px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/40 backdrop-blur-md">
+                                มุมมองจอคู่ซิงโครไนซ์: สถานีอวกาศ S เทียบกับ ยานอวกาศ S'
+                            </span>
+                            <span id="badgeGammaLive" class="font-mono-num px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-200 border border-indigo-400/40 backdrop-blur-md">
+                                β = 0.600 | γ = 1.250
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5 pointer-events-auto">
+                            <button id="btnPlayPause" onclick="toggleSimPause()" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-900/85 hover:bg-slate-800 text-emerald-300 border border-slate-700 backdrop-blur-md transition">
+                                ⏸ หยุดเวลาชั่วคราว
+                            </button>
+                            <button onclick="resetCameraCurrentModule()" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-900/85 hover:bg-slate-800 text-slate-300 border border-slate-700 backdrop-blur-md transition">
+                                รีเซ็ตมุมกล้อง 3D
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- เส้นแบ่งครึ่งจอและป้ายกำกับสำหรับโหมด Split-Screen ในโมดูล 1 -->
+                    <div id="splitScreenOverlay" class="absolute inset-0 z-10 pointer-events-none">
+                        <div class="absolute top-0 bottom-0 left-1/2 w-[2px] bg-gradient-to-b from-sky-400/80 via-indigo-400/50 to-sky-400/80"></div>
+                        <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-sky-500/40 text-[11px] text-sky-300 font-medium backdrop-blur-sm">
+                            🛰️ กรอบสถานีอวกาศ S (เห็นยานหดสั้น Lx = Lx0/γ • แสงวิ่งทแยงมุม)
+                        </div>
+                        <div class="absolute bottom-3 left-1/2 ml-3 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-amber-500/40 text-[11px] text-amber-300 font-medium backdrop-blur-sm">
+                            🚀 กรอบยานอวกาศ S' (ยานอยู่นิ่ง Lx0 = 100 m • สถานีพุ่งสวนและหดสั้นแทน)
+                        </div>
+                    </div>
+
+                    <!-- พื้นที่เรนเดอร์ WebGL 3D -->
+                    <div id="threeViewport" class="w-full h-[380px] sm:h-[440px] cursor-grab active:cursor-grabbing"></div>
+
+                    <!-- คำอธิบายการควบคุมด้านล่างฉาก 3 มิติ -->
+                    <div class="bg-slate-950/95 border-t border-slate-800 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                        <span>🖱️ คลิกซ้ายลากเพื่อหมุนมุมมอง 360° • คลิกขวาลากเพื่อเลื่อนฉาก • หมุนลูกกลิ้งเมาส์เพื่อซูม</span>
+                        <span id="txtBottomHint" class="text-sky-300 font-medium">สเกลวัด 3 แกนแสดงว่า Ly = 20.0 m และ Lz = 20.0 m คงเดิมเสมอ</span>
+                    </div>
+                </div>
+
+                <!-- แผงกราฟและแผนภาพ 2 มิติแบบเรียลไทม์ (เปลี่ยนตามโมดูลอัตโนมัติ) -->
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <h2 id="title2DCanvas" class="text-sm font-bold text-white flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                            กราฟตัวประกอบลอเรนตซ์ γ(β) และเส้นทางโฟตอนในนาฬิกาแสง
+                        </h2>
+                        <span id="subTitle2DCanvas" class="font-mono-num text-xs px-2.5 py-0.5 rounded bg-slate-950 text-sky-300 border border-slate-800">
+                            γ = 1 / √(1 - β²)
+                        </span>
+                    </div>
+                    <div class="w-full h-56 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                        <canvas id="analysis2DCanvas" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- คอลัมน์ขวา (5 ส่วน): แผงควบคุมตัวแปรและผลลัพธ์เชิงปริมาณแยกตามโมดูล -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+
+                <!-- ========================================================= -->
+                <!-- แผงควบคุม โมดูลที่ 1: นาฬิกาแสงและการหดสั้นของความยาว -->
+                <!-- ========================================================= -->
+                <div id="panelMod1" class="flex flex-col gap-4">
+                    <!-- เลือกกรอบอ้างอิงผู้สังเกต 3 รูปแบบ -->
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow-xl">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h2 class="text-sm font-bold text-white">1. เลือกกรอบอ้างอิงผู้สังเกต 3 มิติ</h2>
+                            <span class="text-[11px] text-slate-400">ความสมมาตรระหว่างกรอบเฉื่อย</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button id="btnM1FrameS" onclick="setMod1Frame('S')" class="p-2.5 rounded-xl border text-center transition bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700">
+                                <div class="text-xs font-bold text-sky-300">🛰️ สถานี S</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">ยานเคลื่อนที่ +x</div>
+                            </button>
+                            <button id="btnM1FrameSPrime" onclick="setMod1Frame('SPrime')" class="p-2.5 rounded-xl border text-center transition bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700">
+                                <div class="text-xs font-bold text-amber-300">🚀 ยานอวกาศ S'</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">สถานีเคลื่อนที่ -x</div>
+                            </button>
+                            <button id="btnM1FrameSplit" onclick="setMod1Frame('split')" class="p-2.5 rounded-xl border text-center transition bg-sky-500/15 border-sky-400 text-white shadow-md">
+                                <div class="text-xs font-bold text-cyan-300">⚖️ จอคู่ S | S'</div>
+                                <div class="text-[10px] text-slate-200 mt-0.5">เทียบซิงโครไนซ์</div>
+                            </button>
+                        </div>
+
+                        <!-- สวิตช์แกนวางตัวของนาฬิกาแสง -->
+                        <div class="mt-3 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs text-slate-300">แนวการวางนาฬิกาแสง ($d = 1.50\text{ m}$):</span>
+                            <div class="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800">
+                                <button id="btnClockY" onclick="setClockOrientation('y')" class="px-2.5 py-1 rounded-md text-xs font-medium bg-sky-600 text-white transition">
+                                    แนวตั้งฉาก (แกน y)
+                                </button>
+                                <button id="btnClockX" onclick="setClockOrientation('x')" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition">
+                                    แนวขนานการเคลื่อนที่ (แกน x)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- การ์ดตัวเลขผลการวัดเรียลไทม์ โมดูล 1 -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <div class="bg-slate-900 rounded-xl border border-slate-800 p-3">
+                            <div class="text-[11px] text-slate-400">ตัวประกอบลอเรนตซ์ ($\gamma$)</div>
+                            <div id="m1ValGamma" class="font-mono-num text-base font-bold text-indigo-300 mt-0.5">1.250</div>
+                            <div class="text-[10px] text-slate-500">ที่ $\beta = $ <span id="m1SubBeta">0.600</span></div>
+                        </div>
+                        <div class="bg-slate-900 rounded-xl border border-amber-500/30 p-3">
+                            <div class="text-[11px] text-amber-300">เวลาแท้บนยาน ($\Delta t_0$)</div>
+                            <div class="font-mono-num text-base font-bold text-amber-200 mt-0.5">10.00 ns</div>
+                            <div class="text-[10px] text-slate-400">ไป-กลับ $2d/c$ (1 คาบ)</div>
+                        </div>
+                        <div class="bg-slate-900 rounded-xl border border-sky-500/40 p-3">
+                            <div class="text-[11px] text-sky-300">เวลายืดออกใน S ($\Delta t$)</div>
+                            <div id="m1ValDeltaT" class="font-mono-num text-base font-bold text-sky-200 mt-0.5">12.50 ns</div>
+                            <div class="text-[10px] text-slate-400">$\Delta t = \gamma \Delta t_0$</div>
+                        </div>
+                        <div class="bg-slate-900 rounded-xl border border-emerald-500/40 p-3">
+                            <div class="text-[11px] text-emerald-300">ความยาวแนวยาน ($L_x$)</div>
+                            <div id="m1ValLx" class="font-mono-num text-base font-bold text-emerald-200 mt-0.5">80.0 m</div>
+                            <div class="text-[10px] text-slate-400">จากความยาวแท้ $100.0\text{ m}$</div>
+                        </div>
+                        <div class="bg-slate-900 rounded-xl border border-slate-800 p-3">
+                            <div class="text-[11px] text-slate-400">มิติตั้งฉาก ($L_y \times L_z$)</div>
+                            <div class="font-mono-num text-base font-bold text-slate-200 mt-0.5">20.0 × 20.0 m</div>
+                            <div class="text-[10px] text-emerald-400/90">ไม่หดสั้น ($L_y = L_{y0}$)</div>
+                        </div>
+                        <div class="bg-slate-900 rounded-xl border border-slate-800 p-3">
+                            <div class="text-[11px] text-slate-400">มุมเอียงลำแสง ($\theta$)</div>
+                            <div id="m1ValTheta" class="font-mono-num text-base font-bold text-purple-300 mt-0.5">36.9°</div>
+                            <div class="text-[10px] text-slate-500">$\theta = \arcsin(\beta)$</div>
+                        </div>
+                    </div>
+
+                    <!-- สไลเดอร์ปรับความเร็วสัมพัทธ์ β โมดูล 1 -->
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 space-y-3.5 shadow-xl">
+                        <div class="flex justify-between items-center">
+                            <label class="text-sm font-bold text-white">2. อัตราเร็วสัมพัทธ์ ($\beta = v/c$)</label>
+                            <span class="font-mono-num text-sm font-bold text-sky-300 bg-slate-950 px-3 py-1 rounded-lg border border-sky-500/40">
+                                v = <span id="m1DispBeta">0.600</span>c
+                            </span>
+                        </div>
+                        <input id="m1SliderBeta" type="range" min="0.000" max="0.995" step="0.001" value="0.600" oninput="onMod1BetaInput(this.value)" class="w-full">
+
+                        <!-- ปุ่มลัดตามตารางใบงานที่ 1 -->
+                        <div>
+                            <div class="text-[11px] text-slate-400 mb-1.5">ค่ามาตรฐานตามตารางใบงานปฏิบัติการที่ 1:</div>
+                            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 font-mono-num">
+                                <button onclick="setMod1QuickBeta(0.000)" class="py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 transition">0.000c</button>
+                                <button onclick="setMod1QuickBeta(0.600)" class="py-1.5 rounded-lg text-xs bg-sky-900/60 border border-sky-500/40 text-sky-200 transition">0.600c</button>
+                                <button onclick="setMod1QuickBeta(0.800)" class="py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 transition">0.800c</button>
+                                <button onclick="setMod1QuickBeta(0.900)" class="py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 transition">0.900c</button>
+                                <button onclick="setMod1QuickBeta(0.980)" class="py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 transition">0.980c</button>
+                                <button onclick="setMod1QuickBeta(0.995)" class="py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 transition">0.995c</button>
+                            </div>
+                        </div>
+
+                        <!-- นาฬิกาจับเวลาซิงโครไนซ์สะสม -->
+                        <div class="bg-slate-950 rounded-xl border border-slate-800 p-3 flex items-center justify-between text-xs">
+                            <div>
+                                <span class="text-slate-400">เวลาสะสมสถานี $S$:</span>
+                                <span id="liveClockS" class="font-mono-num font-bold text-sky-300 ml-1">0.00 ns</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400">เวลาสะสมบนยาน $S'$:</span>
+                                <span id="liveClockSPrime" class="font-mono-num font-bold text-amber-300 ml-1">0.00 ns</span>
+                            </div>
+                            <button onclick="resetAccumulatedClocks()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">รีเซ็ตนาฬิกา</button>
+                        </div>
+
+                        <button onclick="recordModuleData(1)" class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white shadow-lg shadow-sky-500/25 transition flex items-center justify-center gap-2">
+                            <span>📥 บันทึกค่าลงตารางที่ 1 (โมดูลนาฬิกาแสง)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- แผงควบคุม โมดูลที่ 2: สัมพัทธภาพของความพร้อมกัน & มินคอฟสกี -->
+                <!-- ========================================================= -->
+                <div id="panelMod2" class="hidden flex-col gap-4">
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow-xl space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-sm font-bold text-white">1. กรอบอ้างอิงและการยิงพัลส์เลเซอร์ ($L_0 = 120.0\text{ m}$)</h2>
+                            <span class="text-[11px] text-slate-400">ยิงแสงจากกึ่งกลางยาน $x'=0, t'=0$</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button id="btnM2FrameSPrime" onclick="setMod2Frame('SPrime')" class="p-3 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-300">
+                                <div class="text-xs font-bold text-amber-300">🚀 กรอบยานอวกาศ S'</div>
+                                <div class="text-[11px] text-slate-400 mt-0.5">แสงถึงหัวและท้ายพร้อมกันที่ $200.0\text{ ns}$</div>
+                            </button>
+                            <button id="btnM2FrameS" onclick="setMod2Frame('S')" class="p-3 rounded-xl border text-left transition bg-sky-500/15 border-sky-400 text-white shadow-md">
+                                <div class="text-xs font-bold text-sky-300">🛰️ กรอบสถานีอวกาศ S</div>
+                                <div class="text-[11px] text-slate-200 mt-0.5">ท้ายยานวิ่งเข้าหาแสง (ถึงก่อนหัวยาน!)</div>
+                            </button>
+                        </div>
+
+                        <!-- ปุ่มควบคุมการยิงพัลส์แสงและสโลว์โมชัน -->
+                        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
+                            <button onclick="fireSimultaneityPulse()" class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow-md shadow-amber-500/20">
+                                ⚡ ยิงพัลส์แสงใหม่ (t = t' = 0)
+                            </button>
+                            <button id="btnSlowMo" onclick="toggleMod2SlowMo()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-sky-300 border border-slate-700 transition">
+                                🐢 สโลว์โมชัน: ปิด
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- การ์ดแสดงเวลาตกกระทบหัวขบวนและท้ายขบวนตามสมการลอเรนตซ์ -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="bg-slate-900 rounded-xl border border-amber-500/30 p-3">
+                            <div class="text-[11px] text-amber-300 font-medium">เวลาตกกระทบในกรอบยาน S'</div>
+                            <div class="font-mono-num text-sm font-bold text-white mt-1">
+                                t'_ท้าย = 200.0 ns<br>t'_หัว &nbsp;= 200.0 ns
+                            </div>
+                            <div class="text-[10px] text-emerald-400 mt-1">Δt' = 0.0 ns (พร้อมกันเสมอใน S')</div>
+                        </div>
+
+                        <div class="bg-slate-900 rounded-xl border border-sky-500/40 p-3">
+                            <div class="text-[11px] text-sky-300 font-medium">เวลาตกกระทบในกรอบสถานี S</div>
+                            <div class="font-mono-num text-sm font-bold text-sky-200 mt-1">
+                                t_ท้าย = <span id="m2ValTRear">100.0</span> ns<br>
+                                t_หัว &nbsp;= <span id="m2ValTFront">400.0</span> ns
+                            </div>
+                            <div id="m2ValDeltaT" class="text-[10px] text-amber-300 font-semibold mt-1">Δt = 300.0 ns (ท้ายเกิดก่อนหัว)</div>
+                        </div>
+                    </div>
+
+                    <!-- สไลเดอร์ปรับความเร็ว β โมดูล 2 -->
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 space-y-3.5 shadow-xl">
+                        <div class="flex justify-between items-center">
+                            <label class="text-sm font-bold text-white">2. อัตราเร็วสัมพัทธ์ของยาน ($\beta = v/c$)</label>
+                            <span class="font-mono-num text-sm font-bold text-sky-300 bg-slate-950 px-3 py-1 rounded-lg border border-sky-500/40">
+                                v = <span id="m2DispBeta">0.600</span>c (มุมแกน <span id="m2DispTilt">31.0</span>°)
+                            </span>
+                        </div>
+                        <input id="m2SliderBeta" type="range" min="0.000" max="0.900" step="0.005" value="0.600" oninput="onMod2BetaInput(this.value)" class="w-full">
+
+                        <div class="flex flex-wrap items-center gap-2 font-mono-num">
+                            <span class="font-sans text-[11px] text-slate-400">ปุ่มลัดตารางที่ 2:</span>
+                            <button onclick="setMod2QuickBeta(0.000)" class="px-3 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 transition">0.000c</button>
+                            <button onclick="setMod2QuickBeta(0.600)" class="px-3 py-1 rounded-lg text-xs bg-sky-900/60 border border-sky-500/40 text-sky-200 transition">0.600c</button>
+                            <button onclick="setMod2QuickBeta(0.800)" class="px-3 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 transition">0.800c</button>
+                        </div>
+
+                        <div class="bg-slate-950 rounded-xl border border-slate-800 p-3 flex items-center justify-between text-xs">
+                            <span class="text-slate-400">นาฬิกาเหตุการณ์ปัจจุบัน:</span>
+                            <span id="m2LiveSimTime" class="font-mono-num font-bold text-amber-300">t = 0.0 ns</span>
+                            <span id="m2DetectorStatus" class="text-emerald-400 font-medium">กำลังเดินทาง...</span>
+                        </div>
+
+                        <button onclick="recordModuleData(2)" class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white shadow-lg shadow-sky-500/25 transition flex items-center justify-center gap-2">
+                            <span>📥 บันทึกค่าลงตารางที่ 2 (โมดูลความพร้อมกัน)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- แผงควบคุม โมดูลที่ 3: การสลายตัวของอนุภาคมิวออน 3 มิติ -->
+                <!-- ========================================================= -->
+                <div id="panelMod3" class="hidden flex-col gap-4">
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow-xl space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-sm font-bold text-white">1. กฎฟิสิกส์ของเอกภพ & กรอบผู้สังเกต</h2>
+                            <span class="text-[11px] text-slate-400">$H_0 = 10.0\text{ km}, \tau_0 = 2.20\ \mu\text{s}$</span>
+                        </div>
+
+                        <!-- สวิตช์กฎฟิสิกส์ -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="btnM3LawClassical" onclick="setMod3PhysicsLaw('classical')" class="p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400">
+                                <div class="text-xs font-bold text-rose-300">🏛️ เอกภพกาลิเลียน</div>
+                                <div class="text-[10px] mt-0.5">คลาสสิก (ไม่ยืดเวลา/ไม่หดสั้น)</div>
+                            </button>
+                            <button id="btnM3LawRelativistic" onclick="setMod3PhysicsLaw('relativistic')" class="p-2.5 rounded-xl border text-left transition bg-emerald-500/15 border-emerald-400 text-white shadow-md">
+                                <div class="text-xs font-bold text-emerald-300">✨ เอกภพลอเรนตซ์</div>
+                                <div class="text-[10px] text-slate-200 mt-0.5">สัมพัทธภาพพิเศษ (ธรรมชาติจริง)</div>
+                            </button>
+                        </div>
+
+                        <!-- สวิตช์มุมมองกล้อง 3 มิติ โลก vs เกาะติดมิวออน -->
+                        <div class="pt-2 border-t border-slate-800">
+                            <div class="text-xs text-slate-300 mb-1.5">มุมมองกล้องกรอบอ้างอิง 3 มิติ:</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button id="btnM3CamEarth" onclick="setMod3CameraFrame('earth')" class="py-2 px-3 rounded-xl border text-xs font-semibold transition bg-sky-500/20 border-sky-400 text-sky-200">
+                                    🌍 กรอบโลก S (เวลามิวออนยืดออก)
+                                </button>
+                                <button id="btnM3CamMuon" onclick="setMod3CameraFrame('muon')" class="py-2 px-3 rounded-xl border text-xs font-semibold transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white">
+                                    ☄️ กรอบมิวออน S' (ชั้นบรรยากาศหดสั้น)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- การ์ดตัวเลขผลการตรวจวัดมิวออน -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="bg-slate-900 rounded-xl border border-slate-800 p-3">
+                            <div class="text-[11px] text-slate-400">ช่วงชีวิตเฉลี่ยในกรอบที่เลือก</div>
+                            <div id="m3ValLifetime" class="font-mono-num text-base font-bold text-amber-300 mt-0.5">34.80 μs</div>
+                            <div id="m3SubLifetime" class="text-[10px] text-slate-500">ยืดออก $\tau = \gamma \tau_0$ ($\gamma = 15.82$)</div>
+                        </div>
+                        <div class="bg-slate-900 rounded-xl border border-slate-800 p-3">
+                            <div class="text-[11px] text-slate-400">ความหนาชั้นบรรยากาศในกรอบนี้</div>
+                            <div id="m3ValThickness" class="font-mono-num text-base font-bold text-sky-300 mt-0.5">10.000 km</div>
+                            <div id="m3SubThickness" class="text-[10px] text-slate-500">ความสูงแท้ในกรอบโลก $H_0$</div>
+                        </div>
+                        <div class="bg-slate-900 rounded-xl border border-rose-500/30 p-3">
+                            <div class="text-[11px] text-rose-300">รอดถึงพื้นโลก (ทฤษฎีคลาสสิก)</div>
+                            <div id="m3ValSurviveClass" class="font-mono-num text-base font-bold text-rose-200 mt-0.5">0 / 1,000</div>
+                            <div class="text-[10px] text-slate-500">สลายตัวหมดกลางอากาศ</div>
+                        </div>
+                        <div class="bg-slate-900 rounded-xl border border-emerald-500/40 p-3">
+                            <div class="text-[11px] text-emerald-300">ตรวจวัดได้ที่ระดับน้ำทะเลจริง</div>
+                            <div id="m3ValSurviveActual" class="font-mono-num text-base font-bold text-emerald-300 mt-0.5">383 / 1,000</div>
+                            <div class="text-[10px] text-slate-400">ตรงกันทั้งกรอบ $S$ และ $S'$</div>
+                        </div>
+                    </div>
+
+                    <!-- สไลเดอร์ปรับความเร็วมิวออน และปุ่มปล่อยละอองรังสีคอสมิก -->
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 space-y-3.5 shadow-xl">
+                        <div class="flex justify-between items-center">
+                            <label class="text-sm font-bold text-white">2. อัตราเร็วอนุภาคมิวออน ($v$)</label>
+                            <span class="font-mono-num text-sm font-bold text-emerald-300 bg-slate-950 px-3 py-1 rounded-lg border border-emerald-500/40">
+                                v = <span id="m3DispBeta">0.998</span>c (γ = <span id="m3DispGamma">15.82</span>)
+                            </span>
+                        </div>
+                        <input id="m3SliderBeta" type="range" min="0.850" max="0.999" step="0.001" value="0.998" oninput="onMod3BetaInput(this.value)" class="w-full">
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 font-mono-num">
+                                <span class="font-sans text-[11px] text-slate-400">ปุ่มลัดตารางที่ 3:</span>
+                                <button onclick="setMod3QuickBeta(0.995)" class="px-2.5 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 transition">0.995c</button>
+                                <button onclick="setMod3QuickBeta(0.998)" class="px-2.5 py-1 rounded-lg text-xs bg-emerald-900/60 border border-emerald-500/40 text-emerald-200 transition">0.998c</button>
+                            </div>
+                            <button onclick="triggerMuonShowerBurst()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow">
+                                ☄️ ปล่อยคลื่นมิวออนชุดใหม่ (1,000 อนุภาค)
+                            </button>
+                        </div>
+
+                        <button onclick="recordModuleData(3)" class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
+                            <span>📥 บันทึกค่าลงตารางที่ 3 (โมดูลอนุภาคมิวออน)</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ส่วนล่าง: ระบบบันทึกข้อมูลปฏิบัติการแยกตามโมดูล & ส่งออก CSV -->
+        <section class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+            <div class="flex flex-wrap items-center justify-between border-b border-slate-800 bg-slate-950/70 px-4 py-2.5 gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-bold text-slate-400 mr-2">📋 ตารางบันทึกผล:</span>
+                    <button id="tabLog1" onclick="switchLogTab(1)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600/25 text-sky-300 border border-sky-500/40 transition">
+                        ตารางที่ 1: นาฬิกาแสง & การหดสั้น (<span id="cntLog1">0</span>)
+                    </button>
+                    <button id="tabLog2" onclick="switchLogTab(2)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+                        ตารางที่ 2: ความพร้อมกัน (<span id="cntLog2">0</span>)
+                    </button>
+                    <button id="tabLog3" onclick="switchLogTab(3)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+                        ตารางที่ 3: รังสีคอสมิกมิวออน (<span id="cntLog3">0</span>)
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="exportActiveTableCSV()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 transition">
+                        ⬇ ดาวน์โหลด CSV ตารางนี้
+                    </button>
+                    <button onclick="clearActiveTable()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-600/15 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 transition">
+                        🗑 ล้างตารางนี้
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-4 overflow-x-auto max-h-72">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead id="logTableHead" class="bg-slate-950 text-slate-300 border-b border-slate-800"></thead>
+                    <tbody id="logTableBody" class="divide-y divide-slate-800/70 font-mono-num text-slate-200"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- ส่วนท้าย (Footer) -->
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-3 px-4 text-center text-xs text-slate-500">
+        สื่อการเรียนรู้ปฏิบัติการเสมือนจริงเชิงโต้ตอบเรียลไทม์ 3 มิติ รายวิชา 4012920 ฟิสิกส์ยุคใหม่ (สัปดาห์ที่ 2) • ผศ.ดร.ชีวะ ทัศนา • มหาวิทยาลัยราชภัฏรำไพพรรณี
+    </footer>
+
+    <!-- สคริปต์จำลองฟิสิกส์สัมพัทธภาพพิเศษ และเรนเดอร์ 3 มิติ 60fps -->
+    <script>
+        // =========================================================================
+        // 1. ค่าคงตัวและสถานะกลางของการจำลอง (ใช้ c = 0.300 m/ns = 3.00×10^8 m/s)
+        // =========================================================================
+        const C_M_PER_NS = 0.300;      // อัตราเร็วแสง 0.300 เมตรต่อนาโนวินาที
+        const C_KM_PER_US = 0.300;     // อัตราเร็วแสง 0.300 กิโลเมตรต่อไมโครวินาที
+
+        const appState = {
+            activeModule: 1,           // 1, 2, หรือ 3
+            activeLogTab: 1,           // ตารางที่แสดงด้านล่าง (1, 2, 3)
+            paused: false,
+
+            // สถานะโมดูลที่ 1: นาฬิกาแสงและรูปทรงยานอวกาศ
+            m1: {
+                beta: 0.600,
+                frameMode: 'split',    // 'S', 'SPrime', 'split'
+                clockAxis: 'y',        // 'y' (แนวตั้งฉาก) หรือ 'x' (แนวขนานการเคลื่อนที่)
+                d: 1.50,               // ระยะกระจก 1.50 m -> เวลาแท้ไป-กลับ Δt0 = 10.00 ns
+                Lx0: 100.0,
+                Ly0: 20.0,
+                Lz0: 20.0,
+                simTimeS: 0,           // เวลาสะสมในกรอบสถานี S (ns)
+                trailPointsS: []       // จุดเส้นทางเดินโฟตอนทแยงมุมในกรอบ S
+            },
+
+            // สถานะโมดูลที่ 2: สัมพัทธภาพของความพร้อมกัน & แผนภาพมินคอฟสกี
+            m2: {
+                beta: 0.600,
+                frameMode: 'S',        // 'S' หรือ 'SPrime'
+                L0: 120.0,             // ความยาวแท้ยาน 120.0 m (ครึ่งลำ = 60.0 m -> t' = 200.0 ns)
+                slowMo: false,
+                pulseTime: 0,          // เวลาปัจจุบันของเหตุการณ์ในกรอบที่กำลังแสดง (ns)
+                hitRear: false,
+                hitFront: false
+            },
+
+            // สถานะโมดูลที่ 3: รังสีคอสมิกมิวออนในชั้นบรรยากาศโลก
+            m3: {
+                beta: 0.998,
+                physicsLaw: 'relativistic', // 'classical' หรือ 'relativistic'
+                cameraFrame: 'earth',       // 'earth' (S) หรือ 'muon' (S')
+                H0: 10.0,                   // ความสูงกำเนิด 10.0 km
+                tau0: 2.20,                 // ช่วงชีวิตเฉลี่ยแท้ 2.20 μs
+                N0: 1000,
+                showerProgress: 0,          // 0 ถึง 1 สำหรับแอนิเมชันรอบการตกของมิวออน
+                particles: [],              // ข้อมูลอนุภาคจำลองในฉาก 3 มิติ
+                measuredSurvived: 383
+            },
+
+            // ตารางบันทึกข้อมูลแยก 3 โมดูล
+            logs: {
+                1: [],
+                2: [],
+                3: []
+            }
+        };
+
+        // ฟังก์ชันคำนวณตัวประกอบลอเรนตซ์ γ
+        function calcGamma(beta) {
+            const b = Math.min(0.9999, Math.max(0, beta));
+            return 1.0 / Math.sqrt(1.0 - b * b);
+        }
+
+        // กล่องแจ้งเตือนมุมขวาล่าง
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            const style = type === 'success'
+                ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+                : 'bg-slate-900/95 border-sky-500/50 text-sky-200';
+            el.className = `px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md transition-all duration-300 ${style}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(8px)';
+                setTimeout(() => el.remove(), 300);
+            }, 2500);
+        }
+
+        // =========================================================================
+        // 2. การสร้างฉาก 3 มิติด้วย Three.js (รองรับทั้งจอเดี่ยวและจอคู่ซิงโครไนซ์)
+        // =========================================================================
+        let scene, camera, cameraSplitRight, renderer, controls;
+        let starField;
+
+        // กลุ่มวัตถุ 3 มิติของแต่ละโมดูล
+        let mod1Root, m1CruiserGroup, m1StationDockGroup, m1ClockGroupY, m1ClockGroupX, m1PhotonMesh, m1TrailLine, m1RulerX;
+        let mod2Root, m2TrainGroup, m2PulseLeft, m2PulseRight, m2WaveSphere, m2RearLamp, m2FrontLamp;
+        let mod3Root, m3EarthGroundGroup, m3AtmosphereBox, m3MuonPoints, m3DetectorRing;
+
+        function initThreeJS() {
+            const container = document.getElementById('threeViewport');
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x050914);
+
+            camera = new THREE.PerspectiveCamera(44, w / h, 0.1, 400);
+            camera.position.set(0, 5.5, 16.5);
+
+            cameraSplitRight = new THREE.PerspectiveCamera(44, (w / 2) / h, 0.1, 400);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.autoClear = false;
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.07;
+            controls.minDistance = 5;
+            controls.maxDistance = 65;
+
+            // แสงสว่างหลักในอวกาศและห้องปฏิบัติการ
+            scene.add(new THREE.AmbientLight(0x94a3b8, 0.8));
+            const sunLight = new THREE.DirectionalLight(0xffffff, 1.05);
+            sunLight.position.set(12, 20, 14);
+            scene.add(sunLight);
+
+            const cyanRim = new THREE.PointLight(0x38bdf8, 0.75, 50);
+            cyanRim.position.set(-10, 8, -10);
+            scene.add(cyanRim);
+
+            buildStarfield();
+            buildModule1Scene();
+            buildModule2Scene();
+            buildModule3Scene();
+
+            initMuonParticles();
+            updateAllModuleUI();
+            renderLogTable();
+
+            window.addEventListener('resize', onViewportResize);
+        }
+
+        // สร้างพื้นหลังดวงดาวอวกาศ 3 มิติด้วย BufferGeometry (ไม่ใช้ไฟล์ภาพภายนอก)
+        function buildStarfield() {
+            const starCount = 900;
+            const pos = new Float32Array(starCount * 3);
+            for (let i = 0; i < starCount; i++) {
+                const r = 65 + Math.random() * 90;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(2 * Math.random() - 1);
+                pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                pos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+                pos[i * 3 + 2] = r * Math.cos(phi);
+            }
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            const mat = new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.35, transparent: true, opacity: 0.75 });
+            starField = new THREE.Points(geo, mat);
+            scene.add(starField);
+        }
+
+        // -------------------------------------------------------------------------
+        // สร้างฉากโมดูลที่ 1: หอสังเกตการณ์นาฬิกาแสงและรูปทรงยานอวกาศ 3 มิติ
+        // สเกลในฉาก: 10 เมตรจริง = 1.0 หน่วย 3 มิติ (ดังนั้น Lx0=100m -> 10 หน่วย, Ly0=20m -> 2 หน่วย)
+        // -------------------------------------------------------------------------
+        function buildModule1Scene() {
+            mod1Root = new THREE.Group();
+            scene.add(mod1Root);
+
+            // โครงสถานีอวกาศและแท่งวัดมาตรฐาน 100.0 m ของสถานี S
+            m1StationDockGroup = new THREE.Group();
+            mod1Root.add(m1StationDockGroup);
+
+            const stationGrid = new THREE.GridHelper(36, 36, 0x1e3a5f, 0x0f172a);
+            stationGrid.position.y = -2.4;
+            m1StationDockGroup.add(stationGrid);
+
+            // แท่งเทียบความยาวมาตรฐาน 100.0 m บนสถานีอวกาศ (ยาว 10 หน่วย 3D)
+            const refBeam = new THREE.Mesh(
+                new THREE.BoxGeometry(10.0, 0.16, 0.25),
+                new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.6, roughness: 0.3 })
+            );
+            refBeam.position.set(0, -2.1, -2.5);
+            m1StationDockGroup.add(refBeam);
+
+            // หมุดหัว-ท้ายของแท่งวัดสถานี 100 m
+            [-5.0, 5.0].forEach(xPos => {
+                const post = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.12, 0.7, 0.35),
+                    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+                );
+                post.position.set(xPos, -1.9, -2.5);
+                m1StationDockGroup.add(post);
+            });
+
+            // กลุ่มยานอวกาศโปร่งใส S' (ความยาวแท้ 10.0, กว้าง 2.0, สูง 2.0 หน่วย)
+            m1CruiserGroup = new THREE.Group();
+            mod1Root.add(m1CruiserGroup);
+
+            // ตัวถังหลักทรงกระบอกเหลี่ยมโปร่งใส เพื่อให้เห็นนาฬิกาแสงภายในชัดเจน
+            const hullGeo = new THREE.BoxGeometry(8.2, 2.0, 2.0);
+            const hullMat = new THREE.MeshPhysicalMaterial({
+                color: 0x38bdf8,
+                transparent: true,
+                opacity: 0.16,
+                roughness: 0.15,
+                metalness: 0.2
+            });
+            const hullMesh = new THREE.Mesh(hullGeo, hullMat);
+            m1CruiserGroup.add(hullMesh);
+
+            // เส้นขอบโครงยาน (Wireframe)
+            const edges = new THREE.LineSegments(
+                new THREE.EdgesGeometry(hullGeo),
+                new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75 })
+            );
+            m1CruiserGroup.add(edges);
+
+            // หัวจรวดทรงกรวยเหลี่ยม (+x ยาว 1.8 รวมท้ายเป็น 10.0 หน่วยพอดี = 100.0 m)
+            const noseGeo = new THREE.ConeGeometry(1.414, 1.8, 4);
+            noseGeo.rotateY(Math.PI / 4);
+            noseGeo.rotateZ(-Math.PI / 2);
+            const noseMesh = new THREE.Mesh(
+                noseGeo,
+                new THREE.MeshStandardMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.45, roughness: 0.3 })
+            );
+            noseMesh.position.x = 4.1 + 0.9; // ปลายสุดอยู่ที่ +5.0
+            m1CruiserGroup.add(noseMesh);
+
+            // ท้ายเครื่องยนต์ไอออน (-x ปลายสุดอยู่ที่ -5.0)
+            const engineGeo = new THREE.CylinderGeometry(0.65, 0.85, 0.9, 20);
+            engineGeo.rotateZ(Math.PI / 2);
+            const engineMesh = new THREE.Mesh(
+                engineGeo,
+                new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.7, roughness: 0.3 })
+            );
+            engineMesh.position.x = -4.55;
+            m1CruiserGroup.add(engineMesh);
+
+            // เส้นสเกลวัดขนาด 3 แกน (x: สีเขียว, y: สีม่วง, z: สีเหลือง) ติดกับยาน
+            // แกน X (ยาว 10.0 หน่วย = 100.0 m)
+            m1RulerX = new THREE.Mesh(
+                new THREE.BoxGeometry(10.0, 0.06, 0.06),
+                new THREE.MeshBasicMaterial({ color: 0x34d399 })
+            );
+            m1RulerX.position.set(0, 1.35, 0);
+            m1CruiserGroup.add(m1RulerX);
+
+            // แกน Y (สูง 2.0 หน่วย = 20.0 m) และ แกน Z (กว้าง 2.0 หน่วย = 20.0 m)
+            const rulerY = new THREE.Mesh(
+                new THREE.BoxGeometry(0.06, 2.0, 0.06),
+                new THREE.MeshBasicMaterial({ color: 0xc084fc })
+            );
+            rulerY.position.set(-4.1, 0, 1.15);
+            const rulerZ = new THREE.Mesh(
+                new THREE.BoxGeometry(0.06, 0.06, 2.0),
+                new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+            );
+            rulerZ.position.set(-4.1, -1.1, 0);
+            m1CruiserGroup.add(rulerY, rulerZ);
+
+            // ชุดนาฬิกาแสงแนวตั้ง (แกน y: กระจกบน-ล่าง ห่างกัน 1.6 หน่วยจำลองภายในยาน)
+            m1ClockGroupY = new THREE.Group();
+            const mirrorMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.95, roughness: 0.05 });
+            const topMirrorY = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.8), mirrorMat);
+            topMirrorY.position.y = 0.82;
+            const botMirrorY = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.8), mirrorMat);
+            botMirrorY.position.y = -0.82;
+            m1ClockGroupY.add(topMirrorY, botMirrorY);
+            m1CruiserGroup.add(m1ClockGroupY);
+
+            // ชุดนาฬิกาแสงแนวนอน (แกน x: กระจกซ้าย-ขวา ขนานการเคลื่อนที่)
+            m1ClockGroupX = new THREE.Group();
+            m1ClockGroupX.visible = false;
+            const leftMirrorX = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.9, 0.8), mirrorMat);
+            leftMirrorX.position.x = -0.82;
+            const rightMirrorX = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.9, 0.8), mirrorMat);
+            rightMirrorX.position.x = 0.82;
+            m1ClockGroupX.add(leftMirrorX, rightMirrorX);
+            m1CruiserGroup.add(m1ClockGroupX);
+
+            // เม็ดพัลส์โฟตอนแสงสีเหลืองสว่าง
+            m1PhotonMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.16, 20, 20),
+                new THREE.MeshBasicMaterial({ color: 0xfef08a })
+            );
+            const photonGlow = new THREE.Mesh(
+                new THREE.SphereGeometry(0.32, 16, 16),
+                new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.45 })
+            );
+            m1PhotonMesh.add(photonGlow);
+            mod1Root.add(m1PhotonMesh);
+
+            // เส้นทางเดินของโฟตอน (Photon World-Trajectory Trail)
+            const trailGeo = new THREE.BufferGeometry();
+            const maxPts = 180;
+            trailGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(maxPts * 3), 3));
+            m1TrailLine = new THREE.Line(
+                trailGeo,
+                new THREE.LineBasicMaterial({ color: 0xfacc15, linewidth: 2 })
+            );
+            mod1Root.add(m1TrailLine);
+        }
+
+        // -------------------------------------------------------------------------
+        // สร้างฉากโมดูลที่ 2: สัมพัทธภาพของความพร้อมกัน (ยาน L0 = 120.0 m -> 12 หน่วย 3D)
+        // -------------------------------------------------------------------------
+        function buildModule2Scene() {
+            mod2Root = new THREE.Group();
+            mod2Root.visible = false;
+            scene.add(mod2Root);
+
+            const grid2 = new THREE.GridHelper(44, 44, 0x1e293b, 0x0f172a);
+            grid2.position.y = -2.2;
+            mod2Root.add(grid2);
+
+            m2TrainGroup = new THREE.Group();
+            mod2Root.add(m2TrainGroup);
+
+            // ตัวขบวนยานอวกาศโปร่งใสยาว 12.0 หน่วย (แทน L0 = 120.0 m: ท้าย -6.0, หัว +6.0)
+            const bodyGeo = new THREE.BoxGeometry(12.0, 2.2, 2.4);
+            const bodyMesh = new THREE.Mesh(
+                bodyGeo,
+                new THREE.MeshPhysicalMaterial({ color: 0x6366f1, transparent: true, opacity: 0.15, roughness: 0.2 })
+            );
+            const bodyEdges = new THREE.LineSegments(
+                new THREE.EdgesGeometry(bodyGeo),
+                new THREE.LineBasicMaterial({ color: 0x818cf8 })
+            );
+            m2TrainGroup.add(bodyMesh, bodyEdges);
+
+            // เครื่องกำเนิดเลเซอร์กึ่งกลางยาน (x' = 0)
+            const emitter = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.22, 0.22, 0.7, 20),
+                new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.8, roughness: 0.2 })
+            );
+            m2TrainGroup.add(emitter);
+
+            // เซนเซอร์รับแสงท้ายขบวน (-6.0) และหัวขบวน (+6.0)
+            m2RearLamp = new THREE.Mesh(
+                new THREE.SphereGeometry(0.32, 20, 20),
+                new THREE.MeshBasicMaterial({ color: 0x334155 })
+            );
+            m2RearLamp.position.set(-6.0, 0, 0);
+
+            m2FrontLamp = new THREE.Mesh(
+                new THREE.SphereGeometry(0.32, 20, 20),
+                new THREE.MeshBasicMaterial({ color: 0x334155 })
+            );
+            m2FrontLamp.position.set(6.0, 0, 0);
+            m2TrainGroup.add(m2RearLamp, m2FrontLamp);
+
+            // พัลส์แสงวิ่งไปทางซ้าย (-x) และทางขวา (+x) + ทรงกลมคลื่นแสงขยายตัวด้วยอัตราเร็ว c
+            const pGeo = new THREE.SphereGeometry(0.2, 16, 16);
+            m2PulseLeft = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+            m2PulseRight = new THREE.Mesh(pGeo, new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+            mod2Root.add(m2PulseLeft, m2PulseRight);
+
+            m2WaveSphere = new THREE.Mesh(
+                new THREE.SphereGeometry(1, 28, 20),
+                new THREE.MeshBasicMaterial({ color: 0xfef08a, wireframe: true, transparent: true, opacity: 0.25 })
+            );
+            mod2Root.add(m2WaveSphere);
+        }
+
+        // -------------------------------------------------------------------------
+        // สร้างฉากโมดูลที่ 3: ชั้นบรรยากาศโลกและเครื่องตรวจวัดมิวออน 3 มิติ
+        // สเกลความสูง: H0 = 10.0 km แทนด้วยความสูง 12.0 หน่วย 3D (y = -5 ถึง y = +7)
+        // -------------------------------------------------------------------------
+        function buildModule3Scene() {
+            mod3Root = new THREE.Group();
+            mod3Root.visible = false;
+            scene.add(mod3Root);
+
+            m3EarthGroundGroup = new THREE.Group();
+            mod3Root.add(m3EarthGroundGroup);
+
+            // พื้นน้ำทะเลและชายฝั่งที่ y = 0 ของกลุ่มพื้นโลก
+            const seaDisk = new THREE.Mesh(
+                new THREE.CylinderGeometry(8.5, 8.5, 0.35, 48),
+                new THREE.MeshStandardMaterial({ color: 0x0f3b5f, roughness: 0.5, metalness: 0.2 })
+            );
+            seaDisk.position.y = -0.18;
+            m3EarthGroundGroup.add(seaDisk);
+
+            // ภูเขาสูงด้านข้างสำหรับเทียบสเกลความสูง
+            const mountain = new THREE.Mesh(
+                new THREE.ConeGeometry(2.6, 5.2, 7),
+                new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 })
+            );
+            mountain.position.set(-4.2, 2.6, -2.2);
+            m3EarthGroundGroup.add(mountain);
+
+            // เครื่องตรวจจับซินทิลเลชันที่ระดับน้ำทะเล (ศูนย์กลางพื้น)
+            m3DetectorRing = new THREE.Mesh(
+                new THREE.CylinderGeometry(2.4, 2.6, 0.4, 32),
+                new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x064e3b, metalness: 0.6, roughness: 0.3 })
+            );
+            m3DetectorRing.position.y = 0.2;
+            m3EarthGroundGroup.add(m3DetectorRing);
+
+            // เสาชั้นบรรยากาศโปร่งใส (ความสูงแท้ 12.0 หน่วย = 10.0 km)
+            const atmGeo = new THREE.CylinderGeometry(3.2, 3.2, 12.0, 32, 1, true);
+            atmGeo.translate(0, 6.0, 0); // ให้ฐานอยู่ที่ y = 0 และยอดอยู่ที่ y = 12.0
+            m3AtmosphereBox = new THREE.Mesh(
+                atmGeo,
+                new THREE.MeshBasicMaterial({
+                    color: 0x38bdf8,
+                    transparent: true,
+                    opacity: 0.12,
+                    side: THREE.DoubleSide
+                })
+            );
+            m3EarthGroundGroup.add(m3AtmosphereBox);
+
+            // ละอองอนุภาคมิวออน 3 มิติ (แสดงตัวแทน 250 จุดสว่างจาก 1,000 อนุภาค)
+            const count = 250;
+            const pPos = new Float32Array(count * 3);
+            const pCol = new Float32Array(count * 3);
+            const pGeo = new THREE.BufferGeometry();
+            pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+            pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+            m3MuonPoints = new THREE.Points(
+                pGeo,
+                new THREE.PointsMaterial({ size: 0.24, vertexColors: true, transparent: true, opacity: 0.95 })
+            );
+            mod3Root.add(m3MuonPoints);
+        }
+
+        // สร้างค่าสุ่มความลึกการสลายตัวของแต่ละอนุภาคมิวออนตามการแจกแจงเอกซ์โพเนนเชียล
+        function initMuonParticles() {
+            const visualCount = 250;
+            appState.m3.particles = [];
+            for (let i = 0; i < visualCount; i++) {
+                const rad = Math.sqrt(Math.random()) * 2.1;
+                const ang = Math.random() * Math.PI * 2;
+                // ค่าสุ่มสม่ำเสมอ u ในช่วง (0,1) เพื่อคำนวณระยะรอดชีวิตแบบ Deterministic ตามกฎฟิสิกส์
+                const u = (i + 0.5) / visualCount;
+                appState.m3.particles.push({
+                    x: Math.cos(ang) * rad,
+                    z: Math.sin(ang) * rad,
+                    u: u,
+                    phaseOffset: (i % 10) * 0.015
+                });
+            }
+            appState.m3.showerProgress = 0;
+        }
+
+        // =========================================================================
+        // 3. การอัปเดตสถานะโมดูลและเรนเดอร์ฉาก 3 มิติ (รวมโหมด Split-Screen)
+        // =========================================================================
+
+        // จัดวางตำแหน่งองค์ประกอบโมดูล 1 สำหรับกรอบ S หรือ S' ก่อนเรนเดอร์แต่ละช่องมองภาพ
+        function configureMod1ForFrame(frameType) {
+            const beta = appState.m1.beta;
+            const gamma = calcGamma(beta);
+            const tS = appState.m1.simTimeS;     // ns (คาบใน S = 10 * gamma ns)
+            const tSPrime = tS / gamma;          // ns (คาบใน S' = 10.00 ns เสมอ)
+
+            // ความเร็วในฉาก 3D: ให้ 1 คาบเวลาแท้ (10 ns) ยานวิ่งไปได้สัดส่วนสมจริง
+            // ในฉาก 3D กระจกห่างกัน D3D = 1.64 หน่วย (ไป-กลับ = 3.28 หน่วย ต่อ 10 ns -> c_3D = 0.328 หน่วย/ns)
+            const c3D = 0.328;
+            const v3D = beta * c3D;
+
+            // เผื่อระยะวนลูปของยานในหน้าจอ (-6 ถึง +6 หน่วย)
+            const wrapSpan = 12.0;
+            const shipX_in_S = ((v3D * tS + wrapSpan / 2) % wrapSpan) - wrapSpan / 2;
+            const stationX_in_SPrime = -(((v3D * tSPrime + wrapSpan / 2) % wrapSpan) - wrapSpan / 2);
+
+            m1ClockGroupY.visible = (appState.m1.clockAxis === 'y');
+            m1ClockGroupX.visible = (appState.m1.clockAxis === 'x');
+
+            if (frameType === 'S') {
+                // ผู้สังเกตอยู่บนสถานี S: สถานีอยู่นิ่งขนาดปกติ 1.0, ยานหดสั้นแกน X เป็น 1/gamma และเคลื่อนที่ไปทาง +x
+                m1StationDockGroup.position.set(0, 0, 0);
+                m1StationDockGroup.scale.set(1, 1, 1);
+
+                m1CruiserGroup.position.set(shipX_in_S, 0, 0);
+                m1CruiserGroup.scale.set(1 / gamma, 1, 1);
+
+                // คำนวณตำแหน่งเม็ดโฟตอนในกรอบ S
+                const periodS = 10.0 * gamma;
+                const cyc = (tS % periodS) / periodS; // 0 ถึง 1
+
+                if (appState.m1.clockAxis === 'y') {
+                    const py = cyc < 0.5 ? (-0.80 + cyc * 2 * 1.60) : (0.80 - (cyc - 0.5) * 2 * 1.60);
+                    m1PhotonMesh.position.set(shipX_in_S, py, 0);
+                } else {
+                    // นาฬิกาแสงวางนอนแกน x: ขาไปตามทิศ +x ใช้สัดส่วนเวลา (1+beta)/2, ขากลับสวนทางใช้ (1-beta)/2!
+                    const forwardFrac = (1 + beta) / 2;
+                    const halfSpanContracted = 0.80 / gamma;
+                    let relX = 0;
+                    if (cyc < forwardFrac) {
+                        const u = cyc / forwardFrac;
+                        relX = -halfSpanContracted + u * (2 * halfSpanContracted);
+                    } else {
+                        const u = (cyc - forwardFrac) / (1 - forwardFrac);
+                        relX = halfSpanContracted - u * (2 * halfSpanContracted);
+                    }
+                    m1PhotonMesh.position.set(shipX_in_S + relX, 0, 0);
+                }
+                m1TrailLine.visible = true;
+            } else {
+                // ผู้สังเกตอยู่บนยาน S': ยานอยู่นิ่งขนาดเต็ม Lx0 = 100.0 m (scale X = 1), สถานีพุ่งสวน -x และหดสั้น 1/gamma!
+                m1CruiserGroup.position.set(0, 0, 0);
+                m1CruiserGroup.scale.set(1, 1, 1);
+
+                m1StationDockGroup.position.set(stationX_in_SPrime, 0, 0);
+                m1StationDockGroup.scale.set(1 / gamma, 1, 1);
+
+                const cycPrime = (tSPrime % 10.0) / 10.0;
+                if (appState.m1.clockAxis === 'y') {
+                    const py = cycPrime < 0.5 ? (-0.80 + cycPrime * 2 * 1.60) : (0.80 - (cycPrime - 0.5) * 2 * 1.60);
+                    m1PhotonMesh.position.set(0, py, 0);
+                } else {
+                    const px = cycPrime < 0.5 ? (-0.80 + cycPrime * 2 * 1.60) : (0.80 - (cycPrime - 0.5) * 2 * 1.60);
+                    m1PhotonMesh.position.set(px, 0, 0);
+                }
+                m1TrailLine.visible = false;
+            }
+        }
+
+        // บันทึกเส้นทางเดินโฟตอนเป็นฟันปลาทแยงมุมในกรอบสถานี S
+        function pushPhotonTrailPointS() {
+            const beta = appState.m1.beta;
+            const gamma = calcGamma(beta);
+            const tS = appState.m1.simTimeS;
+            const c3D = 0.328;
+            const v3D = beta * c3D;
+            const wrapSpan = 12.0;
+            const rawX = v3D * tS;
+            const shipX = ((rawX + wrapSpan / 2) % wrapSpan) - wrapSpan / 2;
+
+            // ล้างเส้นทางเมื่อยานวนกลับมาขอบซ้ายใหม่เพื่อไม่ให้เส้นลากตัดหน้าจอ
+            if (appState.m1.trailPointsS.length > 0) {
+                const prevX = appState.m1.trailPointsS[appState.m1.trailPointsS.length - 1].x;
+                if (shipX < prevX - 4.0) {
+                    appState.m1.trailPointsS = [];
+                }
+            }
+
+            const periodS = 10.0 * gamma;
+            const cyc = (tS % periodS) / periodS;
+            let px = shipX, py = 0;
+
+            if (appState.m1.clockAxis === 'y') {
+                py = cyc < 0.5 ? (-0.80 + cyc * 2 * 1.60) : (0.80 - (cyc - 0.5) * 2 * 1.60);
+            } else {
+                const forwardFrac = (1 + beta) / 2;
+                const halfSpan = 0.80 / gamma;
+                const relX = cyc < forwardFrac
+                    ? (-halfSpan + (cyc / forwardFrac) * 2 * halfSpan)
+                    : (halfSpan - ((cyc - forwardFrac) / (1 - forwardFrac)) * 2 * halfSpan);
+                px = shipX + relX;
+            }
+
+            appState.m1.trailPointsS.push({ x: px, y: py });
+            if (appState.m1.trailPointsS.length > 175) {
+                appState.m1.trailPointsS.shift();
+            }
+
+            const arr = m1TrailLine.geometry.attributes.position.array;
+            const len = appState.m1.trailPointsS.length;
+            for (let i = 0; i < 180; i++) {
+                const pt = appState.m1.trailPointsS[Math.min(i, Math.max(0, len - 1))] || { x: 0, y: 0 };
+                arr[i * 3] = pt.x;
+                arr[i * 3 + 1] = pt.y;
+                arr[i * 3 + 2] = 0;
+            }
+            m1TrailLine.geometry.setDrawRange(0, len);
+            m1TrailLine.geometry.attributes.position.needsUpdate = true;
+        }
+
+        // อัปเดตฉากโมดูลที่ 2: สัมพัทธภาพของความพร้อมกัน
+        function updateMod2Scene(dtReal) {
+            const beta = appState.m2.beta;
+            const gamma = calcGamma(beta);
+
+            // คำนวณเวลาตกกระทบตามทฤษฎี (L0 = 120 m, c = 0.300 m/ns -> t'_rear = t'_front = 200.0 ns)
+            const tRearS = 200.0 * Math.sqrt((1 - beta) / (1 + beta));
+            const tFrontS = 200.0 * Math.sqrt((1 + beta) / (1 - beta));
+
+            const maxTime = appState.m2.frameMode === 'SPrime' ? 280.0 : Math.max(280.0, tFrontS * 1.22);
+            const speedRate = appState.m2.slowMo ? 32.0 : 110.0; // ns ต่อวินาทีจริง
+
+            if (!appState.paused) {
+                appState.m2.pulseTime += dtReal * speedRate;
+                if (appState.m2.pulseTime > maxTime) {
+                    appState.m2.pulseTime = 0;
+                }
+            }
+
+            const t = appState.m2.pulseTime;
+            // สเกล 3D: 10 m = 1 หน่วย (ครึ่งลำแท้ = 6.0 หน่วย, c_3D = 0.03 หน่วย/ns)
+            const c3D = 0.03;
+
+            if (appState.m2.frameMode === 'SPrime') {
+                m2TrainGroup.position.set(0, 0, 0);
+                m2TrainGroup.scale.set(1, 1, 1);
+
+                const dist = Math.min(6.0, c3D * t);
+                m2PulseLeft.position.set(-dist, 0, 0);
+                m2PulseRight.position.set(dist, 0, 0);
+                m2WaveSphere.position.set(0, 0, 0);
+                m2WaveSphere.scale.setScalar(Math.max(0.05, c3D * t));
+
+                const hit = t >= 200.0;
+                m2RearLamp.material.color.setHex(hit ? 0x10b981 : 0x334155);
+                m2FrontLamp.material.color.setHex(hit ? 0x10b981 : 0x334155);
+
+                document.getElementById('m2LiveSimTime').textContent = `t' = ${t.toFixed(1)} ns`;
+                document.getElementById('m2DetectorStatus').textContent = hit
+                    ? '✅ ตกกระทบหัวและท้ายพร้อมกัน!'
+                    : '⚡ พัลส์แสงกำลังเดินทาง...';
+            } else {
+                // กรอบสถานี S: ยานหดสั้นเหลือ 12.0 / gamma และเคลื่อนที่ไปทาง +x ด้วยความเร็ว beta * c3D
+                const halfContracted = 6.0 / gamma;
+                const shipCenter = (beta * c3D) * t - (beta * 2.5); // จัดให้อยู่กลางจอสวยๆ
+                const originEmitX = -(beta * 2.5);
+
+                m2TrainGroup.position.set(shipCenter, 0, 0);
+                m2TrainGroup.scale.set(1 / gamma, 1, 1);
+
+                const rearWallX = shipCenter - halfContracted;
+                const frontWallX = shipCenter + halfContracted;
+
+                const hitRear = t >= tRearS;
+                const hitFront = t >= tFrontS;
+
+                const leftX = hitRear ? rearWallX : (originEmitX - c3D * t);
+                const rightX = hitFront ? frontWallX : (originEmitX + c3D * t);
+
+                m2PulseLeft.position.set(leftX, 0, 0);
+                m2PulseRight.position.set(rightX, 0, 0);
+
+                m2WaveSphere.position.set(originEmitX, 0, 0);
+                m2WaveSphere.scale.setScalar(Math.max(0.05, c3D * t));
+
+                m2RearLamp.material.color.setHex(hitRear ? 0x38bdf8 : 0x334155);
+                m2FrontLamp.material.color.setHex(hitFront ? 0xf43f5e : 0x334155);
+
+                document.getElementById('m2LiveSimTime').textContent = `t = ${t.toFixed(1)} ns`;
+                if (!hitRear) {
+                    document.getElementById('m2DetectorStatus').textContent = '⚡ แสงกำลังพุ่งไปทั้งสองฝั่งด้วยอัตราเร็ว c';
+                } else if (hitRear && !hitFront) {
+                    document.getElementById('m2DetectorStatus').textContent = '🔔 ท้ายยานรับแสงแล้ว! (หัวยานกำลังหนีแสง)';
+                } else {
+                    document.getElementById('m2DetectorStatus').textContent = '✅ หัวยานรับแสงทีหลังเรียบร้อย!';
+                }
+            }
+        }
+
+        // อัปเดตฉากโมดูลที่ 3: การสลายตัวของอนุภาคมิวออน 3 มิติ
+        function updateMod3Scene(dtReal) {
+            const beta = appState.m3.beta;
+            const gamma = calcGamma(beta);
+            const H0 = appState.m3.H0;       // 10.0 km
+            const tau0 = appState.m3.tau0;   // 2.20 μs
+            const v_km_us = beta * C_KM_PER_US;
+
+            // ระยะสลายตัวเฉลี่ยในกรอบโลก (km)
+            const meanDecayDistKm = appState.m3.physicsLaw === 'relativistic'
+                ? (v_km_us * gamma * tau0)
+                : (v_km_us * tau0);
+
+            if (!appState.paused) {
+                appState.m3.showerProgress = (appState.m3.showerProgress + dtReal * 0.36) % 1.0;
+            }
+            const prog = appState.m3.showerProgress; // 0 (ยอดบรรยากาศ 10km) -> 1 (ระดับน้ำทะเล 0km)
+
+            const fullHeight3D = 12.0;
+            const posArr = m3MuonPoints.geometry.attributes.position.array;
+            const colArr = m3MuonPoints.geometry.attributes.color.array;
+
+            if (appState.m3.cameraFrame === 'earth') {
+                // มุมมองกรอบโลก S: พื้นโลกอยู่ที่ y = -5.5, ยอดบรรยากาศอยู่ที่ y = +6.5 (สูง 12.0 หน่วยเต็ม)
+                m3EarthGroundGroup.position.set(0, -5.5, 0);
+                m3EarthGroundGroup.scale.set(1, 1, 1);
+
+                appState.m3.particles.forEach((p, idx) => {
+                    const localProg = (prog + p.phaseOffset) % 1.0;
+                    const distTraveledKm = localProg * H0;
+                    // ระยะทางที่อนุภาคนี้จะสลายตัวตามค่าเอกซ์โพเนนเชียล: d_max = -meanDecayDistKm * ln(u)
+                    const maxDistKm = -meanDecayDistKm * Math.log(p.u);
+                    const alive = distTraveledKm <= maxDistKm;
+
+                    const y3D = 6.5 - localProg * fullHeight3D;
+                    posArr[idx * 3] = p.x;
+                    posArr[idx * 3 + 1] = alive ? y3D : -999; // ซ่อนอนุภาคที่สลายตัวไปแล้ว
+                    posArr[idx * 3 + 2] = p.z;
+
+                    // สีเขียวมรกตเมื่อมีชีวิตรอด
+                    colArr[idx * 3] = 0.2;
+                    colArr[idx * 3 + 1] = 0.95;
+                    colArr[idx * 3 + 2] = 0.65;
+                });
+            } else {
+                // มุมมองกรอบเกาะติดมิวออน S': กลุ่มมิวออนลอยอยู่นิ่งที่ y = +1.5
+                // พื้นโลกและชั้นบรรยากาศหดสั้นเหลือ H0 / gamma (เมื่อเป็นโหมดสัมพัทธภาพ) และพุ่งสวนขึ้นมา!
+                const contractFactor = appState.m3.physicsLaw === 'relativistic' ? (1 / gamma) : 1.0;
+                const contractedH3D = Math.max(0.55, fullHeight3D * contractFactor);
+
+                m3EarthGroundGroup.scale.set(1, contractFactor, 1);
+                // พื้นโลกเลื่อนขึ้นจาก (1.5 - contractedH3D) มาชนมิวออนที่ y = 1.5
+                const groundY = (1.5 - contractedH3D) + prog * contractedH3D;
+                m3EarthGroundGroup.position.set(0, groundY, 0);
+
+                appState.m3.particles.forEach((p, idx) => {
+                    const distEquivalentKm = prog * H0;
+                    const maxDistKm = -meanDecayDistKm * Math.log(p.u);
+                    const alive = distEquivalentKm <= maxDistKm;
+
+                    posArr[idx * 3] = p.x;
+                    posArr[idx * 3 + 1] = alive ? (1.5 + (p.phaseOffset - 0.07) * 4.0) : -999;
+                    posArr[idx * 3 + 2] = p.z;
+
+                    colArr[idx * 3] = 0.35;
+                    colArr[idx * 3 + 1] = 0.82;
+                    colArr[idx * 3 + 2] = 1.0;
+                });
+            }
+
+            m3MuonPoints.geometry.attributes.position.needsUpdate = true;
+            m3MuonPoints.geometry.attributes.color.needsUpdate = true;
+        }
+
+        // =========================================================================
+        // 4. การวาดกราฟวิเคราะห์ 2 มิติประจำแต่ละโมดูล (Canvas 2D)
+        // =========================================================================
+        function render2DAnalysisCanvas() {
+            const canvas = document.getElementById('analysis2DCanvas');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+                canvas.width = Math.floor(rect.width);
+                canvas.height = Math.floor(rect.height);
+            }
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.fillStyle = '#030712';
+            ctx.fillRect(0, 0, w, h);
+
+            if (appState.activeModule === 1) {
+                drawMod1GammaChart(ctx, w, h);
+            } else if (appState.activeModule === 2) {
+                drawMod2MinkowskiDiagram(ctx, w, h);
+            } else {
+                drawMod3SurvivalCurve(ctx, w, h);
+            }
+        }
+
+        // กราฟโมดูล 1: เส้นโค้งไฮเพอร์โบลา γ(β) และสามเหลี่ยมความเร็วแสง-ยาน
+        function drawMod1GammaChart(ctx, w, h) {
+            const splitX = Math.floor(w * 0.58);
+            const padL = 44, padR = 16, padT = 20, padB = 30;
+            const plotW = splitX - padL - padR;
+            const plotH = h - padT - padB;
+            const yMax = 10.5;
+
+            const xPx = b => padL + b * plotW;
+            const yPx = g => padT + plotH - (Math.min(yMax, g - 1) / (yMax - 1)) * plotH;
+
+            // ตารางกริดซ้าย
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px JetBrains Mono';
+
+            [1, 3, 5, 8, 10].forEach(gVal => {
+                const py = yPx(gVal);
+                ctx.beginPath();
+                ctx.moveTo(padL, py);
+                ctx.lineTo(padL + plotW, py);
+                ctx.stroke();
+                ctx.textAlign = 'right';
+                ctx.fillText(`γ=${gVal}`, padL - 5, py + 3);
+            });
+
+            [0, 0.2, 0.4, 0.6, 0.8, 1.0].forEach(bVal => {
+                const px = xPx(bVal);
+                ctx.beginPath();
+                ctx.moveTo(px, padT);
+                ctx.lineTo(px, padT + plotH);
+                ctx.stroke();
+                ctx.textAlign = 'center';
+                ctx.fillText(bVal.toFixed(1) + 'c', px, h - 10);
+            });
+
+            // วาดเส้นโค้ง γ(β)
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            for (let b = 0; b <= 0.995; b += 0.005) {
+                const g = calcGamma(b);
+                const px = xPx(b);
+                const py = yPx(g);
+                if (b === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // จุดปัจจุบันบนกราฟ
+            const curB = appState.m1.beta;
+            const curG = calcGamma(curB);
+            const cx = xPx(curB);
+            const cy = yPx(curG);
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // ด้านขวา: สามเหลี่ยมมุมฉากพีทาโกรัสของนาฬิกาแสง (cΔt/2, vΔt/2, d)
+            const triCenterX = splitX + (w - splitX) / 2;
+            const triBaseY = h - 36;
+            const dLen = h - 75;
+            const angleRad = Math.asin(Math.min(0.98, curB));
+            const horizSpan = Math.min((w - splitX) * 0.40, dLen * Math.tan(angleRad) * 0.55);
+
+            ctx.strokeStyle = '#334155';
+            ctx.beginPath();
+            ctx.moveTo(splitX, 12);
+            ctx.lineTo(splitX, h - 12);
+            ctx.stroke();
+
+            // เส้นแนวดิ่ง d (เวลาแท้ใน S')
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(triCenterX - horizSpan / 2, triBaseY);
+            ctx.lineTo(triCenterX - horizSpan / 2, triBaseY - dLen);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // เส้นฐาน vΔt/2
+            ctx.strokeStyle = '#34d399';
+            ctx.beginPath();
+            ctx.moveTo(triCenterX - horizSpan / 2, triBaseY);
+            ctx.lineTo(triCenterX + horizSpan / 2, triBaseY);
+            ctx.stroke();
+
+            // เส้นทแยงมุมแสงในกรอบ S (cΔt/2)
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(triCenterX - horizSpan / 2, triBaseY);
+            ctx.lineTo(triCenterX + horizSpan / 2, triBaseY - dLen);
+            ctx.stroke();
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '11px Prompt';
+            ctx.textAlign = 'center';
+            ctx.fillText('เรขาคณิตพีทาโกรัสนาฬิกาแสง', triCenterX, 22);
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillText('d = cΔt₀/2', triCenterX - horizSpan / 2 - 28, triBaseY - dLen / 2);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText('cΔt/2', triCenterX + 18, triBaseY - dLen / 2);
+            ctx.fillStyle = '#34d399';
+            ctx.fillText('vΔt/2', triCenterX, triBaseY + 16);
+        }
+
+        // กราฟโมดูล 2: แผนภาพกาล-อวกาศของมินคอฟสกี (Minkowski Spacetime Diagram)
+        function drawMod2MinkowskiDiagram(ctx, w, h) {
+            const ox = Math.floor(w * 0.45);
+            const oy = h - 32;
+            const scale = Math.min(w * 0.35, h - 52);
+            const beta = appState.m2.beta;
+            const tiltRad = Math.atan(beta); // มุมบิดแกน (ct', x') เข้าหากรวยแสง
+
+            // 1) กรวยแสง 45° (Light Cone: x = ±ct)
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.07)';
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            ctx.lineTo(ox - scale, oy - scale);
+            ctx.lineTo(ox + scale, oy - scale);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            ctx.lineTo(ox - scale, oy - scale);
+            ctx.moveTo(ox, oy);
+            ctx.lineTo(ox + scale, oy - scale);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 2) แกนตั้งฉากของกรอบสถานี S: (x, ct)
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(ox - scale * 1.15, oy);
+            ctx.lineTo(ox + scale * 1.15, oy);
+            ctx.moveTo(ox, oy + 14);
+            ctx.lineTo(ox, oy - scale * 1.05);
+            ctx.stroke();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px JetBrains Mono';
+            ctx.fillText('x (กรอบ S)', ox + scale * 0.85, oy + 15);
+            ctx.fillText('ct (กรอบ S)', ox + 8, oy - scale + 8);
+
+            // 3) แกนเฉียงของกรอบยาน S': แกน ct' (ความชัน 1/β) และ แกน x' (ความชัน β)
+            const ctPrimeX = ox + Math.sin(tiltRad) * scale;
+            const ctPrimeY = oy - Math.cos(tiltRad) * scale;
+            const xPrimeX = ox + Math.cos(tiltRad) * scale;
+            const xPrimeY = oy - Math.sin(tiltRad) * scale;
+
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            ctx.lineTo(ctPrimeX, ctPrimeY);
+            ctx.moveTo(ox - Math.cos(tiltRad) * scale * 0.8, oy + Math.sin(tiltRad) * scale * 0.8);
+            ctx.lineTo(xPrimeX, xPrimeY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText("ct'", ctPrimeX + 6, ctPrimeY + 4);
+            ctx.fillText("x' (เส้นพร้อมกันใน S')", xPrimeX - 55, xPrimeY - 6);
+
+            // 4) เส้นโลกของท้ายยานและหัวยาน + จุดเหตุการณ์แสงตกกระทบ E_rear และ E_front
+            const gamma = calcGamma(beta);
+            const halfLNorm = (0.36) / gamma; // ระยะครึ่งลำในหน่วยแผนภาพ
+            const rearWorldStart = ox - halfLNorm * scale;
+            const frontWorldStart = ox + halfLNorm * scale;
+
+            // คำนวณจุดตัดระหว่างกรวยแสงกับเส้นโลกท้ายยานและหัวยาน
+            const tRearNorm = halfLNorm / (1 + beta);
+            const tFrontNorm = halfLNorm / (1 - beta);
+
+            const eRearX = ox - tRearNorm * scale;
+            const eRearY = oy - tRearNorm * scale;
+
+            const eFrontX = ox + tFrontNorm * scale;
+            const eFrontY = oy - tFrontNorm * scale;
+
+            // วาดเส้นโลกของท้ายยานและหัวยาน (ขนานแกน ct')
+            ctx.strokeStyle = 'rgba(167, 139, 250, 0.5)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(rearWorldStart, oy);
+            ctx.lineTo(rearWorldStart + beta * scale, oy - scale);
+            ctx.moveTo(frontWorldStart, oy);
+            ctx.lineTo(frontWorldStart + beta * scale, oy - scale);
+            ctx.stroke();
+
+            // เส้นเชื่อมเหตุการณ์ E_rear กับ E_front (ขนานแกน x' แสดงว่าเกิดพร้อมกันใน S' แต่คนละระดับ ct ใน S!)
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.75)';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(eRearX, eRearY);
+            ctx.lineTo(eFrontX, eFrontY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // วาดจุดเหตุการณ์ E_ท้าย และ E_หัว
+            if (eRearY > 8) {
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(eRearX, eRearY, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillText('E_ท้าย', eRearX - 42, eRearY + 4);
+            }
+            if (eFrontY > 8 && eFrontX < w - 15) {
+                ctx.fillStyle = '#f43f5e';
+                ctx.beginPath();
+                ctx.arc(eFrontX, eFrontY, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillText('E_หัว', eFrontX + 8, eFrontY + 4);
+            }
+        }
+
+        // กราฟโมดูล 3: จำนวนมิวออนที่รอดชีวิต N(h) ตามระดับความสูง 10 km -> 0 km
+        function drawMod3SurvivalCurve(ctx, w, h) {
+            const padL = 52, padR = 24, padT = 20, padB = 32;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+
+            const beta = appState.m3.beta;
+            const gamma = calcGamma(beta);
+            const H0 = appState.m3.H0;
+            const tau0 = appState.m3.tau0;
+            const v_km_us = beta * C_KM_PER_US;
+
+            const dClass = v_km_us * tau0;
+            const dRel = v_km_us * gamma * tau0;
+
+            // แกน X: ระยะทางที่ตกลงมาจากจุดกำเนิด 10 km สู่ระดับน้ำทะเล 0 km
+            const xPx = altKm => padL + ((H0 - altKm) / H0) * plotW;
+            const yPx = count => padT + plotH - (count / 1000) * plotH;
+
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px JetBrains Mono';
+
+            [0, 250, 500, 750, 1000].forEach(nVal => {
+                const py = yPx(nVal);
+                ctx.beginPath();
+                ctx.moveTo(padL, py);
+                ctx.lineTo(padL + plotW, py);
+                ctx.stroke();
+                ctx.textAlign = 'right';
+                ctx.fillText(nVal, padL - 6, py + 3);
+            });
+
+            [10, 8, 6, 4, 2, 0].forEach(alt => {
+                const px = xPx(alt);
+                ctx.beginPath();
+                ctx.moveTo(px, padT);
+                ctx.lineTo(px, padT + plotH);
+                ctx.stroke();
+                ctx.textAlign = 'center';
+                ctx.fillText(`${alt} km`, px, h - 10);
+            });
+
+            // เส้นทฤษฎีคลาสสิก (สีแดงประ)
+            ctx.strokeStyle = '#f43f5e';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            for (let alt = 10; alt >= 0; alt -= 0.1) {
+                const dist = 10 - alt;
+                const n = 1000 * Math.exp(-dist / dClass);
+                const px = xPx(alt);
+                const py = yPx(n);
+                if (alt === 10) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // เส้นทฤษฎีสัมพัทธภาพพิเศษ (สีเขียวมรกต)
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            for (let alt = 10; alt >= 0; alt -= 0.1) {
+                const dist = 10 - alt;
+                const n = 1000 * Math.exp(-dist / dRel);
+                const px = xPx(alt);
+                const py = yPx(n);
+                if (alt === 10) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // คำอธิบายเส้นกราฟ
+            ctx.font = '11px Prompt';
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#10b981';
+            ctx.fillText(`● ทฤษฎีสัมพัทธภาพพิเศษ (รอดถึงพื้น ~${Math.round(1000 * Math.exp(-H0 / dRel))} อนุภาค)`, w - 28, padT + 16);
+            ctx.fillStyle = '#f43f5e';
+            ctx.fillText('--- ทฤษฎีคลาสสิก (สลายตัวหมดก่อนถึงพื้นโลก)', w - 28, padT + 34);
+        }
+
+        // =========================================================================
+        // 5. ฟังก์ชันควบคุมอินเทอร์เฟซ การสลับโมดูล และระบบบันทึกตาราง CSV
+        // =========================================================================
+        function switchModule(modNum) {
+            appState.activeModule = modNum;
+            appState.activeLogTab = modNum;
+
+            // สลับปุ่มโมดูลด้านบน
+            [1, 2, 3].forEach(n => {
+                const btn = document.getElementById('btnMod' + n);
+                const panel = document.getElementById('panelMod' + n);
+                if (n === modNum) {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-sky-600 to-indigo-600 text-white shadow-lg shadow-sky-600/20';
+                    panel.classList.remove('hidden');
+                    panel.classList.add('flex');
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-900';
+                    panel.classList.add('hidden');
+                    panel.classList.remove('flex');
+                }
+            });
+
+            mod1Root.visible = (modNum === 1);
+            mod2Root.visible = (modNum === 2);
+            mod3Root.visible = (modNum === 3);
+
+            resetCameraCurrentModule();
+            updateAllModuleUI();
+            switchLogTab(modNum);
+        }
+
+        function resetCameraCurrentModule() {
+            if (appState.activeModule === 1) {
+                camera.position.set(0, 4.8, 16.0);
+                controls.target.set(0, 0, 0);
+            } else if (appState.activeModule === 2) {
+                camera.position.set(0, 5.5, 17.5);
+                controls.target.set(0, 0, 0);
+            } else {
+                camera.position.set(10.5, 3.0, 15.5);
+                controls.target.set(0, 0.5, 0);
+            }
+            controls.update();
+        }
+
+        function toggleSimPause() {
+            appState.paused = !appState.paused;
+            const btn = document.getElementById('btnPlayPause');
+            btn.textContent = appState.paused ? '▶ เล่นต่อ' : '⏸ หยุดเวลาชั่วคราว';
+            btn.className = appState.paused
+                ? 'px-3 py-1 rounded-lg text-xs font-medium bg-amber-500/25 text-amber-200 border border-amber-400/50 backdrop-blur-md transition'
+                : 'px-3 py-1 rounded-lg text-xs font-medium bg-slate-900/85 hover:bg-slate-800 text-emerald-300 border border-slate-700 backdrop-blur-md transition';
+        }
+
+        // --- โมดูล 1 Controls ---
+        function setMod1Frame(mode) {
+            appState.m1.frameMode = mode;
+            const map = { S: 'btnM1FrameS', SPrime: 'btnM1FrameSPrime', split: 'btnM1FrameSplit' };
+            Object.keys(map).forEach(k => {
+                const el = document.getElementById(map[k]);
+                el.className = (k === mode)
+                    ? 'p-2.5 rounded-xl border text-center transition bg-sky-500/15 border-sky-400 text-white shadow-md'
+                    : 'p-2.5 rounded-xl border text-center transition bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700';
+            });
+            updateAllModuleUI();
+        }
+
+        function setClockOrientation(axis) {
+            appState.m1.clockAxis = axis;
+            appState.m1.trailPointsS = [];
+            document.getElementById('btnClockY').className = axis === 'y'
+                ? 'px-2.5 py-1 rounded-md text-xs font-medium bg-sky-600 text-white transition'
+                : 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition';
+            document.getElementById('btnClockX').className = axis === 'x'
+                ? 'px-2.5 py-1 rounded-md text-xs font-medium bg-sky-600 text-white transition'
+                : 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-400 hover:text-white transition';
+            showToast(axis === 'y'
+                ? 'วางนาฬิกาแสงแนวตั้งฉาก (แกน y)'
+                : 'วางนาฬิกาแสงแนวขนานการเคลื่อนที่ (แกน x): สังเกตเวลาขาไป-ขากลับไม่เท่ากันแต่รวมได้ γΔt₀ เท่าเดิม!');
+        }
+
+        function onMod1BetaInput(val) {
+            appState.m1.beta = parseFloat(val);
+            appState.m1.trailPointsS = [];
+            updateAllModuleUI();
+        }
+
+        function setMod1QuickBeta(val) {
+            appState.m1.beta = val;
+            document.getElementById('m1SliderBeta').value = val;
+            appState.m1.trailPointsS = [];
+            updateAllModuleUI();
+        }
+
+        function resetAccumulatedClocks() {
+            appState.m1.simTimeS = 0;
+            appState.m1.trailPointsS = [];
+        }
+
+        // --- โมดูล 2 Controls ---
+        function setMod2Frame(mode) {
+            appState.m2.frameMode = mode;
+            appState.m2.pulseTime = 0;
+            document.getElementById('btnM2FrameSPrime').className = mode === 'SPrime'
+                ? 'p-3 rounded-xl border text-left transition bg-amber-500/15 border-amber-400 text-white shadow-md'
+                : 'p-3 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-300';
+            document.getElementById('btnM2FrameS').className = mode === 'S'
+                ? 'p-3 rounded-xl border text-left transition bg-sky-500/15 border-sky-400 text-white shadow-md'
+                : 'p-3 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-300';
+            updateAllModuleUI();
+        }
+
+        function fireSimultaneityPulse() {
+            appState.m2.pulseTime = 0;
+            appState.paused = false;
+            document.getElementById('btnPlayPause').textContent = '⏸ หยุดเวลาชั่วคราว';
+        }
+
+        function toggleMod2SlowMo() {
+            appState.m2.slowMo = !appState.m2.slowMo;
+            const btn = document.getElementById('btnSlowMo');
+            btn.textContent = appState.m2.slowMo ? '🐢 สโลว์โมชัน: เปิด' : '🐢 สโลว์โมชัน: ปิด';
+            btn.className = appState.m2.slowMo
+                ? 'px-3 py-2 rounded-xl bg-amber-500/20 text-xs font-medium text-amber-300 border border-amber-400/50 transition'
+                : 'px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-sky-300 border border-slate-700 transition';
+        }
+
+        function onMod2BetaInput(val) {
+            appState.m2.beta = parseFloat(val);
+            appState.m2.pulseTime = 0;
+            updateAllModuleUI();
+        }
+
+        function setMod2QuickBeta(val) {
+            appState.m2.beta = val;
+            document.getElementById('m2SliderBeta').value = val;
+            appState.m2.pulseTime = 0;
+            updateAllModuleUI();
+        }
+
+        // --- โมดูล 3 Controls ---
+        function setMod3PhysicsLaw(law) {
+            appState.m3.physicsLaw = law;
+            appState.m3.showerProgress = 0;
+            document.getElementById('btnM3LawClassical').className = law === 'classical'
+                ? 'p-2.5 rounded-xl border text-left transition bg-rose-500/15 border-rose-400 text-white shadow-md'
+                : 'p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400';
+            document.getElementById('btnM3LawRelativistic').className = law === 'relativistic'
+                ? 'p-2.5 rounded-xl border text-left transition bg-emerald-500/15 border-emerald-400 text-white shadow-md'
+                : 'p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400';
+            updateAllModuleUI();
+        }
+
+        function setMod3CameraFrame(frame) {
+            appState.m3.cameraFrame = frame;
+            appState.m3.showerProgress = 0;
+            document.getElementById('btnM3CamEarth').className = frame === 'earth'
+                ? 'py-2 px-3 rounded-xl border text-xs font-semibold transition bg-sky-500/20 border-sky-400 text-sky-200'
+                : 'py-2 px-3 rounded-xl border text-xs font-semibold transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white';
+            document.getElementById('btnM3CamMuon').className = frame === 'muon'
+                ? 'py-2 px-3 rounded-xl border text-xs font-semibold transition bg-amber-500/20 border-amber-400 text-amber-200'
+                : 'py-2 px-3 rounded-xl border text-xs font-semibold transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white';
+            updateAllModuleUI();
+        }
+
+        function onMod3BetaInput(val) {
+            appState.m3.beta = parseFloat(val);
+            updateAllModuleUI();
+        }
+
+        function setMod3QuickBeta(val) {
+            appState.m3.beta = val;
+            document.getElementById('m3SliderBeta').value = val;
+            triggerMuonShowerBurst();
+            updateAllModuleUI();
+        }
+
+        function triggerMuonShowerBurst() {
+            appState.m3.showerProgress = 0;
+            showToast('ปล่อยละอองรังสีคอสมิกมิวออน 1,000 อนุภาคจากความสูง 10.0 km');
+        }
+
+        // อัปเดตตัวเลขและป้ายสถานะทั้งหมดให้ตรงกับสมการสัมพัทธภาพ
+        function updateAllModuleUI() {
+            const splitOverlay = document.getElementById('splitScreenOverlay');
+            const badgeFrame = document.getElementById('badgeActiveFrame');
+            const badgeGamma = document.getElementById('badgeGammaLive');
+            const title2D = document.getElementById('title2DCanvas');
+            const sub2D = document.getElementById('subTitle2DCanvas');
+            const hint = document.getElementById('txtBottomHint');
+
+            // 1) คำนวณค่าของโมดูล 1
+            const b1 = appState.m1.beta;
+            const g1 = calcGamma(b1);
+            const dt1 = 10.00 * g1;
+            const lx1 = appState.m1.Lx0 / g1;
+            const thetaDeg1 = (Math.asin(b1) * 180) / Math.PI;
+
+            document.getElementById('m1DispBeta').textContent = b1.toFixed(3);
+            document.getElementById('m1SubBeta').textContent = b1.toFixed(3);
+            document.getElementById('m1ValGamma').textContent = g1.toFixed(3);
+            document.getElementById('m1ValDeltaT').textContent = `${dt1.toFixed(2)} ns`;
+            document.getElementById('m1ValLx').textContent = `${lx1.toFixed(1)} m`;
+            document.getElementById('m1ValTheta').textContent = `${thetaDeg1.toFixed(1)}°`;
+
+            // 2) คำนวณค่าของโมดูล 2
+            const b2 = appState.m2.beta;
+            const g2 = calcGamma(b2);
+            const tRear2 = 200.0 * Math.sqrt((1 - b2) / (1 + b2));
+            const tFront2 = 200.0 * Math.sqrt((1 + b2) / (1 - b2));
+            const dt2 = tFront2 - tRear2;
+            const tiltDeg2 = (Math.atan(b2) * 180) / Math.PI;
+
+            document.getElementById('m2DispBeta').textContent = b2.toFixed(3);
+            document.getElementById('m2DispTilt').textContent = tiltDeg2.toFixed(1);
+            document.getElementById('m2ValTRear').textContent = tRear2.toFixed(1);
+            document.getElementById('m2ValTFront').textContent = tFront2.toFixed(1);
+            document.getElementById('m2ValDeltaT').textContent = b2 === 0
+                ? 'Δt = 0.0 ns (พร้อมกัน)'
+                : `Δt = ${dt2.toFixed(1)} ns (ท้ายรับแสงก่อนหัว)`;
+
+            // 3) คำนวณค่าของโมดูล 3
+            const b3 = appState.m3.beta;
+            const g3 = calcGamma(b3);
+            const v_km_us = b3 * C_KM_PER_US;
+            const nClass = Math.round(1000 * Math.exp(-appState.m3.H0 / (v_km_us * appState.m3.tau0)));
+            const nRel = Math.round(1000 * Math.exp(-appState.m3.H0 / (v_km_us * g3 * appState.m3.tau0)));
+            const actualSurvived = appState.m3.physicsLaw === 'relativistic' ? nRel : nClass;
+            appState.m3.measuredSurvived = actualSurvived;
+
+            document.getElementById('m3DispBeta').textContent = b3.toFixed(3);
+            document.getElementById('m3DispGamma').textContent = g3.toFixed(2);
+
+            if (appState.m3.cameraFrame === 'earth') {
+                const lifeShown = appState.m3.physicsLaw === 'relativistic' ? (appState.m3.tau0 * g3) : appState.m3.tau0;
+                document.getElementById('m3ValLifetime').textContent = `${lifeShown.toFixed(2)} μs`;
+                document.getElementById('m3SubLifetime').textContent = appState.m3.physicsLaw === 'relativistic'
+                    ? `เวลามิวออนยืดออก τ = γτ₀`
+                    : `เวลาคลาสสิก τ₀ = 2.20 μs`;
+                document.getElementById('m3ValThickness').textContent = `10.000 km`;
+                document.getElementById('m3SubThickness').textContent = `ความสูงชั้นบรรยากาศในกรอบโลก S`;
+            } else {
+                const thickShown = appState.m3.physicsLaw === 'relativistic' ? (appState.m3.H0 / g3) : appState.m3.H0;
+                document.getElementById('m3ValLifetime').textContent = `2.20 μs`;
+                document.getElementById('m3SubLifetime').textContent = `เวลาแท้ในกรอบมิวออน S' (τ₀)`;
+                document.getElementById('m3ValThickness').textContent = `${thickShown.toFixed(3)} km`;
+                document.getElementById('m3SubThickness').textContent = appState.m3.physicsLaw === 'relativistic'
+                    ? `ชั้นบรรยากาศหดสั้น H = H₀/γ`
+                    : `ไม่หดสั้นในโหมดคลาสสิก`;
+            }
+            document.getElementById('m3ValSurviveClass').textContent = `${nClass} / 1,000`;
+            document.getElementById('m3ValSurviveActual').textContent = `${actualSurvived} / 1,000`;
+
+            // อัปเดตแถบป้ายบนฉาก 3 มิติ และหัวข้อกราฟ 2 มิติ ตามโมดูลที่กำลังเปิด
+            if (appState.activeModule === 1) {
+                splitOverlay.classList.toggle('hidden', appState.m1.frameMode !== 'split');
+                badgeGamma.textContent = `β = ${b1.toFixed(3)} | γ = ${g1.toFixed(3)}`;
+                badgeFrame.textContent = appState.m1.frameMode === 'split'
+                    ? 'มุมมองจอคู่ซิงโครไนซ์: สถานีอวกาศ S เทียบกับ ยานอวกาศ S\''
+                    : (appState.m1.frameMode === 'S' ? 'มุมมองกรอบสถานีอวกาศ S' : 'มุมมองกรอบยานอวกาศ S\'');
+                title2D.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> กราฟตัวประกอบลอเรนตซ์ γ(β) และสามเหลี่ยมพีทาโกรัสของนาฬิกาแสง`;
+                sub2D.textContent = `Δt = γΔt₀ = ${dt1.toFixed(2)} ns | Lx = ${lx1.toFixed(1)} m`;
+                hint.textContent = `สเกลสีเขียว (แกน x) หดสั้นตาม γ ส่วนสเกลสีม่วง/เหลือง (Ly, Lz = 20.0 m) คงเดิมเสมอ`;
+            } else if (appState.activeModule === 2) {
+                splitOverlay.classList.add('hidden');
+                badgeGamma.textContent = `β = ${b2.toFixed(3)} | γ = ${g2.toFixed(3)}`;
+                badgeFrame.textContent = appState.m2.frameMode === 'S'
+                    ? 'สัมพัทธภาพของความพร้อมกัน: มุมมองกรอบสถานีอวกาศ S'
+                    : 'สัมพัทธภาพของความพร้อมกัน: มุมมองกรอบยานอวกาศ S\'';
+                title2D.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> แผนภาพกาล-อวกาศของมินคอฟสกี (Minkowski Spacetime Diagram)`;
+                sub2D.textContent = `มุมเอียงแกน arctan(β) = ${tiltDeg2.toFixed(1)}°`;
+                hint.textContent = `สังเกตทรงกลมคลื่นแสงขยายตัวด้วยอัตราเร็ว c คงตัวจากจุดปล่อยเสมอ`;
+            } else {
+                splitOverlay.classList.add('hidden');
+                badgeGamma.textContent = `β = ${b3.toFixed(3)} | γ = ${g3.toFixed(2)}`;
+                badgeFrame.textContent = appState.m3.cameraFrame === 'earth'
+                    ? 'การสลายตัวมิวออน: มุมมองกรอบโลก S (การยืดของเวลา)'
+                    : 'การสลายตัวมิวออน: มุมมองเกาะติดมิวออน S\' (การหดสั้นของชั้นบรรยากาศ)';
+                title2D.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> กราฟจำนวนมิวออนที่รอดชีวิต N(h) ตามระดับความสูง (10 km → 0 km)`;
+                sub2D.textContent = `รอดถึงระดับน้ำทะเล: ${actualSurvived} / 1,000 อนุภาค`;
+                hint.textContent = `ไม่ว่าจะคิดจากเวลายืดออกใน S หรือบรรยากาศหดสั้นใน S' จำนวนมิวออนที่รอดชีวิตเท่ากันทุกประการ!`;
+            }
+        }
+
+        // =========================================================================
+        // 6. ระบบบันทึกตารางผลการทดลองแยก 3 โมดูล & ดาวน์โหลดไฟล์ CSV
+        // =========================================================================
+        function recordModuleData(modNum) {
+            if (modNum === 1) {
+                const b = appState.m1.beta;
+                const g = calcGamma(b);
+                appState.logs[1].push({
+                    idx: appState.logs[1].length + 1,
+                    beta: b.toFixed(3),
+                    gamma: g.toFixed(3),
+                    dt0: '10.00',
+                    dt: (10.00 * g).toFixed(2),
+                    lx: (100.0 / g).toFixed(1),
+                    ly: '20.0',
+                    theta: ((Math.asin(b) * 180) / Math.PI).toFixed(1)
+                });
+                showToast(`บันทึกลงตารางที่ 1 เรียบร้อย (β = ${b.toFixed(3)}, γ = ${g.toFixed(3)})`, 'success');
+            } else if (modNum === 2) {
+                const b = appState.m2.beta;
+                const tRear = 200.0 * Math.sqrt((1 - b) / (1 + b));
+                const tFront = 200.0 * Math.sqrt((1 + b) / (1 - b));
+                appState.logs[2].push({
+                    idx: appState.logs[2].length + 1,
+                    beta: b.toFixed(3) + 'c',
+                    tRearPrime: '200.0',
+                    tFrontPrime: '200.0',
+                    tRearS: tRear.toFixed(1),
+                    tFrontS: tFront.toFixed(1),
+                    deltaT: (tFront - tRear).toFixed(1)
+                });
+                showToast(`บันทึกลงตารางที่ 2 เรียบร้อย (v = ${b.toFixed(3)}c, Δt = ${(tFront - tRear).toFixed(1)} ns)`, 'success');
+            } else {
+                const b = appState.m3.beta;
+                const g = calcGamma(b);
+                const v_km_us = b * C_KM_PER_US;
+                const nClass = Math.round(1000 * Math.exp(-appState.m3.H0 / (v_km_us * appState.m3.tau0)));
+                const nRel = Math.round(1000 * Math.exp(-appState.m3.H0 / (v_km_us * g * appState.m3.tau0)));
+                const isEarth = appState.m3.cameraFrame === 'earth';
+                appState.logs[3].push({
+                    idx: appState.logs[3].length + 1,
+                    v: b.toFixed(3) + 'c',
+                    frame: isEarth ? 'กรอบโลก (S)' : 'กรอบมิวออน (S\')',
+                    tau: isEarth ? (appState.m3.tau0 * g).toFixed(2) : '2.20',
+                    dist: isEarth ? '10.000' : (appState.m3.H0 / g).toFixed(3),
+                    nClass: nClass,
+                    nRel: nRel
+                });
+                showToast(`บันทึกลงตารางที่ 3 เรียบร้อย (${isEarth ? 'กรอบโลก S' : 'กรอบมิวออน S\''})`, 'success');
+            }
+
+            switchLogTab(modNum);
+        }
+
+        function switchLogTab(tabNum) {
+            appState.activeLogTab = tabNum;
+            [1, 2, 3].forEach(n => {
+                document.getElementById('cntLog' + n).textContent = appState.logs[n].length;
+                const btn = document.getElementById('tabLog' + n);
+                btn.className = (n === tabNum)
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600/25 text-sky-300 border border-sky-500/40 transition'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+            });
+            renderLogTable();
+        }
+
+        function deleteLogRow(tabNum, rowIndex) {
+            appState.logs[tabNum].splice(rowIndex, 1);
+            appState.logs[tabNum].forEach((item, i) => item.idx = i + 1);
+            switchLogTab(tabNum);
+        }
+
+        function clearActiveTable() {
+            appState.logs[appState.activeLogTab] = [];
+            switchLogTab(appState.activeLogTab);
+            showToast(`ล้างข้อมูลตารางที่ ${appState.activeLogTab} เรียบร้อยแล้ว`);
+        }
+
+        function renderLogTable() {
+            const tab = appState.activeLogTab;
+            const thead = document.getElementById('logTableHead');
+            const tbody = document.getElementById('logTableBody');
+            const rows = appState.logs[tab];
+
+            if (tab === 1) {
+                thead.innerHTML = `
+                    <tr>
+                        <th class="py-2.5 px-3">#</th>
+                        <th class="py-2.5 px-3">β = v/c</th>
+                        <th class="py-2.5 px-3">ตัวประกอบ γ</th>
+                        <th class="py-2.5 px-3">เวลาแท้ Δt₀ (ns)</th>
+                        <th class="py-2.5 px-3 text-sky-300">เวลายืดออก Δt (ns)</th>
+                        <th class="py-2.5 px-3 text-emerald-300">ความยาว Lx (m)</th>
+                        <th class="py-2.5 px-3">ความกว้าง Ly (m)</th>
+                        <th class="py-2.5 px-3">มุมลำแสง θ (°)</th>
+                        <th class="py-2.5 px-3 text-right">ลบ</th>
+                    </tr>`;
+                if (rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center font-sans text-slate-500">ยังไม่มีข้อมูลในตารางที่ 1 — ปรับค่า β แล้วกดปุ่ม "บันทึกค่าลงตารางที่ 1"</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = rows.map((r, i) => `
+                    <tr class="hover:bg-slate-950/60">
+                        <td class="py-2 px-3 text-slate-400">${r.idx}</td>
+                        <td class="py-2 px-3">${r.beta}</td>
+                        <td class="py-2 px-3 text-indigo-300">${r.gamma}</td>
+                        <td class="py-2 px-3">${r.dt0}</td>
+                        <td class="py-2 px-3 text-sky-300 font-bold">${r.dt}</td>
+                        <td class="py-2 px-3 text-emerald-300 font-bold">${r.lx}</td>
+                        <td class="py-2 px-3">${r.ly}</td>
+                        <td class="py-2 px-3">${r.theta}°</td>
+                        <td class="py-2 px-3 text-right"><button onclick="deleteLogRow(1, ${i})" class="text-rose-400 hover:text-rose-300">✕</button></td>
+                    </tr>`).join('');
+            } else if (tab === 2) {
+                thead.innerHTML = `
+                    <tr>
+                        <th class="py-2.5 px-3">#</th>
+                        <th class="py-2.5 px-3">อัตราเร็ว v</th>
+                        <th class="py-2.5 px-3">t'_ท้าย ใน S' (ns)</th>
+                        <th class="py-2.5 px-3">t'_หัว ใน S' (ns)</th>
+                        <th class="py-2.5 px-3 text-sky-300">t_ท้าย ใน S (ns)</th>
+                        <th class="py-2.5 px-3 text-rose-300">t_หัว ใน S (ns)</th>
+                        <th class="py-2.5 px-3 text-amber-300">ผลต่าง Δt = t_หัว - t_ท้าย (ns)</th>
+                        <th class="py-2.5 px-3 text-right">ลบ</th>
+                    </tr>`;
+                if (rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center font-sans text-slate-500">ยังไม่มีข้อมูลในตารางที่ 2 — กดปุ่ม "บันทึกค่าลงตารางที่ 2" เพื่อเก็บข้อมูลความพร้อมกัน</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = rows.map((r, i) => `
+                    <tr class="hover:bg-slate-950/60">
+                        <td class="py-2 px-3 text-slate-400">${r.idx}</td>
+                        <td class="py-2 px-3">${r.v || r.beta}</td>
+                        <td class="py-2 px-3">${r.tRearPrime}</td>
+                        <td class="py-2 px-3">${r.tFrontPrime}</td>
+                        <td class="py-2 px-3 text-sky-300 font-bold">${r.tRearS}</td>
+                        <td class="py-2 px-3 text-rose-300 font-bold">${r.tFrontS}</td>
+                        <td class="py-2 px-3 text-amber-300 font-bold">${r.deltaT}</td>
+                        <td class="py-2 px-3 text-right"><button onclick="deleteLogRow(2, ${i})" class="text-rose-400 hover:text-rose-300">✕</button></td>
+                    </tr>`).join('');
+            } else {
+                thead.innerHTML = `
+                    <tr>
+                        <th class="py-2.5 px-3">#</th>
+                        <th class="py-2.5 px-3">อัตราเร็วมิวออน v</th>
+                        <th class="py-2.5 px-3 font-sans">กรอบอ้างอิงที่ใช้วิเคราะห์</th>
+                        <th class="py-2.5 px-3">ช่วงชีวิตเฉลี่ย (μs)</th>
+                        <th class="py-2.5 px-3">ระยะทางถึงพื้นโลก (km)</th>
+                        <th class="py-2.5 px-3 text-rose-300">รอดชีวิตโหมดคลาสสิก</th>
+                        <th class="py-2.5 px-3 text-emerald-300">รอดชีวิตโหมดสัมพัทธภาพ</th>
+                        <th class="py-2.5 px-3 text-right">ลบ</th>
+                    </tr>`;
+                if (rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center font-sans text-slate-500">ยังไม่มีข้อมูลในตารางที่ 3 — สลับกรอบโลก S และกรอบมิวออน S' แล้วกดบันทึกเปรียบเทียบ</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = rows.map((r, i) => `
+                    <tr class="hover:bg-slate-950/60">
+                        <td class="py-2 px-3 text-slate-400">${r.idx}</td>
+                        <td class="py-2 px-3">${r.v}</td>
+                        <td class="py-2 px-3 font-sans text-sky-300">${r.frame}</td>
+                        <td class="py-2 px-3 text-amber-300">${r.tau}</td>
+                        <td class="py-2 px-3">${r.dist}</td>
+                        <td class="py-2 px-3 text-rose-300">${r.nClass}</td>
+                        <td class="py-2 px-3 text-emerald-300 font-bold">${r.nRel}</td>
+                        <td class="py-2 px-3 text-right"><button onclick="deleteLogRow(3, ${i})" class="text-rose-400 hover:text-rose-300">✕</button></td>
+                    </tr>`).join('');
+            }
+        }
+
+        function exportActiveTableCSV() {
+            const tab = appState.activeLogTab;
+            const rows = appState.logs[tab];
+            if (rows.length === 0) {
+                showToast(`กรุณาบันทึกข้อมูลลงในตารางที่ ${tab} อย่างน้อย 1 รายการก่อนดาวน์โหลด CSV`);
+                return;
+            }
+
+            let headers = [], dataLines = [];
+            if (tab === 1) {
+                headers = ['ครั้งที่', 'β=v/c', 'ตัวประกอบลอเรนตซ์ γ', 'เวลาแท้ Δt0 (ns)', 'เวลายืดออก Δt (ns)', 'ความยาว Lx (m)', 'ความกว้าง Ly (m)', 'มุมลำแสง θ (องศา)'];
+                dataLines = rows.map(r => [r.idx, r.beta, r.gamma, r.dt0, r.dt, r.lx, r.ly, r.theta]);
+            } else if (tab === 2) {
+                headers = ['ครั้งที่', 'อัตราเร็ว v', 't_ท้าย ใน S\' (ns)', 't_หัว ใน S\' (ns)', 't_ท้าย ใน S (ns)', 't_หัว ใน S (ns)', 'ผลต่างเวลา Δt ใน S (ns)'];
+                dataLines = rows.map(r => [r.idx, r.beta, r.tRearPrime, r.tFrontPrime, r.tRearS, r.tFrontS, r.deltaT]);
+            } else {
+                headers = ['ครั้งที่', 'อัตราเร็วมิวออน v', 'กรอบอ้างอิง', 'ช่วงชีวิตเฉลี่ย (μs)', 'ระยะทางถึงพื้นโลก (km)', 'รอดชีวิตโหมดคลาสสิก (อนุภาค)', 'รอดชีวิตโหมดสัมพัทธภาพ (อนุภาค)'];
+                dataLines = rows.map(r => [r.idx, r.v, `"${r.frame}"`, r.tau, r.dist, r.nClass, r.nRel]);
+            }
+
+            const csv = '\uFEFF' + [headers.join(','), ...dataLines.map(line => line.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ปฏิบัติการสัมพัทธภาพพิเศษ_สัปดาห์2_ตารางที่${tab}_4012920.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`ดาวน์โหลดไฟล์ CSV ตารางที่ ${tab} สำเร็จ!`, 'success');
+        }
+
+        function onViewportResize() {
+            const container = document.getElementById('threeViewport');
+            if (!container || !renderer) return;
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        }
+
+        // =========================================================================
+        // 7. ลูปแอนิเมชันหลัก 60fps (Animation Loop)
+        // =========================================================================
+        let clock;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(0.05, clock.getDelta());
+
+            controls.update();
+
+            const container = document.getElementById('threeViewport');
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+
+            renderer.setViewport(0, 0, w, h);
+            renderer.setScissorTest(false);
+            renderer.clear();
+
+            if (appState.activeModule === 1) {
+                if (!appState.paused) {
+                    // เดินเวลาในกรอบ S ด้วยอัตรา 6.5 ns ต่อวินาทีจริง
+                    appState.m1.simTimeS += dt * 6.5;
+                    pushPhotonTrailPointS();
+                }
+
+                const g1 = calcGamma(appState.m1.beta);
+                document.getElementById('liveClockS').textContent = `${appState.m1.simTimeS.toFixed(1)} ns`;
+                document.getElementById('liveClockSPrime').textContent = `${(appState.m1.simTimeS / g1).toFixed(1)} ns`;
+
+                if (appState.m1.frameMode === 'split') {
+                    // เรนเดอร์แบบแบ่งครึ่งจอซ้าย-ขวา (ซ้าย: กรอบสถานี S, ขวา: กรอบยาน S') ใน WebGL เดียว
+                    const halfW = Math.floor(w / 2);
+                    renderer.setScissorTest(true);
+
+                    cameraSplitRight.position.copy(camera.position);
+                    cameraSplitRight.quaternion.copy(camera.quaternion);
+                    cameraSplitRight.aspect = halfW / h;
+                    cameraSplitRight.updateProjectionMatrix();
+
+                    // จอซ้าย: กรอบสถานีอวกาศ S
+                    configureMod1ForFrame('S');
+                    renderer.setViewport(0, 0, halfW, h);
+                    renderer.setScissor(0, 0, halfW, h);
+                    renderer.render(scene, cameraSplitRight);
+
+                    // จอขวา: กรอบยานอวกาศ S'
+                    configureMod1ForFrame('SPrime');
+                    renderer.setViewport(halfW, 0, w - halfW, h);
+                    renderer.setScissor(halfW, 0, w - halfW, h);
+                    renderer.render(scene, cameraSplitRight);
+
+                    renderer.setScissorTest(false);
+                } else {
+                    camera.aspect = w / h;
+                    camera.updateProjectionMatrix();
+                    configureMod1ForFrame(appState.m1.frameMode);
+                    renderer.render(scene, camera);
+                }
+            } else if (appState.activeModule === 2) {
+                updateMod2Scene(dt);
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.render(scene, camera);
+            } else {
+                updateMod3Scene(dt);
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.render(scene, camera);
+            }
+
+            render2DAnalysisCanvas();
+        }
+
+        // เริ่มต้นโปรแกรมเมื่อโหลดหน้าต่างสมบูรณ์
+        window.onload = function () {
+            clock = new THREE.Clock();
+            initThreeJS();
+            animate();
+        };
+    </script>
+</body>
+</html>

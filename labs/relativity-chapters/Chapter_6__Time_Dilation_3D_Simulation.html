@@ -1,0 +1,2939 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>การยืดของเวลา (Time Dilation) — ห้องปฏิบัติการจำลองสัมพัทธภาพพิเศษ 3 มิติ</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+Thai:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Nocturne: The Midnight Observatory */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Semantic tokens */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: #dfaa5b;
+
+      /* Typography */
+      --font-headline: 'Noto Serif Thai', 'EB Garamond', serif;
+      --font-body: 'Noto Sans Thai', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', 'Noto Sans Thai', monospace;
+
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape & Effects */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.09), transparent 48%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.04em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--positive) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 15%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --hud-backdrop: rgba(10, 16, 29, 0.82);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Hero Observatory Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding: var(--space-lg) var(--space-lg) var(--space-md);
+    }
+    .hero-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .coord-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      color: var(--tertiary);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      line-height: 1.2;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 35%, transparent);
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .title em {
+      font-family: 'EB Garamond', 'Noto Serif Thai', serif;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      margin-top: var(--space-xs);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Main Container */
+    .page-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-xl);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Workbench Layout: Wide 3D Canvas + Telemetry Rail */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Midnight Panels */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-compact {
+      padding: var(--space-md);
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .panel-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 500;
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.25;
+    }
+    .panel-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Scenario Switcher */
+    .scenario-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .scenario-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      text-align: left;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .scenario-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+    .scenario-btn.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      box-shadow: inset 0 2px 0 var(--primary);
+    }
+    .scenario-btn .tab-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+    .scenario-btn.active .tab-code {
+      color: var(--primary);
+    }
+    .scenario-btn .tab-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      line-height: 1.3;
+    }
+
+    /* 3D Observation Well */
+    .observation-well {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      min-height: 490px;
+      height: 520px;
+    }
+    #three-canvas-host {
+      width: 100%;
+      height: 100%;
+      min-height: 490px;
+      cursor: grab;
+      touch-action: none;
+    }
+    #three-canvas-host:active { cursor: grabbing; }
+
+    /* HUD Overlays inside 3D Well */
+    .hud-top-left {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      pointer-events: none;
+      max-width: calc(100% - 140px);
+    }
+    .hud-chip {
+      background: var(--hud-backdrop);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      backdrop-filter: blur(6px);
+    }
+    .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-o { background-color: var(--data-1); }
+    .dot-op { background-color: var(--data-2); }
+    .dot-photon { background-color: var(--data-3); }
+
+    .hud-top-right {
+      position: absolute;
+      top: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      gap: var(--space-xs);
+    }
+    .cam-btn {
+      background: var(--hud-backdrop);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 34px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .cam-btn:hover { background: var(--surface-container-high); }
+
+    /* Synchronized Visual Clocks Overlay at Bottom of 3D Well */
+    .hud-clocks-bar {
+      position: absolute;
+      left: var(--space-sm);
+      right: var(--space-sm);
+      bottom: var(--space-sm);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      pointer-events: none;
+    }
+    .clock-card {
+      background: var(--hud-backdrop);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      backdrop-filter: blur(8px);
+    }
+    .clock-card.frame-op { border-left: 3px solid var(--data-2); }
+    .clock-card.frame-o { border-left: 3px solid var(--data-1); }
+    .clock-dial-svg {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+    .clock-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .clock-frame-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .clock-val {
+      font-family: var(--font-label);
+      font-size: 1.125rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .frame-op .clock-val { color: var(--data-2); }
+    .frame-o .clock-val { color: var(--data-1); }
+    .clock-sub {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Playback & Frame Controls Bar */
+    .transport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .transport-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+    .btn-compact {
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+      font-size: var(--label-size);
+    }
+    .btn-active {
+      background: var(--brass-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Scenario Context Strip (below 3D transport bar) */
+    .scenario-banner {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 3px solid var(--tertiary);
+      border-radius: var(--rounded);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .scenario-banner-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .scenario-banner h3 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+    }
+    .scenario-banner p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      max-width: 72ch;
+    }
+    .muon-toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Right Telemetry Rail */
+    .rail-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Form Controls */
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .control-group:last-child { margin-bottom: 0; }
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .control-row-inputs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 110px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 28px;
+    }
+    input[type="number"], select {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      min-height: 44px;
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+    }
+    select { padding-right: var(--space-lg); }
+
+    .preset-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .pill-btn {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 32px;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .pill-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .pill-btn.active {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Telemetry KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .kpi-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .kpi-tile.highlight-brass { border-top: 2px solid var(--data-1); }
+    .kpi-tile.highlight-sky { border-top: 2px solid var(--data-2); }
+    .kpi-tile.highlight-mint { border-top: 2px solid var(--data-3); }
+    .kpi-tile.highlight-coral { border-top: 2px solid var(--data-4); }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-size: 1.25rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .kpi-unit {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--tertiary);
+    }
+
+    /* Pythagorean Live Derivation Box */
+    .pythagoras-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .pythagoras-svg-wrap {
+      width: 100%;
+      min-height: 170px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .math-step-list {
+      display: grid;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .math-step {
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .math-step strong { color: var(--primary); font-weight: 600; }
+
+    /* Analytical Curve + Educational Section */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .chart-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 300px;
+    }
+
+    /* Bilingual Concept Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .concept-card {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .concept-en {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+    }
+    .concept-th {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .concept-desc {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Derivation Table & Formula Showcase */
+    .formula-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      margin: var(--space-sm) 0;
+      overflow-x: auto;
+    }
+
+    /* Case Study Reference Table */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .data-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      text-align: left;
+      padding: var(--space-sm);
+      border-bottom: var(--hairline-strong);
+      font-weight: 500;
+    }
+    .data-table td {
+      padding: var(--space-sm);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      vertical-align: top;
+    }
+    .data-table td.num, .data-table th.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .data-table tr:hover td {
+      background: var(--surface-container-low);
+    }
+
+    /* Interactive Quiz & Parameter Challenge */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .quiz-item {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .quiz-opt {
+      text-align: left;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      color: var(--on-surface);
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+    .quiz-opt.correct {
+      background: var(--mint-tint);
+      border-color: var(--positive);
+      color: var(--on-surface);
+    }
+    .quiz-opt.wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+      color: var(--on-surface);
+    }
+    .quiz-feedback {
+      font-size: 0.85rem;
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--background);
+      border: var(--hairline);
+      color: var(--on-surface-variant);
+      display: none;
+    }
+    .quiz-feedback.visible { display: block; }
+    .quiz-feedback.ok { border-left: 3px solid var(--positive); color: var(--on-surface); }
+    .quiz-feedback.err { border-left: 3px solid var(--error); color: var(--on-surface); }
+
+    /* Challenge Tester */
+    .challenge-box {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .status-banner {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+    }
+    .status-banner.success {
+      background: var(--mint-tint);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+    .status-banner.warning {
+      background: var(--brass-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Footer */
+    .source-footer {
+      border-top: var(--hairline);
+      padding: var(--space-lg) 0 var(--space-xl);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 1024px) {
+      .workbench-grid,
+      .lower-grid,
+      .quiz-grid {
+        grid-template-columns: 1fr;
+      }
+      .scenario-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero-header { padding: var(--space-md); }
+      .page-shell { padding: var(--space-md); }
+      .scenario-tabs { grid-template-columns: 1fr; }
+      .hud-clocks-bar { grid-template-columns: 1fr; }
+      .observation-well { min-height: 440px; height: 460px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .control-row-inputs { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div>
+        <div class="coord-row">
+          <span class="badge"><i data-lucide="compass" aria-hidden="true" style="width:14px;height:14px;"></i> บทที่ 6 • สัมพัทธภาพพิเศษ</span>
+          <span class="badge badge-brass">Δt = γΔt′ • c = 3.00 × 10⁸ m/s</span>
+        </div>
+        <h1 class="title">ห้องปฏิบัติการจำลอง 3 มิติ: <em>การยืดของเวลา</em> (Time Dilation)</h1>
+        <div class="deck-brass">เปรียบเทียบกรอบอ้างอิง O′ และ O • ทฤษฎีบทพีทาโกรัสของนาฬิกาแสง • กรณีศึกษาบทที่ 6</div>
+      </div>
+      <div class="hero-actions">
+        <span id="save-state-indicator" class="badge badge-mint">สถานะเริ่มต้น • พร้อมจำลอง</span>
+        <button type="button" class="btn btn-compact" id="btn-reset-all" onclick="handleResetAll(this)">
+          <i data-lucide="rotate-ccw" aria-hidden="true" style="width:14px;height:14px;"></i> รีเซ็ตค่าทั้งหมด
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- Primary 3D Simulation Workbench -->
+    <section aria-label="แบบจำลอง 3 มิติและแผงควบคุมพารามิเตอร์">
+      <div class="scenario-tabs" role="tablist" aria-label="เลือกสถานการณ์จำลอง">
+        <button type="button" class="scenario-btn active" id="tab-lightclock" role="tab" aria-selected="true" onclick="selectScenario('lightclock')">
+          <span class="tab-code">01 / LIGHT CLOCK</span>
+          <span class="tab-name">นาฬิกาแสง O′ เทียบกับ O</span>
+        </button>
+        <button type="button" class="scenario-btn" id="tab-lepton" role="tab" aria-selected="false" onclick="selectScenario('lepton')">
+          <span class="tab-code">02 / ตัวอย่าง 6.1</span>
+          <span class="tab-name">อายุขัยอนุภาคเลปตอน (346 m)</span>
+        </button>
+        <button type="button" class="scenario-btn" id="tab-muon" role="tab" aria-selected="false" onclick="selectScenario('muon')">
+          <span class="tab-code">03 / ตัวอย่าง 6.2</span>
+          <span class="tab-name">มิวออนในชั้นบรรยากาศ (10.4 km)</span>
+        </button>
+        <button type="button" class="scenario-btn" id="tab-twins" role="tab" aria-selected="false" onclick="selectScenario('twins')">
+          <span class="tab-code">04 / แบบฝึกหัด 8</span>
+          <span class="tab-name">คู่แฝดลีโอ–สิงห์ สู่ดาวนาวี</span>
+        </button>
+      </div>
+
+      <div class="workbench-grid">
+        <!-- Left: 3D Viewport + Transport + Scenario Context -->
+        <div class="panel panel-compact">
+          <div class="observation-well">
+            <div id="three-canvas-host" aria-label="พื้นที่จำลอง 3 มิติสัมพัทธภาพพิเศษ"></div>
+
+            <div class="hud-top-left">
+              <span class="hud-chip"><span class="hud-dot dot-op"></span> กรอบ O′ (เคลื่อนที่ร่วม / Proper Time)</span>
+              <span class="hud-chip"><span class="hud-dot dot-o"></span> กรอบ O (ผู้สังเกตนิ่ง / Dilated Time)</span>
+              <span class="hud-chip"><span class="hud-dot dot-photon"></span> พัลส์แสง / อนุภาค</span>
+            </div>
+
+            <div class="hud-top-right">
+              <button type="button" class="cam-btn" onclick="setCameraPreset('iso')" title="มุมมอง 3 มิติเฉียง">3D เฉียง</button>
+              <button type="button" class="cam-btn" onclick="setCameraPreset('front')" title="มุมมองด้านหน้า O-O′">ด้านหน้า</button>
+              <button type="button" class="cam-btn" onclick="setCameraPreset('top')" title="มุมมองด้านบน">ด้านบน</button>
+            </div>
+
+            <!-- Synchronized Visual Clocks in Both Frames -->
+            <div class="hud-clocks-bar">
+              <div class="clock-card frame-op">
+                <svg class="clock-dial-svg" viewBox="0 0 48 48" aria-hidden="true">
+                  <circle cx="24" cy="24" r="20" fill="none" stroke="var(--outline-variant)" stroke-width="2.5" />
+                  <circle id="clock-arc-op" cx="24" cy="24" r="20" fill="none" stroke="var(--data-2)" stroke-width="2.5" stroke-dasharray="125.66" stroke-dashoffset="125.66" stroke-linecap="round" transform="rotate(-90 24 24)" />
+                  <line id="clock-hand-op" x1="24" y1="24" x2="24" y2="9" stroke="var(--data-2)" stroke-width="2.2" stroke-linecap="round" />
+                  <circle cx="24" cy="24" r="2.5" fill="var(--data-2)" />
+                </svg>
+                <div class="clock-meta">
+                  <span class="clock-frame-label" id="hud-op-label">นาฬิกากรอบ O′ (Proper Time Δt′)</span>
+                  <span class="clock-val" id="hud-op-time">0.000</span>
+                  <span class="clock-sub" id="hud-op-sub">เดินช้ากว่ากรอบ O เมื่อ u &gt; 0</span>
+                </div>
+              </div>
+
+              <div class="clock-card frame-o">
+                <svg class="clock-dial-svg" viewBox="0 0 48 48" aria-hidden="true">
+                  <circle cx="24" cy="24" r="20" fill="none" stroke="var(--outline-variant)" stroke-width="2.5" />
+                  <circle id="clock-arc-o" cx="24" cy="24" r="20" fill="none" stroke="var(--data-1)" stroke-width="2.5" stroke-dasharray="125.66" stroke-dashoffset="125.66" stroke-linecap="round" transform="rotate(-90 24 24)" />
+                  <line id="clock-hand-o" x1="24" y1="24" x2="24" y2="9" stroke="var(--data-1)" stroke-width="2.2" stroke-linecap="round" />
+                  <circle cx="24" cy="24" r="2.5" fill="var(--data-1)" />
+                </svg>
+                <div class="clock-meta">
+                  <span class="clock-frame-label" id="hud-o-label">นาฬิกากรอบ O (Dilated Time Δt)</span>
+                  <span class="clock-val" id="hud-o-time">0.000</span>
+                  <span class="clock-sub" id="hud-o-sub">เวลาที่ผู้สังเกตนิ่งวัดได้</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transport & Playback Controls -->
+          <div class="transport-bar">
+            <div class="transport-group">
+              <button type="button" class="btn btn-primary" id="btn-play-pause" onclick="togglePlayPause()">
+                <i data-lucide="pause" aria-hidden="true" style="width:16px;height:16px;"></i>
+                <span id="play-pause-text">หยุดชั่วคราว</span>
+              </button>
+              <button type="button" class="btn" id="btn-step-frame" onclick="stepSimulation()">
+                <i data-lucide="step-forward" aria-hidden="true" style="width:16px;height:16px;"></i> ทีละเฟรม (+Δt)
+              </button>
+              <button type="button" class="btn" onclick="resetSimulationTime()">
+                <i data-lucide="refresh-cw" aria-hidden="true" style="width:16px;height:16px;"></i> เริ่มรอบใหม่
+              </button>
+            </div>
+            <div class="transport-group">
+              <label for="anim-speed-select" class="control-label">ความเร็วแอนิเมชัน:</label>
+              <select id="anim-speed-select" onchange="setAnimSpeed(this.value)" style="width:auto; min-height:38px;">
+                <option value="0.25">0.25× (สโลว์มาก)</option>
+                <option value="0.5">0.50× (ช้า)</option>
+                <option value="1" selected>1.00× (ปกติ)</option>
+                <option value="2">2.00× (เร็ว)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Active Scenario Narrative & Specific Controls -->
+          <div class="scenario-banner" id="scenario-context-banner">
+            <div class="scenario-banner-head">
+              <h3 id="scenario-title">นาฬิกาแสง 3 มิติ: การเปรียบเทียบกรอบเฉื่อย O′ และ O</h3>
+              <span class="badge" id="scenario-ref-badge">สมการ (6.1)–(6.2)</span>
+            </div>
+            <p id="scenario-desc">
+              ในกรอบ O′ ซึ่งเคลื่อนที่ไปพร้อมกับนาฬิกาแสง พัลส์แสงเคลื่อนที่ขึ้น–ลงในแนวดิ่งระยะทาง 2L ใช้เวลาเฉพาะ Δt′ = 2L/c แต่สำหรับผู้สังเกตในกรอบ O นาฬิกากำลังเคลื่อนที่ไปตามแกน x ด้วยความเร็ว u ทำให้แสงต้องเดินทางเป็นเส้นทแยงมุมยาวขึ้นจึงวัดเวลาได้เป็น Δt = γΔt′
+            </p>
+            <div id="muon-frame-controls" class="muon-toggle-row" style="display:none;">
+              <span class="control-label">สลับมุมมองกรอบอ้างอิง (ตัวอย่าง 6.2):</span>
+              <button type="button" class="btn btn-compact btn-active" id="btn-muon-earth" onclick="setMuonPerspective('earth')">
+                กรอบโลก (Time Dilation: อายุยืดเป็น 34.8 µs)
+              </button>
+              <button type="button" class="btn btn-compact" id="btn-muon-self" onclick="setMuonPerspective('muon')">
+                กรอบมิวออน (Length Contraction: ชั้นบรรยากาศหดเหลือ 660 m)
+              </button>
+            </div>
+            <div id="scenario-extra-note" class="panel-sub" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- Right: Relativistic Controls, Live KPIs & Pythagorean Derivation -->
+        <aside class="rail-stack" aria-label="ตัวควบคุมพารามิเตอร์และค่าคำนวณเรียลไทม์">
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">พารามิเตอร์สัมพัทธภาพ</h2>
+              <span class="panel-sub">Relativistic Controls</span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="slider-beta" class="control-label">อัตราส่วนความเร็วสัมพัทธ์ β = u / c (0.000c – 0.999c)</label>
+                <span class="coord-label" id="beta-pct-label">60.0% ของอัตราเร็วแสง</span>
+              </div>
+              <div class="control-row-inputs">
+                <input type="range" id="slider-beta" min="0" max="0.999" step="0.001" value="0.600" oninput="syncBetaFromSlider(this.value)">
+                <input type="number" id="input-beta" min="0" max="0.999" step="0.001" value="0.600" oninput="syncBetaFromNumber(this.value)">
+              </div>
+              <div class="preset-pills" aria-label="ค่าความเร็วตัวอย่าง">
+                <button type="button" class="pill-btn" onclick="applyBetaPreset(0)">0.00c (หยุดนิ่ง)</button>
+                <button type="button" class="pill-btn" onclick="applyBetaPreset(0.667)">0.667c (Ex 6.1)</button>
+                <button type="button" class="pill-btn" onclick="applyBetaPreset(0.800)">0.800c (ข้อ 8)</button>
+                <button type="button" class="pill-btn" onclick="applyBetaPreset(0.943)">0.943c (γ=3)</button>
+                <button type="button" class="pill-btn" onclick="applyBetaPreset(0.998)">0.998c (Ex 6.2)</button>
+              </div>
+            </div>
+
+            <div class="control-group" id="mirror-height-group">
+              <div class="control-label-row">
+                <label for="slider-height" class="control-label">ระยะห่างกระจกนาฬิกาแสง L (Light-meters / เมตร)</label>
+                <span class="coord-label" id="height-val-label">L = 3.00 หน่วย</span>
+              </div>
+              <div class="control-row-inputs">
+                <input type="range" id="slider-height" min="1.5" max="4.5" step="0.1" value="3.0" oninput="syncHeightFromSlider(this.value)">
+                <input type="number" id="input-height" min="1.5" max="4.5" step="0.1" value="3.0" oninput="syncHeightFromNumber(this.value)">
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Readouts -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">ผลลัพธ์เชิงสัมพัทธภาพ</h2>
+              <span class="panel-sub">Real-time Telemetry</span>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-tile highlight-brass">
+                <span class="kpi-label">ตัวประกอบโลเร็นตซ์ (γ)</span>
+                <span class="kpi-value" id="kpi-gamma">1.250</span>
+                <span class="kpi-unit">γ = 1 / √(1 − β²)</span>
+              </div>
+              <div class="kpi-tile highlight-sky">
+                <span class="kpi-label">ความเร็ว u (m/s)</span>
+                <span class="kpi-value" id="kpi-speed-ms">1.80 × 10⁸</span>
+                <span class="kpi-unit" id="kpi-speed-c">0.600c</span>
+              </div>
+              <div class="kpi-tile highlight-sky">
+                <span class="kpi-label" id="kpi-dtp-title">เวลาเฉพาะ Δt′ (กรอบ O′)</span>
+                <span class="kpi-value" id="kpi-dtp">1.000</span>
+                <span class="kpi-unit" id="kpi-dtp-unit">หน่วยเวลา 2L/c</span>
+              </div>
+              <div class="kpi-tile highlight-brass">
+                <span class="kpi-label" id="kpi-dt-title">เวลายืดออก Δt (กรอบ O)</span>
+                <span class="kpi-value" id="kpi-dt">1.250</span>
+                <span class="kpi-unit" id="kpi-dt-unit">Δt = γΔt′</span>
+              </div>
+              <div class="kpi-tile highlight-mint">
+                <span class="kpi-label" id="kpi-ratio-title">อัตราเดินนาฬิกา O′/O</span>
+                <span class="kpi-value" id="kpi-rate">80.0%</span>
+                <span class="kpi-unit">1/γ = √(1 − β²)</span>
+              </div>
+              <div class="kpi-tile highlight-coral">
+                <span class="kpi-label" id="kpi-extra-title">ระยะทางแสงใน O (ครึ่งรอบ)</span>
+                <span class="kpi-value" id="kpi-extra">3.75 หน่วย</span>
+                <span class="kpi-unit" id="kpi-extra-unit">cΔt / 2 = γL</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-Time Pythagorean Theorem Visual Derivation -->
+          <div class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">เรขาคณิตพีทาโกรัสของนาฬิกาแสง</h2>
+              <span class="panel-sub">Real-time Derivation</span>
+            </div>
+            <div class="pythagoras-box">
+              <div class="pythagoras-svg-wrap">
+                <svg id="pythagoras-svg" viewBox="0 0 320 175" width="100%" height="175" role="img" aria-label="แผนภาพสามเหลี่ยมมุมฉากพีทาโกรัสสำหรับนาฬิกาแสง">
+                  <defs>
+                    <marker id="arrow-brass" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                      <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--data-1)" />
+                    </marker>
+                  </defs>
+                  <!-- Baseline -->
+                  <line x1="36" y1="142" x2="290" y2="142" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="4 4" />
+                  <!-- Right triangle dynamically updated via JS -->
+                  <polygon id="pyth-fill" points="60,142 60,34 180,142" fill="var(--brass-tint)" />
+                  <line id="pyth-leg-l" x1="60" y1="142" x2="60" y2="34" stroke="var(--data-2)" stroke-width="2.5" />
+                  <line id="pyth-leg-u" x1="60" y1="142" x2="180" y2="142" stroke="var(--data-1)" stroke-width="2.5" marker-end="url(#arrow-brass)" />
+                  <line id="pyth-hyp" x1="60" y1="34" x2="180" y2="142" stroke="var(--data-3)" stroke-width="2.5" />
+                  <!-- Right angle box -->
+                  <polyline points="60,130 72,130 72,142" fill="none" stroke="var(--on-surface-variant)" stroke-width="1.2" />
+                  <!-- Labels -->
+                  <text id="pyth-txt-l" x="14" y="92" fill="var(--data-2)" font-family="JetBrains Mono, monospace" font-size="11">L = 3.00</text>
+                  <text id="pyth-txt-u" x="120" y="160" text-anchor="middle" fill="var(--data-1)" font-family="JetBrains Mono, monospace" font-size="11">uΔt/2 = 2.25</text>
+                  <text id="pyth-txt-c" x="132" y="76" fill="var(--data-3)" font-family="JetBrains Mono, monospace" font-size="11">cΔt/2 = 3.75</text>
+                  <circle cx="60" cy="34" r="4" fill="var(--data-3)" />
+                  <circle cx="60" cy="142" r="3.5" fill="var(--data-2)" />
+                  <circle id="pyth-dot-end" cx="180" cy="142" r="3.5" fill="var(--data-1)" />
+                </svg>
+              </div>
+              <div class="math-step-list">
+                <div class="math-step">
+                  <span>(cΔt / 2)² = L² + (uΔt / 2)²</span>
+                  <strong id="pyth-eq-1">3.75² = 3.00² + 2.25²</strong>
+                </div>
+                <div class="math-step">
+                  <span>Δt = (2L/c) / √(1 − u²/c²)</span>
+                  <strong id="pyth-eq-2">Δt = 1.250 × Δt′</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Lower Section 1: Lorentz Factor Curve & Chapter 6 Case Studies Comparison -->
+    <section class="lower-grid" aria-label="กราฟตัวประกอบโลเร็นตซ์และตารางสรุปกรณีศึกษา">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">กราฟความสัมพันธ์ γ(β) และการยืดของเวลา</h2>
+          <span class="panel-sub">Lorentz Factor Curve</span>
+        </div>
+        <div class="chart-well">
+          <svg id="gamma-chart-svg" viewBox="0 0 600 280" width="100%" height="280" role="img" aria-label="กราฟความสัมพันธ์ระหว่างตัวประกอบโลเร็นตซ์แกมมาและอัตราเร็วเบตา">
+            <!-- Populated cleanly via JS -->
+          </svg>
+        </div>
+        <p class="panel-sub" style="margin-top:var(--space-sm); margin-bottom:0;">
+          เมื่ออัตราเร็วต่ำมาก (u ≪ c) ค่า γ ≈ 1 ทำให้ฟิสิกส์ยุคเก่าของนิวตันยังคงใช้ได้ดี แต่เมื่อเข้าใกล้อัตราเร็วแสง (u → c) ค่า γ จะพุ่งสูงขึ้นอย่างรวดเร็วแบบไม่เชิงเส้น
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">สรุปกรณีศึกษาในบทที่ 6 (คลิกเพื่อโหลดเข้าฉาก 3 มิติ)</h2>
+          <span class="panel-sub">Tsana (2557)</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>กรณีศึกษา</th>
+                <th class="num">u / c</th>
+                <th class="num">Δt′ (O′)</th>
+                <th class="num">Δt (O)</th>
+                <th>ผลทางกายภาพ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr onclick="selectScenario('lepton')" style="cursor:pointer;">
+                <td><strong>ตัวอย่าง 6.1</strong><br><span class="panel-sub">อนุภาคเลปตอน</span></td>
+                <td class="num">2.00×10⁸ m/s<br><span class="panel-sub">(0.667c)</span></td>
+                <td class="num">1.00 µs</td>
+                <td class="num">1.73 µs*</td>
+                <td>เดินทางได้ <strong>d = 346 m</strong> ก่อนสลายตัว</td>
+              </tr>
+              <tr onclick="selectScenario('muon')" style="cursor:pointer;">
+                <td><strong>ตัวอย่าง 6.2</strong><br><span class="panel-sub">อนุภาคมิวออน</span></td>
+                <td class="num">0.998c</td>
+                <td class="num">2.20 µs</td>
+                <td class="num">34.8 µs</td>
+                <td>เคลื่อนที่ผ่านชั้นบรรยากาศ <strong>10.4 km</strong> ถึงพื้นโลก</td>
+              </tr>
+              <tr onclick="selectScenario('twins')" style="cursor:pointer;">
+                <td><strong>แบบฝึกหัด 8</strong><br><span class="panel-sub">ลีโอ &amp; สิงห์</span></td>
+                <td class="num">0.800c</td>
+                <td class="num">5.25 ปี</td>
+                <td class="num">8.75 ปี</td>
+                <td>อายุเมื่อถึงดาวนาวี: ลีโอ <strong>17.25</strong> / สิงห์ <strong>20.75 ปี</strong></td>
+              </tr>
+              <tr onclick="selectScenario('lightclock'); applyBetaPreset(0.943);" style="cursor:pointer;">
+                <td><strong>แบบฝึกหัด 6</strong><br><span class="panel-sub">เวลาเพิ่ม 3 เท่า</span></td>
+                <td class="num">0.943c</td>
+                <td class="num">Δt′</td>
+                <td class="num">3.00 Δt′</td>
+                <td>อัตราเร็วกระสวยอวกาศ (2√2 / 3)c</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="panel-sub" style="margin-top:var(--space-sm); margin-bottom:0;">
+          *หมายเหตุตัวอย่าง 6.1: ค่าอ้างอิงตามหนังสือต้นฉบับระบุ Δt = 1.73 µs และ d = 346 m (ค่าคำนวณละเอียดจาก β = 2/3 คือ γ ≈ 1.342, Δt ≈ 1.34 µs, d ≈ 268 m)
+        </p>
+      </div>
+    </section>
+
+    <!-- Lower Section 2: Educational Derivations & Bilingual Glossary -->
+    <section class="panel" aria-label="บทพิสูจน์ทางคณิตศาสตร์และคำศัพท์สองภาษา">
+      <div class="panel-header">
+        <h2 class="panel-title">บทพิสูจน์สมการการยืดของเวลาและคลังคำศัพท์สองภาษา</h2>
+        <span class="panel-sub">Mathematical Derivation &amp; Bilingual Glossary</span>
+      </div>
+
+      <div class="lower-grid">
+        <div>
+          <h3 style="margin-top:0; font-family:var(--font-headline); font-weight:500;">1. การพิสูจน์จากการแปลงโลเร็นตซ์ (สมการ 6.1–6.2)</h3>
+          <p style="color:var(--on-surface-variant);">
+            สมมติให้เหตุการณ์ A และ B เกิดขึ้นที่ตำแหน่งเดียวกัน $x_0'$ ในกรอบเฉื่อย $O'$ ณ เวลา $t_1'$ และ $t_2'$ ผู้สังเกตในกรอบ $O'$ จึงวัดช่วงเวลาเฉพาะ (Proper Time) ได้เป็น $\Delta t' = t_2' - t_1'$ จากสมการการแปลงโลเร็นตซ์ผกผันสำหรับผู้สังเกตในกรอบ $O$:
+          </p>
+          <div class="formula-well">
+            $$t_1 = \gamma\left(t_1' + \frac{ux_0'}{c^2}\right), \quad t_2 = \gamma\left(t_2' + \frac{ux_0'}{c^2}\right)$$
+            $$\Delta t = t_2 - t_1 = \gamma(t_2' - t_1') = \gamma\Delta t' = \frac{\Delta t'}{\sqrt{1 - \beta^2}}$$
+          </div>
+          <p style="color:var(--on-surface-variant); margin-bottom:0;">
+            เนื่องจาก $\gamma = \frac{1}{\sqrt{1 - (u/c)^2}} &gt; 1$ เสมอเมื่อ $u &gt; 0$ จึงได้ว่า $\Delta t &gt; \Delta t'$ หรือเวลาที่วัดในกรอบเคลื่อนที่เทียบกับเหตุการณ์จะเดินช้าลง
+          </p>
+        </div>
+
+        <div>
+          <h3 style="margin-top:0; font-family:var(--font-headline); font-weight:500;">2. การพิสูจน์เชิงเรขาคณิตด้วยนาฬิกาแสง (Light Clock)</h3>
+          <p style="color:var(--on-surface-variant);">
+            ในกรอบ $O'$ แสงเดินทางขึ้น–ลงตั้งฉากระยะทาง $2L$ ด้วยอัตราเร็ว $c$ จึงได้ $\Delta t' = \frac{2L}{c}$ หรือ $L = \frac{c\Delta t'}{2}$ แต่ในกรอบ $O$ แสงเดินทางเป็นเส้นทแยงมุมความยาวครึ่งรอบ $c\Delta t / 2$ ขณะที่นาฬิกาเลื่อนไป $u\Delta t / 2$:
+          </p>
+          <div class="formula-well">
+            $$\left(\frac{c\Delta t}{2}\right)^2 = L^2 + \left(\frac{u\Delta t}{2}\right)^2 = \left(\frac{c\Delta t'}{2}\right)^2 + \left(\frac{u\Delta t}{2}\right)^2$$
+            $$\Delta t^2\left(1 - \frac{u^2}{c^2}\right) = (\Delta t')^2 \implies \Delta t = \frac{\Delta t'}{\sqrt{1 - u^2/c^2}} = \gamma\Delta t'$$
+          </div>
+        </div>
+      </div>
+
+      <hr style="border:0; border-top:var(--hairline); margin:var(--space-lg) 0;">
+
+      <div class="card-grid">
+        <article class="concept-card">
+          <span class="concept-en">Inertial Frame (O, O′)</span>
+          <h3 class="concept-th">กรอบเฉื่อย</h3>
+          <p class="concept-desc">กรอบอ้างอิงที่วัตถุหยุดนิ่งหรือเคลื่อนที่ด้วยความเร็วคงตัวเมื่อไม่มีแรงภายนอกมากระทำ กฎฟิสิกส์มีรูปแบบเหมือนกันทุกกรอบเฉื่อย</p>
+        </article>
+        <article class="concept-card">
+          <span class="concept-en">Proper Time (Δt′ หรือ Δt₀)</span>
+          <h3 class="concept-th">เวลาเฉพาะ</h3>
+          <p class="concept-desc">ช่วงเวลาระหว่างสองเหตุการณ์ที่วัดโดยผู้สังเกตซึ่งเห็นเหตุการณ์ทั้งสองเกิดขึ้น ณ ตำแหน่งเดียวกันในกรอบอ้างอิงของตน (ค่าเวลาที่สั้นที่สุด)</p>
+        </article>
+        <article class="concept-card">
+          <span class="concept-en">Time Dilation (Δt = γΔt′)</span>
+          <h3 class="concept-th">การยืดของเวลา</h3>
+          <p class="concept-desc">ปรากฏการณ์ที่ผู้สังเกตในกรอบเฉื่อยหนึ่งวัดช่วงเวลาของนาฬิกาที่กำลังเคลื่อนที่สัมพัทธ์กับตนได้ยาวนานกว่าเวลาเฉพาะ (นาฬิกาที่เคลื่อนที่เดินช้ากว่า)</p>
+        </article>
+        <article class="concept-card">
+          <span class="concept-en">Lorentz Factor (γ)</span>
+          <h3 class="concept-th">ตัวประกอบโลเร็นตซ์</h3>
+          <p class="concept-desc">ค่า $\gamma = 1/\sqrt{1-\beta^2}$ ซึ่งมีค่า $\ge 1$ เสมอ ทำหน้าที่ขยายช่วงเวลาและมวลยังผล รวมถึงย่อความยาวในทิศการเคลื่อนที่</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Lower Section 3: Interactive Quiz & Parameter Tester -->
+    <section class="panel" aria-label="แบบทดสอบความเข้าใจและภารกิจปรับพารามิเตอร์">
+      <div class="panel-header">
+        <h2 class="panel-title">แบบทดสอบความเข้าใจและภารกิจทดลองพารามิเตอร์</h2>
+        <span class="panel-sub" id="quiz-score-badge">คะแนนแบบทดสอบ: 0 / 4 ข้อ</span>
+      </div>
+
+      <div class="quiz-grid">
+        <!-- Multiple Choice Quiz -->
+        <div style="display:grid; gap:var(--space-md);" id="quiz-container">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Interactive Parameter Challenge -->
+        <div class="challenge-box">
+          <div>
+            <span class="badge badge-brass">ภารกิจจำลองพารามิเตอร์ (Parameter Tester)</span>
+            <h3 style="margin:var(--space-sm) 0 var(--space-xs); font-family:var(--font-headline); font-weight:500;">
+              ภารกิจที่ <span id="challenge-num">1</span>: <span id="challenge-title">แบบฝึกหัดข้อ 6 — เวลาเดินช้าลง 3 เท่า</span>
+            </h3>
+            <p id="challenge-prompt" style="margin:0; font-size:0.9rem; color:var(--on-surface-variant);">
+              จงปรับสไลเดอร์ β = u/c ด้านบนเพื่อให้ผู้สังเกตบนโลกวัดช่วงเวลาได้เป็น 3.00 เท่าของนักบินอวกาศ (γ ≈ 3.00 ± 0.05)
+            </p>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-tile">
+              <span class="kpi-label">ค่าปัจจุบัน (β)</span>
+              <span class="kpi-value" id="tester-current-beta">0.600c</span>
+            </div>
+            <div class="kpi-tile">
+              <span class="kpi-label">ค่าปัจจุบัน (γ)</span>
+              <span class="kpi-value" id="tester-current-gamma">1.250</span>
+            </div>
+          </div>
+
+          <div id="challenge-status" class="status-banner warning">
+            สถานะ: กำลังทดสอบ — ลองปรับ β ให้ได้ค่า γ ตามเป้าหมาย
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+            <button type="button" class="btn btn-primary" onclick="checkParameterChallenge()">
+              <i data-lucide="check-circle" aria-hidden="true" style="width:16px;height:16px;"></i> ตรวจคำตอบจากพารามิเตอร์
+            </button>
+            <button type="button" class="btn" onclick="nextParameterChallenge()">
+              เปลี่ยนภารกิจถัดไป <i data-lucide="arrow-right" aria-hidden="true" style="width:16px;height:16px;"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span>แหล่งข้อมูลอ้างอิง: ชีวะ ทัศนา (2557), เอกสารประกอบการสอนวิชาสัมพัทธภาพพิเศษ บทที่ 6 การยืดของเวลา, คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี</span>
+      <span class="coord-label">SPECIAL RELATIVITY • CHAPTER 6 SIMULATOR</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    'use strict';
+
+    // Physical Constants & Reference Data (from Tsana 2557)
+    const C_SPEED = 3.00e8;
+
+    const SCENARIOS = {
+      lightclock: {
+        id: 'lightclock',
+        title: `นาฬิกาแสง 3 มิติ: การเปรียบเทียบกรอบเฉื่อย O′ และ O`,
+        badge: `สมการ (6.1)–(6.2)`,
+        desc: `ในกรอบ O′ ซึ่งเคลื่อนที่ไปพร้อมกับนาฬิกาแสง พัลส์แสงเคลื่อนที่ขึ้น–ลงในแนวดิ่งระยะทาง 2L ใช้เวลาเฉพาะ Δt′ = 2L/c แต่สำหรับผู้สังเกตในกรอบ O นาฬิกากำลังเคลื่อนที่ไปตามแกน x ด้วยความเร็ว u ทำให้แสงเดินทางเป็นเส้นทแยงมุมยาวขึ้น จึงวัดเวลาได้เป็น Δt = γΔt′`,
+        defaultBeta: 0.600,
+        lockBeta: false,
+        extraNote: ``
+      },
+      lepton: {
+        id: 'lepton',
+        title: `ตัวอย่าง 6.1: อายุขัยและระยะทางของอนุภาคเลปตอน`,
+        badge: `ตัวอย่าง 6.1 • u = 2.00 × 10⁸ m/s`,
+        desc: `เลปตอนมีช่วงชีวิตเฉพาะในกรอบ O′ เท่ากับ Δt′ = 1.00 µs เมื่อเคลื่อนที่ด้วยความเร็ว u = 2.00 × 10⁸ m/s (β ≈ 0.667) ผู้สังเกตในห้องปฏิบัติการ O จะวัดช่วงชีวิตที่ยืดออกได้เป็น Δt = 1.73 µs ทำให้เลปตอนเคลื่อนที่ได้ไกลถึง d = uΔt = 346 m ก่อนสลายตัว`,
+        defaultBeta: 0.667,
+        lockBeta: false,
+        extraNote: `ค่าอ้างอิงตามหนังสือตัวอย่าง 6.1: Δt′ = 1.00 µs, u = 2.00×10⁸ m/s → Δt = 1.73 µs, d = 346 m (ค่าคำนวณละเอียดจากสูตร Δt′/√(1−(2/3)²) คือ γ ≈ 1.342, Δt ≈ 1.34 µs)`
+      },
+      muon: {
+        id: 'muon',
+        title: `ตัวอย่าง 6.2: การอยู่รอดของมิวออนในชั้นบรรยากาศ (10.4 km)`,
+        badge: `ตัวอย่าง 6.2 • u = 0.998c (γ ≈ 15.8)`,
+        desc: `มิวออนที่เกิดในบรรยากาศชั้นบนที่ความสูง 10.4 km มีอายุเฉพาะ Δt′ = 2.20 µs หากไม่คิดสัมพัทธภาพจะเดินทางได้เพียง 660 m แล้วสลายตัวก่อนถึงพื้นโลก แต่ด้วยผลของ Time Dilation ที่ u = 0.998c อายุในกรอบโลกขยายเป็น 34.8 µs จึงเดินทางได้ 10.4 km ลงถึงเครื่องตรวจวัดบนพื้นโลก`,
+        defaultBeta: 0.998,
+        lockBeta: false,
+        extraNote: `ลองสลับปุ่มระหว่าง "กรอบโลก (Time Dilation)" และ "กรอบมิวออน (Length Contraction)" เพื่อเห็นมุมมองที่สมมูลกันทั้งสองกรอบ!`
+      },
+      twins: {
+        id: 'twins',
+        title: `แบบฝึกหัดข้อ 8: ปฏิทรรศน์ฝาแฝด — นายลีโอและนายสิงห์`,
+        badge: `แบบฝึกหัด 8 • u = 0.800c สู่ดาวนาวี`,
+        desc: `นายลีโอและนายสิงห์เป็นฝาแฝดอายุ 12.0 ปี ลีโอขับกระสวยอวกาศฟรีดอมด้วยอัตราเร็ว 0.800c (γ = 1.667) มุ่งหน้าสู่ดาวนาวีระยะทาง 4.20 ปีแสง เมื่อเดินทางถึงดาวนาวี ลีโอมีอายุเพิ่มขึ้น 5.25 ปี (รวม 17.25 ปี) ขณะที่สิงห์บนโลกมีอายุเพิ่มขึ้น 8.75 ปี (รวม 20.75 ปี)`,
+        defaultBeta: 0.800,
+        lockBeta: false,
+        extraNote: `ผลต่างอายุเมื่อถึงดาวนาวีตามเฉลยแบบฝึกหัดข้อ 8: ลีโอ 17.25 ปี (Δt′ = 5.25 ปี) เทียบกับสิงห์ 20.75 ปี (Δt = γΔt′ = 8.75 ปี) ต่างกัน 3.50 ปี`
+      }
+    };
+
+    const QUIZ_DATA = [
+      {
+        id: 'q1',
+        question: `1. ในทฤษฎีสัมพัทธภาพพิเศษ "เวลาเฉพาะ" (Proper Time, Δt′) หมายถึงช่วงเวลาที่วัดได้ในกรอบอ้างอิงใด?`,
+        options: [
+          `กรอบอ้างอิงที่เห็นเหตุการณ์ทั้งสองเกิดขึ้น ณ ตำแหน่งเดียวกัน`,
+          `กรอบอ้างอิงที่เคลื่อนที่เร็วกว่าอัตราเร็วแสงเสมอ`,
+          `กรอบอ้างอิงบนพื้นโลกเท่านั้น ไม่ขึ้นกับการเคลื่อนที่`,
+          `กรอบอ้างอิงที่มีค่าตัวประกอบโลเร็นตซ์ γ มากที่สุด`
+        ],
+        correct: 0,
+        explanation: `ถูกต้อง! เวลาเฉพาะ Δt′ คือเวลาที่วัดจากกรอบเฉื่อย O′ ซึ่งนาฬิกาหยุดนิ่งอยู่กับเหตุการณ์ทั้งสอง (Δx′ = 0) จึงมีค่าน้อยที่สุดเสมอ`
+      },
+      {
+        id: 'q2',
+        question: `2. เหตุใดอนุภาคมิวออนจากรังสีคอสมิก (ตัวอย่าง 6.2) จึงสามารถเดินทางจากความสูง 10.4 km ลงมาถึงพื้นโลกได้ ทั้งที่อายุขัยขณะหยุดนิ่งมีเพียง 2.20 µs?`,
+        options: [
+          `เพราะมิวออนเคลื่อนที่เร็วกว่าแสงในสุญญากาศ`,
+          `ในกรอบโลกอายุของมิวออนยืดเป็น 34.8 µs และในกรอบมิวออนบรรยากาศหดเหลือ ~660 m`,
+          `เพราะแรงโน้มถ่วงของโลกดึงดูดมิวออนให้สลายตัวช้าลงแบบนิวตัน`,
+          `เพราะความถี่ดอปเปลอร์เปลี่ยนมวลของมิวออนให้เป็นศูนย์`
+        ],
+        correct: 1,
+        explanation: `ถูกต้อง! ทั้งสองมุมมองอธิบายปรากฏการณ์เดียวกัน: ในกรอบโลกเกิด Time Dilation (34.8 µs → 10.4 km) ส่วนในกรอบมิวออนเกิด Length Contraction (10.4 km / 15.8 ≈ 660 m)`
+      },
+      {
+        id: 'q3',
+        question: `3. จากแบบฝึกหัดข้อ 8 เมื่อนายลีโอเดินทางด้วยอัตราเร็ว 0.800c ถึงดาวนาวี (Δt′ = 5.25 ปี) นายสิงห์ซึ่งรออยู่บนโลกจะมีอายุเท่าใด จากเดิม 12.0 ปี?`,
+        options: [
+          `17.25 ปี`,
+          `19.00 ปี`,
+          `20.75 ปี`,
+          `22.50 ปี`
+        ],
+        correct: 2,
+        explanation: `ถูกต้อง! ที่ u = 0.800c ค่า γ = 1/√(1−0.8²) = 1.667 ดังนั้น Δt = γΔt′ = 1.667 × 5.25 = 8.75 ปี สิงห์จึงมีอายุ 12.0 + 8.75 = 20.75 ปี`
+      },
+      {
+        id: 'q4',
+        question: `4. หากแสงในนาฬิกาแสงกรอบ O เคลื่อนที่ด้วยอัตราเร็ว c เป็นเส้นทแยงมุม ทฤษฎีบทพีทาโกรัสให้ความสัมพันธ์ใด?`,
+        options: [
+          `(cΔt/2)² = L² − (uΔt/2)²`,
+          `(cΔt/2)² = L² + (uΔt/2)²`,
+          `(uΔt/2)² = L² + (cΔt/2)²`,
+          `L² = (cΔt′/2)² + (uΔt/2)²`
+        ],
+        correct: 1,
+        explanation: `ถูกต้อง! ด้านตรงข้ามมุมฉากคือระยะทางที่แสงเดินทางในกรอบ O เท่ากับ cΔt/2 ส่วนด้านประกอบมุมฉากคือความสูง L และระยะเลื่อน uΔt/2`
+      }
+    ];
+
+    const CHALLENGES = [
+      {
+        title: `แบบฝึกหัดข้อ 6 — เวลาเดินช้าลง 3 เท่า`,
+        prompt: `จงปรับสไลเดอร์ β = u/c เพื่อให้ผู้สังเกตบนโลกวัดช่วงเวลาได้เป็น 3.00 เท่าของนักบินอวกาศ (เป้าหมาย: γ ≈ 3.00 ± 0.06)`,
+        targetMin: 2.94,
+        targetMax: 3.06,
+        hint: `ลองใช้ความเร็วประมาณ β ≈ 0.943c เพราะ √(1 − (0.943)²) ≈ 1/3`
+      },
+      {
+        title: `อัตราเร่งเวลา 2 เท่า (γ = 2.00)`,
+        prompt: `จงหาอัตราเร็วสัมพัทธ์ β ที่ทำให้นาฬิกาในกรอบ O′ เดินช้ากว่ากรอบ O เป็นครึ่งหนึ่ง (เป้าหมาย: γ ≈ 2.00 ± 0.05)`,
+        targetMin: 1.95,
+        targetMax: 2.05,
+        hint: `β = √3 / 2 ≈ 0.866c จะทำให้ γ = 2.00 พอดี`
+      },
+      {
+        title: `สภาวะกึ่งนิวโตเนียน (ผลต่างเวลาไม่เกิน 5%)`,
+        prompt: `จงปรับความเร็ว β ให้สูงที่สุดโดยที่ค่า γ ยังอยู่ใกล้ 1.05 (เป้าหมาย: γ ≈ 1.05 ± 0.02)`,
+        targetMin: 1.03,
+        targetMax: 1.07,
+        hint: `ช่วง β ≈ 0.28c – 0.34c จะให้ค่า γ ประมาณ 1.04 – 1.06`
+      }
+    ];
+
+    // Application State
+    let appState = {
+      scenario: 'lightclock',
+      beta: 0.600,
+      mirrorHeight: 3.0,
+      isPlaying: true,
+      animSpeed: 1.0,
+      simPhase: 0, // normalized cycle progress [0..1]
+      muonPerspective: 'earth', // 'earth' | 'muon'
+      quizAnswers: {},
+      challengeIndex: 0,
+      solvedChallenges: []
+    };
+
+    // Three.js Scene Globals
+    let threeState = {
+      renderer: null,
+      scene: null,
+      camera: null,
+      host: null,
+      controls: null,
+      groups: {},
+      objects: {},
+      colors: {},
+      lastTime: performance.now(),
+      animFrameId: null
+    };
+
+    // Read Nocturne Palette Tokens from :root
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      const getVar = (name, fallback) => {
+        const v = cs.getPropertyValue(name).trim();
+        return v || fallback;
+      };
+      return {
+        bg: getVar('--background', '#0a101d'),
+        surface: getVar('--surface-container', '#111b2e'),
+        outline: getVar('--outline', '#384d73'),
+        outlineVar: getVar('--outline-variant', '#21304d'),
+        brass: getVar('--data-1', '#dfaa5b'),
+        sky: getVar('--data-2', '#7cc4e8'),
+        mint: getVar('--data-3', '#52d19c'),
+        coral: getVar('--data-4', '#e07a5f'),
+        ivory: getVar('--on-surface', '#f2ece1'),
+        slate: getVar('--on-surface-variant', '#9ba8bf')
+      };
+    }
+
+    // Pure Physics Helpers
+    function computeGamma(beta) {
+      const b = Math.max(0, Math.min(0.999, Number(beta) || 0));
+      return 1 / Math.sqrt(1 - b * b);
+    }
+
+    function formatSci(val, decimals = 2) {
+      if (val === 0) return '0.00';
+      const exp = Math.floor(Math.log10(Math.abs(val)));
+      const mant = val / Math.pow(10, exp);
+      const supMap = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+      const expStr = String(exp).split('').map(ch => supMap[ch] || ch).join('');
+      return `${mant.toFixed(decimals)} × 10${expStr}`;
+    }
+
+    // Custom Self-Contained OrbitControls (zero unapproved external scripts)
+    function attachOrbitControls(camera, domElement) {
+      const state = {
+        target: new THREE.Vector3(0, 1.2, 0),
+        spherical: new THREE.Spherical(14, Math.PI / 2.45, 0.35),
+        damping: 0.12,
+        targetSpherical: new THREE.Spherical(14, Math.PI / 2.45, 0.35),
+        targetPan: new THREE.Vector3(0, 1.2, 0),
+        isDragging: false,
+        dragMode: 'orbit',
+        prevX: 0,
+        prevY: 0,
+        pinchDist: 0
+      };
+
+      function updateCameraImmediate() {
+        state.spherical.theta += (state.targetSpherical.theta - state.spherical.theta) * state.damping;
+        state.spherical.phi += (state.targetSpherical.phi - state.spherical.phi) * state.damping;
+        state.spherical.radius += (state.targetSpherical.radius - state.spherical.radius) * state.damping;
+        state.target.lerp(state.targetPan, state.damping);
+
+        state.spherical.phi = Math.max(0.18, Math.min(Math.PI - 0.18, state.spherical.phi));
+        state.spherical.radius = Math.max(5.5, Math.min(34, state.spherical.radius));
+
+        const offset = new THREE.Vector3().setFromSpherical(state.spherical);
+        camera.position.copy(state.target).add(offset);
+        camera.lookAt(state.target);
+      }
+
+      domElement.addEventListener('pointerdown', (e) => {
+        state.isDragging = true;
+        state.dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+        state.prevX = e.clientX;
+        state.prevY = e.clientY;
+        domElement.setPointerCapture(e.pointerId);
+      });
+
+      domElement.addEventListener('pointermove', (e) => {
+        if (!state.isDragging) return;
+        const dx = e.clientX - state.prevX;
+        const dy = e.clientY - state.prevY;
+        state.prevX = e.clientX;
+        state.prevY = e.clientY;
+
+        if (state.dragMode === 'orbit') {
+          state.targetSpherical.theta -= dx * 0.007;
+          state.targetSpherical.phi -= dy * 0.007;
+          state.targetSpherical.phi = Math.max(0.18, Math.min(Math.PI - 0.18, state.targetSpherical.phi));
+        } else {
+          const panScale = state.spherical.radius * 0.0014;
+          const right = new THREE.Vector3();
+          const up = new THREE.Vector3();
+          camera.matrix.extractBasis(right, up, new THREE.Vector3());
+          state.targetPan.addScaledVector(right, -dx * panScale);
+          state.targetPan.addScaledVector(up, dy * panScale);
+        }
+      });
+
+      domElement.addEventListener('pointerup', (e) => {
+        state.isDragging = false;
+        try { domElement.releasePointerCapture(e.pointerId); } catch (err) {}
+      });
+
+      domElement.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      domElement.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY > 0 ? 1.08 : 0.92;
+        state.targetSpherical.radius = Math.max(5.5, Math.min(34, state.targetSpherical.radius * factor));
+      }, { passive: false });
+
+      return {
+        update: updateCameraImmediate,
+        setPreset(radius, phi, theta, targetVec) {
+          state.targetSpherical.radius = radius;
+          state.targetSpherical.phi = phi;
+          state.targetSpherical.theta = theta;
+          state.targetPan.copy(targetVec);
+        }
+      };
+    }
+
+    // Create 3D Text Sprite for clean labels in 3D space
+    function makeTextSprite(text, colorHex, scale = 1.6) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.font = '600 32px "JetBrains Mono", "Noto Sans Thai", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = colorHex;
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(scale * 2.2, scale * 0.55, 1);
+      return sprite;
+    }
+
+    // Create glowing sphere + halo
+    function makeLuminousPulse(colorHex, radius = 0.22) {
+      const group = new THREE.Group();
+      const coreGeo = new THREE.SphereGeometry(radius, 24, 24);
+      const coreMat = new THREE.MeshBasicMaterial({ color: colorHex });
+      const core = new THREE.Mesh(coreGeo, coreMat);
+      group.add(core);
+
+      const haloGeo = new THREE.SphereGeometry(radius * 2.1, 20, 20);
+      const haloMat = new THREE.MeshBasicMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity: 0.28,
+        depthWrite: false
+      });
+      const halo = new THREE.Mesh(haloGeo, haloMat);
+      group.add(halo);
+      return group;
+    }
+
+    // Create reflective mirror plate assembly
+    function makeMirrorPlate(width, depth, accentColor, colors) {
+      const group = new THREE.Group();
+      const bodyGeo = new THREE.BoxGeometry(width, 0.14, depth);
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: colors.surface,
+        metalness: 0.78,
+        roughness: 0.22
+      });
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      group.add(body);
+
+      const rimGeo = new THREE.BoxGeometry(width + 0.08, 0.04, depth + 0.08);
+      const rimMat = new THREE.MeshBasicMaterial({ color: accentColor });
+      const rim = new THREE.Mesh(rimGeo, rimMat);
+      rim.position.y = 0.06;
+      group.add(rim);
+
+      return group;
+    }
+
+    // Create a 3D Clock Ring Marker next to each frame
+    function make3DClock(colorHex) {
+      const group = new THREE.Group();
+      const ringGeo = new THREE.TorusGeometry(0.62, 0.045, 12, 48);
+      const ringMat = new THREE.MeshBasicMaterial({ color: colorHex });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      group.add(ring);
+
+      const handGeo = new THREE.BoxGeometry(0.05, 0.48, 0.04);
+      handGeo.translate(0, 0.22, 0);
+      const handMat = new THREE.MeshBasicMaterial({ color: colorHex });
+      const hand = new THREE.Mesh(handGeo, handMat);
+      hand.position.z = 0.03;
+      group.add(hand);
+
+      return { group, hand };
+    }
+
+    // Initialize Full 3D Scene
+    function initThreeScene() {
+      const host = document.getElementById('three-canvas-host');
+      if (!host || typeof THREE === 'undefined') return;
+
+      const colors = getThemeColors();
+      threeState.colors = colors;
+      threeState.host = host;
+
+      const width = host.clientWidth || 720;
+      const height = host.clientHeight || 500;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(colors.bg);
+      scene.fog = new THREE.FogExp2(colors.bg, 0.016);
+
+      const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 150);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      host.innerHTML = '';
+      host.appendChild(renderer.domElement);
+
+      const controls = attachOrbitControls(camera, renderer.domElement);
+      controls.setPreset(15.2, Math.PI / 2.45, 0.35, new THREE.Vector3(0, 1.4, 0));
+      controls.update();
+
+      // Lighting
+      const ambient = new THREE.AmbientLight(colors.ivory, 0.65);
+      scene.add(ambient);
+      const dirLight = new THREE.DirectionalLight(colors.brass, 1.15);
+      dirLight.position.set(8, 14, 10);
+      scene.add(dirLight);
+      const fillLight = new THREE.DirectionalLight(colors.sky, 0.75);
+      fillLight.position.set(-10, 6, -8);
+      scene.add(fillLight);
+
+      // Starfield backdrop
+      const starCount = 320;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        starPos[i * 3] = (Math.random() - 0.5) * 80;
+        starPos[i * 3 + 1] = Math.random() * 45 - 8;
+        starPos[i * 3 + 2] = (Math.random() - 0.5) * 80;
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      const starMat = new THREE.PointsMaterial({ color: colors.slate, size: 0.12, transparent: true, opacity: 0.65 });
+      scene.add(new THREE.Points(starGeo, starMat));
+
+      // Coordinate Grid
+      const grid = new THREE.GridHelper(32, 32, new THREE.Color(colors.outline), new THREE.Color(colors.outlineVar));
+      grid.position.y = -0.2;
+      scene.add(grid);
+
+      threeState.scene = scene;
+      threeState.camera = camera;
+      threeState.renderer = renderer;
+      threeState.controls = controls;
+
+      buildScenarioGroups();
+      syncScenarioVisibility();
+
+      // Resize observer for responsive container
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          if (!threeState.host || !threeState.renderer || !threeState.camera) return;
+          const w = threeState.host.clientWidth;
+          const h = threeState.host.clientHeight;
+          if (w > 0 && h > 0) {
+            threeState.camera.aspect = w / h;
+            threeState.camera.updateProjectionMatrix();
+            threeState.renderer.setSize(w, h);
+          }
+        });
+        ro.observe(host);
+      }
+
+      threeState.lastTime = performance.now();
+      animateThreeLoop();
+    }
+
+    function buildScenarioGroups() {
+      const { scene, colors } = threeState;
+
+      // === GROUP 1: LIGHT CLOCK COMPARISON (O' back-left, O front-right) ===
+      const gLC = new THREE.Group();
+      scene.add(gLC);
+
+      // Frame O' (stationary co-moving at x = -5.2, z = -2.2)
+      const opOrigin = new THREE.Group();
+      opOrigin.position.set(-5.2, 0, -2.0);
+      gLC.add(opOrigin);
+
+      const opMirBot = makeMirrorPlate(2.0, 1.4, colors.sky, colors);
+      const opMirTop = makeMirrorPlate(2.0, 1.4, colors.sky, colors);
+      opMirBot.position.y = 0;
+      opMirTop.position.y = 3.0;
+      opOrigin.add(opMirBot, opMirTop);
+
+      // Vertical rails for O'
+      const railMatOp = new THREE.LineBasicMaterial({ color: colors.sky, transparent: true, opacity: 0.45 });
+      const opPathGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(0, 0.1, 0),
+        new THREE.Vector3(0, 2.9, 0)
+      ]);
+      const opPathLine = new THREE.Line(opPathGeo, railMatOp);
+      opOrigin.add(opPathLine);
+
+      const opPulse = makeLuminousPulse(colors.mint, 0.2);
+      opOrigin.add(opPulse);
+
+      // Trail particles for O'
+      const opTrailGeo = new THREE.BufferGeometry();
+      const opTrailPos = new Float32Array(40 * 3);
+      opTrailGeo.setAttribute('position', new THREE.BufferAttribute(opTrailPos, 3));
+      const opTrail = new THREE.Points(opTrailGeo, new THREE.PointsMaterial({ color: colors.mint, size: 0.1, transparent: true, opacity: 0.65 }));
+      opOrigin.add(opTrail);
+
+      const opClock3D = make3DClock(colors.sky);
+      opClock3D.group.position.set(-1.9, 1.5, 0);
+      opOrigin.add(opClock3D.group);
+
+      const opLabel = makeTextSprite(`กรอบ O′ (หยุดนิ่งร่วมนาฬิกา)`, colors.sky, 1.7);
+      opLabel.position.set(0, -0.85, 0.8);
+      opOrigin.add(opLabel);
+
+      // Frame O (moving clock along x-axis from x = -4.5 to +4.5 at z = 2.0)
+      const oTrackGroup = new THREE.Group();
+      oTrackGroup.position.set(0, 0, 2.0);
+      gLC.add(oTrackGroup);
+
+      const oCarriage = new THREE.Group();
+      oTrackGroup.add(oCarriage);
+
+      const oMirBot = makeMirrorPlate(2.0, 1.4, colors.brass, colors);
+      const oMirTop = makeMirrorPlate(2.0, 1.4, colors.brass, colors);
+      oMirBot.position.y = 0;
+      oMirTop.position.y = 3.0;
+      oCarriage.add(oMirBot, oMirTop);
+
+      const oPulse = makeLuminousPulse(colors.mint, 0.22);
+      oTrackGroup.add(oPulse);
+
+      // Diagonal zig-zag trajectory line
+      const zigGeo = new THREE.BufferGeometry();
+      const zigMat = new THREE.LineBasicMaterial({ color: colors.mint, transparent: true, opacity: 0.85 });
+      const zigLine = new THREE.Line(zigGeo, zigMat);
+      oTrackGroup.add(zigLine);
+
+      // Pythagorean right-triangle overlay in Frame O
+      const pythLineGeo = new THREE.BufferGeometry();
+      const pythLineMat = new THREE.LineBasicMaterial({ color: colors.brass, transparent: true, opacity: 0.9 });
+      const pythVertLine = new THREE.Line(pythLineGeo, pythLineMat);
+      oTrackGroup.add(pythVertLine);
+
+      const pythBaseGeo = new THREE.BufferGeometry();
+      const pythBaseLine = new THREE.Line(pythBaseGeo, new THREE.LineBasicMaterial({ color: colors.coral }));
+      oTrackGroup.add(pythBaseLine);
+
+      // Trail points for Frame O pulse
+      const oTrailCount = 70;
+      const oTrailPos = new Float32Array(oTrailCount * 3);
+      const oTrailGeo = new THREE.BufferGeometry();
+      oTrailGeo.setAttribute('position', new THREE.BufferAttribute(oTrailPos, 3));
+      const oTrail = new THREE.Points(oTrailGeo, new THREE.PointsMaterial({ color: colors.mint, size: 0.11, transparent: true, opacity: 0.65 }));
+      oTrackGroup.add(oTrail);
+
+      const oClock3D = make3DClock(colors.brass);
+      oClock3D.group.position.set(5.8, 1.5, 0);
+      oTrackGroup.add(oClock3D.group);
+
+      const oLabel = makeTextSprite(`กรอบ O (สังเกตนาฬิกาเคลื่อนที่ด้วยเร็ว u)`, colors.brass, 1.85);
+      oLabel.position.set(0, -0.85, 1.1);
+      oTrackGroup.add(oLabel);
+
+      threeState.groups.lightclock = gLC;
+      threeState.objects.lc = {
+        opMirTop, opPathLine, opPulse, opTrailPos, opTrailGeo, opClock3D,
+        oCarriage, oMirTop, oPulse, zigGeo, pythLineGeo, pythBaseGeo,
+        oTrailPos, oTrailGeo, oTrailCount, oClock3D
+      };
+
+      // === GROUP 2: EXAMPLE 6.1 LEPTON TRACK ===
+      const gLep = new THREE.Group();
+      scene.add(gLep);
+
+      // 400m scaled track (-7 to +7 => 0m to 400m)
+      const trackGeo = new THREE.BoxGeometry(14.6, 0.12, 2.2);
+      const trackMat = new THREE.MeshStandardMaterial({ color: colors.surface, metalness: 0.5, roughness: 0.4 });
+      const trackMesh = new THREE.Mesh(trackGeo, trackMat);
+      trackMesh.position.y = -0.06;
+      gLep.add(trackMesh);
+
+      // Emitter gate at 0 m (x = -7)
+      const emitter = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 1.2, 24), new THREE.MeshStandardMaterial({ color: colors.sky, metalness: 0.6, roughness: 0.3 }));
+      emitter.position.set(-7, 0.6, 0);
+      gLep.add(emitter);
+      const lblBirth = makeTextSprite(`กำเนิด 0 m`, colors.sky, 1.3);
+      lblBirth.position.set(-7, 1.65, 0);
+      gLep.add(lblBirth);
+
+      // Classical decay gate at 200 m (x = 0)
+      const clsRing = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.04, 12, 32), new THREE.MeshBasicMaterial({ color: colors.coral }));
+      clsRing.rotation.y = Math.PI / 2;
+      clsRing.position.set(0, 0.85, 0);
+      gLep.add(clsRing);
+      const lblCls = makeTextSprite(`ยุคเก่า: 200 m (1.00 µs)`, colors.coral, 1.35);
+      lblCls.position.set(0, 2.05, 0);
+      gLep.add(lblCls);
+
+      // Relativistic decay gate at 346 m (x = -7 + 14*(346/400) = +5.11)
+      const relRing = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.055, 14, 36), new THREE.MeshBasicMaterial({ color: colors.brass }));
+      relRing.rotation.y = Math.PI / 2;
+      relRing.position.set(5.11, 0.9, 0);
+      gLep.add(relRing);
+      const lblRel = makeTextSprite(`สัมพัทธภาพ: 346 m (1.73 µs)`, colors.brass, 1.45);
+      lblRel.position.set(5.11, 2.25, 0);
+      gLep.add(lblRel);
+
+      const lepParticle = makeLuminousPulse(colors.mint, 0.25);
+      lepParticle.position.set(-7, 0.85, 0);
+      gLep.add(lepParticle);
+
+      const lepTrailCount = 60;
+      const lepTrailPos = new Float32Array(lepTrailCount * 3);
+      const lepTrailGeo = new THREE.BufferGeometry();
+      lepTrailGeo.setAttribute('position', new THREE.BufferAttribute(lepTrailPos, 3));
+      const lepTrail = new THREE.Points(lepTrailGeo, new THREE.PointsMaterial({ color: colors.mint, size: 0.14, transparent: true, opacity: 0.7 }));
+      gLep.add(lepTrail);
+
+      threeState.groups.lepton = gLep;
+      threeState.objects.lep = { lepParticle, lepTrailPos, lepTrailGeo, lepTrailCount, relRing, lblRel };
+
+      // === GROUP 3: EXAMPLE 6.2 ATMOSPHERIC MUON ===
+      const gMuon = new THREE.Group();
+      scene.add(gMuon);
+
+      // Earth surface slab
+      const earthSlab = new THREE.Mesh(new THREE.BoxGeometry(10, 0.4, 8), new THREE.MeshStandardMaterial({ color: colors.surface, metalness: 0.3, roughness: 0.7 }));
+      earthSlab.position.y = -0.2;
+      gMuon.add(earthSlab);
+
+      const detector = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.35, 24), new THREE.MeshBasicMaterial({ color: colors.mint }));
+      detector.position.set(0, 0.18, 0);
+      gMuon.add(detector);
+      const lblGround = makeTextSprite(`เครื่องตรวจวัดพื้นโลก (0 km)`, colors.mint, 1.5);
+      lblGround.position.set(2.8, 0.5, 0);
+      gMuon.add(lblGround);
+
+      // Atmospheric column wireframe (height 7.8 units representing 10.4 km in Earth frame, or compressed in Muon frame)
+      const atmoBoxGeo = new THREE.CylinderGeometry(2.6, 2.6, 7.8, 24, 1, true);
+      const atmoBoxMat = new THREE.MeshBasicMaterial({ color: colors.sky, wireframe: true, transparent: true, opacity: 0.2 });
+      const atmoColumn = new THREE.Mesh(atmoBoxGeo, atmoBoxMat);
+      atmoColumn.position.y = 3.9;
+      gMuon.add(atmoColumn);
+
+      const lblAtmoTop = makeTextSprite(`ชั้นบรรยากาศบน (10.4 km)`, colors.sky, 1.5);
+      lblAtmoTop.position.set(0, 8.2, 0);
+      gMuon.add(lblAtmoTop);
+
+      // Classical decay line (660 m below top = ~9.74 km altitude => y = 7.3)
+      const clsDecayRing = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.04, 10, 40), new THREE.MeshBasicMaterial({ color: colors.coral }));
+      clsDecayRing.rotation.x = Math.PI / 2;
+      clsDecayRing.position.y = 7.3;
+      gMuon.add(clsDecayRing);
+      const lblClsMuon = makeTextSprite(`ยุคเก่า: สลายตัวหลัง 660 m`, colors.coral, 1.35);
+      lblClsMuon.position.set(3.8, 7.3, 0);
+      gMuon.add(lblClsMuon);
+
+      const muonCore = makeLuminousPulse(colors.brass, 0.28);
+      muonCore.position.set(0, 7.8, 0);
+      gMuon.add(muonCore);
+
+      const muonTrailCount = 50;
+      const muonTrailPos = new Float32Array(muonTrailCount * 3);
+      const muonTrailGeo = new THREE.BufferGeometry();
+      muonTrailGeo.setAttribute('position', new THREE.BufferAttribute(muonTrailPos, 3));
+      const muonTrail = new THREE.Points(muonTrailGeo, new THREE.PointsMaterial({ color: colors.brass, size: 0.14, transparent: true, opacity: 0.75 }));
+      gMuon.add(muonTrail);
+
+      threeState.groups.muon = gMuon;
+      threeState.objects.muon = {
+        atmoColumn, lblAtmoTop, clsDecayRing, lblClsMuon,
+        muonCore, muonTrailPos, muonTrailGeo, muonTrailCount
+      };
+
+      // === GROUP 4: EXERCISE 8 TWIN PARADOX (EARTH -> NAVI) ===
+      const gTwins = new THREE.Group();
+      scene.add(gTwins);
+
+      // Earth at x = -6
+      const earthSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.95, 28, 28),
+        new THREE.MeshStandardMaterial({ color: colors.sky, metalness: 0.2, roughness: 0.5 })
+      );
+      earthSphere.position.set(-6, 1.5, 0);
+      gTwins.add(earthSphere);
+      const lblEarth = makeTextSprite(`โลก (นายสิงห์)`, colors.brass, 1.45);
+      lblEarth.position.set(-6, 3.0, 0);
+      gTwins.add(lblEarth);
+
+      // Planet Navi at x = +6 (4.20 ly)
+      const naviSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(0.85, 28, 28),
+        new THREE.MeshStandardMaterial({ color: colors.mint, metalness: 0.3, roughness: 0.4 })
+      );
+      naviSphere.position.set(6, 1.5, 0);
+      gTwins.add(naviSphere);
+      const lblNavi = makeTextSprite(`ดาวนาวี (4.20 ปีแสง)`, colors.mint, 1.45);
+      lblNavi.position.set(6, 3.0, 0);
+      gTwins.add(lblNavi);
+
+      // Trajectory line
+      const trajGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-6, 1.5, 0),
+        new THREE.Vector3(6, 1.5, 0)
+      ]);
+      const trajLine = new THREE.Line(trajGeo, new THREE.LineBasicMaterial({ color: colors.outline, transparent: true, opacity: 0.7 }));
+      gTwins.add(trajLine);
+
+      // Spaceship Freedom (Leo)
+      const shipGroup = new THREE.Group();
+      const fuselage = new THREE.Mesh(
+        new THREE.ConeGeometry(0.32, 1.2, 16),
+        new THREE.MeshStandardMaterial({ color: colors.ivory, metalness: 0.7, roughness: 0.2 })
+      );
+      fuselage.rotation.z = -Math.PI / 2;
+      shipGroup.add(fuselage);
+      const thruster = makeLuminousPulse(colors.sky, 0.16);
+      thruster.position.set(-0.65, 0, 0);
+      shipGroup.add(thruster);
+      shipGroup.position.set(-6, 1.5, 0);
+      gTwins.add(shipGroup);
+
+      const singClock3D = make3DClock(colors.brass);
+      singClock3D.group.position.set(-6, 0.1, 1.6);
+      gTwins.add(singClock3D.group);
+
+      const leoClock3D = make3DClock(colors.sky);
+      leoClock3D.group.position.set(0, 0.1, 1.6);
+      gTwins.add(leoClock3D.group);
+
+      threeState.groups.twins = gTwins;
+      threeState.objects.twins = { shipGroup, singClock3D, leoClock3D, earthSphere, naviSphere };
+    }
+
+    function syncScenarioVisibility() {
+      const { groups, controls } = threeState;
+      Object.keys(groups).forEach(k => {
+        if (groups[k]) groups[k].visible = (k === appState.scenario);
+      });
+      if (controls) {
+        if (appState.scenario === 'muon') {
+          controls.setPreset(14.5, Math.PI / 2.25, 0.25, new THREE.Vector3(0, 3.6, 0));
+        } else if (appState.scenario === 'twins' || appState.scenario === 'lepton') {
+          controls.setPreset(15.5, Math.PI / 2.4, 0.08, new THREE.Vector3(0, 1.2, 0));
+        } else {
+          controls.setPreset(15.2, Math.PI / 2.45, 0.35, new THREE.Vector3(0, 1.4, 0));
+        }
+      }
+    }
+
+    function animateThreeLoop() {
+      const now = performance.now();
+      const dtSec = Math.min(0.05, (now - threeState.lastTime) / 1000);
+      threeState.lastTime = now;
+
+      if (appState.isPlaying) {
+        advanceSimPhase(dtSec * 0.26 * appState.animSpeed);
+      }
+
+      updateThreeSceneForPhase();
+      if (threeState.controls) threeState.controls.update();
+      if (threeState.renderer && threeState.scene && threeState.camera) {
+        threeState.renderer.render(threeState.scene, threeState.camera);
+      }
+
+      threeState.animFrameId = requestAnimationFrame(animateThreeLoop);
+    }
+
+    function advanceSimPhase(delta) {
+      appState.simPhase = (appState.simPhase + delta) % 1;
+      if (appState.simPhase < 0) appState.simPhase += 1;
+    }
+
+    function updateThreeSceneForPhase() {
+      const p = appState.simPhase;
+      const beta = appState.beta;
+      const gamma = computeGamma(beta);
+      const L = appState.mirrorHeight;
+
+      // Update Light Clock 3D Scene
+      if (appState.scenario === 'lightclock' && threeState.objects.lc) {
+        const lc = threeState.objects.lc;
+        lc.opMirTop.position.y = L;
+        lc.oMirTop.position.y = L;
+
+        lc.opPathLine.geometry.setFromPoints([
+          new THREE.Vector3(0, 0.1, 0),
+          new THREE.Vector3(0, L - 0.1, 0)
+        ]);
+
+        // Frame O' ticks slower by 1/gamma relative to Frame O coordinate time
+        const opPhase = (p / gamma) % 1;
+        const opTriangle = opPhase < 0.5 ? (opPhase * 2) : (2 - opPhase * 2);
+        const opY = 0.15 + opTriangle * (L - 0.3);
+        lc.opPulse.position.set(0, opY, 0);
+
+        // Shift O' trail
+        for (let i = 39; i > 0; i--) {
+          lc.opTrailPos[i * 3] = lc.opTrailPos[(i - 1) * 3];
+          lc.opTrailPos[i * 3 + 1] = lc.opTrailPos[(i - 1) * 3 + 1];
+          lc.opTrailPos[i * 3 + 2] = lc.opTrailPos[(i - 1) * 3 + 2];
+        }
+        lc.opTrailPos[0] = 0;
+        lc.opTrailPos[1] = opY;
+        lc.opTrailPos[2] = 0;
+        lc.opTrailGeo.attributes.position.needsUpdate = true;
+
+        // Frame O: Clock moves horizontally across [-4.5, +4.5] scaled by beta
+        const maxSpan = 8.4 * Math.max(0.08, beta);
+        const xStart = -maxSpan / 2;
+        const xNow = xStart + p * maxSpan;
+        lc.oCarriage.position.x = xNow;
+
+        // In Frame O, 1 full bounce occurs over p in [0..1]
+        const oTri = p < 0.5 ? (p * 2) : (2 - p * 2);
+        const oY = 0.15 + oTri * (L - 0.3);
+        lc.oPulse.position.set(xNow, oY, 0);
+
+        // Zig-zag vertices up to current p
+        const midX = xStart + maxSpan * 0.5;
+        const zigPts = [new THREE.Vector3(xStart, 0.15, 0)];
+        if (p <= 0.5) {
+          zigPts.push(new THREE.Vector3(xNow, oY, 0));
+        } else {
+          zigPts.push(new THREE.Vector3(midX, L - 0.15, 0));
+          zigPts.push(new THREE.Vector3(xNow, oY, 0));
+        }
+        lc.zigGeo.setFromPoints(zigPts);
+
+        // Live Pythagorean triangle at first half-tick (from xStart to midX)
+        const triX = Math.min(xNow, midX);
+        lc.pythLineGeo.setFromPoints([
+          new THREE.Vector3(triX, 0.15, 0),
+          new THREE.Vector3(triX, oTri * (L - 0.3) + 0.15, 0)
+        ]);
+        lc.pythBaseGeo.setFromPoints([
+          new THREE.Vector3(xStart, 0.15, 0),
+          new THREE.Vector3(triX, 0.15, 0)
+        ]);
+
+        // Shift Frame O trail
+        if (p < 0.02) {
+          for (let i = 0; i < lc.oTrailCount * 3; i++) lc.oTrailPos[i] = 0;
+        }
+        for (let i = lc.oTrailCount - 1; i > 0; i--) {
+          lc.oTrailPos[i * 3] = lc.oTrailPos[(i - 1) * 3];
+          lc.oTrailPos[i * 3 + 1] = lc.oTrailPos[(i - 1) * 3 + 1];
+          lc.oTrailPos[i * 3 + 2] = lc.oTrailPos[(i - 1) * 3 + 2];
+        }
+        lc.oTrailPos[0] = xNow;
+        lc.oTrailPos[1] = oY;
+        lc.oTrailPos[2] = 0;
+        lc.oTrailGeo.attributes.position.needsUpdate = true;
+
+        // 3D Clocks
+        lc.opClock3D.hand.rotation.z = -(p / gamma) * Math.PI * 2;
+        lc.oClock3D.hand.rotation.z = -p * Math.PI * 2;
+      }
+
+      // Update Example 6.1 Lepton Track
+      if (appState.scenario === 'lepton' && threeState.objects.lep) {
+        const lp = threeState.objects.lep;
+        // Dynamically compute travel distance scaled to track: textbook at beta~0.667 gives 346m
+        const isTextbook = Math.abs(beta - 0.667) < 0.005;
+        const distM = isTextbook ? 346 : (beta * C_SPEED * (1.00e-6 * gamma));
+        const clampedDist = Math.min(400, distM);
+        const endX = -7 + 14 * (clampedDist / 400);
+        lp.relRing.position.x = endX;
+        lp.lblRel.position.x = endX;
+
+        const curX = -7 + p * (endX - (-7));
+        lp.lepParticle.position.set(curX, 0.85, 0);
+
+        for (let i = lp.lepTrailCount - 1; i > 0; i--) {
+          lp.lepTrailPos[i * 3] = lp.lepTrailPos[(i - 1) * 3];
+          lp.lepTrailPos[i * 3 + 1] = lp.lepTrailPos[(i - 1) * 3 + 1];
+          lp.lepTrailPos[i * 3 + 2] = lp.lepTrailPos[(i - 1) * 3 + 2];
+        }
+        lp.lepTrailPos[0] = curX;
+        lp.lepTrailPos[1] = 0.85;
+        lp.lepTrailPos[2] = 0;
+        lp.lepTrailGeo.attributes.position.needsUpdate = true;
+      }
+
+      // Update Example 6.2 Atmospheric Muon
+      if (appState.scenario === 'muon' && threeState.objects.muon) {
+        const mn = threeState.objects.muon;
+        const isMuonFrame = appState.muonPerspective === 'muon';
+        const colHeight = isMuonFrame ? 1.85 : 7.8;
+
+        mn.atmoColumn.scale.y = colHeight / 7.8;
+        mn.atmoColumn.position.y = colHeight / 2;
+        mn.lblAtmoTop.position.y = colHeight + 0.55;
+
+        if (isMuonFrame) {
+          // Muon sits near y=0.6 while contracted atmosphere (660m) rushes upward past it
+          mn.clsDecayRing.visible = false;
+          mn.lblClsMuon.visible = false;
+          mn.muonCore.position.set(0, 0.55 + (1 - p) * (colHeight - 0.55), 0);
+        } else {
+          mn.clsDecayRing.visible = true;
+          mn.lblClsMuon.visible = true;
+          const curY = colHeight * (1 - p);
+          mn.muonCore.position.set(0, Math.max(0.25, curY), 0);
+        }
+
+        for (let i = mn.muonTrailCount - 1; i > 0; i--) {
+          mn.muonTrailPos[i * 3] = mn.muonTrailPos[(i - 1) * 3];
+          mn.muonTrailPos[i * 3 + 1] = mn.muonTrailPos[(i - 1) * 3 + 1];
+          mn.muonTrailPos[i * 3 + 2] = mn.muonTrailPos[(i - 1) * 3 + 2];
+        }
+        mn.muonTrailPos[0] = mn.muonCore.position.x;
+        mn.muonTrailPos[1] = mn.muonCore.position.y;
+        mn.muonTrailPos[2] = mn.muonCore.position.z;
+        mn.muonTrailGeo.attributes.position.needsUpdate = true;
+      }
+
+      // Update Exercise 8 Twin Paradox
+      if (appState.scenario === 'twins' && threeState.objects.twins) {
+        const tw = threeState.objects.twins;
+        const shipX = -6 + p * 12;
+        tw.shipGroup.position.set(shipX, 1.5, 0);
+        tw.leoClock3D.group.position.set(shipX, 0.1, 1.6);
+        tw.singClock3D.hand.rotation.z = -p * Math.PI * 2;
+        tw.leoClock3D.hand.rotation.z = -(p / gamma) * Math.PI * 2;
+        tw.earthSphere.rotation.y += 0.008;
+        tw.naviSphere.rotation.y += 0.006;
+      }
+
+      updateSynchronizedHUDClocks(p, beta, gamma, L);
+    }
+
+    // Update Synchronized Clocks & HUD Readouts
+    function updateSynchronizedHUDClocks(p, beta, gamma, L) {
+      const opHand = document.getElementById('clock-hand-op');
+      const oHand = document.getElementById('clock-hand-o');
+      const opArc = document.getElementById('clock-arc-op');
+      const oArc = document.getElementById('clock-arc-o');
+
+      const opTimeEl = document.getElementById('hud-op-time');
+      const oTimeEl = document.getElementById('hud-o-time');
+      const opLabelEl = document.getElementById('hud-op-label');
+      const oLabelEl = document.getElementById('hud-o-label');
+      const opSubEl = document.getElementById('hud-op-sub');
+      const oSubEl = document.getElementById('hud-o-sub');
+
+      if (!opHand || !oHand || !opArc || !oArc) return;
+
+      const circ = 125.66;
+      let opAngle = (p / gamma) * 360;
+      let oAngle = p * 360;
+      let opProg = (p / gamma) % 1;
+      let oProg = p % 1;
+
+      if (appState.scenario === 'lightclock') {
+        const dtPrimeMax = (2 * L) / 3.0; // normalized units where c=3
+        const dtMax = dtPrimeMax * gamma;
+        if (opLabelEl) opLabelEl.textContent = `นาฬิกาแสง O′ (Proper Time Δt′)`;
+        if (oLabelEl) oLabelEl.textContent = `นาฬิกาแสง O (Dilated Time Δt)`;
+        if (opTimeEl) opTimeEl.textContent = `${(p * dtPrimeMax).toFixed(3)} หน่วย`;
+        if (oTimeEl) oTimeEl.textContent = `${(p * dtMax).toFixed(3)} หน่วย`;
+        if (opSubEl) opSubEl.textContent = `อัตราเดินนาฬิกา ${(100 / gamma).toFixed(1)}% เทียบกับ O`;
+        if (oSubEl) oSubEl.textContent = `ขยายเวลา ×${gamma.toFixed(3)} (γ)`;
+      } else if (appState.scenario === 'lepton') {
+        const isEx61 = Math.abs(beta - 0.667) < 0.005;
+        const dtTotal = isEx61 ? 1.73 : (1.00 * gamma);
+        if (opLabelEl) opLabelEl.textContent = `เวลาในกรอบเลปตอน O′ (Δt′)`;
+        if (oLabelEl) oLabelEl.textContent = `เวลาในห้องปฏิบัติการ O (Δt)`;
+        if (opTimeEl) opTimeEl.textContent = `${(p * 1.00).toFixed(2)} µs`;
+        if (oTimeEl) oTimeEl.textContent = `${(p * dtTotal).toFixed(2)} µs`;
+        if (opSubEl) opSubEl.textContent = `อายุเฉพาะก่อนสลายตัว = 1.00 µs`;
+        if (oSubEl) oSubEl.textContent = isEx61 ? `ระยะทางสะสม ${(p * 346).toFixed(0)} / 346 m` : `ระยะทาง ${(p * beta * 300 * dtTotal).toFixed(0)} m`;
+      } else if (appState.scenario === 'muon') {
+        const isEx62 = Math.abs(beta - 0.998) < 0.002;
+        const dtTotal = isEx62 ? 34.8 : (2.20 * gamma);
+        if (opLabelEl) opLabelEl.textContent = `เวลาเฉพาะของมิวออน O′ (Δt′)`;
+        if (oLabelEl) oLabelEl.textContent = `เวลาที่วัดบนพื้นโลก O (Δt)`;
+        if (opTimeEl) opTimeEl.textContent = `${(p * 2.20).toFixed(2)} µs`;
+        if (oTimeEl) oTimeEl.textContent = `${(p * dtTotal).toFixed(2)} µs`;
+        if (opSubEl) opSubEl.textContent = appState.muonPerspective === 'muon' ? `ความสูงหดเหลือ 660 m` : `อายุเฉพาะก่อนสลายตัว = 2.20 µs`;
+        if (oSubEl) oSubEl.textContent = `ความสูงปัจจุบัน ${(10.4 * (1 - p)).toFixed(2)} km → 0 km`;
+      } else if (appState.scenario === 'twins') {
+        const isEx8 = Math.abs(beta - 0.800) < 0.005;
+        const leoElapsed = 5.25;
+        const singElapsed = isEx8 ? 8.75 : (leoElapsed * gamma);
+        const leoAge = 12.0 + p * leoElapsed;
+        const singAge = 12.0 + p * singElapsed;
+        if (opLabelEl) opLabelEl.textContent = `นายลีโอ (บนยาน Freedom O′)`;
+        if (oLabelEl) oLabelEl.textContent = `นายสิงห์ (บนพื้นโลก O)`;
+        if (opTimeEl) opTimeEl.textContent = `${leoAge.toFixed(2)} ปี (+${(p * leoElapsed).toFixed(2)})`;
+        if (oTimeEl) oTimeEl.textContent = `${singAge.toFixed(2)} ปี (+${(p * singElapsed).toFixed(2)})`;
+        if (opSubEl) opSubEl.textContent = `เป้าหมายถึงดาวนาวี: 17.25 ปี`;
+        if (oSubEl) oSubEl.textContent = `เป้าหมายเมื่อลีโอถึง: ${(12.0 + singElapsed).toFixed(2)} ปี`;
+      }
+
+      opHand.setAttribute('transform', `rotate(${opAngle.toFixed(1)} 24 24)`);
+      oHand.setAttribute('transform', `rotate(${oAngle.toFixed(1)} 24 24)`);
+      opArc.setAttribute('stroke-dashoffset', (circ * (1 - opProg)).toFixed(2));
+      oArc.setAttribute('stroke-dashoffset', (circ * (1 - oProg)).toFixed(2));
+    }
+
+    // Update Telemetry KPIs, Pythagorean Diagram & Gamma Chart
+    function updateAllCalculations() {
+      const beta = appState.beta;
+      const gamma = computeGamma(beta);
+      const speedMs = beta * C_SPEED;
+      const L = appState.mirrorHeight;
+
+      const elGamma = document.getElementById('kpi-gamma');
+      const elSpeedMs = document.getElementById('kpi-speed-ms');
+      const elSpeedC = document.getElementById('kpi-speed-c');
+      const elBetaPct = document.getElementById('beta-pct-label');
+      const elHeightLbl = document.getElementById('height-val-label');
+
+      const elDtp = document.getElementById('kpi-dtp');
+      const elDtpUnit = document.getElementById('kpi-dtp-unit');
+      const elDt = document.getElementById('kpi-dt');
+      const elDtUnit = document.getElementById('kpi-dt-unit');
+      const elRate = document.getElementById('kpi-rate');
+      const elExtraTitle = document.getElementById('kpi-extra-title');
+      const elExtra = document.getElementById('kpi-extra');
+      const elExtraUnit = document.getElementById('kpi-extra-unit');
+
+      if (elGamma) elGamma.textContent = gamma.toFixed(3);
+      if (elSpeedMs) elSpeedMs.textContent = formatSci(speedMs, 2);
+      if (elSpeedC) elSpeedC.textContent = `${beta.toFixed(3)}c`;
+      if (elBetaPct) elBetaPct.textContent = `${(beta * 100).toFixed(1)}% ของอัตราเร็วแสง`;
+      if (elHeightLbl) elHeightLbl.textContent = `L = ${L.toFixed(2)} หน่วย`;
+      if (elRate) elRate.textContent = `${(100 / gamma).toFixed(1)}%`;
+
+      // Context-specific KPIs
+      if (appState.scenario === 'lightclock') {
+        const dtp = (2 * L) / 3.0;
+        const dt = dtp * gamma;
+        if (elDtp) elDtp.textContent = `${dtp.toFixed(3)}`;
+        if (elDtpUnit) elDtpUnit.textContent = `2L / c (หน่วยเวลา)`;
+        if (elDt) elDt.textContent = `${dt.toFixed(3)}`;
+        if (elDtUnit) elDtUnit.textContent = `γ × Δt′`;
+        if (elExtraTitle) elExtraTitle.textContent = `ระยะทางแสงใน O (ครึ่งรอบ)`;
+        if (elExtra) elExtra.textContent = `${(gamma * L).toFixed(2)} หน่วย`;
+        if (elExtraUnit) elExtraUnit.textContent = `cΔt/2 = γL (เทียบกับ L=${L.toFixed(2)})`;
+      } else if (appState.scenario === 'lepton') {
+        const isEx61 = Math.abs(beta - 0.667) < 0.005;
+        const dtVal = isEx61 ? 1.73 : (1.00 * gamma);
+        const distVal = isEx61 ? 346 : (speedMs * dtVal * 1e-6);
+        if (elDtp) elDtp.textContent = `1.00 µs`;
+        if (elDtpUnit) elDtpUnit.textContent = `อายุขัยเฉพาะของเลปตอน`;
+        if (elDt) elDt.textContent = `${dtVal.toFixed(2)} µs`;
+        if (elDtUnit) elDtUnit.textContent = isEx61 ? `ค่าอ้างอิงตัวอย่าง 6.1` : `Δt = γ × 1.00 µs`;
+        if (elExtraTitle) elExtraTitle.textContent = `ระยะทางก่อนสลายตัว (d)`;
+        if (elExtra) elExtra.textContent = `${distVal.toFixed(0)} m`;
+        if (elExtraUnit) elExtraUnit.textContent = `เทียบกับยุคเก่า ${(speedMs * 1e-6).toFixed(0)} m`;
+      } else if (appState.scenario === 'muon') {
+        const isEx62 = Math.abs(beta - 0.998) < 0.002;
+        const dtVal = isEx62 ? 34.8 : (2.20 * gamma);
+        const distKm = isEx62 ? 10.4 : (speedMs * dtVal * 1e-6 / 1000);
+        const contractedM = 10400 / gamma;
+        if (elDtp) elDtp.textContent = `2.20 µs`;
+        if (elDtpUnit) elDtpUnit.textContent = `อายุเฉพาะมิวออน (ยุคเก่าเดินทางได้ 660 m)`;
+        if (elDt) elDt.textContent = `${dtVal.toFixed(1)} µs`;
+        if (elDtUnit) elDtUnit.textContent = `อายุในกรอบโลก (γ ≈ ${gamma.toFixed(1)})`;
+        if (elExtraTitle) elExtraTitle.textContent = appState.muonPerspective === 'muon' ? `ความหนาบรรยากาศที่หดสั้น (L)` : `ระยะทางในกรอบโลก (d)`;
+        if (elExtra) elExtra.textContent = appState.muonPerspective === 'muon' ? `${contractedM.toFixed(0)} m` : `${distKm.toFixed(2)} km`;
+        if (elExtraUnit) elExtraUnit.textContent = appState.muonPerspective === 'muon' ? `L = L₀ / γ (จาก 10.4 km)` : `เดินทางถึงเครื่องตรวจวัดบนพื้นโลก`;
+      } else if (appState.scenario === 'twins') {
+        const isEx8 = Math.abs(beta - 0.800) < 0.005;
+        const dtPrime = 5.25;
+        const dtSing = isEx8 ? 8.75 : (dtPrime * gamma);
+        if (elDtp) elDtp.textContent = `${(12.0 + dtPrime).toFixed(2)} ปี`;
+        if (elDtpUnit) elDtpUnit.textContent = `อายุลีโอ (+${dtPrime.toFixed(2)} ปี)`;
+        if (elDt) elDt.textContent = `${(12.0 + dtSing).toFixed(2)} ปี`;
+        if (elDtUnit) elDtUnit.textContent = `อายุสิงห์ (+${dtSing.toFixed(2)} ปี)`;
+        if (elExtraTitle) elExtraTitle.textContent = `ผลต่างอายุระหว่างฝาแฝด`;
+        if (elExtra) elExtra.textContent = `${(dtSing - dtPrime).toFixed(2)} ปี`;
+        if (elExtraUnit) elExtraUnit.textContent = `สิงห์แก่กว่าลีโอเมื่อลีโอถึงดาวนาวี`;
+      }
+
+      // Update Pythagorean SVG
+      updatePythagoreanSVG(beta, gamma, L);
+      // Update Gamma Chart
+      renderGammaChart(beta, gamma);
+      // Update Parameter Tester readouts
+      const tBeta = document.getElementById('tester-current-beta');
+      const tGamma = document.getElementById('tester-current-gamma');
+      if (tBeta) tBeta.textContent = `${beta.toFixed(3)}c`;
+      if (tGamma) tGamma.textContent = `${gamma.toFixed(3)}`;
+
+      // Sync preset pill highlights
+      document.querySelectorAll('.pill-btn').forEach(btn => {
+        btn.classList.remove('active');
+        const txt = btn.textContent || '';
+        if (beta === 0 && txt.includes('0.00c')) btn.classList.add('active');
+        else if (Math.abs(beta - 0.667) < 0.002 && txt.includes('0.667c')) btn.classList.add('active');
+        else if (Math.abs(beta - 0.800) < 0.002 && txt.includes('0.800c')) btn.classList.add('active');
+        else if (Math.abs(beta - 0.943) < 0.002 && txt.includes('0.943c')) btn.classList.add('active');
+        else if (Math.abs(beta - 0.998) < 0.001 && txt.includes('0.998c')) btn.classList.add('active');
+      });
+    }
+
+    function updatePythagoreanSVG(beta, gamma, L) {
+      const baseX = 60;
+      const baseY = 142;
+      const heightPx = 104;
+      const topY = baseY - heightPx;
+      // Scale horizontal leg proportional to beta * gamma, capped for SVG legibility
+      const ratio = beta * gamma;
+      const widthPx = Math.min(210, Math.max(4, ratio * 75));
+      const endX = baseX + widthPx;
+
+      const fill = document.getElementById('pyth-fill');
+      const legL = document.getElementById('pyth-leg-l');
+      const legU = document.getElementById('pyth-leg-u');
+      const hyp = document.getElementById('pyth-hyp');
+      const dotEnd = document.getElementById('pyth-dot-end');
+      const txtL = document.getElementById('pyth-txt-l');
+      const txtU = document.getElementById('pyth-txt-u');
+      const txtC = document.getElementById('pyth-txt-c');
+      const eq1 = document.getElementById('pyth-eq-1');
+      const eq2 = document.getElementById('pyth-eq-2');
+
+      if (!fill || !legL || !legU || !hyp) return;
+
+      fill.setAttribute('points', `${baseX},${baseY} ${baseX},${topY} ${endX},${baseY}`);
+      legL.setAttribute('x1', baseX); legL.setAttribute('y1', baseY);
+      legL.setAttribute('x2', baseX); legL.setAttribute('y2', topY);
+      legU.setAttribute('x1', baseX); legU.setAttribute('y1', baseY);
+      legU.setAttribute('x2', endX); legU.setAttribute('y2', baseY);
+      hyp.setAttribute('x1', baseX); hyp.setAttribute('y1', topY);
+      hyp.setAttribute('x2', endX); hyp.setAttribute('y2', baseY);
+      if (dotEnd) dotEnd.setAttribute('cx', endX);
+
+      const hypVal = L * gamma;
+      const uVal = L * beta * gamma;
+
+      if (txtL) txtL.textContent = `L=${L.toFixed(2)}`;
+      if (txtU) {
+        txtU.setAttribute('x', (baseX + endX) / 2);
+        txtU.textContent = `uΔt/2=${uVal.toFixed(2)}`;
+      }
+      if (txtC) {
+        txtC.setAttribute('x', (baseX + endX) / 2 + 12);
+        txtC.setAttribute('y', (topY + baseY) / 2 - 8);
+        txtC.textContent = `cΔt/2=${hypVal.toFixed(2)}`;
+      }
+      if (eq1) eq1.textContent = `${hypVal.toFixed(2)}² = ${L.toFixed(2)}² + ${uVal.toFixed(2)}²`;
+      if (eq2) eq2.textContent = `Δt = ${gamma.toFixed(3)} × Δt′`;
+    }
+
+    function renderGammaChart(curBeta, curGamma) {
+      const svg = document.getElementById('gamma-chart-svg');
+      if (!svg) return;
+
+      const W = 600, H = 280;
+      const padL = 56, padR = 24, padT = 20, padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxG = 16;
+
+      const xOf = (b) => padL + (b / 1.0) * plotW;
+      const yOf = (g) => padT + plotH - (Math.min(maxG, g - 1) / (maxG - 1)) * plotH;
+
+      let pathD = '';
+      let areaD = `M ${xOf(0).toFixed(1)} ${yOf(1).toFixed(1)}`;
+      for (let i = 0; i <= 200; i++) {
+        const b = i === 200 ? 0.998 : (i / 200) * 0.998;
+        const g = computeGamma(b);
+        const x = xOf(b).toFixed(1);
+        const y = yOf(g).toFixed(1);
+        pathD += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+        areaD += ` L ${x} ${y}`;
+      }
+      areaD += ` L ${xOf(0.998).toFixed(1)} ${yOf(1).toFixed(1)} Z`;
+
+      const cx = xOf(curBeta).toFixed(1);
+      const cy = yOf(curGamma).toFixed(1);
+
+      let html = `
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="var(--outline)" stroke-width="1.2" />
+        <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="var(--outline)" stroke-width="1.2" />
+      `;
+
+      // Grid lines
+      [1, 3, 6, 10, 15].forEach(gTick => {
+        const yy = yOf(gTick).toFixed(1);
+        html += `<line x1="${padL}" y1="${yy}" x2="${padL + plotW}" y2="${yy}" stroke="var(--outline-variant)" stroke-dasharray="3 4" />`;
+        html += `<text x="${padL - 8}" y="${Number(yy) + 4}" text-anchor="end" fill="var(--on-surface-variant)" font-family="JetBrains Mono, monospace" font-size="11">${gTick}</text>`;
+      });
+
+      [0, 0.2, 0.4, 0.6, 0.8, 1.0].forEach(bTick => {
+        const xx = xOf(bTick).toFixed(1);
+        html += `<line x1="${xx}" y1="${padT}" x2="${xx}" y2="${padT + plotH}" stroke="var(--outline-variant)" stroke-dasharray="3 4" />`;
+        html += `<text x="${xx}" y="${padT + plotH + 18}" text-anchor="middle" fill="var(--on-surface-variant)" font-family="JetBrains Mono, monospace" font-size="11">${bTick.toFixed(1)}c</text>`;
+      });
+
+      // Axis titles
+      html += `<text x="${padL + plotW / 2}" y="${H - 6}" text-anchor="middle" fill="var(--tertiary)" font-family="JetBrains Mono, monospace" font-size="11">อัตราส่วนความเร็วสัมพัทธ์ β = u/c</text>`;
+      html += `<text x="16" y="${padT + plotH / 2}" text-anchor="middle" fill="var(--tertiary)" font-family="JetBrains Mono, monospace" font-size="11" transform="rotate(-90 16 ${padT + plotH / 2})">γ = Δt / Δt′</text>`;
+
+      // Curve + Area
+      html += `<path d="${areaD}" fill="var(--brass-tint)" />`;
+      html += `<path d="${pathD}" fill="none" stroke="var(--data-1)" stroke-width="2.2" />`;
+
+      // Reference milestone markers
+      const milestones = [
+        { b: 0.667, label: 'Ex 6.1', color: 'var(--data-2)' },
+        { b: 0.800, label: 'ข้อ 8', color: 'var(--data-3)' },
+        { b: 0.998, label: 'Ex 6.2', color: 'var(--data-4)' }
+      ];
+      milestones.forEach(m => {
+        const mx = xOf(m.b);
+        const my = yOf(computeGamma(m.b));
+        html += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4" fill="${m.color}" />`;
+        html += `<text x="${(mx - 6).toFixed(1)}" y="${(my - 8).toFixed(1)}" text-anchor="end" fill="${m.color}" font-family="JetBrains Mono, monospace" font-size="10">${m.label}</text>`;
+      });
+
+      // Current active marker
+      html += `
+        <line x1="${cx}" y1="${padT}" x2="${cx}" y2="${padT + plotH}" stroke="var(--data-1)" stroke-width="1" stroke-dasharray="2 2" />
+        <circle cx="${cx}" cy="${cy}" r="6.5" fill="var(--data-1)" stroke="var(--background)" stroke-width="2" />
+        <text x="${Math.min(padL + plotW - 90, Number(cx) + 10)}" y="${Math.max(padT + 16, Number(cy) - 10)}" fill="var(--on-surface)" font-family="JetBrains Mono, monospace" font-size="11">β=${curBeta.toFixed(3)}, γ=${curGamma.toFixed(2)}</text>
+      `;
+
+      svg.innerHTML = html;
+    }
+
+    // UI Handlers (Hoisted function declarations per Defensive JS rules)
+    function selectScenario(id) {
+      if (!SCENARIOS[id]) return;
+      appState.scenario = id;
+      const sc = SCENARIOS[id];
+      appState.beta = sc.defaultBeta;
+      appState.simPhase = 0;
+
+      // Sync tabs
+      ['lightclock', 'lepton', 'muon', 'twins'].forEach(key => {
+        const btn = document.getElementById(`tab-${key}`);
+        if (btn) {
+          btn.classList.toggle('active', key === id);
+          btn.setAttribute('aria-selected', key === id ? 'true' : 'false');
+        }
+      });
+
+      // Update slider & number inputs
+      const sliderB = document.getElementById('slider-beta');
+      const inputB = document.getElementById('input-beta');
+      if (sliderB) sliderB.value = appState.beta.toFixed(3);
+      if (inputB) inputB.value = appState.beta.toFixed(3);
+
+      // Update scenario banner
+      const titleEl = document.getElementById('scenario-title');
+      const badgeEl = document.getElementById('scenario-ref-badge');
+      const descEl = document.getElementById('scenario-desc');
+      const muonCtrl = document.getElementById('muon-frame-controls');
+      const extraNote = document.getElementById('scenario-extra-note');
+      const heightGroup = document.getElementById('mirror-height-group');
+
+      if (titleEl) titleEl.textContent = sc.title;
+      if (badgeEl) badgeEl.textContent = sc.badge;
+      if (descEl) descEl.textContent = sc.desc;
+      if (muonCtrl) muonCtrl.style.display = (id === 'muon') ? 'flex' : 'none';
+      if (heightGroup) heightGroup.style.display = (id === 'lightclock') ? 'grid' : 'none';
+      if (extraNote) {
+        extraNote.style.display = sc.extraNote ? 'block' : 'none';
+        extraNote.textContent = sc.extraNote;
+      }
+
+      syncScenarioVisibility();
+      updateAllCalculations();
+      persistAppState();
+    }
+
+    function syncBetaFromSlider(val) {
+      const v = Math.max(0, Math.min(0.999, parseFloat(val) || 0));
+      appState.beta = v;
+      const numEl = document.getElementById('input-beta');
+      if (numEl) numEl.value = v.toFixed(3);
+      updateAllCalculations();
+      persistAppState();
+    }
+
+    function syncBetaFromNumber(val) {
+      let v = parseFloat(val);
+      if (isNaN(v)) v = 0;
+      v = Math.max(0, Math.min(0.999, v));
+      appState.beta = v;
+      const sliderEl = document.getElementById('slider-beta');
+      if (sliderEl) sliderEl.value = v.toFixed(3);
+      updateAllCalculations();
+      persistAppState();
+    }
+
+    function applyBetaPreset(val) {
+      const v = Math.max(0, Math.min(0.999, Number(val) || 0));
+      appState.beta = v;
+      const sliderEl = document.getElementById('slider-beta');
+      const numEl = document.getElementById('input-beta');
+      if (sliderEl) sliderEl.value = v.toFixed(3);
+      if (numEl) numEl.value = v.toFixed(3);
+      updateAllCalculations();
+      persistAppState();
+    }
+
+    function syncHeightFromSlider(val) {
+      const h = Math.max(1.5, Math.min(4.5, parseFloat(val) || 3.0));
+      appState.mirrorHeight = h;
+      const numEl = document.getElementById('input-height');
+      if (numEl) numEl.value = h.toFixed(1);
+      updateAllCalculations();
+      persistAppState();
+    }
+
+    function syncHeightFromNumber(val) {
+      let h = parseFloat(val);
+      if (isNaN(h)) h = 3.0;
+      h = Math.max(1.5, Math.min(4.5, h));
+      appState.mirrorHeight = h;
+      const sliderEl = document.getElementById('slider-height');
+      if (sliderEl) sliderEl.value = h.toFixed(1);
+      updateAllCalculations();
+      persistAppState();
+    }
+
+    function setMuonPerspective(mode) {
+      appState.muonPerspective = mode === 'muon' ? 'muon' : 'earth';
+      const bEarth = document.getElementById('btn-muon-earth');
+      const bSelf = document.getElementById('btn-muon-self');
+      if (bEarth) bEarth.classList.toggle('btn-active', appState.muonPerspective === 'earth');
+      if (bSelf) bSelf.classList.toggle('btn-active', appState.muonPerspective === 'muon');
+      updateAllCalculations();
+      persistAppState();
+    }
+
+    function togglePlayPause() {
+      appState.isPlaying = !appState.isPlaying;
+      const txtEl = document.getElementById('play-pause-text');
+      if (txtEl) txtEl.textContent = appState.isPlaying ? 'หยุดชั่วคราว' : 'เล่นต่อ';
+      persistAppState();
+    }
+
+    function stepSimulation() {
+      appState.isPlaying = false;
+      const txtEl = document.getElementById('play-pause-text');
+      if (txtEl) txtEl.textContent = 'เล่นต่อ';
+      advanceSimPhase(0.05);
+      updateThreeSceneForPhase();
+    }
+
+    function resetSimulationTime() {
+      appState.simPhase = 0;
+      updateThreeSceneForPhase();
+    }
+
+    function setAnimSpeed(val) {
+      appState.animSpeed = Math.max(0.1, Math.min(4, parseFloat(val) || 1));
+      persistAppState();
+    }
+
+    function setCameraPreset(preset) {
+      if (!threeState.controls) return;
+      const target = appState.scenario === 'muon' ? new THREE.Vector3(0, 3.6, 0) : new THREE.Vector3(0, 1.4, 0);
+      if (preset === 'iso') {
+        threeState.controls.setPreset(15.2, Math.PI / 2.45, 0.35, target);
+      } else if (preset === 'front') {
+        threeState.controls.setPreset(15.5, Math.PI / 2.05, 0.0, target);
+      } else if (preset === 'top') {
+        threeState.controls.setPreset(17.0, 0.32, 0.0, target);
+      }
+    }
+
+    // Quiz Rendering & Interaction
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (!container) return;
+
+      container.innerHTML = QUIZ_DATA.map((q) => {
+        const chosen = appState.quizAnswers[q.id];
+        const hasAnswered = typeof chosen === 'number';
+        const isCorrect = hasAnswered && chosen === q.correct;
+
+        const optsHtml = q.options.map((opt, idx) => {
+          let cls = 'quiz-opt';
+          if (hasAnswered) {
+            if (idx === q.correct) cls += ' correct';
+            else if (idx === chosen) cls += ' wrong';
+          }
+          return `
+            <button type="button" class="${cls}" onclick="answerQuiz('${q.id}', ${idx})">
+              <span>${opt}</span>
+              ${hasAnswered && idx === q.correct ? '<span>✓</span>' : ''}
+              ${hasAnswered && idx === chosen && idx !== q.correct ? '<span>✕</span>' : ''}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="quiz-item">
+            <div style="font-weight:600; color:var(--on-surface);">${q.question}</div>
+            <div class="quiz-options">${optsHtml}</div>
+            <div class="quiz-feedback ${hasAnswered ? 'visible ' + (isCorrect ? 'ok' : 'err') : ''}">
+              ${hasAnswered ? q.explanation : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateQuizScore();
+    }
+
+    function answerQuiz(qId, optIdx) {
+      appState.quizAnswers[qId] = optIdx;
+      renderQuiz();
+      persistAppState();
+    }
+
+    function updateQuizScore() {
+      let score = 0;
+      QUIZ_DATA.forEach(q => {
+        if (appState.quizAnswers[q.id] === q.correct) score += 1;
+      });
+      const badge = document.getElementById('quiz-score-badge');
+      if (badge) badge.textContent = `คะแนนแบบทดสอบ: ${score} / ${QUIZ_DATA.length} ข้อ`;
+    }
+
+    // Parameter Challenge Tester
+    function renderChallenge() {
+      const ch = CHALLENGES[appState.challengeIndex] || CHALLENGES[0];
+      const numEl = document.getElementById('challenge-num');
+      const titleEl = document.getElementById('challenge-title');
+      const promptEl = document.getElementById('challenge-prompt');
+      if (numEl) numEl.textContent = String(appState.challengeIndex + 1);
+      if (titleEl) titleEl.textContent = ch.title;
+      if (promptEl) promptEl.textContent = ch.prompt;
+    }
+
+    function checkParameterChallenge() {
+      const ch = CHALLENGES[appState.challengeIndex] || CHALLENGES[0];
+      const gamma = computeGamma(appState.beta);
+      const statusEl = document.getElementById('challenge-status');
+      if (!statusEl) return;
+
+      if (gamma >= ch.targetMin && gamma <= ch.targetMax) {
+        statusEl.className = 'status-banner success';
+        statusEl.textContent = `ผ่านภารกิจ! ที่ β = ${appState.beta.toFixed(3)}c ได้ค่า γ = ${gamma.toFixed(3)} ตรงตามเป้าหมาย`;
+        if (!appState.solvedChallenges.includes(appState.challengeIndex)) {
+          appState.solvedChallenges.push(appState.challengeIndex);
+        }
+        persistAppState();
+      } else {
+        statusEl.className = 'status-banner warning';
+        statusEl.textContent = `ยังไม่ตรงเป้าหมาย (γ ปัจจุบัน = ${gamma.toFixed(3)}) — คำใบ้: ${ch.hint}`;
+      }
+    }
+
+    function nextParameterChallenge() {
+      appState.challengeIndex = (appState.challengeIndex + 1) % CHALLENGES.length;
+      renderChallenge();
+      const statusEl = document.getElementById('challenge-status');
+      if (statusEl) {
+        statusEl.className = 'status-banner warning';
+        statusEl.textContent = `สถานะ: กำลังทดสอบ — ลองปรับ β ให้ได้ค่า γ ตามเป้าหมาย`;
+      }
+      persistAppState();
+    }
+
+    // Two-step inline reset confirmation (no confirm() dialog)
+    function handleResetAll(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = 'คลิกอีกครั้งเพื่อยืนยันรีเซ็ต';
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = 'รีเซ็ตค่าทั้งหมด';
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = 'รีเซ็ตค่าทั้งหมด';
+
+      appState = {
+        scenario: 'lightclock',
+        beta: 0.600,
+        mirrorHeight: 3.0,
+        isPlaying: true,
+        animSpeed: 1.0,
+        simPhase: 0,
+        muonPerspective: 'earth',
+        quizAnswers: {},
+        challengeIndex: 0,
+        solvedChallenges: []
+      };
+
+      const speedSel = document.getElementById('anim-speed-select');
+      if (speedSel) speedSel.value = '1';
+      const sh = document.getElementById('slider-height');
+      const ih = document.getElementById('input-height');
+      if (sh) sh.value = '3.0';
+      if (ih) ih.value = '3.0';
+      const txtEl = document.getElementById('play-pause-text');
+      if (txtEl) txtEl.textContent = 'หยุดชั่วคราว';
+
+      selectScenario('lightclock');
+      renderQuiz();
+      renderChallenge();
+      persistAppState();
+    }
+
+    // State Persistence via Gemini Notebook Shim API
+    async function persistAppState() {
+      const ind = document.getElementById('save-state-indicator');
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            scenario: appState.scenario,
+            beta: appState.beta,
+            mirrorHeight: appState.mirrorHeight,
+            animSpeed: appState.animSpeed,
+            muonPerspective: appState.muonPerspective,
+            quizAnswers: appState.quizAnswers,
+            challengeIndex: appState.challengeIndex,
+            solvedChallenges: appState.solvedChallenges
+          });
+          if (ind) ind.textContent = `บันทึกสถานะแล้ว • ${appState.beta.toFixed(3)}c`;
+        } catch (err) {
+          if (ind) ind.textContent = `โหมดจำลองออฟไลน์`;
+        }
+      }
+    }
+
+    async function restoreAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.scenario && SCENARIOS[saved.scenario]) appState.scenario = saved.scenario;
+            if (typeof saved.beta === 'number') appState.beta = Math.max(0, Math.min(0.999, saved.beta));
+            if (typeof saved.mirrorHeight === 'number') appState.mirrorHeight = Math.max(1.5, Math.min(4.5, saved.mirrorHeight));
+            if (typeof saved.animSpeed === 'number') appState.animSpeed = saved.animSpeed;
+            if (saved.muonPerspective) appState.muonPerspective = saved.muonPerspective;
+            if (saved.quizAnswers && typeof saved.quizAnswers === 'object') appState.quizAnswers = saved.quizAnswers;
+            if (typeof saved.challengeIndex === 'number') appState.challengeIndex = saved.challengeIndex;
+            if (Array.isArray(saved.solvedChallenges)) appState.solvedChallenges = saved.solvedChallenges;
+
+            const ind = document.getElementById('save-state-indicator');
+            if (ind) ind.textContent = `กู้คืนสถานะเดิมแล้ว • ${appState.beta.toFixed(3)}c`;
+          }
+        } catch (err) {
+          // Graceful fallback
+        }
+      }
+    }
+
+    // Boot Sequence
+    async function initApp() {
+      await restoreAppState();
+
+      // Apply restored scenario without overwriting custom beta
+      const restoredBeta = appState.beta;
+      selectScenario(appState.scenario);
+      appState.beta = restoredBeta;
+
+      const sliderB = document.getElementById('slider-beta');
+      const inputB = document.getElementById('input-beta');
+      if (sliderB) sliderB.value = appState.beta.toFixed(3);
+      if (inputB) inputB.value = appState.beta.toFixed(3);
+
+      const sliderH = document.getElementById('slider-height');
+      const inputH = document.getElementById('input-height');
+      if (sliderH) sliderH.value = appState.mirrorHeight.toFixed(1);
+      if (inputH) inputH.value = appState.mirrorHeight.toFixed(1);
+
+      const speedSel = document.getElementById('anim-speed-select');
+      if (speedSel) speedSel.value = String(appState.animSpeed);
+
+      setMuonPerspective(appState.muonPerspective);
+      renderQuiz();
+      renderChallenge();
+      initThreeScene();
+      updateAllCalculations();
+
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

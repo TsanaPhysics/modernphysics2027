@@ -1,0 +1,2148 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4012920 ฟิสิกส์ยุคใหม่ (สัปดาห์ที่ 13) | ห้องปฏิบัติการเสมือนจริง 3 มิติ โครงสร้างนิวเคลียสและกัมมันตภาพรังสี</title>
+    <!-- โหลด Tailwind CSS สำหรับจัดวางโครงสร้าง UI 3 คอลัมน์ -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทย Prompt, Sarabun และฟอนต์ตัวเลขวิทยาศาสตร์ JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- โหลด Three.js (r128) และ OrbitControls สำหรับเรนเดอร์ฉาก 3 มิติแบบเรียลไทม์ 60 FPS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        :root {
+            --bg-cosmos: #050914;
+            --bg-panel: #0f172a;
+        }
+        body {
+            font-family: 'Sarabun', 'Prompt', sans-serif;
+            background-color: var(--bg-cosmos);
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+        .font-mono-sci {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* ตกแต่งแถบเลื่อน (Range Slider) โทนห้องปฏิบัติการนิวเคลียร์ฟิสิกส์ */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 7px;
+            border-radius: 999px;
+            background: #1e293b;
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #22d3ee;
+            border: 2.5px solid #050914;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(34, 211, 238, 0.85);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+            background: #67e8f9;
+        }
+        /* ป้ายกำกับวัตถุ 3 มิติภาษาไทยลอยตัว */
+        .label-3d {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            pointer-events: none;
+            background: rgba(8, 14, 28, 0.90);
+            border: 1px solid rgba(34, 211, 238, 0.48);
+            color: #f8fafc;
+            padding: 3px 9px;
+            border-radius: 8px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            white-space: nowrap;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+            z-index: 10;
+            transition: opacity 0.15s ease;
+        }
+        .label-3d::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 5px 5px 0;
+            border-style: solid;
+            border-color: rgba(34, 211, 238, 0.48) transparent transparent transparent;
+        }
+        /* สกอร์บาร์โทนมืด */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+    <!-- MathJax 3 for Scientific Typography -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\(', '\)']],
+                displayMath: [['9477', '9477'], ['\[', '\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- พื้นที่แสดงข้อความแจ้งเตือน (Toast Notification แทนการใช้ alert) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- หน้าต่าง Modal: คู่มือครูฟิสิกส์ & เฉลยใบงานสัปดาห์ที่ 13 (Phy_PLO 3 & YLO 3) -->
+    <!-- ===================================================================== -->
+    <div id="teacherModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6">
+        <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- ส่วนหัว Modal -->
+            <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-slate-950 font-bold text-lg shrink-0">
+                        🎓
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-heading font-semibold uppercase tracking-wider text-amber-300 bg-amber-500/15 px-2.5 py-0.5 rounded-full border border-amber-400/30">
+                            การบูรณาการสมรรถนะวิชาชีพครูฟิสิกส์ (Phy_PLO 3 & YLO 3) • สัปดาห์ที่ 13
+                        </span>
+                        <h2 class="text-base sm:text-lg font-heading font-bold text-white mt-0.5">
+                            คู่มือครูฟิสิกส์: โครงสร้างนิวเคลียส พลังงานยึดเหนี่ยว และปฏิบัติการที่ 6 อุปมาอุปไมยการสลายตัวกัมมันตรังสี
+                        </h2>
+                    </div>
+                </div>
+                <button onclick="closeTeacherModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-600/30 text-slate-300 hover:text-rose-200 border border-slate-700 flex items-center justify-center transition text-lg font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <!-- เนื้อหาใน Modal -->
+            <div class="p-5 overflow-y-auto space-y-4 text-sm leading-relaxed text-slate-200">
+                <div class="bg-cyan-950/35 border border-cyan-500/30 rounded-xl p-4">
+                    <h3 class="font-heading font-bold text-cyan-300 text-sm sm:text-base">
+                        🎯 ความสอดคล้องกับ มคอ.3 รายวิชา 4012920 ฟิสิกส์ยุคใหม่ (ปฏิบัติการทดลองที่ 6)
+                    </h3>
+                    <p class="mt-1 text-slate-300">
+                        สื่อปฏิบัติการเสมือนจริง 3 มิติประจำสัปดาห์ที่ 13 รองรับ<strong>ปฏิบัติการทดลองที่ 6 ตามแผนการสอน มคอ.3</strong> (อุปมาอุปไมยการสลายตัวกัมมันตรังสีและการออกแบบชุดกิจกรรมทดลองครึ่งชีวิตสำหรับนักเรียนมัธยมศึกษา) โดยเชื่อมโยงกับ <strong>Phy_PLO 3</strong> (การใช้เครื่องมือและการทดลองทางฟิสิกส์ การพัฒนาสื่ออุปกรณ์เสริมการเรียนรู้) และ <strong>YLO 3</strong> (การออกแบบแผนการจัดการเรียนรู้เพื่อแก้แนวคิดคลาดเคลื่อนของผู้เรียน)
+                    </p>
+                </div>
+
+                <!-- แนวคิดคลาดเคลื่อน 3 ประเด็นสำคัญ -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+                        <div class="text-xs font-heading font-semibold text-rose-400">❌ แนวคิดคลาดเคลื่อนที่ 1 (มวลและพลังงานยึดเหนี่ยว)</div>
+                        <h4 class="font-heading font-bold text-white text-xs sm:text-sm">"มวลของนิวเคลียสเท่ากับผลรวมมวลของโปรตอนและนิวตรอนทั้งหมดมารวมกันพอดี"</h4>
+                        <div class="text-xs font-heading font-semibold text-emerald-400 pt-1">✅ แนวคิดทางฟิสิกส์ยุคใหม่ที่ถูกต้อง</div>
+                        <p class="text-xs text-slate-300">
+                            มวลของนิวเคลียสที่ยึดเหนี่ยวกันจะ<strong>น้อยกว่าผลรวมมวลของนิวคลีออนอิสระเสมอ!</strong> มวลส่วนที่หายไปคือ<strong>ส่วนพร่องมวล ($\Delta m = Zm_p + Nm_n - M_{\text{nuc}}$)</strong> ซึ่งเปลี่ยนเป็นพลังงานยึดเหนี่ยว $BE = \Delta m c^2 = \Delta m \times 931.5\text{ MeV}$ ที่ยึดนิวคลีออนไว้ด้วยกัน
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+                        <div class="text-xs font-heading font-semibold text-rose-400">❌ แนวคิดคลาดเคลื่อนที่ 2 (การสลายตัวบีตา)</div>
+                        <h4 class="font-heading font-bold text-xs sm:text-sm text-white">"อิเล็กตรอนที่พุ่งออกมาในการสลายตัวบีตาลบ ($\beta^-$) คืออิเล็กตรอนที่หลุดออกมาจากวงโคจรรอบอะตอม"</h4>
+                        <div class="text-xs font-heading font-semibold text-emerald-400 pt-1">✅ แนวคิดทางฟิสิกส์ยุคใหม่ที่ถูกต้อง</div>
+                        <p class="text-xs text-slate-300">
+                            อนุภาค $\beta^-$ <strong>ถูกสร้างขึ้นใหม่ภายในนิวเคลียส</strong>จากการเปลี่ยนสภาพของนิวตรอนเป็นโปรตอนผ่านอันตรกิริยาอย่างอ่อน ($n \to p + e^- + \bar{\nu}_e$) ไม่ใช่อิเล็กตรอนในชั้นวงโคจรอะตอม และมีแอนตินิวทริโน ($\bar{\nu}_e$) ร่วมแบ่งพลังงานทำให้สเปกตรัมพลังงานจลน์ของ $\beta^-$ เป็นแบบต่อเนื่อง
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+                        <div class="text-xs font-heading font-semibold text-rose-400">❌ แนวคิดคลาดเคลื่อนที่ 3 (ความหมายของครึ่งชีวิต)</div>
+                        <h4 class="font-heading font-bold text-xs sm:text-sm text-white">"ถ้าครึ่งชีวิตเท่ากับ 5 นาที เมื่อเวลาผ่านไป 10 นาที (2 ครึ่งชีวิต) สารกัมมันตรังสีจะสลายตัวหมดเหลือศูนย์"</h4>
+                        <div class="text-xs font-heading font-semibold text-emerald-400 pt-1">✅ แนวคิดทางฟิสิกส์ยุคใหม่ที่ถูกต้อง</div>
+                        <p class="text-xs text-slate-300">
+                            การสลายตัวลดลงเป็นสัดส่วนเรขาคณิต $N(t) = N_0 (1/2)^{t/T_{1/2}}$ เมื่อผ่านไป 1 ครึ่งชีวิตจะเหลือ $50\%$ ผ่านไป 2 ครึ่งชีวิตจะเหลือครึ่งหนึ่งของที่เหลือคือ $25\%$ ผ่านไป 3 ครึ่งชีวิตเหลือ $12.5\%$ และเนื่องจากเป็นกระบวนการสุ่มเชิงสถิติ เมื่อจำนวนนิวเคลียสเหลือน้อยจะเกิดความผันผวนทางสถิติ ($\pm\sqrt{N}$)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- แนวทางการจัดกิจกรรมการสอนและสร้างชุดทดลองอุปมาอุปไมยในโรงเรียน -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                    <h4 class="font-heading font-bold text-amber-300">💡 แนวทางการนำปฏิบัติการที่ 6 (ชุดทดลองลูกเต๋ากัมมันตรังสี) ไปจัดการเรียนรู้ในโรงเรียนมัธยมศึกษา</h4>
+                    <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-300">
+                        <li>
+                            <strong>การออกแบบชุดกิจกรรมอุปมาอุปไมยในชั้นเรียน (สอดคล้อง Phy_PLO 3):</strong> ครูฟิสิกส์สามารถใช้เหรียญบาท ($S=2, p=0.50$), ลูกเต๋า 6 หน้า ($S=6, p=1/6$), หรือลูกเต๋าหลายหน้า/เม็ดพลาสติกแต้มสี 1 ด้าน แจกให้นักเรียนกลุ่มละ 50–100 ลูก แล้วนำข้อมูลของทุกกลุ่มในห้องมารวมกันผ่านสื่อ 3 มิติใน<strong>โมดูลที่ 3</strong> เพื่อเปรียบเทียบข้อมูลกลุ่มย่อย (มีส่วนเบี่ยงเบนสุ่มมาก) กับข้อมูลรวมทั้งชั้นเรียน (เรียบเข้าใกล้กราฟเอกซ์โพเนนเชียล $N_0 e^{-\lambda t}$)
+                        </li>
+                        <li>
+                            <strong>การวิเคราะห์ค่าคงตัวการสลายตัว ($\lambda$) จากกราฟกึ่งลอการิทึม:</strong> ฝึกให้นักเรียนจัดรูปสมการ $N(t) = N_0 e^{-\lambda t}$ เป็นสมการเส้นตรง $\ln(N/N_0) = -\lambda t$ เพื่อหาค่า $\lambda$ จากความชันของกราฟ และคำนวณครึ่งชีวิตจากการทดลอง $T_{1/2,\text{exp}} = \frac{\ln 2}{\lambda} = \frac{0.693}{\lambda}$ เปรียบเทียบกับค่าทฤษฎีของลูกเต๋า $S$ หน้า
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- ท้ายหน้าต่าง Modal -->
+            <div class="px-5 py-3 bg-slate-950 border-t border-slate-800 flex justify-end">
+                <button onclick="closeTeacherModal()" class="px-5 py-2 rounded-xl font-heading font-semibold text-xs sm:text-sm bg-cyan-600 hover:bg-cyan-500 text-white transition shadow-lg shadow-cyan-600/20">
+                    เข้าใจแนวทางการสอน — กลับสู่ห้องปฏิบัติการ 3 มิติ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ส่วนหัวแอปพลิเคชัน (Top Header) -->
+    <!-- ===================================================================== -->
+    <header class="bg-slate-900/95 border-b border-slate-800 backdrop-blur-md sticky top-0 z-30 shadow-lg">
+        <div class="max-w-[1800px] mx-auto px-3 sm:px-5 py-2.5 flex flex-col gap-2.5">
+            <!-- แถวบน: ชื่อวิชา ผู้สอน และปุ่มคู่มือครู -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-rose-500 to-indigo-700 flex items-center justify-center shrink-0 shadow-lg shadow-rose-500/25 border border-amber-300/30">
+                        <span class="font-mono-sci font-bold text-slate-950 text-xs tracking-tighter">N₀e⁻^λt</span>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 text-xs font-heading font-semibold rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                                4012920 ฟิสิกส์ยุคใหม่ | สัปดาห์ที่ 13 (บทที่ 13)
+                            </span>
+                            <span class="px-2 py-0.5 text-[11px] font-mono-sci font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                                ปฏิบัติการที่ 6 (มคอ.3) • Phy_PLO 3 • YLO 3
+                            </span>
+                            <span class="text-xs text-slate-400 hidden md:inline">หลักสูตรครุศาสตรบัณฑิต สาขาวิชาฟิสิกส์ มหาวิทยาลัยราชภัฏรำไพพรรณี</span>
+                        </div>
+                        <h1 class="text-sm sm:text-base lg:text-lg font-heading font-bold text-white tracking-wide mt-0.5">
+                            โครงสร้างนิวเคลียส พลังงานยึดเหนี่ยว กัมมันตภาพรังสี และปฏิบัติการจำลองการสลายตัวหาค่าครึ่งชีวิต ($T_{1/2}$)
+                        </h1>
+                        <p class="text-xs text-amber-300 font-medium">
+                            ผู้รับผิดชอบรายวิชาและผู้สอน: ผศ.ดร.ชีวะ ทัศนา (คณะวิทยาศาสตร์และเทคโนโลยี / คณะครุศาสตร์)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openTeacherModal()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-heading font-semibold bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-300 border border-amber-400/40 transition flex items-center gap-1.5 shadow-md">
+                        <span>🎓</span>
+                        <span>คู่มือครูฟิสิกส์ & เฉลยใบงานสัปดาห์ที่ 13</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- แถวล่าง: แท็บสลับ 3 โมดูลการทดลองหลัก -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2 bg-slate-950/90 p-1.5 rounded-2xl border border-slate-800">
+                <button id="btnMod1" onclick="switchModule(1)" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-lg shadow-cyan-600/25 flex items-center justify-center gap-2">
+                    <span>⚛️ โมดูล 1: โครงสร้างนิวเคลียส 3 มิติ พร่องมวล & พลังงานยึดเหนี่ยว ($BE/A$)</span>
+                </button>
+                <button id="btnMod2" onclick="switchModule(2)" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-900 flex items-center justify-center gap-2">
+                    <span>☢️ โมดูล 2: การสลายตัวกัมมันตรังสี 3 มิติ ($\alpha, \beta^-, \beta^+, \gamma$) & สนามแม่เหล็ก</span>
+                </button>
+                <button id="btnMod3" onclick="switchModule(3)" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-900 flex items-center justify-center gap-2">
+                    <span>🎲 โมดูล 3: ปฏิบัติการที่ 6 ลูกเต๋ากัมมันตรังสี 3 มิติ & การหาค่าครึ่งชีวิต ($T_{1/2}$)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- โครงสร้างหลัก 3 คอลัมน์ (Left Controls | Center 3D + Tables | Right Graphs + Equations) -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 max-w-[1800px] w-full mx-auto p-3 sm:p-4">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+            <!-- ============================================================= -->
+            <!-- คอลัมน์ซ้าย (Left Panel - 4 cols): แผงควบคุมพารามิเตอร์เชิงโต้ตอบ -->
+            <!-- ============================================================= -->
+            <div class="xl:col-span-4 flex flex-col gap-4">
+
+                <!-- --------------------------------------------------------- -->
+                <!-- แผงควบคุม โมดูลที่ 1: โครงสร้างนิวเคลียส พร่องมวล & พลังงานยึดเหนี่ยว -->
+                <!-- --------------------------------------------------------- -->
+                <div id="leftPanelMod1" class="flex flex-col gap-3.5">
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 space-y-3.5 shadow-xl">
+                        <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                            <span class="text-xs font-heading font-bold text-cyan-300">1. เลือกไอโซโทปมาตรฐาน หรือปรับค่า $(Z, N)$:</span>
+                            <span id="badgeNuclideSymbol" class="font-mono-sci text-xs font-bold px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+                                ⁵⁶₂₆Fe (เหล็ก-56)
+                            </span>
+                        </div>
+
+                        <!-- ปุ่มลัดนิวไคลด์สำคัญ 8 ชนิด -->
+                        <div class="grid grid-cols-4 gap-1.5 font-mono-sci text-[11px]">
+                            <button onclick="selectPresetNuclide(1, 1)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">²₁H (ดิวเทอเรียม)</button>
+                            <button onclick="selectPresetNuclide(2, 2)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700">⁴₂He (แอลฟา)</button>
+                            <button onclick="selectPresetNuclide(6, 6)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700">¹²₆C (คาร์บอน)</button>
+                            <button onclick="selectPresetNuclide(8, 8)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700">¹⁶₈O (ออกซิเจน)</button>
+                            <button onclick="selectPresetNuclide(26, 30)" class="py-1.5 rounded-lg bg-emerald-950 border border-emerald-500/50 text-emerald-200 font-bold">⁵⁶₂₆Fe (เสถียรสุด)</button>
+                            <button onclick="selectPresetNuclide(47, 60)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">¹⁰⁷₄₇Ag (เงิน)</button>
+                            <button onclick="selectPresetNuclide(82, 126)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-purple-300 border border-slate-700">²⁰⁸₈₂Pb (ตะกั่ว)</button>
+                            <button onclick="selectPresetNuclide(92, 146)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700">²³⁸₉₂U (ยูเรเนียม)</button>
+                        </div>
+
+                        <!-- สไลเดอร์ปรับจำนวนโปรตอน Z และจำนวนนิวตรอน N -->
+                        <div class="space-y-2 pt-2 border-t border-slate-800">
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-300 font-heading">จำนวนโปรตอน ($Z$ — เลขอะตอม):</span>
+                                    <span id="dispM1Z" class="font-mono-sci font-bold text-rose-400">Z = 26 โปรตอน</span>
+                                </div>
+                                <input id="sliderM1Z" type="range" min="1" max="95" step="1" value="26" oninput="onMod1ZNInput()" class="w-full">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-300 font-heading">จำนวนนิวตรอน ($N = A - Z$):</span>
+                                    <span id="dispM1N" class="font-mono-sci font-bold text-cyan-300">N = 30 นิวตรอน (A = 56)</span>
+                                </div>
+                                <input id="sliderM1N" type="range" min="1" max="150" step="1" value="30" oninput="onMod1ZNInput()" class="w-full">
+                            </div>
+                        </div>
+
+                        <!-- สวิตช์เปรียบเทียบสถานะรวมเป็นนิวเคลียส vs แยกเป็นนิวคลีออนอิสระ (เพื่ออธิบายส่วนพร่องมวล Δm) -->
+                        <div class="pt-2 border-t border-slate-800 space-y-2">
+                            <span class="text-xs font-heading font-semibold text-slate-200 block">2. โหมดจำลองส่วนพร่องมวล ($\Delta m$) และแรงนิวเคลียร์:</span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button id="btnBoundState" onclick="setNucleonSplitMode(false)" class="p-2 rounded-xl border text-left transition bg-emerald-500/20 border-emerald-400 text-white shadow">
+                                    <div class="text-xs font-heading font-bold text-emerald-300">🔗 รวมเป็นนิวเคลียส ($M_{\text{nuc}}$)</div>
+                                    <div class="text-[10px] text-slate-300">คายพลังงานยึดเหนี่ยว $BE = \Delta m c^2$</div>
+                                </button>
+                                <button id="btnSplitState" onclick="setNucleonSplitMode(true)" class="p-2 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white">
+                                    <div class="text-xs font-heading font-bold text-amber-300">💥 แยกนิวคลีออนอิสระ</div>
+                                    <div class="text-[10px]">มวลรวม $Zm_p + Nm_n$ มากกว่า $M_{\text{nuc}}$!</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button onclick="recordTableData(1)" class="w-full py-2.5 px-4 rounded-xl font-heading font-semibold text-xs sm:text-sm bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white shadow-lg transition flex items-center justify-center gap-2">
+                            <span>📥 บันทึกข้อมูลนิวเคลียสลงตารางที่ 1</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- --------------------------------------------------------- -->
+                <!-- แผงควบคุม โมดูลที่ 2: การสลายตัวกัมมันตรังสี (α, β⁻, β⁺, γ) & สนามแม่เหล็ก -->
+                <!-- --------------------------------------------------------- -->
+                <div id="leftPanelMod2" class="hidden flex-col gap-3.5">
+                    <!-- สวิตช์เลือกโหมด 2A (กลไกระดับนิวเคลียส) vs 2B (การเบี่ยงเบนในสนามแม่เหล็กและแผ่นกั้นรังสี) -->
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-3.5 shadow-xl">
+                        <div class="text-xs font-heading font-bold text-slate-300 mb-2">เลือกมุมมองการศึกษาการสลายตัวกัมมันตรังสี:</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="btnSub2A" onclick="setMod2Submode('2A')" class="p-2.5 rounded-xl border text-left transition bg-cyan-500/20 border-cyan-400 text-white shadow">
+                                <div class="text-xs font-heading font-bold text-cyan-300">🔬 โหมด 2A: กลไกระดับนิวเคลียส</div>
+                                <div class="text-[10px] text-slate-300">สมการสลายตัว & พลังงาน $Q$</div>
+                            </button>
+                            <button id="btnSub2B" onclick="setMod2Submode('2B')" class="p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white">
+                                <div class="text-xs font-heading font-bold text-purple-300">🧲 โหมด 2B: สนามแม่เหล็ก & แผ่นกั้น</div>
+                                <div class="text-[10px]">เปรียบเทียบ $\alpha, \beta^-, \beta^+, \gamma$ พร้อมกัน</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- คอนโทรลย่อย 2A: เลือกโหมดการสลายตัวกัมมันตรังสี 4 ชนิด -->
+                    <div id="ctrlBox2A" class="bg-slate-900 rounded-2xl border border-slate-800 p-4 space-y-3.5 shadow-xl">
+                        <span class="text-xs font-heading font-bold text-cyan-300 block">1. เลือกรูปแบบการสลายตัวกัมมันตรังสี (Decay Mode):</span>
+                        <div class="grid grid-cols-2 gap-2 text-xs font-heading">
+                            <button id="btnDecay_alpha" onclick="selectDecayMode('alpha')" class="p-2.5 rounded-xl border text-left transition bg-amber-500/20 border-amber-400 text-white shadow">
+                                <div class="font-bold text-amber-300">1) แอลฟา ($\alpha$: $^4_2\text{He}$)</div>
+                                <div class="text-[10px] font-mono-sci text-slate-300">²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He</div>
+                            </button>
+                            <button id="btnDecay_betaminus" onclick="selectDecayMode('betaminus')" class="p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white">
+                                <div class="font-bold text-cyan-300">2) บีตาลบ ($\beta^-$: $e^- + \bar{\nu}_e$)</div>
+                                <div class="text-[10px] font-mono-sci">¹⁴₆C → ¹⁴₇N + e⁻ + ν̄_e</div>
+                            </button>
+                            <button id="btnDecay_betaplus" onclick="selectDecayMode('betaplus')" class="p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white">
+                                <div class="font-bold text-pink-300">3) บีตาบวก ($\beta^+$: $e^+ + \nu_e$)</div>
+                                <div class="text-[10px] font-mono-sci">²²₁₁Na → ²²₁₀Ne + e⁺ + ν_e</div>
+                            </button>
+                            <button id="btnDecay_gamma" onclick="selectDecayMode('gamma')" class="p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white">
+                                <div class="font-bold text-emerald-300">4) แกมมา ($\gamma$: โฟตอน)</div>
+                                <div class="text-[10px] font-mono-sci">¹³⁷₅₆Ba* → ¹³⁷₅₆Ba + γ</div>
+                            </button>
+                        </div>
+
+                        <div id="decayEquationBanner" class="bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono-sci text-xs text-amber-200 leading-relaxed"></div>
+
+                        <div class="flex gap-2">
+                            <button onclick="triggerSingleDecayAnimation()" class="flex-1 py-2.5 px-3 rounded-xl font-heading font-bold text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 shadow transition">
+                                💥 กระตุ้นการสลายตัวซ้ำ
+                            </button>
+                            <button onclick="recordTableData(2)" class="flex-1 py-2.5 px-3 rounded-xl font-heading font-semibold text-xs bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white shadow transition">
+                                📥 บันทึกลงตารางที่ 2
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- คอนโทรลย่อย 2B: การเบี่ยงเบนในสนามแม่เหล็กและอำนาจทะลุทะลวงผ่านแผ่นกั้น -->
+                    <div id="ctrlBox2B" class="hidden bg-slate-900 rounded-2xl border border-slate-800 p-4 space-y-3.5 shadow-xl">
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between items-center text-xs">
+                                <label for="sliderM2BMag" class="font-heading font-semibold text-slate-200">1. ความเข้มสนามแม่เหล็กตั้งฉาก ($B_z$):</label>
+                                <span id="dispM2BMag" class="font-mono-sci font-bold text-purple-300">0.40 T</span>
+                            </div>
+                            <input id="sliderM2BMag" type="range" min="-1.00" max="1.00" step="0.05" value="0.40" oninput="onMod2BInput()" class="w-full">
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-800 space-y-2">
+                            <span class="text-xs font-heading font-semibold text-slate-200 block">2. ทดสอบแผ่นวัสดุกั้นรังสี (ศึกษาอำนาจทะลุทะลวง):</span>
+                            <div class="grid grid-cols-4 gap-1.5 text-[11px] font-heading">
+                                <button id="btnShield_none" onclick="setRadiationShield('none')" class="py-1.5 rounded-lg border bg-cyan-500/20 border-cyan-400 text-white font-semibold">ไม่กั้น</button>
+                                <button id="btnShield_paper" onclick="setRadiationShield('paper')" class="py-1.5 rounded-lg border bg-slate-950 border-slate-800 text-amber-200">กระดาษ (กั้น α)</button>
+                                <button id="btnShield_al" onclick="setRadiationShield('al')" class="py-1.5 rounded-lg border bg-slate-950 border-slate-800 text-sky-200">อะลูมิเนียม (กั้น β)</button>
+                                <button id="btnShield_pb" onclick="setRadiationShield('pb')" class="py-1.5 rounded-lg border bg-slate-950 border-slate-800 text-purple-200">ตะกั่วหนา (ลด γ)</button>
+                            </div>
+                        </div>
+
+                        <button onclick="recordTableData(2)" class="w-full py-2.5 px-4 rounded-xl font-heading font-semibold text-xs sm:text-sm bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-lg transition">
+                            📥 บันทึกผลการจำแนกรังสีลงตารางที่ 2
+                        </button>
+                    </div>
+                </div>
+
+                <!-- --------------------------------------------------------- -->
+                <!-- แผงควบคุม โมดูลที่ 3: ปฏิบัติการที่ 6 ลูกเต๋ากัมมันตรังสี 3 มิติ & ครึ่งชีวิต -->
+                <!-- --------------------------------------------------------- -->
+                <div id="leftPanelMod3" class="hidden flex-col gap-3.5">
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 space-y-3.5 shadow-xl">
+                        <!-- สวิตช์โหมด 3A (ชุดทดลองลูกเต๋ากัมมันตรังสีสำหรับโรงเรียน) vs 3B (ไอโซโทปจริงกับหัววัดไกเกอร์) -->
+                        <div>
+                            <div class="text-xs font-heading font-bold text-emerald-300 mb-2">1. เลือกรูปแบบปฏิบัติการครึ่งชีวิต (ปฏิบัติการที่ 6 มคอ.3):</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button id="btnSub3A" onclick="setMod3Submode('3A')" class="p-2.5 rounded-xl border text-left transition bg-emerald-500/20 border-emerald-400 text-white shadow">
+                                    <div class="text-xs font-heading font-bold text-emerald-300">🎲 โหมด 3A: ลูกเต๋ากัมมันตรังสี</div>
+                                    <div class="text-[10px] text-slate-300">อุปมาอุปไมยการทอดลูกเต๋า 3 มิติ</div>
+                                </button>
+                                <button id="btnSub3B" onclick="setMod3Submode('3B')" class="p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white">
+                                    <div class="text-xs font-heading font-bold text-cyan-300">📟 โหมด 3B: หัววัดไกเกอร์-มุลเลอร์</div>
+                                    <div class="text-[10px]">วัดอัตราการนับกัมมันตรังสีตามเวลาจริง</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- คอนโทรล 3A: ชุดทดลองลูกเต๋ากัมมันตรังสี 3 มิติ -->
+                        <div id="ctrlBox3A" class="space-y-3 pt-1">
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-slate-300 font-heading font-semibold">เลือกจำนวนหน้าของลูกเต๋า ($S$ — โอกาสหงายหน้าสลายตัว $p = 1/S$):</span>
+                                </div>
+                                <div class="grid grid-cols-4 gap-1.5 font-mono-sci text-[11px]">
+                                    <button id="btnDice_2" onclick="selectDiceSides(2)" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">เหรียญ 2 หน้า<br>p = 1/2</button>
+                                    <button id="btnDice_6" onclick="selectDiceSides(6)" class="py-1.5 rounded-xl bg-emerald-600 text-white font-bold shadow">ลูกเต๋า 6 หน้า<br>p = 1/6</button>
+                                    <button id="btnDice_10" onclick="selectDiceSides(10)" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">ลูกเต๋า 10 หน้า<br>p = 1/10</button>
+                                    <button id="btnDice_20" onclick="selectDiceSides(20)" class="py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">ลูกเต๋า 20 หน้า<br>p = 1/20</button>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-slate-300 font-heading">จำนวนลูกเต๋าเริ่มต้น ($N_0$):</span>
+                                    <span id="dispM3N0" class="font-mono-sci font-bold text-cyan-300">200 ลูก</span>
+                                </div>
+                                <input id="sliderM3N0" type="range" min="60" max="300" step="20" value="200" oninput="onMod3N0Change(this.value)" class="w-full">
+                            </div>
+
+                            <!-- แผงสถิติจำนวนคงเหลือปัจจุบัน -->
+                            <div class="bg-slate-950 rounded-xl border border-slate-800 p-3 grid grid-cols-3 gap-2 text-center font-mono-sci">
+                                <div>
+                                    <div class="text-[10px] text-slate-400 font-heading">ครั้งที่ทอด ($t$)</div>
+                                    <div id="statThrowStep" class="text-sm font-bold text-amber-300">0</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] text-slate-400 font-heading">ยังไม่สลาย ($N$)</div>
+                                    <div id="statRemainingN" class="text-sm font-bold text-emerald-300">200</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] text-slate-400 font-heading">สลายในรอบนี้ ($\Delta N$)</div>
+                                    <div id="statDecayedDelta" class="text-sm font-bold text-rose-400">0</div>
+                                </div>
+                            </div>
+
+                            <!-- ปุ่มกดทอดลูกเต๋า 3 มิติ -->
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="rollDiceNextStep()" class="py-2.5 px-3 rounded-xl font-heading font-bold text-xs sm:text-sm bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg transition">
+                                    🎲 ทอดลูกเต๋ารอบถัดไป (+1)
+                                </button>
+                                <button onclick="autoRoll15Steps()" class="py-2.5 px-3 rounded-xl font-heading font-semibold text-xs bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-500/40 transition">
+                                    ⚡ ทอดรวดเดียว 12 รอบ
+                                </button>
+                            </div>
+
+                            <button onclick="resetDiceExperiment()" class="w-full py-1.5 rounded-xl text-xs font-heading bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                                🔄 ตั้งต้นลูกเต๋าใหม่ทั้งหมด ($t = 0, N = N_0$)
+                            </button>
+                        </div>
+
+                        <!-- คอนโทรล 3B: การทดลองวัดครึ่งชีวิตไอโซโทปจริงด้วยหัววัดไกเกอร์-มุลเลอร์ -->
+                        <div id="ctrlBox3B" class="hidden space-y-3 pt-1">
+                            <div>
+                                <span class="text-xs font-heading text-slate-300 block mb-1">เลือกไอโซโทปกัมมันตรังสีมาตรฐาน:</span>
+                                <select id="selectIsoKey" onchange="onSelectIsotope(this.value)" class="w-full bg-slate-950 text-xs text-cyan-300 font-mono-sci rounded-xl px-3 py-2 border border-slate-700">
+                                    <option value="Ba137m">¹³⁷Ba* (แบเรียม-137m | T₁/₂ = 2.55 นาที | ใช้ในห้องเรียน)</option>
+                                    <option value="Rn220">²²⁰Rn (เรดอน-220 | T₁/₂ = 55.6 วินาที)</option>
+                                    <option value="I131">¹³¹I (ไอโอดีน-131 ทางการแพทย์ | T₁/₂ = 8.02 วัน)</option>
+                                    <option value="Co60">⁶⁰Co (โคบอลต์-60 | T₁/₂ = 5.27 ปี)</option>
+                                    <option value="C14">¹⁴C (คาร์บอน-14 วัดอายุวัตถุโบราณ | T₁/₂ = 5,730 ปี)</option>
+                                </select>
+                            </div>
+
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-slate-300 font-heading">เวลาที่ผ่านไป ($t / T_{1/2}$):</span>
+                                    <span id="dispM3IsoTime" class="font-mono-sci font-bold text-amber-300">1.00 T₁/₂ (เหลือ 50.0%)</span>
+                                </div>
+                                <input id="sliderM3IsoT" type="range" min="0.00" max="5.00" step="0.05" value="1.00" oninput="onIsoTimeSlider()" class="w-full">
+                                <div class="grid grid-cols-5 gap-1 font-mono-sci text-[11px] pt-1">
+                                    <button onclick="setQuickHalfLifeMultiple(0)" class="py-1 rounded bg-slate-800 text-slate-200">0 T₁/₂</button>
+                                    <button onclick="setQuickHalfLifeMultiple(1)" class="py-1 rounded bg-cyan-950 border border-cyan-500/40 text-cyan-200">1 T₁/₂</button>
+                                    <button onclick="setQuickHalfLifeMultiple(2)" class="py-1 rounded bg-slate-800 text-slate-200">2 T₁/₂</button>
+                                    <button onclick="setQuickHalfLifeMultiple(3)" class="py-1 rounded bg-slate-800 text-slate-200">3 T₁/₂</button>
+                                    <button onclick="setQuickHalfLifeMultiple(4)" class="py-1 rounded bg-slate-800 text-slate-200">4 T₁/₂</button>
+                                </div>
+                            </div>
+
+                            <button onclick="recordTableData(3)" class="w-full py-2.5 px-4 rounded-xl font-heading font-semibold text-xs sm:text-sm bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 shadow-lg transition">
+                                📥 บันทึกค่าการสลายตัวลงตารางที่ 3
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- คอลัมน์กลาง (Center Panel - 5 cols): ฉาก 3 มิติ + ตารางบันทึกผล -->
+            <!-- ============================================================= -->
+            <div class="xl:col-span-5 flex flex-col gap-4">
+
+                <!-- กล่องฉากจำลอง 3 มิติ (Three.js WebGL Viewport) -->
+                <div class="relative bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-2xl">
+                    <!-- แถบสถานะลอยด้านบนฉาก 3 มิติ -->
+                    <div class="absolute top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                        <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto">
+                            <span id="badge3DMode" class="px-2.5 py-1 rounded-full text-[11px] font-heading font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 backdrop-blur-md">
+                                โมดูล 1: นิวเคลียส ⁵⁶₂₆Fe (Z=26, N=30)
+                            </span>
+                            <span id="badge3DTelemetry" class="font-mono-sci px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-950/90 text-amber-300 border border-slate-700 backdrop-blur-md">
+                                R = 4.59 fm | BE/A = 8.79 MeV
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-1 pointer-events-auto">
+                            <button id="btnPause" onclick="togglePause()" class="px-2.5 py-1 rounded-lg text-[11px] font-heading font-semibold bg-slate-950/85 hover:bg-slate-800 text-emerald-300 border border-slate-700 backdrop-blur-md transition">
+                                ⏸ หยุดเวลา
+                            </button>
+                            <button id="btnToggleLabels" onclick="toggle3DLabels()" class="px-2 py-1 rounded-lg text-[11px] font-heading font-medium bg-slate-950/85 hover:bg-slate-800 text-sky-300 border border-slate-700 backdrop-blur-md transition">
+                                ป้าย: เปิด
+                            </button>
+                            <button onclick="resetCameraView()" class="px-2 py-1 rounded-lg text-[11px] font-heading font-medium bg-slate-950/85 hover:bg-slate-800 text-slate-300 border border-slate-700 backdrop-blur-md transition">
+                                🎥 รีเซ็ต
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- พื้นที่เรนเดอร์ WebGL 3D -->
+                    <div id="threeViewport" class="relative w-full h-[360px] sm:h-[400px] cursor-grab active:cursor-grabbing overflow-hidden">
+                        <div id="labels3DOverlay">
+                            <div id="lbl3D_1" class="label-3d">โปรตอน Z ตัว (ประจุ +e)</div>
+                            <div id="lbl3D_2" class="label-3d">นิวตรอน N ตัว (เป็นกลาง)</div>
+                            <div id="lbl3D_3" class="label-3d">ขอบเขตรัศมี R = 1.2 A¹/³ fm</div>
+                        </div>
+                    </div>
+
+                    <!-- แถบคำอธิบายสัญลักษณ์สีใต้ฉาก 3 มิติ -->
+                    <div class="bg-slate-950/95 border-t border-slate-800 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> โปรตอน ($p^+$)</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span> นิวตรอน ($n^0$)</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> รังสี/อนุภาคที่ปลดปล่อย</span>
+                        </div>
+                        <span>🖱️ ลากหมุน 360° • เลื่อนลูกกลิ้งซูม</span>
+                    </div>
+                </div>
+
+                <!-- ส่วนตารางบันทึกผลการทดลอง 3 แท็บ (ใต้ฉาก 3 มิติ) -->
+                <section class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+                    <div class="flex flex-wrap items-center justify-between border-b border-slate-800 bg-slate-950/80 px-3.5 py-2.5 gap-2">
+                        <div class="flex flex-wrap items-center gap-1">
+                            <button id="tabBtn1" onclick="switchTableTab(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-heading font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition">
+                                ตาราง 1: พลังงานยึดเหนี่ยว (<span id="cntTab1">0</span>)
+                            </button>
+                            <button id="tabBtn2" onclick="switchTableTab(2)" class="px-2.5 py-1.5 rounded-lg text-xs font-heading font-semibold text-slate-400 hover:text-white transition">
+                                ตาราง 2: ชนิดกัมมันตรังสี (<span id="cntTab2">0</span>)
+                            </button>
+                            <button id="tabBtn3" onclick="switchTableTab(3)" class="px-2.5 py-1.5 rounded-lg text-xs font-heading font-semibold text-slate-400 hover:text-white transition">
+                                ตาราง 3: ปฏิบัติการที่ 6 ครึ่งชีวิต (<span id="cntTab3">0</span>)
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button onclick="fillSampleTableData()" class="px-2.5 py-1 rounded-lg text-[11px] font-heading font-medium bg-sky-600/20 hover:bg-sky-600/35 text-sky-300 border border-sky-500/40 transition">
+                                ✨ เติมตัวอย่าง
+                            </button>
+                            <button onclick="exportActiveTableCSV()" class="px-2.5 py-1 rounded-lg text-[11px] font-heading font-semibold bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/40 transition">
+                                ⬇ ส่งออก CSV
+                            </button>
+                            <button onclick="clearActiveTable()" class="px-2 py-1 rounded-lg text-[11px] font-heading font-medium bg-rose-600/15 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 transition">
+                                🗑 ล้าง
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-3 overflow-x-auto max-h-64">
+                        <table class="w-full text-left border-collapse text-[11px]">
+                            <thead id="tableHead" class="bg-slate-950 text-slate-300 font-heading border-b border-slate-800 sticky top-0"></thead>
+                            <tbody id="tableBody" class="divide-y divide-slate-800/70 font-mono-sci text-slate-200"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- ============================================================= -->
+            <!-- คอลัมน์ขวา (Right Panel - 3 cols): กราฟคู่เรียลไทม์ + การ์ดสมการคำนวณ -->
+            <!-- ============================================================= -->
+            <div class="xl:col-span-3 flex flex-col gap-4">
+
+                <!-- กราฟวิทยาศาสตร์ที่ 1 (ด้านบน) -->
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-3.5 shadow-xl flex flex-col">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <h3 id="titleGraphTop" class="text-xs font-heading font-bold text-white flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                            กราฟพลังงานยึดเหนี่ยวต่อนิวคลีออน $BE/A$ กับ $A$
+                        </h3>
+                        <span id="badgeGraphTop" class="font-mono-sci text-[11px] px-2 py-0.5 rounded bg-slate-950 text-cyan-300 border border-slate-800">
+                            8.79 MeV
+                        </span>
+                    </div>
+                    <div class="w-full h-44 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                        <canvas id="canvasGraphTop" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+                <!-- กราฟวิทยาศาสตร์ที่ 2 (ตรงกลาง) -->
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-3.5 shadow-xl flex flex-col">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <h3 id="titleGraphBottom" class="text-xs font-heading font-bold text-white flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            องค์ประกอบแบบจำลองหยดของเหลว (SEMF)
+                        </h3>
+                        <span id="badgeGraphBottom" class="font-mono-sci text-[11px] px-2 py-0.5 rounded bg-slate-950 text-amber-300 border border-slate-800">
+                            Δm = 0.528 u
+                        </span>
+                    </div>
+                    <div class="w-full h-44 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                        <canvas id="canvasGraphBottom" class="w-full h-full block"></canvas>
+                    </div>
+                </div>
+
+                <!-- การ์ดแสดงรายละเอียดการคำนวณแบบเรียลไทม์ (Real-Time Calculation Breakdown Card) -->
+                <div class="bg-slate-900 rounded-2xl border border-cyan-500/35 p-4 shadow-xl space-y-2.5">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <h3 class="text-xs font-heading font-bold text-cyan-300 flex items-center gap-1.5">
+                            <span>🧮</span>
+                            <span>สรุปสมการและค่าการคำนวณเรียลไทม์</span>
+                        </h3>
+                        <span id="badgeCalcMode" class="text-[10px] font-mono-sci px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-500/30">
+                            Binding Energy
+                        </span>
+                    </div>
+                    <div id="calcBreakdownContent" class="space-y-1.5 text-xs font-mono-sci text-slate-200 leading-relaxed"></div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ส่วนท้าย (Footer) -->
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-3 px-4 text-center text-xs text-slate-400 mt-4">
+        ห้องปฏิบัติการเสมือนจริงเชิงโต้ตอบเรียลไทม์ 3 มิติ รายวิชา <strong class="text-slate-200">4012920 ฟิสิกส์ยุคใหม่</strong> (สัปดาห์ที่ 13 / บทที่ 13) • ผู้รับผิดชอบรายวิชาและผู้สอน: <strong class="text-amber-300">ผศ.ดร.ชีวะ ทัศนา</strong> • หลักสูตรครุศาสตรบัณฑิต สาขาวิชาฟิสิกส์ มหาวิทยาลัยราชภัฏรำไพพรรณี
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- สคริปต์คำนวณฟิสิกส์นิวเคลียร์ กัมมันตภาพรังสี และปฏิบัติการครึ่งชีวิต 3 มิติ -->
+    <!-- ===================================================================== -->
+    <script>
+        // =========================================================================
+        // 1. ค่าคงตัวทางนิวเคลียร์ฟิสิกส์และฐานข้อมูลไอโซโทป
+        // =========================================================================
+        const MP_U = 1.0072764666;            // มวลโปรตอนอิสระ (u)
+        const MN_U = 1.0086649158;            // มวลนิวตรอนอิสระ (u)
+        const U_TO_MEV = 931.4941;            // 1 u = 931.494 MeV/c^2
+        const R0_FM = 1.20;                   // ค่าคงตัวรัศมีนิวเคลียส R_0 = 1.20 fm
+
+        // รายชื่อธาตุตามเลขอะตอม Z
+        const CHEM_SYMBOLS = [
+            'n', 'H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne',
+            'Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar', 'K', 'Ca',
+            'Sc', 'Ti', 'V', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn',
+            'Ga', 'Ge', 'As', 'Se', 'Br', 'Kr', 'Rb', 'Sr', 'Y', 'Zr',
+            'Nb', 'Mo', 'Tc', 'Ru', 'Rh', 'Pd', 'Ag', 'Cd', 'In', 'Sn',
+            'Sb', 'Te', 'I', 'Xe', 'Cs', 'Ba', 'La', 'Ce', 'Pr', 'Nd',
+            'Pm', 'Sm', 'Eu', 'Gd', 'Tb', 'Dy', 'Ho', 'Er', 'Tm', 'Yb',
+            'Lu', 'Hf', 'Ta', 'W', 'Re', 'Os', 'Ir', 'Pt', 'Au', 'Hg',
+            'Tl', 'Pb', 'Bi', 'Po', 'At', 'Rn', 'Fr', 'Ra', 'Ac', 'Th',
+            'Pa', 'U', 'Np', 'Pu', 'Am'
+        ];
+
+        // ฐานข้อมูลการสลายตัวกัมมันตรังสี 4 โหมด (โมดูลที่ 2A)
+        const DECAY_MODES = {
+            alpha: {
+                key: 'alpha',
+                nameTH: 'การสลายตัวให้รังสีแอลฟา (α)',
+                eqText: '²³⁸₉₂U ⟶ ²³⁴₉₀Th + ⁴₂He (α) + 4.27 MeV',
+                parentSym: '²³⁸₉₂U',
+                daughterSym: '²³⁴₉₀Th',
+                emittedSym: '⁴₂He²⁺ (α)',
+                dZ: -2, dN: -2, dA: -4,
+                Q_MeV: 4.27,
+                mechTH: 'อนุภาคแอลฟา (2p+2n) ทะลุผ่านกำแพงศักย์คูลอมบ์ด้วยอุโมงค์ควอนตัม'
+            },
+            betaminus: {
+                key: 'betaminus',
+                nameTH: 'การสลายตัวให้รังสีบีตาลบ (β⁻)',
+                eqText: '¹⁴₆C ⟶ ¹⁴₇N + e⁻ (β⁻) + ν̄_e + 0.156 MeV',
+                parentSym: '¹⁴₆C',
+                daughterSym: '¹⁴₇N',
+                emittedSym: 'e⁻ + ν̄_e',
+                dZ: +1, dN: -1, dA: 0,
+                Q_MeV: 0.156,
+                mechTH: 'นิวตรอนในนิวเคลียสเปลี่ยนเป็นโปรตอน (n → p + e⁻ + ν̄_e) ผ่านแรงนิวเคลียร์อย่างอ่อน'
+            },
+            betaplus: {
+                key: 'betaplus',
+                nameTH: 'การสลายตัวให้รังสีบีตาบวก (β⁺ / โพซิตรอน)',
+                eqText: '²²₁₁Na ⟶ ²²₁₀Ne + e⁺ (β⁺) + ν_e + 1.82 MeV',
+                parentSym: '²²₁₁Na',
+                daughterSym: '²²₁₀Ne',
+                emittedSym: 'e⁺ + ν_e',
+                dZ: -1, dN: +1, dA: 0,
+                Q_MeV: 1.82,
+                mechTH: 'โปรตอนในนิวเคลียสเปลี่ยนเป็นนิวตรอน (p → n + e⁺ + ν_e) ปล่อยโพซิตรอนและนิวทริโน'
+            },
+            gamma: {
+                key: 'gamma',
+                nameTH: 'การสลายตัวให้รังสีแกมมา (γ)',
+                eqText: '¹³⁷₅₆Ba* ⟶ ¹³⁷₅₆Ba + γ (0.662 MeV)',
+                parentSym: '¹³⁷₅₆Ba*',
+                daughterSym: '¹³⁷₅₆Ba',
+                emittedSym: 'โฟตอน γ (662 keV)',
+                dZ: 0, dN: 0, dA: 0,
+                Q_MeV: 0.662,
+                mechTH: 'นิวเคลียสในสถานะกระตุ้นลดระดับพลังงานลงสู่สถานะพื้นโดยคายโฟตอนแกมมาพลังงานสูง'
+            }
+        };
+
+        // ฐานข้อมูลไอโซโทปจริงสำหรับโหมด 3B (หัววัดไกเกอร์-มุลเลอร์)
+        const RADIOISOTOPES = {
+            Ba137m: { key: 'Ba137m', nameTH: 'แบเรียม-137m (¹³⁷Ba*)', halfLifeVal: 2.55, unitTH: 'นาที', radiation: 'γ (662 keV)' },
+            Rn220:  { key: 'Rn220',  nameTH: 'เรดอน-220 (²²⁰Rn)',      halfLifeVal: 55.6, unitTH: 'วินาที', radiation: 'α (6.29 MeV)' },
+            I131:   { key: 'I131',   nameTH: 'ไอโอดีน-131 (¹³¹I)',      halfLifeVal: 8.02, unitTH: 'วัน',   radiation: 'β⁻, γ' },
+            Co60:   { key: 'Co60',   nameTH: 'โคบอลต์-60 (⁶⁰Co)',      halfLifeVal: 5.27, unitTH: 'ปี',    radiation: 'β⁻, γ (1.17, 1.33 MeV)' },
+            C14:    { key: 'C14',    nameTH: 'คาร์บอน-14 (¹⁴C)',        halfLifeVal: 5730, unitTH: 'ปี',    radiation: 'β⁻ (156 keV)' }
+        };
+
+        // สถานะกลางของแอปพลิเคชัน
+        const state = {
+            activeModule: 1,       // 1 = โครงสร้างนิวเคลียส, 2 = การสลายตัวกัมมันตรังสี, 3 = ปฏิบัติการที่ 6 ครึ่งชีวิต
+            activeTable: 1,        // 1, 2, 3
+            paused: false,
+            showLabels: true,
+            simTime: 0,
+
+            // โมดูลที่ 1: โครงสร้างนิวเคลียส 3 มิติ พร่องมวล & พลังงานยึดเหนี่ยว
+            m1: {
+                Z: 26,
+                N: 30,
+                splitMode: false   // false = รวมเป็นนิวเคลียส, true = แยกเป็นนิวคลีออนอิสระ
+            },
+
+            // โมดูลที่ 2: การสลายตัวกัมมันตรังสี 3 มิติ
+            m2: {
+                submode: '2A',     // '2A' (กลไกระดับนิวเคลียส) หรือ '2B' (สนามแม่เหล็ก & แผ่นกั้นรังสี)
+                decayKey: 'alpha',
+                animProgress: 0,
+                magB_T: 0.40,
+                shield: 'none'     // 'none', 'paper', 'al', 'pb'
+            },
+
+            // โมดูลที่ 3: ปฏิบัติการที่ 6 ลูกเต๋ากัมมันตรังสี 3 มิติ & การหาค่าครึ่งชีวิต
+            m3: {
+                submode: '3A',     // '3A' (ชุดทดลองลูกเต๋ากัมมันตรังสี) หรือ '3B' (หัววัดไกเกอร์ไอโซโทปจริง)
+                diceSides: 6,      // S = 2, 6, 10, 20
+                N0: 200,
+                step: 0,
+                remainingN: 200,
+                lastDecayed: 0,
+                diceStates: [],    // อาเรย์เก็บสถานะของลูกเต๋าแต่ละลูก { alive: true, rotTarget: ... }
+                history: [{ step: 0, N: 200, dN: 0 }],
+                // สำหรับโหมด 3B
+                isoKey: 'Ba137m',
+                tHalfMultiple: 1.00
+            },
+
+            // ข้อมูลตารางบันทึกผล 3 แท็บ
+            tables: {
+                1: [],
+                2: [],
+                3: []
+            }
+        };
+
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            const cls = type === 'success'
+                ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+                : 'bg-slate-900/95 border-cyan-500/50 text-cyan-200';
+            el.className = `px-4 py-2.5 rounded-xl border text-xs font-heading font-medium shadow-xl backdrop-blur-md transition-all duration-300 ${cls}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(8px)';
+                setTimeout(() => el.remove(), 280);
+            }, 2600);
+        }
+
+        function openTeacherModal() {
+            const m = document.getElementById('teacherModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeTeacherModal() {
+            const m = document.getElementById('teacherModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        // =========================================================================
+        // 2. เอนจินคำนวณทางนิวเคลียร์ฟิสิกส์ของทั้ง 3 โมดูล
+        // =========================================================================
+
+        // คำนวณพลังงานยึดเหนี่ยวด้วยสมการมวลกึ่งประจักษ์ของไวซ์ซักเคอร์ (Weizsäcker Semi-Empirical Mass Formula)
+        // พร้อมค่าจริงสำหรับนิวไคลด์เบาที่สำคัญ (²H, ⁴He, ¹²C, ¹⁶O, ⁵⁶Fe, ²⁰⁸Pb, ²³⁸U)
+        function calcNuclearBindingProperties(Z = state.m1.Z, N = state.m1.N) {
+            const A = Z + N;
+            const sym = CHEM_SYMBOLS[Math.min(CHEM_SYMBOLS.length - 1, Z)] || 'X';
+            const radiusFm = R0_FM * Math.pow(A, 1.0 / 3.0);
+
+            // พจน์ทั้ง 5 ของแบบจำลองหยดของเหลว (Liquid-Drop Model SEMF ในหน่วย MeV)
+            const aV = 15.75, aS = 17.80, aC = 0.711, aA = 23.70, aP = 11.18;
+            const termVol = aV * A;
+            const termSurf = aS * Math.pow(A, 2.0 / 3.0);
+            const termCoul = aC * (Z * (Z - 1.0)) / Math.pow(A, 1.0 / 3.0);
+            const termAsym = aA * Math.pow(A - 2.0 * Z, 2) / A;
+
+            let termPair = 0;
+            if (A > 1) {
+                if (Z % 2 === 0 && N % 2 === 0) termPair = +aP / Math.sqrt(A);
+                else if (Z % 2 === 1 && N % 2 === 1) termPair = -aP / Math.sqrt(A);
+            }
+
+            let BE_total_MeV = Math.max(0, termVol - termSurf - termCoul - termAsym + termPair);
+
+            // ปรับเทียบค่าจริงสำหรับนิวไคลด์มาตรฐานที่ผู้เรียนพบบ่อยในบทเรียน
+            if (Z === 1 && N === 1) BE_total_MeV = 2.224;         // ²H
+            else if (Z === 2 && N === 2) BE_total_MeV = 28.296;   // ⁴He
+            else if (Z === 6 && N === 6) BE_total_MeV = 92.162;   // ¹²C
+            else if (Z === 8 && N === 8) BE_total_MeV = 127.619;  // ¹⁶O
+            else if (Z === 26 && N === 30) BE_total_MeV = 492.254;// ⁵⁶Fe (BE/A = 8.790 MeV)
+            else if (Z === 82 && N === 126) BE_total_MeV = 1636.43;// ²⁰⁸Pb
+            else if (Z === 92 && N === 146) BE_total_MeV = 1801.69;// ²³⁸U
+
+            const BE_per_A_MeV = BE_total_MeV / A;
+            const massDefect_u = BE_total_MeV / U_TO_MEV;
+            const freeNucleonMass_u = Z * MP_U + N * MN_U;
+            const nuclearMass_u = freeNucleonMass_u - massDefect_u;
+
+            return {
+                Z, N, A, sym, radiusFm,
+                termVol, termSurf, termCoul, termAsym, termPair,
+                BE_total_MeV, BE_per_A_MeV,
+                massDefect_u, freeNucleonMass_u, nuclearMass_u
+            };
+        }
+
+        // คำนวณพารามิเตอร์ทางสถิติของการสลายตัวลูกเต๋ากัมมันตรังสี (โมดูล 3A)
+        function calcDiceDecayParameters() {
+            const S = state.m3.diceSides;
+            const p = 1.0 / S;
+            // ค่าคงตัวการสลายตัวแม่นยำต่อการทอด 1 ครั้ง: (1 - 1/S)^t = e^(-λ_exact * t) => λ_exact = -ln(1 - 1/S)
+            const lambdaExact = -Math.log(1.0 - p);
+            const halfLifeThrowsExact = Math.LN2 / lambdaExact;
+
+            // คำนวณความชันจากการถดถอยเชิงเส้นของข้อมูลที่ทอดได้จริง ln(N/N0) = -λ_exp * t
+            let sumT = 0, sumT2 = 0, sumTLn = 0, validPts = 0;
+            state.m3.history.forEach(pt => {
+                if (pt.N > 0) {
+                    const y = Math.log(pt.N / state.m3.N0);
+                    sumT += pt.step;
+                    sumT2 += pt.step * pt.step;
+                    sumTLn += pt.step * y;
+                    validPts++;
+                }
+            });
+
+            let lambdaExp = lambdaExact;
+            if (validPts >= 2 && sumT2 > 0) {
+                lambdaExp = Math.max(0.01, -sumTLn / sumT2);
+            }
+            const halfLifeExp = Math.LN2 / lambdaExp;
+
+            return {
+                S, p, lambdaExact, halfLifeThrowsExact,
+                lambdaExp, halfLifeExp
+            };
+        }
+
+        // =========================================================================
+        // 3. การสร้างฉาก 3 มิติด้วย Three.js (ครบทั้ง 3 โมดูล)
+        // =========================================================================
+        let scene, camera, renderer, controls;
+        const anchors3D = { p1: new THREE.Vector3(), p2: new THREE.Vector3(), p3: new THREE.Vector3() };
+
+        // วัตถุโมดูล 1 (นิวเคลียส 3 มิติ & ทรงกลมรัศมี R)
+        let grpMod1, m1NucleonsGroup, m1RadiusShellMesh, m1NucleonList = [];
+
+        // วัตถุโมดูล 2 (การสลายตัวระดับนิวเคลียส 2A & ลำรังสีในสนามแม่เหล็ก 2B)
+        let grpMod2, grpSub2A, grpSub2B;
+        let m2AParentCluster, m2AEmittedGroup, m2ANeutrinoMesh, m2AGammaWaveLine;
+        let m2BShieldMesh, m2BTrackAlpha, m2BTrackBetaMinus, m2BTrackBetaPlus, m2BTrackGamma;
+
+        // วัตถุโมดูล 3 (ถาดลูกเต๋ากัมมันตรังสี 3 มิติ 3A & หัววัดไกเกอร์ 3B)
+        let grpMod3, m3DiceTrayGroup, m3DiceMeshes = [];
+
+        function initThreeScene() {
+            const container = document.getElementById('threeViewport');
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x050914);
+            scene.fog = new THREE.FogExp2(0x050914, 0.011);
+
+            camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 300);
+            camera.position.set(0, 5.2, 14.5);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.07;
+            controls.minDistance = 4.0;
+            controls.maxDistance = 40;
+            controls.target.set(0, 0.1, 0);
+
+            scene.add(new THREE.AmbientLight(0x94a3b8, 0.85));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+            dirLight.position.set(9, 16, 12);
+            scene.add(dirLight);
+
+            const cyanLight = new THREE.PointLight(0x22d3ee, 0.8, 38);
+            cyanLight.position.set(-7, 6, 8);
+            scene.add(cyanLight);
+
+            buildMod1Nucleus3D();
+            buildMod2Decay3D();
+            buildMod3DiceLab3D();
+
+            rebuildMod1Nucleons3D();
+            updateMod2AEquationUI();
+            rebuildMod2BMagneticTracks();
+            resetDiceExperiment(false);
+            updateDashboardAll();
+            renderActiveTable();
+
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        // -------------------------------------------------------------------------
+        // สร้างฉาก 3 มิติ โมดูลที่ 1: โครงสร้างนิวเคลียส 3 มิติ (โปรตอน & นิวตรอน)
+        // -------------------------------------------------------------------------
+        function buildMod1Nucleus3D() {
+            grpMod1 = new THREE.Group();
+            scene.add(grpMod1);
+
+            const floorGrid = new THREE.GridHelper(28, 28, 0x1e293b, 0x0b1324);
+            floorGrid.position.y = -3.3;
+            grpMod1.add(floorGrid);
+
+            m1NucleonsGroup = new THREE.Group();
+            grpMod1.add(m1NucleonsGroup);
+
+            m1RadiusShellMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(1.0, 32, 24),
+                new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true, transparent: true, opacity: 0.22 })
+            );
+            grpMod1.add(m1RadiusShellMesh);
+        }
+
+        function rebuildMod1Nucleons3D() {
+            if (!m1NucleonsGroup) return;
+            while (m1NucleonsGroup.children.length > 0) {
+                const c = m1NucleonsGroup.children[0];
+                if (c.geometry) c.geometry.dispose();
+                m1NucleonsGroup.remove(c);
+            }
+            m1NucleonList = [];
+
+            const { Z, N, A, radiusFm } = calcNuclearBindingProperties();
+            const nucleonGeo = new THREE.SphereGeometry(0.32, 18, 16);
+            const matProton = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x9f1239, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.3 });
+            const matNeutron = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.3 });
+
+            // จัดเรียงนิวคลีออน A ตัวให้แน่นเป็นทรงกลมแบบ Fibonacci Sphere Layers
+            const visualNuclearRadius = 0.42 * Math.pow(A, 1.0 / 3.0);
+            m1RadiusShellMesh.scale.setScalar(Math.max(0.55, visualNuclearRadius + 0.25));
+
+            // สลับลำดับโปรตอนและนิวตรอนให้กระจายสม่ำเสมอทั่วทั้งนิวเคลียส
+            let pPlaced = 0, nPlaced = 0;
+            const goldenAngle = Math.PI * (3.0 - Math.sqrt(5.0));
+
+            for (let i = 0; i < A; i++) {
+                const wantProton = (pPlaced < Z) && (nPlaced >= N || (pPlaced / Z) <= (nPlaced / N));
+                if (wantProton) pPlaced++; else nPlaced++;
+
+                // กระจายตามรัศมี r ∝ (i / A)^(1/3) เพื่อให้ความหนาแน่นนิวคลีออนคงที่ทั่วทรงกลม!
+                const rNorm = A === 1 ? 0 : Math.pow((i + 0.5) / A, 1.0 / 3.0);
+                const rBound = rNorm * visualNuclearRadius;
+                const yUnit = A === 1 ? 0 : (1.0 - (2.0 * (i + 0.5)) / A);
+                const radCircle = Math.sqrt(Math.max(0, 1.0 - yUnit * yUnit));
+                const theta = goldenAngle * i;
+
+                const bx = rBound * radCircle * Math.cos(theta);
+                const by = rBound * yUnit;
+                const bz = rBound * radCircle * Math.sin(theta);
+
+                // ตำแหน่งเมื่อแยกเป็นนิวคลีออนอิสระ (กระจายออกเป็นกริดกว้าง)
+                const ux = bx * 2.45 + (wantProton ? -1.4 : 1.4);
+                const uy = by * 2.15;
+                const uz = bz * 2.15;
+
+                const mesh = new THREE.Mesh(nucleonGeo, wantProton ? matProton : matNeutron);
+                mesh.position.set(bx, by, bz);
+                m1NucleonsGroup.add(mesh);
+                m1NucleonList.push({ mesh, bx, by, bz, ux, uy, uz, phase: i * 0.7 });
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // สร้างฉาก 3 มิติ โมดูลที่ 2: การสลายตัวกัมมันตรังสี (α, β⁻, β⁺, γ) & สนามแม่เหล็ก
+        // -------------------------------------------------------------------------
+        function buildMod2Decay3D() {
+            grpMod2 = new THREE.Group();
+            grpMod2.visible = false;
+            scene.add(grpMod2);
+
+            const floorGrid = new THREE.GridHelper(28, 28, 0x1e293b, 0x0b1324);
+            floorGrid.position.y = -3.3;
+            grpMod2.add(floorGrid);
+
+            // --- 2A: กลไกการสลายตัวระดับนิวเคลียส ---
+            grpSub2A = new THREE.Group();
+            grpMod2.add(grpSub2A);
+
+            m2AParentCluster = new THREE.Group();
+            const nGeo = new THREE.SphereGeometry(0.32, 16, 16);
+            const pMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.25 });
+            const nMat = new THREE.MeshStandardMaterial({ color: 0x22d3ee, roughness: 0.25 });
+            for (let i = 0; i < 24; i++) {
+                const r = 0.85 * Math.pow((i + 1) / 24, 1 / 3);
+                const a1 = i * 2.4, a2 = (i / 24) * Math.PI;
+                const m = new THREE.Mesh(nGeo, i % 2 === 0 ? pMat : nMat);
+                m.position.set(r * Math.sin(a2) * Math.cos(a1), r * Math.cos(a2), r * Math.sin(a2) * Math.sin(a1));
+                m2AParentCluster.add(m);
+            }
+            grpSub2A.add(m2AParentCluster);
+
+            // ก้อนอนุภาคที่ถูกปลดปล่อย (แอลฟา หรือ บีตา) + นิวทริโน + คลื่นแกมมา
+            m2AEmittedGroup = new THREE.Group();
+            const emSphere = new THREE.Mesh(
+                new THREE.SphereGeometry(0.30, 20, 20),
+                new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+            );
+            m2AEmittedGroup.add(emSphere);
+            grpSub2A.add(m2AEmittedGroup);
+
+            m2ANeutrinoMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.14, 14, 14),
+                new THREE.MeshBasicMaterial({ color: 0xa855f7 })
+            );
+            grpSub2A.add(m2ANeutrinoMesh);
+
+            m2AGammaWaveLine = new THREE.Line(
+                new THREE.BufferGeometry(),
+                new THREE.LineBasicMaterial({ color: 0x34d399, linewidth: 3 })
+            );
+            grpSub2A.add(m2AGammaWaveLine);
+
+            // --- 2B: การแยกชนิดรังสีในสนามแม่เหล็กและแผ่นกั้นรังสี ---
+            grpSub2B = new THREE.Group();
+            grpSub2B.visible = false;
+            grpMod2.add(grpSub2B);
+
+            // กล่องตะกั่วบรรจุแหล่งกำเนิดรังสีทางซ้าย (x = -4.8)
+            const leadBlock = new THREE.Mesh(
+                new THREE.BoxGeometry(1.6, 1.8, 1.8),
+                new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.75, roughness: 0.3 })
+            );
+            leadBlock.position.set(-4.8, 0, 0);
+            grpSub2B.add(leadBlock);
+
+            // แผ่นวัสดุกั้นรังสี (วางที่ x = +1.8)
+            m2BShieldMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(0.35, 4.6, 3.2),
+                new THREE.MeshPhysicalMaterial({ color: 0xfef08a, transparent: true, opacity: 0.55 })
+            );
+            m2BShieldMesh.position.set(1.8, 0, 0);
+            m2BShieldMesh.visible = false;
+            grpSub2B.add(m2BShieldMesh);
+
+            // เส้นทางเดินของรังสีทั้ง 4 ชนิด (α, β⁻, β⁺, γ)
+            m2BTrackAlpha = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xf59e0b, linewidth: 3 }));
+            m2BTrackBetaMinus = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x22d3ee, linewidth: 2.5 }));
+            m2BTrackBetaPlus = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xf43f5e, linewidth: 2.5 }));
+            m2BTrackGamma = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x34d399, linewidth: 2.5 }));
+            grpSub2B.add(m2BTrackAlpha, m2BTrackBetaMinus, m2BTrackBetaPlus, m2BTrackGamma);
+        }
+
+        function rebuildMod2BMagneticTracks() {
+            if (!m2BTrackAlpha) return;
+            const B = state.m2.magB_T;
+            const shield = state.m2.shield;
+
+            m2BShieldMesh.visible = (shield !== 'none');
+            if (shield === 'paper') {
+                m2BShieldMesh.material.color.setHex(0xfef9c3);
+                m2BShieldMesh.scale.set(0.3, 1, 1);
+            } else if (shield === 'al') {
+                m2BShieldMesh.material.color.setHex(0x94a3b8);
+                m2BShieldMesh.scale.set(0.8, 1, 1);
+            } else if (shield === 'pb') {
+                m2BShieldMesh.material.color.setHex(0x334155);
+                m2BShieldMesh.scale.set(2.2, 1, 1);
+            }
+
+            const makeCurve = (chargeSign, curvatureFactor, stopAtShield) => {
+                const pts = [];
+                const maxX = stopAtShield ? 1.7 : 4.8;
+                const steps = 60;
+                for (let i = 0; i <= steps; i++) {
+                    const u = i / steps;
+                    const x = -4.0 + u * (maxX - (-4.0));
+                    const dx = Math.max(0, x - (-3.5));
+                    const y = chargeSign * B * curvatureFactor * dx * dx;
+                    pts.push(new THREE.Vector3(x, Math.max(-2.8, Math.min(2.8, y)), 0));
+                }
+                return pts;
+            };
+
+            const stopAlpha = (shield === 'paper' || shield === 'al' || shield === 'pb');
+            const stopBeta = (shield === 'al' || shield === 'pb');
+
+            // ประจุบวก (α และ β⁺) เลี้ยวตรงข้ามกับประจุลบ (β⁻) โดย α มีมวลมากจึงเลี้ยวน้อยกว่า β⁺
+            m2BTrackAlpha.geometry.setFromPoints(makeCurve(+1, 0.045, stopAlpha));
+            m2BTrackBetaPlus.geometry.setFromPoints(makeCurve(+1, 0.16, stopBeta));
+            m2BTrackBetaMinus.geometry.setFromPoints(makeCurve(-1, 0.16, stopBeta));
+            m2BTrackGamma.geometry.setFromPoints(makeCurve(0, 0, false));
+        }
+
+        // -------------------------------------------------------------------------
+        // สร้างฉาก 3 มิติ โมดูลที่ 3: ปฏิบัติการที่ 6 ถาดลูกเต๋ากัมมันตรังสี 3 มิติ
+        // -------------------------------------------------------------------------
+        function buildMod3DiceLab3D() {
+            grpMod3 = new THREE.Group();
+            grpMod3.visible = false;
+            scene.add(grpMod3);
+
+            // ถาดรองรับลูกเต๋ากัมมันตรังสี 3 มิติ
+            const trayBase = new THREE.Mesh(
+                new THREE.BoxGeometry(11.4, 0.3, 8.2),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6, metalness: 0.2 })
+            );
+            trayBase.position.y = -1.6;
+            grpMod3.add(trayBase);
+
+            m3DiceTrayGroup = new THREE.Group();
+            grpMod3.add(m3DiceTrayGroup);
+        }
+
+        function rebuildMod3DiceGrid3D() {
+            if (!m3DiceTrayGroup) return;
+            while (m3DiceTrayGroup.children.length > 0) {
+                const c = m3DiceTrayGroup.children[0];
+                if (c.geometry) c.geometry.dispose();
+                m3DiceTrayGroup.remove(c);
+            }
+            m3DiceMeshes = [];
+
+            const N0 = state.m3.N0;
+            const cols = 20;
+            const rows = Math.ceil(N0 / cols);
+            const spacingX = 0.52;
+            const spacingZ = 0.52;
+            const cubeGeo = new THREE.BoxGeometry(0.36, 0.36, 0.36);
+
+            for (let i = 0; i < N0; i++) {
+                const c = i % cols;
+                const r = Math.floor(i / cols);
+                const x = (c - (cols - 1) / 2) * spacingX;
+                const z = (r - (rows - 1) / 2) * spacingZ;
+
+                const isAlive = state.m3.diceStates[i] ? state.m3.diceStates[i].alive : true;
+                const mat = new THREE.MeshStandardMaterial({
+                    color: isAlive ? 0x10b981 : 0x1e293b,
+                    emissive: isAlive ? 0x059669 : 0x000000,
+                    emissiveIntensity: isAlive ? 0.35 : 0,
+                    roughness: 0.25,
+                    metalness: 0.2
+                });
+                const mesh = new THREE.Mesh(cubeGeo, mat);
+                mesh.position.set(x, -1.22, z);
+                m3DiceTrayGroup.add(mesh);
+                m3DiceMeshes.push({ mesh, mat, baseX: x, baseZ: z });
+            }
+        }
+
+        // =========================================================================
+        // 4. การวาดกราฟวิทยาศาสตร์ 2 มิติความละเอียดสูงและการ์ดสมการเรียลไทม์
+        // =========================================================================
+        function getHiDPICanvas(id) {
+            const canvas = document.getElementById(id);
+            if (!canvas || canvas.offsetParent === null) return null;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = Math.max(20, Math.floor(rect.width));
+            const h = Math.max(20, Math.floor(rect.height));
+            if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+                canvas.width = Math.floor(w * dpr);
+                canvas.height = Math.floor(h * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, w, h };
+        }
+
+        function renderRightPanelPlotsAndCard() {
+            const topSurf = getHiDPICanvas('canvasGraphTop');
+            const botSurf = getHiDPICanvas('canvasGraphBottom');
+            if (!topSurf || !botSurf) return;
+
+            const titleTop = document.getElementById('titleGraphTop');
+            const badgeTop = document.getElementById('badgeGraphTop');
+            const titleBot = document.getElementById('titleGraphBottom');
+            const badgeBot = document.getElementById('badgeGraphBottom');
+            const calcCard = document.getElementById('calcBreakdownContent');
+            const badgeCalc = document.getElementById('badgeCalcMode');
+
+            if (state.activeModule === 1) {
+                const np = calcNuclearBindingProperties();
+                titleTop.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400"></span> พลังงานยึดเหนี่ยวต่อนิวคลีออน $BE/A$ กับ $A$`;
+                badgeTop.textContent = `${np.BE_per_A_MeV.toFixed(2)} MeV`;
+                titleBot.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> องค์ประกอบแบบจำลองหยดของเหลว (SEMF)`;
+                badgeBot.textContent = `Δm = ${np.massDefect_u.toFixed(3)} u`;
+                badgeCalc.textContent = `${np.A}${np.sym} (Z=${np.Z})`;
+
+                // กราฟบน: เส้นโค้ง BE/A เทียบกับเลขมวล A (1 ถึง 240)
+                {
+                    const { ctx, w, h } = topSurf;
+                    ctx.fillStyle = '#030712';
+                    ctx.fillRect(0, 0, w, h);
+                    const padL = 32, padR = 14, padT = 16, padB = 22;
+                    const plotW = w - padL - padR, plotH = h - padT - padB;
+                    const aToX = aVal => padL + (aVal / 245.0) * plotW;
+                    const beToY = beVal => padT + plotH - (Math.min(9.5, Math.max(0, beVal)) / 9.5) * plotH;
+
+                    ctx.strokeStyle = '#1e293b';
+                    [56, 120, 180, 240].forEach(av => {
+                        const px = aToX(av);
+                        ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH); ctx.stroke();
+                        ctx.fillStyle = '#64748b'; ctx.font = '9px JetBrains Mono'; ctx.textAlign = 'center';
+                        ctx.fillText(`A=${av}`, px, h - 6);
+                    });
+
+                    ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    for (let a = 2; a <= 240; a += 2) {
+                        const zEst = Math.max(1, Math.round(a / (2.0 + 0.007 * Math.pow(a, 2 / 3))));
+                        const st = calcNuclearBindingProperties(zEst, a - zEst);
+                        const px = aToX(a), py = beToY(st.BE_per_A_MeV);
+                        if (a === 2) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+
+                    // จุดยอด Fe-56 และจุดนิวไคลด์ที่เลือกปัจจุบัน
+                    ctx.fillStyle = '#34d399';
+                    ctx.beginPath(); ctx.arc(aToX(56), beToY(8.79), 4.2, 0, Math.PI * 2); ctx.fill();
+
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath(); ctx.arc(aToX(Math.min(245, np.A)), beToY(np.BE_per_A_MeV), 5.5, 0, Math.PI * 2); ctx.fill();
+                }
+
+                // กราฟล่าง: แผนภูมิแท่งองค์ประกอบพลังงานยึดเหนี่ยว SEMF (ปริมาตร, พื้นผิว, คูลอมบ์, อสมมาตร)
+                {
+                    const { ctx, w, h } = botSurf;
+                    ctx.fillStyle = '#030712';
+                    ctx.fillRect(0, 0, w, h);
+                    const baseY = h - 22, maxH = h - 38;
+                    const maxTerm = Math.max(20, np.termVol);
+
+                    const terms = [
+                        { lbl: '+ปริมาตร', val: np.termVol, col: '#22d3ee' },
+                        { lbl: '-พื้นผิว', val: np.termSurf, col: '#f59e0b' },
+                        { lbl: '-คูลอมบ์', val: np.termCoul, col: '#f43f5e' },
+                        { lbl: '-อสมมาตร', val: np.termAsym, col: '#a855f7' },
+                        { lbl: 'BE สุทธิ', val: np.BE_total_MeV, col: '#10b981' }
+                    ];
+                    const stepX = (w - 24) / terms.length;
+                    terms.forEach((t, idx) => {
+                        const bh = (t.val / maxTerm) * maxH;
+                        const bx = 16 + idx * stepX;
+                        ctx.fillStyle = t.col;
+                        ctx.fillRect(bx, baseY - bh, stepX - 10, bh);
+                        ctx.fillStyle = '#cbd5e1'; ctx.font = '9px Prompt'; ctx.textAlign = 'center';
+                        ctx.fillText(t.lbl, bx + (stepX - 10) / 2, h - 7);
+                    });
+                }
+
+                calcCard.innerHTML = `
+                    <div>1) นิวไคลด์: <span class="text-cyan-300 font-bold">${np.A}_${np.Z}${np.sym}</span> (รัศมี R = ${np.radiusFm.toFixed(2)} fm)</div>
+                    <div>2) ส่วนพร่องมวล: <span class="text-amber-300 font-bold">Δm = ${np.massDefect_u.toFixed(4)} u</span></div>
+                    <div>3) พลังงานยึดเหนี่ยวรวม: <span class="text-emerald-300 font-bold">BE = Δm×931.5 = ${np.BE_total_MeV.toFixed(2)} MeV</span></div>
+                    <div>4) พลังงานยึดเหนี่ยวต่อนิวคลีออน: <span class="text-pink-300 font-bold">BE/A = ${np.BE_per_A_MeV.toFixed(3)} MeV/nucleon</span></div>
+                `;
+
+            } else if (state.activeModule === 2) {
+                const dm = DECAY_MODES[state.m2.decayKey];
+                titleTop.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400"></span> แถบเสถียรภาพนิวเคลียส ($N$ กับ $Z$)`;
+                badgeTop.textContent = dm.parentSym;
+                titleBot.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> สเปกตรัมพลังงานการสลายตัว ($Q = ${dm.Q_MeV}\\text{ MeV}$)`;
+                badgeBot.textContent = dm.emittedSym;
+                badgeCalc.textContent = `Decay: ${dm.key}`;
+
+                // กราฟบน: แถบเสถียรภาพ N-Z (Valley of Stability)
+                {
+                    const { ctx, w, h } = topSurf;
+                    ctx.fillStyle = '#030712';
+                    ctx.fillRect(0, 0, w, h);
+                    const padL = 32, padR = 14, baseY = h - 20, plotW = w - padL - padR, plotH = h - 32;
+                    const zToX = z => padL + (z / 95.0) * plotW;
+                    const nToY = n => baseY - (n / 150.0) * plotH;
+
+                    // เส้น N = Z
+                    ctx.strokeStyle = '#334155'; ctx.setLineDash([4, 3]);
+                    ctx.beginPath(); ctx.moveTo(zToX(0), nToY(0)); ctx.lineTo(zToX(95), nToY(95)); ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // แถบเสถียรภาพจริง
+                    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    for (let z = 1; z <= 83; z += 2) {
+                        const nStable = z + 0.006 * Math.pow(z, 2);
+                        const px = zToX(z), py = nToY(nStable);
+                        if (z === 1) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#94a3b8'; ctx.font = '9px Prompt';
+                    ctx.fillText('เส้น N = Z', zToX(72), nToY(65));
+                    ctx.fillStyle = '#34d399';
+                    ctx.fillText('แถบเสถียรภาพ', zToX(50), nToY(85));
+                }
+
+                // กราฟล่าง: เปรียบเทียบสเปกตรัมพลังงานเดี่ยว (α, γ) กับสเปกตรัมต่อเนื่อง (β เนื่องจากนิวทริโน)
+                {
+                    const { ctx, w, h } = botSurf;
+                    ctx.fillStyle = '#030712';
+                    ctx.fillRect(0, 0, w, h);
+                    const padL = 28, padR = 16, baseY = h - 22, plotW = w - padL - padR, plotH = h - 36;
+
+                    if (state.m2.decayKey === 'betaminus' || state.m2.decayKey === 'betaplus') {
+                        // สเปกตรัมต่อเนื่องของอนุภาคบีตา (แบ่งพลังงานกับนิวทริโน)
+                        ctx.fillStyle = 'rgba(34, 211, 238, 0.25)';
+                        ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.4;
+                        ctx.beginPath();
+                        ctx.moveTo(padL, baseY);
+                        for (let i = 0; i <= 100; i++) {
+                            const u = i / 100;
+                            const prob = 3.2 * Math.sqrt(u) * Math.pow(1.0 - u, 2);
+                            ctx.lineTo(padL + u * plotW, baseY - prob * plotH);
+                        }
+                        ctx.stroke();
+                        ctx.fill();
+                        ctx.fillStyle = '#67e8f9'; ctx.font = '10px Prompt'; ctx.textAlign = 'center';
+                        ctx.fillText('สเปกตรัมต่อเนื่อง (แบ่งพลังงานกับนิวทริโน): K_max = Q', w / 2, h - 6);
+                    } else {
+                        // สเปกตรัมค่าเฉพาะเดี่ยวของแอลฟาหรือแกมมา
+                        const lineX = padL + plotW * 0.72;
+                        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4;
+                        ctx.beginPath(); ctx.moveTo(lineX, baseY); ctx.lineTo(lineX, baseY - plotH * 0.85); ctx.stroke();
+                        ctx.fillStyle = '#fde047'; ctx.font = '10px Prompt'; ctx.textAlign = 'center';
+                        ctx.fillText(`สเปกตรัมพลังงานค่าเฉพาะเดี่ยว (${dm.Q_MeV} MeV)`, w / 2, h - 6);
+                    }
+                }
+
+                calcCard.innerHTML = `
+                    <div>1) โหมดการสลายตัว: <span class="text-cyan-300 font-bold">${dm.nameTH}</span></div>
+                    <div>2) สมการนิวเคลียร์: <span class="text-amber-300 font-bold">${dm.eqText}</span></div>
+                    <div>3) การเปลี่ยนเลขควอนตัม: <span class="text-emerald-300">ΔZ = ${dm.dZ >= 0 ? '+' + dm.dZ : dm.dZ}, ΔA = ${dm.dA}</span></div>
+                    <div>4) กลไกทางฟิสิกส์: <span class="text-slate-300">${dm.mechTH}</span></div>
+                `;
+
+            } else {
+                // โมดูลที่ 3: ปฏิบัติการที่ 6 การสลายตัวกัมมันตรังสีและครึ่งชีวิต
+                const dp = calcDiceDecayParameters();
+                titleTop.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> กราฟการสลายตัว $N(t) = N_0 e^{-\\lambda t}$`;
+                badgeTop.textContent = `N = ${state.m3.remainingN}`;
+                titleBot.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400"></span> กราฟเส้นตรง $\\ln(N/N_0) = -\\lambda t$ หาครึ่งชีวิต`;
+                badgeBot.textContent = `T₁/₂ = ${dp.halfLifeExp.toFixed(2)} รอบ`;
+                badgeCalc.textContent = `Lab #6 Half-Life`;
+
+                // กราฟบน: เส้นโค้งเอกซ์โพเนนเชียลทฤษฎีเทียบกับจุดข้อมูลทอดลูกเต๋าจริง
+                {
+                    const { ctx, w, h } = topSurf;
+                    ctx.fillStyle = '#030712';
+                    ctx.fillRect(0, 0, w, h);
+                    const padL = 34, padR = 14, baseY = h - 20, plotW = w - padL - padR, plotH = h - 34;
+                    const maxStep = Math.max(12, state.m3.step + 2);
+                    const tToX = st => padL + (st / maxStep) * plotW;
+                    const nToY = nVal => baseY - (nVal / state.m3.N0) * plotH;
+
+                    // เส้นประทฤษฎี N0 * (1 - 1/S)^t
+                    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    for (let s = 0; s <= maxStep; s += 0.2) {
+                        const nTheo = state.m3.N0 * Math.exp(-dp.lambdaExact * s);
+                        const px = tToX(s), py = nToY(nTheo);
+                        if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke(); ctx.setLineDash([]);
+
+                    // จุดข้อมูลจากการทอดลูกเต๋าจริง
+                    ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    state.m3.history.forEach((pt, idx) => {
+                        const px = tToX(pt.step), py = nToY(pt.N);
+                        if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    });
+                    ctx.stroke();
+
+                    state.m3.history.forEach(pt => {
+                        ctx.fillStyle = '#fde047';
+                        ctx.beginPath(); ctx.arc(tToX(pt.step), nToY(pt.N), 3.6, 0, Math.PI * 2); ctx.fill();
+                    });
+                }
+
+                // กราฟล่าง: กราฟกึ่งลอการิทึม ln(N/N0) กับจำนวนครั้งที่ทอด t เพื่อหาความชัน -λ
+                {
+                    const { ctx, w, h } = botSurf;
+                    ctx.fillStyle = '#030712';
+                    ctx.fillRect(0, 0, w, h);
+                    const padL = 34, padR = 14, topY = 16, plotW = w - padL - padR, plotH = h - 36;
+                    const maxStep = Math.max(12, state.m3.step + 2);
+                    const minLn = -3.5;
+                    const tToX = st => padL + (st / maxStep) * plotW;
+                    const lnToY = lnVal => topY + ((0 - Math.max(minLn, lnVal)) / (-minLn)) * plotH;
+
+                    ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(tToX(0), lnToY(0));
+                    ctx.lineTo(tToX(maxStep), lnToY(-dp.lambdaExp * maxStep));
+                    ctx.stroke();
+
+                    state.m3.history.forEach(pt => {
+                        if (pt.N > 0) {
+                            const lnVal = Math.log(pt.N / state.m3.N0);
+                            ctx.fillStyle = '#34d399';
+                            ctx.beginPath(); ctx.arc(tToX(pt.step), lnToY(lnVal), 3.6, 0, Math.PI * 2); ctx.fill();
+                        }
+                    });
+                }
+
+                calcCard.innerHTML = `
+                    <div>1) โอกาสสลายตัวต่อลูก: <span class="text-cyan-300 font-bold">p = 1/${dp.S} = ${(dp.p * 100).toFixed(2)}%</span></div>
+                    <div>2) ค่าคงตัวสลายตัวจากการทดลอง: <span class="text-amber-300 font-bold">λ_exp = ${dp.lambdaExp.toFixed(4)} รอบ⁻¹</span></div>
+                    <div>3) ครึ่งชีวิตทฤษฎี: <span class="text-slate-300">T₁/₂(ทฤษฎี) = ${dp.halfLifeThrowsExact.toFixed(2)} รอบ</span></div>
+                    <div>4) ครึ่งชีวิตที่วัดได้จริง: <span class="text-emerald-300 font-bold">T₁/₂(ทดลอง) = ln(2)/λ = ${dp.halfLifeExp.toFixed(2)} รอบ</span></div>
+                `;
+            }
+        }
+
+        // =========================================================================
+        // 5. การควบคุมอินเทอร์เฟซ การสลับโมดูล และระบบตารางบันทึกผล 3 แท็บ
+        // =========================================================================
+        function updateDashboardAll() {
+            if (state.activeModule === 1) {
+                const np = calcNuclearBindingProperties();
+                document.getElementById('badgeNuclideSymbol').textContent = `${np.A}_${np.Z}${np.sym}`;
+                document.getElementById('dispM1Z').textContent = `Z = ${np.Z} โปรตอน`;
+                document.getElementById('dispM1N').textContent = `N = ${np.N} นิวตรอน (A = ${np.A})`;
+
+                document.getElementById('badge3DMode').textContent = `โมดูล 1: นิวเคลียส ${np.A}_${np.Z}${np.sym} (${state.m1.splitMode ? 'แยกนิวคลีออนอิสระ' : 'ยึดเหนี่ยวเป็นนิวเคลียส'})`;
+                document.getElementById('badge3DTelemetry').textContent = `R = ${np.radiusFm.toFixed(2)} fm | Δm = ${np.massDefect_u.toFixed(3)} u | BE/A = ${np.BE_per_A_MeV.toFixed(2)} MeV`;
+
+                document.getElementById('lbl3D_1').textContent = `โปรตอน Z = ${np.Z} ตัว`;
+                document.getElementById('lbl3D_2').textContent = `นิวตรอน N = ${np.N} ตัว`;
+                document.getElementById('lbl3D_3').textContent = `รัศมีนิวเคลียส R = ${np.radiusFm.toFixed(2)} fm`;
+
+            } else if (state.activeModule === 2) {
+                const dm = DECAY_MODES[state.m2.decayKey];
+                document.getElementById('dispM2BMag').textContent = `${state.m2.magB_T.toFixed(2)} T`;
+
+                document.getElementById('badge3DMode').textContent = state.m2.submode === '2A'
+                    ? `โมดูล 2A: ${dm.nameTH}`
+                    : `โมดูล 2B: การเบี่ยงเบนรังสีในสนามแม่เหล็ก B = ${state.m2.magB_T.toFixed(2)} T`;
+                document.getElementById('badge3DTelemetry').textContent = state.m2.submode === '2A'
+                    ? `${dm.eqText}`
+                    : `แผ่นกั้น: ${state.m2.shield === 'none' ? 'ไม่กั้น' : state.m2.shield.toUpperCase()}`;
+
+                document.getElementById('lbl3D_1').textContent = state.m2.submode === '2A' ? `นิวเคลียสลูก ${dm.daughterSym}` : `แหล่งกำเนิดรังสีในกล่องตะกั่ว`;
+                document.getElementById('lbl3D_2').textContent = state.m2.submode === '2A' ? `อนุภาคที่ปล่อย: ${dm.emittedSym}` : `α และ β⁺ เลี้ยวตรงข้ามกับ β⁻`;
+                document.getElementById('lbl3D_3').textContent = state.m2.submode === '2A' ? `Q = ${dm.Q_MeV} MeV` : `รังสีแกมมา (γ) เป็นกลางไม่เลี้ยวเบน`;
+
+            } else {
+                const dp = calcDiceDecayParameters();
+                document.getElementById('dispM3N0').textContent = `${state.m3.N0} ลูก`;
+                document.getElementById('statThrowStep').textContent = state.m3.step;
+                document.getElementById('statRemainingN').textContent = state.m3.remainingN;
+                document.getElementById('statDecayedDelta').textContent = state.m3.lastDecayed;
+
+                document.getElementById('badge3DMode').textContent = state.m3.submode === '3A'
+                    ? `โมดูล 3A (ปฏิบัติการที่ 6): ลูกเต๋ากัมมันตรังสี ${dp.S} หน้า (N₀ = ${state.m3.N0})`
+                    : `โมดูล 3B: การวัดครึ่งชีวิตของ ${RADIOISOTOPES[state.m3.isoKey].nameTH}`;
+                document.getElementById('badge3DTelemetry').textContent = `ทอดครั้งที่ t = ${state.m3.step} | คงเหลือ N = ${state.m3.remainingN} | T₁/₂ ≈ ${dp.halfLifeExp.toFixed(2)} รอบ`;
+
+                document.getElementById('lbl3D_1').textContent = `ลูกเต๋าที่ยังไม่สลายตัว (สีเขียว N = ${state.m3.remainingN})`;
+                document.getElementById('lbl3D_2').textContent = `ลูกเต๋าที่สลายตัวแล้ว (สีเทามืด = ${state.m3.N0 - state.m3.remainingN})`;
+                document.getElementById('lbl3D_3').textContent = `โอกาสสลายตัว p = 1/${dp.S}`;
+            }
+
+            renderRightPanelPlotsAndCard();
+        }
+
+        function switchModule(modNum) {
+            state.activeModule = modNum;
+            [1, 2, 3].forEach(i => {
+                const btn = document.getElementById('btnMod' + i);
+                const leftP = document.getElementById('leftPanelMod' + i);
+                if (i === modNum) {
+                    btn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-lg shadow-cyan-600/25 flex items-center justify-center gap-2';
+                    leftP.classList.remove('hidden');
+                    leftP.classList.add('flex');
+                } else {
+                    btn.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-heading font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-900 flex items-center justify-center gap-2';
+                    leftP.classList.add('hidden');
+                    leftP.classList.remove('flex');
+                }
+            });
+
+            grpMod1.visible = (modNum === 1);
+            grpMod2.visible = (modNum === 2);
+            grpMod3.visible = (modNum === 3);
+
+            resetCameraView();
+            updateDashboardAll();
+            switchTableTab(modNum);
+        }
+
+        // --- ตัวควบคุมโมดูล 1 ---
+        function selectPresetNuclide(zVal, nVal) {
+            state.m1.Z = zVal;
+            state.m1.N = nVal;
+            document.getElementById('sliderM1Z').value = zVal;
+            document.getElementById('sliderM1N').value = nVal;
+            rebuildMod1Nucleons3D();
+            updateDashboardAll();
+        }
+
+        function onMod1ZNInput() {
+            state.m1.Z = parseInt(document.getElementById('sliderM1Z').value, 10);
+            state.m1.N = parseInt(document.getElementById('sliderM1N').value, 10);
+            rebuildMod1Nucleons3D();
+            updateDashboardAll();
+        }
+
+        function setNucleonSplitMode(split) {
+            state.m1.splitMode = split;
+            document.getElementById('btnBoundState').className = !split
+                ? 'p-2 rounded-xl border text-left transition bg-emerald-500/20 border-emerald-400 text-white shadow'
+                : 'p-2 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white';
+            document.getElementById('btnSplitState').className = split
+                ? 'p-2 rounded-xl border text-left transition bg-amber-500/20 border-amber-400 text-white shadow'
+                : 'p-2 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white';
+            updateDashboardAll();
+        }
+
+        // --- ตัวควบคุมโมดูล 2 ---
+        function setMod2Submode(sub) {
+            state.m2.submode = sub;
+            const is2A = sub === '2A';
+            grpSub2A.visible = is2A;
+            grpSub2B.visible = !is2A;
+            document.getElementById('ctrlBox2A').classList.toggle('hidden', !is2A);
+            document.getElementById('ctrlBox2B').classList.toggle('hidden', is2A);
+            document.getElementById('btnSub2A').className = is2A
+                ? 'p-2.5 rounded-xl border text-left transition bg-cyan-500/20 border-cyan-400 text-white shadow'
+                : 'p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white';
+            document.getElementById('btnSub2B').className = !is2A
+                ? 'p-2.5 rounded-xl border text-left transition bg-purple-500/20 border-purple-400 text-white shadow'
+                : 'p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white';
+            updateDashboardAll();
+        }
+
+        function updateMod2AEquationUI() {
+            const dm = DECAY_MODES[state.m2.decayKey];
+            const banner = document.getElementById('decayEquationBanner');
+            if (banner) {
+                banner.innerHTML = `<strong>สมการการสลายตัว:</strong> ${dm.eqText}<br><span class="text-slate-400 font-heading text-[11px]">${dm.mechTH}</span>`;
+            }
+        }
+
+        function selectDecayMode(key) {
+            state.m2.decayKey = key;
+            state.m2.animProgress = 0;
+            ['alpha', 'betaminus', 'betaplus', 'gamma'].forEach(k => {
+                document.getElementById('btnDecay_' + k).className = (k === key)
+                    ? 'p-2.5 rounded-xl border text-left transition bg-amber-500/20 border-amber-400 text-white shadow'
+                    : 'p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white';
+            });
+            updateMod2AEquationUI();
+            updateDashboardAll();
+        }
+
+        function triggerSingleDecayAnimation() {
+            state.m2.animProgress = 0;
+            state.paused = false;
+            document.getElementById('btnPause').textContent = '⏸ หยุดเวลา';
+        }
+
+        function onMod2BInput() {
+            state.m2.magB_T = parseFloat(document.getElementById('sliderM2BMag').value);
+            rebuildMod2BMagneticTracks();
+            updateDashboardAll();
+        }
+
+        function setRadiationShield(sh) {
+            state.m2.shield = sh;
+            ['none', 'paper', 'al', 'pb'].forEach(s => {
+                document.getElementById('btnShield_' + s).className = (s === sh)
+                    ? 'py-1.5 rounded-lg border bg-cyan-500/20 border-cyan-400 text-white font-semibold'
+                    : 'py-1.5 rounded-lg border bg-slate-950 border-slate-800 text-slate-300';
+            });
+            rebuildMod2BMagneticTracks();
+            updateDashboardAll();
+        }
+
+        // --- ตัวควบคุมโมดูล 3 (ปฏิบัติการที่ 6 ลูกเต๋ากัมมันตรังสี & ครึ่งชีวิต) ---
+        function setMod3Submode(sub) {
+            state.m3.submode = sub;
+            const is3A = sub === '3A';
+            document.getElementById('ctrlBox3A').classList.toggle('hidden', !is3A);
+            document.getElementById('ctrlBox3B').classList.toggle('hidden', is3A);
+            document.getElementById('btnSub3A').className = is3A
+                ? 'p-2.5 rounded-xl border text-left transition bg-emerald-500/20 border-emerald-400 text-white shadow'
+                : 'p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white';
+            document.getElementById('btnSub3B').className = !is3A
+                ? 'p-2.5 rounded-xl border text-left transition bg-cyan-500/20 border-cyan-400 text-white shadow'
+                : 'p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white';
+            updateDashboardAll();
+        }
+
+        function selectDiceSides(sides) {
+            state.m3.diceSides = sides;
+            [2, 6, 10, 20].forEach(s => {
+                document.getElementById('btnDice_' + s).className = (s === sides)
+                    ? 'py-1.5 rounded-xl bg-emerald-600 text-white font-bold shadow'
+                    : 'py-1.5 rounded-xl bg-slate-800 text-slate-300 border border-slate-700';
+            });
+            resetDiceExperiment(false);
+            showToast(`เลือกชุดทดลองลูกเต๋า ${sides} หน้า (โอกาสสลายตัว p = 1/${sides})`);
+        }
+
+        function onMod3N0Change(val) {
+            state.m3.N0 = parseInt(val, 10);
+            resetDiceExperiment(false);
+        }
+
+        function resetDiceExperiment(notify = true) {
+            const N0 = state.m3.N0;
+            state.m3.step = 0;
+            state.m3.remainingN = N0;
+            state.m3.lastDecayed = 0;
+            state.m3.diceStates = Array.from({ length: N0 }, () => ({ alive: true }));
+            state.m3.history = [{ step: 0, N: N0, dN: 0 }];
+            rebuildMod3DiceGrid3D();
+            updateDashboardAll();
+            if (notify) showToast(`รีเซ็ตถาดลูกเต๋ากัมมันตรังสีเริ่มต้น N₀ = ${N0} ลูก`);
+        }
+
+        function rollDiceNextStep(recordToTable = true) {
+            if (state.m3.remainingN <= 0) {
+                showToast('ลูกเต๋าสลายตัวหมดทุกก้อนแล้ว กรุณากดปุ่ม "ตั้งต้นลูกเต๋าใหม่ทั้งหมด"');
+                return;
+            }
+            const p = 1.0 / state.m3.diceSides;
+            let decayedNow = 0;
+
+            state.m3.diceStates.forEach((d, idx) => {
+                if (d.alive) {
+                    if (Math.random() < p) {
+                        d.alive = false;
+                        decayedNow++;
+                    }
+                }
+                const dm = m3DiceMeshes[idx];
+                if (dm) {
+                    dm.mat.color.setHex(d.alive ? 0x10b981 : 0x1e293b);
+                    dm.mat.emissive.setHex(d.alive ? 0x059669 : 0x000000);
+                    dm.mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
+                }
+            });
+
+            state.m3.step += 1;
+            state.m3.remainingN -= decayedNow;
+            state.m3.lastDecayed = decayedNow;
+            state.m3.history.push({ step: state.m3.step, N: state.m3.remainingN, dN: decayedNow });
+
+            if (recordToTable) {
+                const lnRatio = state.m3.remainingN > 0 ? Math.log(state.m3.remainingN / state.m3.N0).toFixed(3) : 'หมด';
+                const dp = calcDiceDecayParameters();
+                state.tables[3].push({
+                    no: state.tables[3].length + 1,
+                    mode: `ลูกเต๋า ${dp.S} หน้า (ครั้งที่ ${state.m3.step})`,
+                    N_rem: state.m3.remainingN,
+                    dN: decayedNow,
+                    lnRatio: lnRatio,
+                    tHalfExp: `${dp.halfLifeExp.toFixed(2)} รอบ`
+                });
+                switchTableTab(3);
+            }
+            updateDashboardAll();
+        }
+
+        function autoRoll15Steps() {
+            resetDiceExperiment(false);
+            state.tables[3] = [];
+            for (let k = 0; k < 12; k++) {
+                if (state.m3.remainingN > 0) {
+                    rollDiceNextStep(true);
+                }
+            }
+            showToast('จำลองการทอดลูกเต๋าครบ 12 รอบ พร้อมบันทึกผลลงตารางที่ 3 เรียบร้อย!', 'success');
+        }
+
+        function onSelectIsotope(key) {
+            state.m3.isoKey = key;
+            onIsoTimeSlider();
+        }
+
+        function onIsoTimeSlider() {
+            const mult = parseFloat(document.getElementById('sliderM3IsoT').value);
+            state.m3.tHalfMultiple = mult;
+            const fracRem = Math.pow(0.5, mult);
+            document.getElementById('dispM3IsoTime').textContent = `${mult.toFixed(2)} T₁/₂ (เหลือ ${(fracRem * 100).toFixed(1)}%)`;
+
+            const targetAlive = Math.round(state.m3.N0 * fracRem);
+            state.m3.remainingN = targetAlive;
+            state.m3.diceStates.forEach((d, idx) => {
+                d.alive = (idx < targetAlive);
+                if (m3DiceMeshes[idx]) {
+                    m3DiceMeshes[idx].mat.color.setHex(d.alive ? 0x10b981 : 0x1e293b);
+                    m3DiceMeshes[idx].mat.emissive.setHex(d.alive ? 0x059669 : 0x000000);
+                }
+            });
+            updateDashboardAll();
+        }
+
+        function setQuickHalfLifeMultiple(m) {
+            document.getElementById('sliderM3IsoT').value = m;
+            onIsoTimeSlider();
+        }
+
+        function togglePause() {
+            state.paused = !state.paused;
+            document.getElementById('btnPause').textContent = state.paused ? '▶ เล่นต่อ' : '⏸ หยุดเวลา';
+        }
+
+        function toggle3DLabels() {
+            state.showLabels = !state.showLabels;
+            document.getElementById('btnToggleLabels').textContent = `ป้าย: ${state.showLabels ? 'เปิด' : 'ปิด'}`;
+        }
+
+        function resetCameraView() {
+            camera.position.set(0, 5.2, 14.5);
+            controls.target.set(0, 0.1, 0);
+            controls.update();
+        }
+
+        // =========================================================================
+        // 6. ระบบตารางบันทึกผลการทดลอง 3 แท็บ และส่งออกไฟล์ CSV
+        // =========================================================================
+        function recordTableData(tabNum) {
+            if (tabNum === 1) {
+                const np = calcNuclearBindingProperties();
+                state.tables[1].push({
+                    no: state.tables[1].length + 1,
+                    nuclide: `${np.A}_${np.Z}${np.sym}`,
+                    R_fm: np.radiusFm.toFixed(2),
+                    dm_u: np.massDefect_u.toFixed(4),
+                    BE_tot: np.BE_total_MeV.toFixed(2),
+                    BE_per_A: np.BE_per_A_MeV.toFixed(3)
+                });
+                showToast(`บันทึกนิวไคลด์ ${np.A}${np.sym} ลงตารางที่ 1 สำเร็จ`, 'success');
+            } else if (tabNum === 2) {
+                const dm = DECAY_MODES[state.m2.decayKey];
+                state.tables[2].push({
+                    no: state.tables[2].length + 1,
+                    type: dm.nameTH,
+                    eq: dm.eqText,
+                    dZdA: `ΔZ=${dm.dZ}, ΔA=${dm.dA}`,
+                    Q_MeV: `${dm.Q_MeV} MeV`,
+                    shieldNote: state.m2.shield
+                });
+                showToast(`บันทึกข้อมูลการสลายตัวลงตารางที่ 2 สำเร็จ`, 'success');
+            } else {
+                const iso = RADIOISOTOPES[state.m3.isoKey];
+                const mult = state.m3.tHalfMultiple;
+                const remN = Math.round(state.m3.N0 * Math.pow(0.5, mult));
+                state.tables[3].push({
+                    no: state.tables[3].length + 1,
+                    mode: `${iso.nameTH} (${mult.toFixed(2)} T₁/₂)`,
+                    N_rem: remN,
+                    dN: state.m3.N0 - remN,
+                    lnRatio: remN > 0 ? Math.log(remN / state.m3.N0).toFixed(3) : 'หมด',
+                    tHalfExp: `${iso.halfLifeVal} ${iso.unitTH}`
+                });
+                showToast(`บันทึกข้อมูลครึ่งชีวิตลงตารางที่ 3 สำเร็จ`, 'success');
+            }
+            switchTableTab(tabNum);
+        }
+
+        function fillSampleTableData() {
+            const t = state.activeTable;
+            if (t === 1) {
+                const pairs = [[1,1], [2,2], [6,6], [8,8], [26,30], [82,126], [92,146]];
+                state.tables[1] = pairs.map((pr, idx) => {
+                    const np = calcNuclearBindingProperties(pr[0], pr[1]);
+                    return {
+                        no: idx + 1,
+                        nuclide: `${np.A}_${np.Z}${np.sym}`,
+                        R_fm: np.radiusFm.toFixed(2),
+                        dm_u: np.massDefect_u.toFixed(4),
+                        BE_tot: np.BE_total_MeV.toFixed(2),
+                        BE_per_A: np.BE_per_A_MeV.toFixed(3)
+                    };
+                });
+            } else if (t === 2) {
+                state.tables[2] = ['alpha', 'betaminus', 'betaplus', 'gamma'].map((k, idx) => {
+                    const dm = DECAY_MODES[k];
+                    return {
+                        no: idx + 1,
+                        type: dm.nameTH,
+                        eq: dm.eqText,
+                        dZdA: `ΔZ=${dm.dZ}, ΔA=${dm.dA}`,
+                        Q_MeV: `${dm.Q_MeV} MeV`,
+                        shieldNote: k === 'alpha' ? 'กั้นด้วยกระดาษ' : (k === 'gamma' ? 'ลดทอนด้วยตะกั่วหนา' : 'กั้นด้วยอะลูมิเนียม')
+                    };
+                });
+            } else {
+                autoRoll15Steps();
+                return;
+            }
+            switchTableTab(t);
+            showToast(`เติมข้อมูลตัวอย่างในตารางที่ ${t} ตามใบงานเรียบร้อยแล้ว`, 'success');
+        }
+
+        function switchTableTab(tabNum) {
+            state.activeTable = tabNum;
+            [1, 2, 3].forEach(n => {
+                document.getElementById('cntTab' + n).textContent = state.tables[n].length;
+                const btn = document.getElementById('tabBtn' + n);
+                btn.className = (n === tabNum)
+                    ? 'px-2.5 py-1.5 rounded-lg text-xs font-heading font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition'
+                    : 'px-2.5 py-1.5 rounded-lg text-xs font-heading font-semibold text-slate-400 hover:text-white transition';
+            });
+            renderActiveTable();
+        }
+
+        function deleteTableRow(tabNum, idx) {
+            state.tables[tabNum].splice(idx, 1);
+            state.tables[tabNum].forEach((r, i) => r.no = i + 1);
+            switchTableTab(tabNum);
+        }
+
+        function clearActiveTable() {
+            state.tables[state.activeTable] = [];
+            switchTableTab(state.activeTable);
+            showToast(`ล้างข้อมูลตารางที่ ${state.activeTable} เรียบร้อยแล้ว`);
+        }
+
+        function renderActiveTable() {
+            const t = state.activeTable;
+            const thead = document.getElementById('tableHead');
+            const tbody = document.getElementById('tableBody');
+            const rows = state.tables[t];
+
+            if (t === 1) {
+                thead.innerHTML = `
+                    <tr>
+                        <th class="py-2 px-2">#</th>
+                        <th class="py-2 px-2">ไอโซโทป</th>
+                        <th class="py-2 px-2 text-cyan-300">รัศมี R (fm)</th>
+                        <th class="py-2 px-2 text-amber-300">ส่วนพร่องมวล Δm (u)</th>
+                        <th class="py-2 px-2">พลังงานยึดเหนี่ยวรวม BE (MeV)</th>
+                        <th class="py-2 px-2 text-emerald-300">BE/A (MeV/nucleon)</th>
+                        <th class="py-2 px-2 text-right">ลบ</th>
+                    </tr>`;
+                if (rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center font-heading text-slate-500">ยังไม่มีข้อมูลในตารางที่ 1 — เลือกไอโซโทปแล้วกดปุ่มบันทึก หรือกด "เติมตัวอย่าง"</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = rows.map((r, i) => `
+                    <tr class="hover:bg-slate-950/60">
+                        <td class="py-1.5 px-2 text-slate-400">${r.no}</td>
+                        <td class="py-1.5 px-2 font-bold text-white">${r.nuclide}</td>
+                        <td class="py-1.5 px-2 text-cyan-300 font-bold">${r.R_fm}</td>
+                        <td class="py-1.5 px-2 text-amber-300 font-bold">${r.dm_u}</td>
+                        <td class="py-1.5 px-2">${r.BE_tot}</td>
+                        <td class="py-1.5 px-2 text-emerald-300 font-bold">${r.BE_per_A}</td>
+                        <td class="py-1.5 px-2 text-right"><button onclick="deleteTableRow(1, ${i})" class="text-rose-400">✕</button></td>
+                    </tr>`).join('');
+            } else if (t === 2) {
+                thead.innerHTML = `
+                    <tr>
+                        <th class="py-2 px-2">#</th>
+                        <th class="py-2 px-2">ชนิดการสลายตัว</th>
+                        <th class="py-2 px-2 text-amber-300">สมการนิวเคลียร์</th>
+                        <th class="py-2 px-2 text-cyan-300">การเปลี่ยน (ΔZ, ΔA)</th>
+                        <th class="py-2 px-2 text-emerald-300">พลังงาน Q</th>
+                        <th class="py-2 px-2">การกั้นรังสี</th>
+                        <th class="py-2 px-2 text-right">ลบ</th>
+                    </tr>`;
+                if (rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center font-heading text-slate-500">ยังไม่มีข้อมูลในตารางที่ 2 — ไปที่โมดูล 2 แล้วกดปุ่มบันทึก</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = rows.map((r, i) => `
+                    <tr class="hover:bg-slate-950/60">
+                        <td class="py-1.5 px-2 text-slate-400">${r.no}</td>
+                        <td class="py-1.5 px-2 font-heading text-white">${r.type}</td>
+                        <td class="py-1.5 px-2 text-amber-300 font-bold">${r.eq}</td>
+                        <td class="py-1.5 px-2 text-cyan-300">${r.dZdA}</td>
+                        <td class="py-1.5 px-2 text-emerald-300 font-bold">${r.Q_MeV}</td>
+                        <td class="py-1.5 px-2 font-heading">${r.shieldNote}</td>
+                        <td class="py-1.5 px-2 text-right"><button onclick="deleteTableRow(2, ${i})" class="text-rose-400">✕</button></td>
+                    </tr>`).join('');
+            } else {
+                thead.innerHTML = `
+                    <tr>
+                        <th class="py-2 px-2">#</th>
+                        <th class="py-2 px-2">ชุดการทดลอง (รอบที่ t)</th>
+                        <th class="py-2 px-2 text-emerald-300">จำนวนคงเหลือ N(t)</th>
+                        <th class="py-2 px-2 text-rose-300">จำนวนที่สลาย ΔN</th>
+                        <th class="py-2 px-2 text-cyan-300">ln(N / N₀)</th>
+                        <th class="py-2 px-2 text-amber-300">ครึ่งชีวิต T₁/₂ ที่คำนวณได้</th>
+                        <th class="py-2 px-2 text-right">ลบ</th>
+                    </tr>`;
+                if (rows.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center font-heading text-slate-500">ยังไม่มีข้อมูลในตารางที่ 3 — กดปุ่ม "ทอดลูกเต๋ารอบถัดไป" หรือ "ทอดรวดเดียว 12 รอบ" ในโมดูล 3</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = rows.map((r, i) => `
+                    <tr class="hover:bg-slate-950/60">
+                        <td class="py-1.5 px-2 text-slate-400">${r.no}</td>
+                        <td class="py-1.5 px-2 font-heading text-white">${r.mode}</td>
+                        <td class="py-1.5 px-2 text-emerald-300 font-bold">${r.N_rem}</td>
+                        <td class="py-1.5 px-2 text-rose-300">${r.dN}</td>
+                        <td class="py-1.5 px-2 text-cyan-300 font-bold">${r.lnRatio}</td>
+                        <td class="py-1.5 px-2 text-amber-300 font-bold">${r.tHalfExp}</td>
+                        <td class="py-1.5 px-2 text-right"><button onclick="deleteTableRow(3, ${i})" class="text-rose-400">✕</button></td>
+                    </tr>`).join('');
+            }
+        }
+
+        function exportActiveTableCSV() {
+            const t = state.activeTable;
+            const rows = state.tables[t];
+            if (rows.length === 0) {
+                showToast(`กรุณาบันทึกข้อมูลลงในตารางที่ ${t} อย่างน้อย 1 แถวก่อนส่งออก CSV`);
+                return;
+            }
+            let headers = [], lines = [];
+            if (t === 1) {
+                headers = ['ลำดับ', 'ไอโซโทป', 'รัศมีนิวเคลียส R (fm)', 'ส่วนพร่องมวล Δm (u)', 'พลังงานยึดเหนี่ยวรวม BE (MeV)', 'BE/A (MeV/nucleon)'];
+                lines = rows.map(r => [r.no, `"${r.nuclide}"`, r.R_fm, r.dm_u, r.BE_tot, r.BE_per_A]);
+            } else if (t === 2) {
+                headers = ['ลำดับ', 'ชนิดการสลายตัว', 'สมการนิวเคลียร์', 'การเปลี่ยน (ΔZ, ΔA)', 'พลังงาน Q', 'การกั้นรังสี'];
+                lines = rows.map(r => [r.no, `"${r.type}"`, `"${r.eq}"`, `"${r.dZdA}"`, `"${r.Q_MeV}"`, `"${r.shieldNote}"`]);
+            } else {
+                headers = ['ลำดับ', 'รอบการทดลอง t', 'จำนวนคงเหลือ N(t)', 'จำนวนที่สลาย ΔN', 'ln(N/N0)', 'ครึ่งชีวิต T_1/2'];
+                lines = rows.map(r => [r.no, `"${r.mode}"`, r.N_rem, r.dN, `"${r.lnRatio}"`, `"${r.tHalfExp}"`]);
+            }
+            const csv = '\uFEFF' + [headers.join(','), ...lines.map(l => l.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `บันทึกผลปฏิบัติการ_สัปดาห์13_ตารางที่${t}_4012920.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`ส่งออกไฟล์ CSV ตารางที่ ${t} สำเร็จ!`, 'success');
+        }
+
+        // =========================================================================
+        // 7. ลูปแอนิเมชัน 3 มิติแบบเรียลไทม์ (60 FPS)
+        // =========================================================================
+        function updateFloating3DLabels() {
+            const overlay = document.getElementById('labels3DOverlay');
+            if (!state.showLabels) {
+                overlay.classList.add('hidden');
+                return;
+            }
+            overlay.classList.remove('hidden');
+
+            const container = document.getElementById('threeViewport');
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+
+            const place = (id, vec) => {
+                const el = document.getElementById(id);
+                const proj = vec.clone().project(camera);
+                if (proj.z > 1) {
+                    el.classList.add('hidden');
+                    return;
+                }
+                el.classList.remove('hidden');
+                el.style.left = `${(proj.x * 0.5 + 0.5) * w}px`;
+                el.style.top = `${(-proj.y * 0.5 + 0.5) * h}px`;
+            };
+
+            place('lbl3D_1', anchors3D.p1);
+            place('lbl3D_2', anchors3D.p2);
+            place('lbl3D_3', anchors3D.p3);
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('threeViewport');
+            if (!container || !renderer) return;
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+            renderRightPanelPlotsAndCard();
+        }
+
+        let clock;
+        function animateLoop() {
+            requestAnimationFrame(animateLoop);
+            const dt = Math.min(0.05, clock.getDelta());
+            if (!state.paused) {
+                state.simTime += dt;
+            }
+
+            if (state.activeModule === 1) {
+                // แอนิเมชันการสั่นควอนตัมของนิวคลีออน หรือการแยกตัวเพื่อแสดงส่วนพร่องมวล Δm
+                m1RadiusShellMesh.visible = !state.m1.splitMode;
+                m1NucleonList.forEach(item => {
+                    const targetX = state.m1.splitMode ? item.ux : (item.bx + 0.04 * Math.sin(state.simTime * 8.0 + item.phase));
+                    const targetY = state.m1.splitMode ? item.uy : (item.by + 0.04 * Math.cos(state.simTime * 7.5 + item.phase));
+                    const targetZ = state.m1.splitMode ? item.uz : item.bz;
+                    item.mesh.position.x += (targetX - item.mesh.position.x) * 0.14;
+                    item.mesh.position.y += (targetY - item.mesh.position.y) * 0.14;
+                    item.mesh.position.z += (targetZ - item.mesh.position.z) * 0.14;
+                });
+                if (!state.paused && !state.m1.splitMode) {
+                    m1NucleonsGroup.rotation.y = state.simTime * 0.28;
+                }
+                anchors3D.p1.set(-1.6, 2.2, 0);
+                anchors3D.p2.set(1.6, 2.2, 0);
+                anchors3D.p3.set(0, -2.3, 0);
+
+            } else if (state.activeModule === 2) {
+                if (state.m2.submode === '2A') {
+                    if (!state.paused) {
+                        state.m2.animProgress = (state.m2.animProgress + dt * 0.45) % 1.0;
+                    }
+                    const u = state.m2.animProgress;
+                    const key = state.m2.decayKey;
+
+                    // นิวเคลียสลูกกระดอนถอยหลังเล็กน้อยตามกฎการอนุรักษ์โมเมนตัม
+                    m2AParentCluster.position.x = -u * 0.55;
+                    const distOut = 0.6 + u * 4.8;
+
+                    if (key === 'gamma') {
+                        m2AEmittedGroup.visible = false;
+                        m2ANeutrinoMesh.visible = false;
+                        m2AGammaWaveLine.visible = true;
+                        const pts = [];
+                        for (let k = 0; k <= 40; k++) {
+                            const s = k / 40;
+                            const x = s * distOut;
+                            const y = 0.35 * Math.sin(s * 18 - state.simTime * 16);
+                            pts.push(new THREE.Vector3(x, y, 0));
+                        }
+                        m2AGammaWaveLine.geometry.setFromPoints(pts);
+                    } else {
+                        m2AGammaWaveLine.visible = false;
+                        m2AEmittedGroup.visible = true;
+                        m2AEmittedGroup.position.set(distOut, key === 'alpha' ? 0 : 0.45 * u, 0);
+                        m2AEmittedGroup.children[0].material.color.setHex(key === 'alpha' ? 0xfacc15 : (key === 'betaminus' ? 0x22d3ee : 0xf43f5e));
+
+                        m2ANeutrinoMesh.visible = (key === 'betaminus' || key === 'betaplus');
+                        m2ANeutrinoMesh.position.set(distOut * 0.85, -0.85 * u, 0);
+                    }
+                    anchors3D.p1.set(-0.6, 1.6, 0);
+                    anchors3D.p2.set(2.4, 1.4, 0);
+                    anchors3D.p3.set(0, -1.9, 0);
+                } else {
+                    anchors3D.p1.set(-4.6, 1.5, 0);
+                    anchors3D.p2.set(0.5, 2.2, 0);
+                    anchors3D.p3.set(3.2, -1.6, 0);
+                }
+
+            } else {
+                // โมดูล 3: ถาดลูกเต๋ากัมมันตรังสี 3 มิติ
+                anchors3D.p1.set(-3.2, 1.4, 0);
+                anchors3D.p2.set(3.2, 1.4, 0);
+                anchors3D.p3.set(0, -2.2, 2.5);
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+            updateFloating3DLabels();
+        }
+
+        window.onload = function () {
+            clock = new THREE.Clock();
+            initThreeScene();
+            animateLoop();
+        };
+    </script>
+</body>
+</html>
