@@ -244,12 +244,24 @@
     {
       "id": "mod-hydrogen",
       "category": "lab",
-      "tag": "3D VIRTUAL LAB",
+      "tag": "3D VIRTUAL LAB • 5 SERIES",
       "tagClass": "tag-lab",
-      "title": "🔬 Hydrogen Spectrum & Bohr Model",
-      "desc": "จำลองการเปลี่ยนระดับชั้นพลังงานของอิเล็กตรอน (n₁ → n₂) ในอะตอมไฮโดรเจน พลอตเส้นสเปกตรัม Lyman, Balmer, Paschen และ Brackett",
-      "meta": "โมดูล 2 • ทฤษฎีอะตอม",
-      "actions": [{ "label": "เปิดแล็บ 3D ↗", "url": "labs/3d-lab/modules/hydrogen/index.html", "style": "primary" }]
+      "accent": "cyan",
+      "title": "🌈 Hydrogen Spectrum 5 อนุกรม & Bohr Model (Lab 3)",
+      "desc": "เครื่องสเปกโตรมิเตอร์ 3 มิติครบ 5 อนุกรม: Lyman (UV), Balmer (H-α, H-β, H-γ, H-δ), Paschen, Brackett และ Pfund พร้อมแถบสเปกตรัมเปล่งแสง/ดูดกลืนสีจริง และปุ่มส่งค่าเข้าใบงาน Lab 3",
+      "meta": "โมดูล 2 • 5 อนุกรมสเปกตรัม",
+      "actions": [{ "label": "เปิดเครื่องสเปกโตรมิเตอร์ 3D ↗", "url": "labs/3d-lab/modules/hydrogen/index.html", "style": "primary" }]
+    },
+    {
+      "id": "mod-led-bandgap",
+      "category": "lab",
+      "tag": "3D SOLID STATE LAB • LAB 5",
+      "tagClass": "tag-tqf",
+      "accent": "emerald",
+      "title": "💡 สารกึ่งตัวนำ LED & ช่องว่างแถบพลังงาน Eg (Lab 5)",
+      "desc": "ห้องปฏิบัติการ 3 มิติประจำสัปดาห์ที่ 12 ตาม มคอ.3: ทดลองวัดแรงดันเริ่มเปล่งแสง V_on ของ LED แดง เหลือง เขียว น้ำเงิน คำนวณค่าคงตัวพลังค์และช่องว่างแถบพลังงาน E_g พร้อมส่งค่าเข้าใบงาน Lab 5",
+      "meta": "ปฏิบัติการที่ 5 • ฟิสิกส์สถานะของแข็ง",
+      "actions": [{ "label": "เปิดแล็บ LED 3D ↗", "url": "labs/weekly/week-12.html", "style": "primary" }]
     },
     {
       "id": "mod-relativity",

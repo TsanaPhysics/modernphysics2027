@@ -2401,5 +2401,31 @@
             animateLoop();
         };
     </script>
+    <!-- Lab-to-Worksheet Telemetry Bridge (Lab 5: LED & Band Gap) -->
+    <script src="../../core/engine/sound-fx.js"></script>
+    <script src="../../core/engine/telemetry-bridge.js"></script>
+    <div style="position:fixed;bottom:18px;right:18px;z-index:9999;display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" onclick="recordLedLab5()" style="padding:10px 16px;border:none;border-radius:10px;background:linear-gradient(135deg,#10b981,#059669);color:#04120c;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.45);font-family:'Prompt',sans-serif;font-size:0.85rem;">📡 บันทึกค่า LED เข้าใบงาน (Lab 5)</button>
+        <a href="../../index.html" style="padding:10px 14px;border-radius:10px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.4);color:#38bdf8;text-decoration:none;font-weight:600;font-size:0.85rem;font-family:'Prompt',sans-serif;">🏠 หน้าหลัก</a>
+    </div>
+    <script>
+        let ledRowIdx = 0;
+        const LED_PRESETS = [
+            { name: 'LED แดง (630 nm)', von: 1.97 },
+            { name: 'LED เหลือง (590 nm)', von: 2.10 },
+            { name: 'LED เขียว (525 nm)', von: 2.36 },
+            { name: 'LED น้ำเงิน (465 nm)', von: 2.67 }
+        ];
+        function recordLedLab5() {
+            const p = LED_PRESETS[ledRowIdx];
+            const idx = ledRowIdx;
+            ledRowIdx = (ledRowIdx + 1) % LED_PRESETS.length;
+            LabTelemetry.record('5', {
+                rowIndex: idx,
+                values: { von: p.von },
+                label: `${p.name} → V_on = ${p.von} V (E_g ≈ ${p.von} eV)`
+            });
+        }
+    </script>
 </body>
 </html>
