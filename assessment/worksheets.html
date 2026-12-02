@@ -610,7 +610,44 @@
                 if (nameEl) nameEl.value = st.full_name;
                 if (idEl) idEl.value = st.student_id;
                 localStorage.setItem('mp2027_student_id', st.student_id);
+                checkUnitGate(st.student_id);
             }
+        }
+
+        async function checkUnitGate(sidOverride = null) {
+            const slot = document.getElementById('unitGateBannerSlot');
+            const submitBtn = document.getElementById('btnSubmitLab');
+            if (!slot) return;
+            const sid = (sidOverride || document.getElementById('studentId')?.value || localStorage.getItem('mp2027_student_id') || '').trim();
+            const unitNum = parseInt(currentLabId, 10);
+            if (!sid || !unitNum || unitNum < 1 || unitNum > 10) {
+                slot.innerHTML = '';
+                return;
+            }
+            try {
+                const res = await fetch(`../api/submit.php?action=unit_progress&student_id=${encodeURIComponent(sid)}`);
+                const data = await res.json();
+                if (!data.success || !Array.isArray(data.units)) return;
+                const u = data.units.find(x => Number(x.unit) === unitNum);
+                if (!u) return;
+
+                if (u.lab_unlocked) {
+                    slot.innerHTML = `<div class="btn-no-print" style="margin-bottom:0.9rem; padding:0.75rem 1rem; border-radius:8px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.45); color:#34d399; font-size:0.85rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <span>🔓 <strong>ปลดล็อกปฏิบัติการที่ ${unitNum} แล้ว</strong> (Pre-Test: ${u.pretest_pct}% → Post-Test: ${u.posttest_pct}%${u.hake_g !== null ? ' • Hake\'s g = ' + u.hake_g : ''})</span>
+                        <a href="prepost.html?unit=${unitNum}" class="btn-tool" style="padding:3px 10px; font-size:0.78rem;">ดูผล Pre/Post</a>
+                    </div>`;
+                    if (submitBtn) submitBtn.disabled = false;
+                } else {
+                    slot.innerHTML = `<div class="btn-no-print" style="margin-bottom:0.9rem; padding:0.9rem 1.1rem; border-radius:8px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.55); color:#fde68a; font-size:0.86rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div>
+                            <div style="font-weight:700;">🔒 บทที่ ${unitNum} ยังไม่ปลดล็อกส่งใบงานปฏิบัติการ</div>
+                            <div style="font-size:0.8rem; color:#cbd5e1;">กรุณาทำตามลำดับ: <strong>Pre-Test → เข้าเรียนเนื้อหา → Post-Test บทที่ ${unitNum}</strong> ให้ครบก่อนส่งใบงาน</div>
+                        </div>
+                        <a href="prepost.html?unit=${unitNum}" class="btn-tool primary" style="background:linear-gradient(135deg,#f59e0b,#d97706); color:#07090e; font-weight:700;">📘 ไปทำ Pre/Post บทที่ ${unitNum} ↗</a>
+                    </div>`;
+                    if (submitBtn) submitBtn.disabled = true;
+                }
+            } catch {}
         }
 
         function loadOfficialRoster() {
@@ -630,6 +667,7 @@
             renderWorksheet();
             populateRosterSelect();
             renderTelemetryBanner();
+            checkUnitGate();
             if (window.QuantumAudio) QuantumAudio.playTick(750);
         }
 
@@ -706,6 +744,7 @@
                     <p style="font-size: 0.84rem; color: var(--accent-amber); margin-top: 4px;">⚙️ ${data.params}</p>
                 </div>
 
+                <div id="unitGateBannerSlot"></div>
                 <div id="telemetryBannerSlot"></div>
 
                 <h3 style="font-family: var(--font-heading); font-size: 1.15rem; color: #fff; margin-bottom: 0.5rem;">📊 ตารางบันทึกผล</h3>

@@ -196,12 +196,22 @@ try {
                 $rubricJson, $feedback, $now, json_encode($payload, JSON_UNESCAPED_UNICODE), $now
             ]);
 
-            // Compute Hake's Normalized Gain if both Pre and Post exist
-            $preRow = $pdo->prepare("SELECT MAX(ai_score) as s FROM `{$p}submissions` WHERE `student_id` = ? AND `assignment_type` = 'pretest'");
-            $preRow->execute([$studentId]);
+            // Compute Hake's Normalized Gain for this unit (or overall if no unit suffix)
+            $unitNum = isset($postData['unit']) ? (int)$postData['unit'] : 0;
+            if ($unitNum >= 1 && $unitNum <= 10) {
+                $preMod = 'pretest_u' . $unitNum;
+                $postMod = 'posttest_u' . $unitNum;
+                $preRow = $pdo->prepare("SELECT MAX(ai_score) as s FROM `{$p}submissions` WHERE `student_id` = ? AND `assignment_type` = 'pretest' AND `module_id` = ?");
+                $preRow->execute([$studentId, $preMod]);
+                $postRow = $pdo->prepare("SELECT MAX(ai_score) as s FROM `{$p}submissions` WHERE `student_id` = ? AND `assignment_type` = 'posttest' AND `module_id` = ?");
+                $postRow->execute([$studentId, $postMod]);
+            } else {
+                $preRow = $pdo->prepare("SELECT MAX(ai_score) as s FROM `{$p}submissions` WHERE `student_id` = ? AND `assignment_type` = 'pretest'");
+                $preRow->execute([$studentId]);
+                $postRow = $pdo->prepare("SELECT MAX(ai_score) as s FROM `{$p}submissions` WHERE `student_id` = ? AND `assignment_type` = 'posttest'");
+                $postRow->execute([$studentId]);
+            }
             $prePct = $preRow->fetch();
-            $postRow = $pdo->prepare("SELECT MAX(ai_score) as s FROM `{$p}submissions` WHERE `student_id` = ? AND `assignment_type` = 'posttest'");
-            $postRow->execute([$studentId]);
             $postPct = $postRow->fetch();
             $preVal = ($prePct && $prePct['s'] !== null) ? round((float)$prePct['s'], 1) : null;
             $postVal = ($postPct && $postPct['s'] !== null) ? round((float)$postPct['s'], 1) : null;
@@ -210,6 +220,7 @@ try {
             json_out([
                 'success' => true,
                 'message' => "บันทึกคะแนน {$title} สำเร็จ",
+                'unit' => $unitNum,
                 'test_type' => $testType,
                 'score' => $score,
                 'total' => $total,
@@ -217,8 +228,101 @@ try {
                 'pretest_pct' => $preVal,
                 'posttest_pct' => $postVal,
                 'hake_g' => $hakeG,
+                'lab_unlocked' => ($preVal !== null && $postVal !== null),
                 'feedback' => $feedback
             ]);
+            break;
+
+        // ==============================================================
+        // 2B. MARK UNIT LESSON AS STUDIED (STEP 2 OF GATED PATH)
+        // ==============================================================
+        case 'mark_studied':
+            $studentId = isset($postData['student_id']) ? trim($postData['student_id']) : '';
+            $fullName  = isset($postData['full_name']) ? trim($postData['full_name']) : '';
+            $unitNum   = isset($postData['unit']) ? (int)$postData['unit'] : 0;
+            if ($studentId === '' || $unitNum < 1 || $unitNum > 10) {
+                json_out(['success' => false, 'error' => 'กรุณาระบุ student_id และ unit (1–10)'], 400);
+            }
+            $sec = (stripos($studentId, 'PUB-') === 0) ? 'PUBLIC' : 'Sec.1';
+            if ($fullName !== '') db_upsert_student($pdo, $studentId, $fullName, $sec);
+
+            $modId = 'lesson_u' . $unitNum;
+            $now = date('Y-m-d H:i:s');
+            $chk = $pdo->prepare("SELECT `id` FROM `{$p}submissions` WHERE `student_id` = ? AND `assignment_type` = 'lesson' AND `module_id` = ?");
+            $chk->execute([$studentId, $modId]);
+            if (!$chk->fetch()) {
+                $ins = $pdo->prepare("INSERT INTO `{$p}submissions`
+                    (`student_id`, `assignment_type`, `module_id`, `title`, `auto_score`, `ai_score`, `ai_feedback`, `ai_model`, `status`, `submitted_at`)
+                    VALUES (?, 'lesson', ?, ?, 100, 100, 'เข้าศึกษาบทเรียนเรียบร้อยแล้ว', 'lesson-tracker', 'graded', ?)");
+                $ins->execute([$studentId, $modId, "เข้าเรียนเนื้อหาบทที่ {$unitNum}", $now]);
+            }
+            json_out(['success' => true, 'unit' => $unitNum, 'studied' => true, 'message' => "บันทึกการเข้าเรียนบทที่ {$unitNum} สำเร็จ"]);
+            break;
+
+        // ==============================================================
+        // 2C. GET PER-UNIT GATED PROGRESS (UNITS 1–10)
+        // ==============================================================
+        case 'unit_progress':
+            $studentId = isset($_GET['student_id']) ? trim($_GET['student_id']) : '';
+            if ($studentId === '') {
+                json_out(['success' => false, 'error' => 'กรุณาระบุ student_id'], 400);
+            }
+            $rows = $pdo->prepare("SELECT `assignment_type`, `module_id`, `ai_score`, `teacher_score` FROM `{$p}submissions` WHERE `student_id` = ?");
+            $rows->execute([$studentId]);
+            $all = $rows->fetchAll();
+
+            $units = [];
+            for ($u = 1; $u <= 10; $u++) {
+                $units[$u] = [
+                    'unit' => $u,
+                    'pretest_pct' => null,
+                    'studied' => false,
+                    'posttest_pct' => null,
+                    'hake_g' => null,
+                    'lab_unlocked' => false,
+                    'lab_score' => null
+                ];
+            }
+
+            foreach ($all as $r) {
+                $t = $r['assignment_type'];
+                $m = strtolower(trim($r['module_id']));
+                $sc = $r['teacher_score'] !== null ? (float)$r['teacher_score'] : (float)$r['ai_score'];
+
+                if ($t === 'pretest' && preg_match('/^pretest_u(\d+)$/', $m, $mm)) {
+                    $u = (int)$mm[1];
+                    if (isset($units[$u]) && ($units[$u]['pretest_pct'] === null || $sc > $units[$u]['pretest_pct'])) {
+                        $units[$u]['pretest_pct'] = round($sc, 1);
+                    }
+                } elseif ($t === 'lesson' && preg_match('/^lesson_u(\d+)$/', $m, $mm)) {
+                    $u = (int)$mm[1];
+                    if (isset($units[$u])) $units[$u]['studied'] = true;
+                } elseif ($t === 'posttest' && preg_match('/^posttest_u(\d+)$/', $m, $mm)) {
+                    $u = (int)$mm[1];
+                    if (isset($units[$u]) && ($units[$u]['posttest_pct'] === null || $sc > $units[$u]['posttest_pct'])) {
+                        $units[$u]['posttest_pct'] = round($sc, 1);
+                    }
+                } elseif ($t === 'worksheet' && preg_match('/^(\d+)$/', $m, $mm)) {
+                    $u = (int)$mm[1];
+                    if (isset($units[$u]) && ($units[$u]['lab_score'] === null || $sc > $units[$u]['lab_score'])) {
+                        $units[$u]['lab_score'] = round($sc, 1);
+                    }
+                }
+            }
+
+            for ($u = 1; $u <= 10; $u++) {
+                $pre = $units[$u]['pretest_pct'];
+                $post = $units[$u]['posttest_pct'];
+                if ($pre !== null && $post !== null) {
+                    $units[$u]['lab_unlocked'] = true;
+                    $units[$u]['studied'] = true;
+                    if ($pre < 100) {
+                        $units[$u]['hake_g'] = round(($post - $pre) / (100 - $pre), 3);
+                    }
+                }
+            }
+
+            json_out(['success' => true, 'student_id' => $studentId, 'units' => array_values($units)]);
             break;
 
         // ==============================================================
