@@ -370,6 +370,17 @@
       "desc": "ชุดภาพสรุปสาระสำคัญทางฟิสิกส์: ควาร์กทั้งหกชนิด, แฮดรอน, การผลิตคู่และการประลัยคู่, รังสีเอกซ์, สัมพัทธภาพ และบ่อศักย์ชเรอดิงเงอร์ พร้อมแกลเลอรีเปิดดูทันที",
       "meta": "25 ไฟล์ภาพ • Lightbox Gallery",
       "actions": [{ "label": "เปิดคลังภาพ ↗", "url": "assets/infographics/index.html", "style": "primary" }]
+    },
+    {
+      "id": "walkthrough-video",
+      "category": "media",
+      "tag": "WALKTHROUGH VIDEO • FULL HD",
+      "tagClass": "tag-ar",
+      "accent": "cyan",
+      "title": "🎬 วิดีโอแนะนำการใช้งาน Modern Physics 2027 (84 วินาที)",
+      "desc": "วิดีโอสาธิตภาพรวมระบบพร้อมเสียงบรรยายภาษาไทย: แนะนำหน้าพอร์ทัล, ห้องแล็บ 3D ครบ 8 โมดูล, ระบบส่งค่าเข้าใบงานอัตโนมัติ, PhARxAI Copilot (Ollama) และแดชบอร์ด มคอ.5",
+      "meta": "1080p MP4 • Thai Narration",
+      "actions": [{ "label": "เปิดดูวิดีโอสาธิต ↗", "url": "assets/demo/modernphysics2027-walkthrough.mp4", "style": "primary", "target": "_blank" }]
     }
   ]
 }
