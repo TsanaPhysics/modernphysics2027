@@ -434,13 +434,13 @@
     {
       "id": "teaching-slides-16x9",
       "category": "book",
-      "tag": "TEACHING SLIDES 16:9 • 57 SLIDES + LIVE SIMULATOR",
+      "tag": "TEACHING SLIDES 16:9 • 65 SLIDES + 11 LIVE SIMULATORS",
       "tagClass": "tag-lab",
       "accent": "cyan",
       "featured": true,
-      "title": "🎞️ สไลด์การสอน 16:9 (57 สไลด์ • ทฤษฎี 2 ชม. + Live Simulator + ปฏิบัติการ 2 ชม.)",
-      "desc": "ชุดสไลด์การสอนครบทั้ง 8 บท (บทละ 7 สไลด์ รวม 57 สไลด์) เน้นภาพอินโฟกราฟิกความละเอียดสูง สมการ MathJax พร้อมฝัง Live 3D AR Simulator สดในสไลด์ทุกบท และไฟล์ PDF 16:9 ครบ 58 หน้า",
-      "meta": "✨ 57 สไลด์ + 9 Live Simulators + PDF 58 หน้า",
+      "title": "🎞️ สไลด์การสอน 16:9 (65 สไลด์ • สอดคล้องตำรา 8 บท & มคอ.3 ครบ 100%)",
+      "desc": "ชุดสไลด์การสอนครบทั้ง 8 บท (65 สไลด์) สอดคล้องกับตำรา 202 หน้าและแผนการสอน 15 สัปดาห์ทุกหัวข้อย่อย พร้อมแผนภาพฟิสิกส์ 18 ภาพ อินโฟกราฟิก 25 ภาพ ฝัง Live 3D AR Simulator 11 ชุด และไฟล์ PDF 16:9 ครบ 66 หน้า",
+      "meta": "✨ 65 สไลด์ + 11 Live Simulators + PDF 66 หน้า",
       "actions": [
         { "label": "▶️ เปิดสไลด์สอนออนไลน์ 16:9 ↗", "url": "slides/index.html", "style": "blue", "target": "_blank" },
         { "label": "📥 ดาวน์โหลด PDF 16:9 ↗", "url": "downloads/slides/modern-physics-4012920-slides-16x9.pdf", "style": "primary", "target": "_blank" }

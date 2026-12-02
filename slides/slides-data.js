@@ -409,6 +409,50 @@ window.MP2027_SLIDES = [
   {
     "ch": 3,
     "phase": "theory",
+    "badge": "📖 ทฤษฎี 2 ชม. • บทที่ 3 (เสริมตามตำรา §3.5–3.6)",
+    "week": "สัปดาห์ 7",
+    "title": "3.4b มวลลดทอนของนิวเคลียส (μ) & วงโคจรวงรีซอมเมอร์เฟลด์",
+    "sub": "Finite Nuclear Mass Correction & Sommerfeld Elliptical Orbits",
+    "points": [
+      "<strong>มวลลดทอน ($\\mu$):</strong> นิวเคลียสไม่ได้อยู่นิ่งสมบูรณ์ แต่โคจรรอบจุดศูนย์กลางมวลร่วมกับอิเล็กตรอน $\\mu = m_e M/(m_e + M)$",
+      "<strong>การค้นพบดิวเทอเรียม ($^2\\text{H}$):</strong> ค่า $R_D$ ต่างจาก $R_H$ เล็กน้อย ทำให้เส้น $H_\\alpha$ เลื่อนไป $0.18\\text{ nm}$ (รางวัลโนเบลเคมี 1934)",
+      "<strong>แบบจำลองซอมเมอร์เฟลด์:</strong> ขยายวงโคจรโบร์เป็นวงรีที่มีเลขควอนตัมมุม $k = 1\\dots n$ อธิบายโครงสร้างละเอียดจากผลสัมพัทธภาพใกล้จุดโฟกัส"
+    ],
+    "formula": "$$\\mu = \\frac{m_e M}{m_e + M}, \\qquad R_M = \\frac{R_\\infty}{1 + m_e/M}, \\qquad \\alpha = \\frac{e^2}{4\\pi\\varepsilon_0\\hbar c} \\approx \\frac{1}{137}$$",
+    "image": "../assets/slides/diag-13.png",
+    "caption": "มวลลดทอนจุดศูนย์กลางมวลและวงโคจรวงรีของซอมเมอร์เฟลด์ (ตำราบทที่ 3)"
+  },
+  {
+    "ch": 3,
+    "phase": "sim",
+    "badge": "🎮 Simulator สด • บทที่ 3 (Franck–Hertz)",
+    "week": "สัปดาห์ 7",
+    "title": "สาธิตสดในห้องเรียน: การทดลองฟรังก์–เฮิรตซ์ (Week 7 Simulator)",
+    "sub": "กวาดศักย์เร่ง V_G สดบนสไลด์ สังเกตยอดกระแสตกทุกช่วง 4.89 V",
+    "simUrl": "../labs/weekly/week-07.html",
+    "simHint": "เลื่อนไปชุดทดลองฟรังก์–เฮิรตซ์ กดปุ่มกวาดศักย์อัตโนมัติเพื่อดูกราฟฟันเลื่อยสด",
+    "image": "../assets/slides/diag-03.png",
+    "points": [
+      "สาธิตการชนไม่ยืดหยุ่นของอิเล็กตรอนกับอะตอมปรอททุกๆ $4.89\\text{ V}$",
+      "เชื่อมโยงโดยตรงกับตำราบทที่ 3 §3.4 และแผนการสอนสัปดาห์ที่ 7"
+    ],
+    "formula": "$$\\Delta E_{\\text{Hg}} = 4.89\\text{ eV} \\implies \\lambda_{\\text{UV}} = 253.7\\text{ nm}$$",
+    "actions": [
+      {
+        "label": "↗ เปิด Week 7 เต็มจอ",
+        "url": "../labs/weekly/week-07.html",
+        "cls": "primary"
+      },
+      {
+        "label": "🧮 โจทย์บทที่ 3",
+        "url": "../assessment/problems.html?ch=3",
+        "cls": "emerald"
+      }
+    ]
+  },
+  {
+    "ch": 3,
+    "phase": "theory",
     "badge": "📖 ทฤษฎี 2 ชม. • บทที่ 3 (5/5)",
     "week": "สัปดาห์ 7",
     "title": "3.5 ตัวอย่างคำนวณ P-S-C-T: การเปลี่ยนชั้นพลังงานไฮโดรเจน",
@@ -512,6 +556,22 @@ window.MP2027_SLIDES = [
     "formula": "$$-\\frac{\\hbar^2}{2m}\\frac{d^2\\psi}{dx^2} + U(x)\\psi = E\\psi, \\qquad \\int_{-\\infty}^{\\infty} |\\psi(x)|^2\\,dx = 1$$",
     "image": "../assets/infographics/อินโฟกราฟิกสมการชเรอดิงเงอร์ยุคควอนตัม.png",
     "caption": "อินโฟกราฟิกสมการชเรอดิงเงอร์และฟังก์ชันคลื่นควอนตัม"
+  },
+  {
+    "ch": 4,
+    "phase": "theory",
+    "badge": "📖 ทฤษฎี 2 ชม. • บทที่ 4 (เสริมตามตำรา §4.3)",
+    "week": "สัปดาห์ 9",
+    "title": "4.2b ตัวดำเนินการควอนตัม (p̂, Ĥ), ค่าไอเกน และค่าคาดหวัง",
+    "sub": "Quantum Operators, Eigenvalue Equation & Expectation Values",
+    "points": [
+      "<strong>ตัวดำเนินการ (Operators):</strong> ปริมาณกายภาพทุกตัวแทนด้วยตัวดำเนินการ เช่น ตำแหน่ง $\\hat{x}=x$, โมเมนตัม $\\hat{p}=-i\\hbar\\partial/\\partial x$",
+      "<strong>สมการค่าไอเกน:</strong> สมการชเรอดิงเงอร์คือสมการไอเกนของพลังงาน $\\hat{H}\\psi_n = E_n\\psi_n$",
+      "<strong>ค่าคาดหวัง (Expectation Value):</strong> ค่าเฉลี่ยเชิงสถิติจากการวัดซ้ำจำนวนมาก $\\langle x \\rangle = \\int \\psi^* x \\psi\\,dx$ (ในบ่อสมมาตรได้ $L/2$)"
+    ],
+    "formula": "$$\\hat{p} = -i\\hbar\\frac{\\partial}{\\partial x}, \\qquad \\hat{H}\\psi_n = E_n\\psi_n, \\qquad \\langle x \\rangle = \\int_{-\\infty}^{\\infty} \\psi^* x \\psi\\,dx$$",
+    "image": "../assets/slides/diag-14.png",
+    "caption": "ตัวดำเนินการทางควอนตัม สมการไอเกน และค่าคาดหวัง (ตำราบทที่ 4 §4.3)"
   },
   {
     "ch": 4,
@@ -691,6 +751,50 @@ window.MP2027_SLIDES = [
   {
     "ch": 5,
     "phase": "theory",
+    "badge": "📖 ทฤษฎี 2 ชม. • บทที่ 5 (เสริมตามตำรา §5.5)",
+    "week": "สัปดาห์ 11",
+    "title": "5.4b การคู่ควบสปิน–วงโคจร (J = L + S) & โครงสร้างละเอียดโซเดียม",
+    "sub": "Spin–Orbit Coupling & Sodium D-Lines Yellow Doublet (589.0 / 589.6 nm)",
+    "points": [
+      "<strong>สนามแม่เหล็กภายในอะตอม:</strong> ในกรอบของอิเล็กตรอน นิวเคลียสโคจรรอบตัวมันเกิดสนามแม่เหล็กภายในอันตรกิริยากับสปิน $\\vec{S}$",
+      "<strong>โมเมนตัมเชิงมุมรวม:</strong> $\\vec{J} = \\vec{L} + \\vec{S}$ ทำให้ระดับ $3p$ แยกเป็น $3p_{3/2}$ และ $3p_{1/2}$",
+      "<strong>เส้นคู่โซเดียม (Sodium Doublet):</strong> การเปลี่ยนชั้น $3p \\to 3s$ ให้แสงสีเหลือง 2 เส้นชิดกันคือ $589.0\\text{ nm}$ ($D_2$) และ $589.6\\text{ nm}$ ($D_1$)"
+    ],
+    "formula": "$$\\vec{J} = \\vec{L} + \\vec{S}, \\qquad j = \\ell \\pm \\frac{1}{2}, \\qquad \\lambda_{D2}=589.0\\text{ nm} \\;\\mid\\; \\lambda_{D1}=589.6\\text{ nm}$$",
+    "image": "../assets/slides/diag-15.png",
+    "caption": "การคู่ควบสปิน–วงโคจรและเส้นคู่โซเดียม (ตำราบทที่ 5 §5.5)"
+  },
+  {
+    "ch": 5,
+    "phase": "sim",
+    "badge": "🎮 Simulator สด • บทที่ 5 (Week 11 Zeeman)",
+    "week": "สัปดาห์ 11",
+    "title": "สาธิตสดในห้องเรียน: 3D Orbitals, Stern–Gerlach & Zeeman (Week 11)",
+    "sub": "สลับดูออร์บิทัล 3D, ลำสเติร์น–เกอร์ลัค และเส้นสเปกตรัมซีมานสดบนสไลด์",
+    "simUrl": "../labs/weekly/week-11.html",
+    "simHint": "สาธิตการแยกเส้นสเปกตรัมซีมานตามสนามแม่เหล็ก B สดหน้าชั้นเรียน",
+    "image": "../assets/slides/diag-07.png",
+    "points": [
+      "เปรียบเทียบออร์บิทัล $s, p, d$, การแยก 2 ลำสปิน และ Zeeman Triplet ครบในหน้าเดียว",
+      "เชื่อมโยงกับตำราบทที่ 5 และปฏิบัติการที่ 8"
+    ],
+    "formula": "$$\\Delta E = \\mu_B B = (5.788\\times 10^{-5}\\text{ eV/T})B$$",
+    "actions": [
+      {
+        "label": "↗ เปิด Week 11 เต็มจอ",
+        "url": "../labs/weekly/week-11.html",
+        "cls": "primary"
+      },
+      {
+        "label": "🧮 โจทย์บทที่ 5",
+        "url": "../assessment/problems.html?ch=5",
+        "cls": "emerald"
+      }
+    ]
+  },
+  {
+    "ch": 5,
+    "phase": "theory",
     "badge": "📖 ทฤษฎี 2 ชม. • บทที่ 5 (5/5)",
     "week": "สัปดาห์ 11",
     "title": "5.5 หลักการกีดกันของเพาลี & โครงสร้างตารางธาตุ",
@@ -815,6 +919,22 @@ window.MP2027_SLIDES = [
   {
     "ch": 6,
     "phase": "theory",
+    "badge": "📖 ทฤษฎี 2 ชม. • บทที่ 6 (เสริมตามตำรา §6.4)",
+    "week": "สัปดาห์ 12",
+    "title": "6.3b แบบจำลองโครนิก–เพนนีย์ & ทฤษฎีบล็อคในผลึก",
+    "sub": "Kronig–Penney Periodic Potential Model & Origin of Band Gaps",
+    "points": [
+      "<strong>ศักย์แบบคาบในผลึก:</strong> อิเล็กตรอนเคลื่อนที่ผ่านแนวนิวเคลียสที่เรียงตัวซ้ำทุกคาบผลึก $a$ ทำให้เกิดศักย์ $U(x + a) = U(x)$",
+      "<strong>ทฤษฎีบทของบล็อค (Bloch Theorem):</strong> ฟังก์ชันคลื่นในผลึกอยู่ในรูป $\\psi_k(x) = u_k(x)e^{ikx}$",
+      "<strong>กำเนิดช่องว่างพลังงานต้องห้าม:</strong> การสะท้อนแบรกก์ที่ขอบเขตบริลลูแอง ($k = \\pm\\pi/a$) ทำให้เกิด Allowed Bands และ Forbidden Band Gap $E_g$"
+    ],
+    "formula": "$$U(x+a) = U(x) \\implies \\psi_k(x) = u_k(x)e^{ikx}, \\qquad k = \\pm\\frac{n\\pi}{a}$$",
+    "image": "../assets/slides/diag-16.png",
+    "caption": "แบบจำลองโครนิก–เพนนีย์และกำเนิดแถบพลังงานในผลึก (ตำราบทที่ 6 §6.4)"
+  },
+  {
+    "ch": 6,
+    "phase": "theory",
     "badge": "📖 ทฤษฎี 2 ชม. • บทที่ 6 (4/5)",
     "week": "สัปดาห์ 12",
     "title": "6.4 สารกึ่งตัวนำ n/p & กลไกการเปล่งแสงของหลอด LED",
@@ -918,6 +1038,22 @@ window.MP2027_SLIDES = [
     "formula": "$$R = R_0 A^{1/3}, \\qquad B = \\left[Zm_p + (A-Z)m_n - M\\right]c^2$$",
     "image": "../assets/infographics/บทที่ 5.3_มวลพร่องและพลังงานยึดเหนี่ยว.jpg",
     "caption": "อินโฟกราฟิกมวลพร่องและกราฟพลังงานยึดเหนี่ยวต่อนิวคลีออน"
+  },
+  {
+    "ch": 7,
+    "phase": "theory",
+    "badge": "📖 ทฤษฎี 2 ชม. • บทที่ 7 (เสริมตามตำรา §7.2)",
+    "week": "สัปดาห์ 13",
+    "title": "7.1b แบบจำลองหยดของเหลว & สูตรมวลกึ่งประจักษ์ของไวซ์แซกเกอร์",
+    "sub": "Liquid Drop Model & Semi-Empirical Mass Formula (SEMF)",
+    "points": [
+      "<strong>นิวเคลียสคล้ายหยดของเหลว:</strong> มีความหนาแน่นคงที่ แรงนิวเคลียร์เข้มระยะสั้นคล้ายแรงตึงผิวของหยดน้ำ",
+      "<strong>5 พจน์หลักของ SEMF:</strong> ปริมาตร ($+a_v A$), พื้นผิว ($-a_s A^{2/3}$), แรงผลักคูลอมบ์ ($-a_c Z^2/A^{1/3}$), ความไม่สมมาตร ($-a_a(A-2Z)^2/A$), และการจับคู่ ($\\pm\\delta$)",
+      "<strong>ทำนายการเกิดฟิชชัน:</strong> เมื่อ $Z$ สูง พจน์คูลอมบ์ชนะแรงตึงผิว ทำให้หยดนิวเคลียสยืดตัวและแตกออกเป็นสองส่วน"
+    ],
+    "formula": "$$B(A,Z) = a_v A - a_s A^{2/3} - a_c\\frac{Z(Z-1)}{A^{1/3}} - a_a\\frac{(A-2Z)^2}{A} \\pm \\delta$$",
+    "image": "../assets/slides/diag-17.png",
+    "caption": "แบบจำลองหยดของเหลวและ 5 พจน์ของสูตรมวลกึ่งประจักษ์ (ตำราบทที่ 7 §7.2)"
   },
   {
     "ch": 7,
@@ -1110,6 +1246,22 @@ window.MP2027_SLIDES = [
     "formula": "$$\\text{Standard Model} = 6\\text{ Quarks} + 6\\text{ Leptons} + 4\\text{ Gauge Bosons} + 1\\text{ Higgs}$$",
     "image": "../assets/infographics/บทที่ 6.5_แบบจำลองมาตรฐานของฟิสิกส์อนุภาค.jpg",
     "caption": "อินโฟกราฟิกแบบจำลองมาตรฐานของฟิสิกส์อนุภาค"
+  },
+  {
+    "ch": 8,
+    "phase": "theory",
+    "badge": "📖 ทฤษฎี 2 ชม. • บทที่ 8 (เสริมตามตำรา §8.4–8.6)",
+    "week": "สัปดาห์ 15",
+    "title": "8.4b สารสนเทศควอนตัม: คิวบิต ทรงกลมบล็อค & การพัวพันควอนตัม",
+    "sub": "Qubits, Bloch Sphere, Hadamard/CNOT Gates & 3D Physics Pedagogy",
+    "points": [
+      "<strong>คิวบิต (Qubit) & การซ้อนทับ:</strong> ต่างจากบิตดั้งเดิม ($0$ หรือ $1$) คิวบิตอยู่ในสถานะซ้อนทับ $|\\psi\\rangle = \\alpha|0\\rangle + \\beta|1\\rangle$ บนทรงกลมบล็อค",
+      "<strong>เกตควอนตัมและการพัวพัน:</strong> ใช้ Hadamard Gate ($H$) + CNOT สร้างสถานะเบลล์ $|\\Phi^+\\rangle = (|00\\rangle+|11\\rangle)/\\sqrt{2}$ (Quantum Entanglement)",
+      "<strong>การออกแบบสื่อครูฟิสิกส์ (ตำรา §8.6):</strong> บูรณาการ 3D AR Simulator + โจทย์ P-S-C-T + ปฏิบัติการเสมือนจริงสำหรับนักเรียนมัธยมปลาย"
+    ],
+    "formula": "$$|\\psi\\rangle = \\alpha|0\\rangle + \\beta|1\\rangle \\;(|\\alpha|^2+|\\beta|^2=1), \\qquad |\\Phi^+\\rangle = \\frac{|00\\rangle + |11\\rangle}{\\sqrt{2}}$$",
+    "image": "../assets/slides/diag-18.png",
+    "caption": "ทรงกลมบล็อค คิวบิต และวงจรสร้างการพัวพันควอนตัม (ตำราบทที่ 8 §8.4–8.5)"
   },
   {
     "ch": 8,

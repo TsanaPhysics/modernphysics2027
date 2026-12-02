@@ -262,7 +262,7 @@
     <header class="topbar">
         <div class="brand">
             <a href="../index.html">⚛️ 4012920 MODERN PHYSICS</a>
-            <span style="color:var(--muted);">| 57 สไลด์ (ทฤษฎี 2 ชม. + Live Simulator + ปฏิบัติการ 2 ชม.)</span>
+            <span style="color:var(--muted);" id="brandCountLabel">| 65 สไลด์ (ทฤษฎี 2 ชม. + Live Simulator + ปฏิบัติการ 2 ชม.)</span>
         </div>
         <div class="top-controls">
             <select id="chapSelect" class="chap-select" onchange="goToSlide(Number(this.value))"></select>
@@ -322,14 +322,14 @@
 const SLIDES = window.MP2027_SLIDES || [];
 const CHAP_LABELS = [
     { ch: 0, label: '🏠 ปฐมนิเทศ' },
-    { ch: 1, label: 'บทที่ 1 สัมพัทธภาพ (7)' },
-    { ch: 2, label: 'บทที่ 2 ควอนตัมรังสี (7)' },
-    { ch: 3, label: 'บทที่ 3 อะตอมโบร์ (7)' },
-    { ch: 4, label: 'บทที่ 4 ชเรอดิงเงอร์ (7)' },
-    { ch: 5, label: 'บทที่ 5 ออร์บิทัล 3D (7)' },
-    { ch: 6, label: 'บทที่ 6 ของแข็ง LED (7)' },
-    { ch: 7, label: 'บทที่ 7 นิวเคลียร์ (7)' },
-    { ch: 8, label: 'บทที่ 8 ควาร์ก-จักรวาล (7)' }
+    { ch: 1, label: 'บทที่ 1 สัมพัทธภาพ' },
+    { ch: 2, label: 'บทที่ 2 ควอนตัมรังสี' },
+    { ch: 3, label: 'บทที่ 3 อะตอมโบร์' },
+    { ch: 4, label: 'บทที่ 4 ชเรอดิงเงอร์' },
+    { ch: 5, label: 'บทที่ 5 ออร์บิทัล 3D' },
+    { ch: 6, label: 'บทที่ 6 ของแข็ง LED' },
+    { ch: 7, label: 'บทที่ 7 นิวเคลียร์' },
+    { ch: 8, label: 'บทที่ 8 ควาร์ก-ควอนตัม' }
 ];
 
 let idx = 0;
@@ -341,8 +341,11 @@ let timerInterval = null;
 function initNav() {
     document.getElementById('chapStrip').innerHTML = CHAP_LABELS.map(c => {
         const firstIdx = SLIDES.findIndex(s => s.ch === c.ch);
-        return `<button class="chap-chip" id="cchip_${c.ch}" onclick="goToSlide(${Math.max(0, firstIdx)})">${c.label}</button>`;
+        const cnt = SLIDES.filter(s => s.ch === c.ch).length;
+        return `<button class="chap-chip" id="cchip_${c.ch}" onclick="goToSlide(${Math.max(0, firstIdx)})">${c.label}${c.ch > 0 ? ` (${cnt})` : ''}</button>`;
     }).join('');
+    const bc = document.getElementById('brandCountLabel');
+    if (bc) bc.textContent = `| ${SLIDES.length} สไลด์ (ทฤษฎี 2 ชม. + Live Simulator + ปฏิบัติการ 2 ชม.)`;
 
     document.getElementById('chapSelect').innerHTML = SLIDES.map((s, i) =>
         `<option value="${i}">${i + 1}. [บท ${s.ch}] ${s.title.slice(0, 36)}</option>`
