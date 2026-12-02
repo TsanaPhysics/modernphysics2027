@@ -199,6 +199,53 @@
         .btn-blue { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border: none; }
         .btn-xr { background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan)); color: #07090e; border: none; font-weight: 600; }
 
+        /* 3-Tier Pedagogical Section Styles */
+        .tier-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 3px 10px; border-radius: 999px;
+            font-size: 0.76rem; font-weight: 700; font-family: var(--font-heading);
+            letter-spacing: 0.02em;
+        }
+        .tier-badge.core { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+        .tier-badge.lecture { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+        .tier-badge.optional { background: rgba(168, 85, 247, 0.14); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.35); }
+
+        .core-labs-section { max-width: 1400px; margin: 1.5rem auto 2rem; padding: 0 2rem; }
+        .core-labs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 0.9rem;
+            margin-top: 1rem;
+        }
+        .core-lab-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            border-left: 4px solid #10b981;
+            border-radius: var(--radius-md);
+            padding: 1rem 1.1rem;
+            display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem;
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .core-lab-card:hover { transform: translateY(-2px); border-color: rgba(16, 185, 129, 0.65); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35); }
+        .core-lab-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .core-lab-num { font-family: var(--font-heading); font-weight: 700; font-size: 0.85rem; color: #34d399; }
+        .core-lab-week { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); background: rgba(255,255,255,0.05); padding: 2px 8px; border-radius: 6px; }
+        .core-lab-title { font-size: 0.94rem; font-weight: 600; color: var(--text-primary); line-height: 1.4; margin: 0; }
+        .core-lab-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .core-lab-actions a {
+            text-decoration: none; font-size: 0.78rem; font-weight: 600;
+            padding: 5px 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 4px;
+            transition: filter 0.15s ease;
+        }
+        .core-lab-actions a:hover { filter: brightness(1.12); }
+        .act-prepost { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.32); }
+        .act-sim { background: rgba(168, 85, 247, 0.14); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.32); }
+        .act-submit { background: linear-gradient(135deg, #10b981, #059669); color: #03150e !important; border: none; }
+
+        .tier-header-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.35rem; }
+        .tier-desc { color: var(--text-secondary); font-size: 0.88rem; margin: 0; line-height: 1.5; }
+        @media (max-width: 768px) { .core-labs-section { padding: 0 1rem; } }
+
         .site-footer {
             text-align: center;
             padding: 2.5rem 1.5rem;
@@ -260,12 +307,36 @@
         </div>
     </section>
 
+    <!-- TIER 1: 10 REQUIRED GRADED LABS -->
+    <section class="core-labs-section" id="requiredLabsSection">
+        <div class="tier-header-row">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span class="tier-badge core">🎯 ระดับที่ 1 • บังคับส่งเก็บคะแนน มคอ.3</span>
+                <h2 style="font-family:var(--font-heading); font-size:1.3rem; margin:0; color:var(--text-primary);">10 ปฏิบัติการเสมือนจริงที่นักศึกษาต้องส่งรายงาน</h2>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <a href="assessment/prepost.html" class="btn-tool">🧭 เส้นทาง Pre→เรียน→Post (10 บท)</a>
+                <a href="assessment/worksheets.html" class="btn-tool primary">📋 ศูนย์ส่งใบงานกลุ่ม (10 ปฏิบัติการ)</a>
+            </div>
+        </div>
+        <p class="tier-desc">
+            นักศึกษาทุกคนต้องทำ <strong>Pre-Test → เข้าเรียน → Post-Test</strong> เพื่อปลดล็อกแต่ละปฏิบัติการ แล้วทดลองใน<strong>แล็บหลัก</strong> และส่งรายงานแบบกลุ่ม 1 ชุดต่อกลุ่ม (ตารางผลทดลอง + สรุปผล + อภิปราย + คำถาม 3 ข้อ + แนบไฟล์รายงาน) ครบทั้ง 10 ปฏิบัติการ
+        </p>
+        <div class="core-labs-grid" id="requiredLabsGrid">
+            <div style="color:var(--text-muted); padding:1rem;">กำลังโหลดรายการ 10 ปฏิบัติการ...</div>
+        </div>
+    </section>
+
+    <!-- TIER 2: 15-WEEK LECTURE & WEEKLY DEMO TABLE -->
     <section class="wk-plan" id="weeklyPlan">
         <div class="wk-header">
-            <h2>🗓️ สารบัญรายสัปดาห์ตาม มคอ.3 (ภาคการศึกษาที่ 2/2569)</h2>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span class="tier-badge lecture">📖 ระดับที่ 2 • สื่อประกอบการสอนในห้อง (ไม่ต้องส่งแยก)</span>
+                <h2 style="margin:0;">🗓️ สารบัญรายสัปดาห์ตาม มคอ.3 (15 สัปดาห์ • ภาค 2/2569)</h2>
+            </div>
             <button class="btn-tool" id="toggleWeeklyBtn" onclick="toggleWeeklyPlan()">ซ่อน/แสดงตาราง</button>
         </div>
-        <p>จัดตามแผนการสอน 15 สัปดาห์ในหมวดที่ 5 ของ มคอ.3 • สอบปลายภาคสัปดาห์ที่ 16 • สัดส่วนคะแนน: กลางภาค 25% ปลายภาค 30% สอบย่อย 15% ปฏิบัติการและโครงงาน 20% จริยธรรม 10%</p>
+        <p>ใช้ประกอบการบรรยายและทดลองทำความเข้าใจแต่ละสัปดาห์ (ไม่ต้องส่งรายงานแยกจาก 10 ปฏิบัติการหลัก) • สัดส่วนคะแนน: กลางภาค 25% ปลายภาค 30% สอบย่อย 15% ปฏิบัติการ 10 ชุดและโครงงาน 20% จริยธรรม 10%</p>
         <div class="wk-scroll" id="weeklyScroll">
             <table class="wk-table">
                 <thead>
@@ -273,8 +344,8 @@
                         <th>สัปดาห์</th>
                         <th>หัวข้อตาม มคอ.3</th>
                         <th>ปฏิบัติการ/กิจกรรม</th>
-                        <th>ห้องปฏิบัติการ 3 มิติประจำสัปดาห์</th>
-                        <th>สื่อจำลองเสริม</th>
+                        <th>สื่อประกอบการเรียนประจำสัปดาห์</th>
+                        <th>สื่อเสริม & ลิงก์ส่งงาน</th>
                     </tr>
                 </thead>
                 <tbody id="weeklyTableBody">
@@ -283,6 +354,17 @@
             </table>
         </div>
     </section>
+
+    <!-- TIER 3: OPTIONAL EXPLORATION, BOOKS & RESOURCES -->
+    <div style="max-width:1400px; margin: 2rem auto 0.5rem; padding: 0 2rem;">
+        <div class="tier-header-row">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span class="tier-badge optional">✨ ระดับที่ 3 • คลังสื่อเสริม & ทบทวน (ไม่บังคับส่ง)</span>
+                <h2 style="font-family:var(--font-heading); font-size:1.25rem; margin:0; color:var(--text-primary);">คลังห้องแล็บ 3D / AR / WebXR ตำราวิชาการ และเอกสารหลักสูตร</h2>
+            </div>
+        </div>
+        <p class="tier-desc">สื่อจำลองเสริมสำหรับทบทวนก่อนสอบ คะแนนจิตพิสัย และใช้เป็นต้นแบบออกแบบสื่อการสอนฟิสิกส์ในสัปดาห์ที่ 14–15 (Phy_PLO 3)</p>
+    </div>
 
     <div class="filter-bar">
         <div class="filter-nav" id="filterNav">
@@ -385,6 +467,27 @@
             }
         }
 
+        function renderRequiredLabs(labs) {
+            const grid = document.getElementById('requiredLabsGrid');
+            if (!grid || !Array.isArray(labs)) return;
+            grid.innerHTML = labs.map(lab => `
+                <article class="core-lab-card">
+                    <div>
+                        <div class="core-lab-head">
+                            <span class="core-lab-num">✅ ปฏิบัติการที่ ${lab.id} / 10</span>
+                            <span class="core-lab-week">${escapeHtml(lab.week)}</span>
+                        </div>
+                        <h3 class="core-lab-title" style="margin-top:0.4rem;">${escapeHtml(lab.title)}</h3>
+                    </div>
+                    <div class="core-lab-actions">
+                        <a href="assessment/prepost.html?unit=${lab.id}" class="act-prepost" title="ทำ Pre-Test → เรียน → Post-Test เพื่อปลดล็อก">🧭 Pre/Post</a>
+                        <a href="${lab.simUrl}" class="act-sim" title="เปิดห้องทดลองหลัก: ${escapeHtml(lab.simLabel)}">🧪 เปิดแล็บหลัก</a>
+                        <a href="assessment/worksheets.html?lab=${lab.id}" class="act-submit" title="ส่งใบงานกลุ่ม + แนบไฟล์รายงาน">📋 ส่งรายงานกลุ่ม</a>
+                    </div>
+                </article>
+            `).join('');
+        }
+
         function renderWeeklyTable(rows) {
             const done = getDoneWeeks();
             const tbody = document.getElementById('weeklyTableBody');
@@ -477,6 +580,7 @@
             })
             .then(data => {
                 catalogData = data;
+                renderRequiredLabs(data.requiredLabs || []);
                 renderWeeklyTable(data.weeklyPlan || []);
                 renderCards();
                 updateProgressUI();

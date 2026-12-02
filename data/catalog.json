@@ -6,6 +6,78 @@
     "institution": "สาขาวิชาฟิสิกส์ คณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยราชภัฏรำไพพรรณี",
     "author": "ผศ.ดร.ชีวะ ทัศนา"
   },
+  "requiredLabs": [
+    {
+      "id": 1,
+      "week": "สัปดาห์ 1–3",
+      "title": "ทฤษฎีสัมพัทธภาพพิเศษ ไมเคิลสัน-มอร์เลย์ การยืดเวลา & หดความยาว",
+      "simLabel": "Special Relativity 3D Suite",
+      "simUrl": "labs/special-relativity/index.html"
+    },
+    {
+      "id": 2,
+      "week": "สัปดาห์ 4",
+      "title": "การแผ่รังสีของวัตถุดำ กฎของพลังค์ และกฎการกระจัดของวีน",
+      "simLabel": "Blackbody Radiation 3D",
+      "simUrl": "labs/3d-lab/modules/blackbody/index.html"
+    },
+    {
+      "id": 3,
+      "week": "สัปดาห์ 5",
+      "title": "ปรากฏการณ์โฟโตอิเล็กทริกและค่าคงตัวของพลังค์",
+      "simLabel": "Photoelectric Effect 3D",
+      "simUrl": "labs/3d-lab/modules/photoelectric/index.html"
+    },
+    {
+      "id": 4,
+      "week": "สัปดาห์ 5",
+      "title": "รังสีเอกซ์ กฎดวน-ฮันต์ และการกระเจิงคอมพ์ตัน",
+      "simLabel": "Quantum Optics 3D Suite",
+      "simUrl": "labs/intro-quantum/index.html"
+    },
+    {
+      "id": 5,
+      "week": "สัปดาห์ 6",
+      "title": "การเลี้ยวเบนของอิเล็กตรอนและทวิภาวะคลื่น-อนุภาค",
+      "simLabel": "Wave-Particle Duality 3D",
+      "simUrl": "labs/3d-lab/modules/duality/index.html"
+    },
+    {
+      "id": 6,
+      "week": "สัปดาห์ 7",
+      "title": "สเปกตรัมอะตอมไฮโดรเจน 5 อนุกรม และค่าคงตัวริดเบิร์ก",
+      "simLabel": "Hydrogen 5-Series 3D",
+      "simUrl": "labs/3d-lab/modules/hydrogen/index.html"
+    },
+    {
+      "id": 7,
+      "week": "สัปดาห์ 9–10",
+      "title": "คลื่นนิ่งในบ่อศักย์ชเรอดิงเงอร์ & Quantum Tunneling",
+      "simLabel": "Quantum Well & Tunneling 3D",
+      "simUrl": "labs/3d-lab/modules/quantum/index.html"
+    },
+    {
+      "id": 8,
+      "week": "สัปดาห์ 11",
+      "title": "ออร์บิทัล 3 มิติ สปิน และปรากฏการณ์ซีมาน",
+      "simLabel": "Quantum XR Spatial Studio",
+      "simUrl": "labs/xr/index.html"
+    },
+    {
+      "id": 9,
+      "week": "สัปดาห์ 12",
+      "title": "สารกึ่งตัวนำ LED และช่องว่างแถบพลังงาน (Band Gap)",
+      "simLabel": "ปฏิบัติการ LED & Band Gap",
+      "simUrl": "labs/weekly/week-12.html"
+    },
+    {
+      "id": 10,
+      "week": "สัปดาห์ 13–14",
+      "title": "กัมมันตภาพรังสี ครึ่งชีวิต และแบบจำลองควาร์ก",
+      "simLabel": "Nuclear Decay 3D",
+      "simUrl": "labs/3d-lab/modules/nuclear/index.html"
+    }
+  ],
   "weeklyPlan": [
     {
       "week": "1",
