@@ -10,14 +10,17 @@
     {
       "week": "1",
       "topic": "ปฐมนิเทศ ข้อจำกัดฟิสิกส์คลาสสิก ไมเคิลสัน-มอร์เลย์",
-      "activity": "วิเคราะห์ผลไมเคิลสัน-มอร์เลย์",
+      "activity": "ปฏิบัติการที่ 1: สัมพัทธภาพพิเศษ & ไมเคิลสัน-มอร์เลย์",
       "weeklyLabs": [{ "label": "สัปดาห์ 1", "url": "labs/weekly/week-01.html" }],
-      "extraSims": [{ "label": "AR Lab", "url": "labs/ar-relativity/index.html" }]
+      "extraSims": [
+        { "label": "AR Lab", "url": "labs/ar-relativity/index.html" },
+        { "label": "📋 ส่งใบงาน 1", "url": "assessment/worksheets.html?lab=1" }
+      ]
     },
     {
       "week": "2–3",
       "topic": "ทฤษฎีสัมพัทธภาพพิเศษ",
-      "activity": "กิจกรรมจำลองการยืดของเวลา",
+      "activity": "ปฏิบัติการที่ 1: การยืดเวลา การหดสั้นของความยาว & ดอปเพลอร์",
       "weeklyLabs": [
         { "label": "สัปดาห์ 2", "url": "labs/weekly/week-02.html" },
         { "label": "สัปดาห์ 3", "url": "labs/weekly/week-03.html" }
@@ -25,13 +28,14 @@
       "extraSims": [
         { "label": "Sim", "url": "labs/standalone/Sim_Ch1_Special_Relativity.html" },
         { "label": "3D", "url": "labs/3d-lab/modules/relativity/index.html" },
-        { "label": "Suite", "url": "labs/special-relativity/index.html" }
+        { "label": "Suite", "url": "labs/special-relativity/index.html" },
+        { "label": "📋 ส่งใบงาน 1", "url": "assessment/worksheets.html?lab=1" }
       ]
     },
     {
       "week": "4–5",
       "topic": "ทฤษฎีควอนตัมของแสงและรังสีเอกซ์",
-      "activity": "ปฏิบัติการที่ 1 โฟโตอิเล็กทริก",
+      "activity": "ปฏิบัติการที่ 2 วัตถุดำ • ปฏิบัติการที่ 3 โฟโตอิเล็กทริก • ปฏิบัติการที่ 4 รังสีเอกซ์ & คอมพ์ตัน",
       "weeklyLabs": [
         { "label": "สัปดาห์ 4", "url": "labs/weekly/week-04.html" },
         { "label": "สัปดาห์ 5", "url": "labs/weekly/week-05.html" }
@@ -39,68 +43,82 @@
       "extraSims": [
         { "label": "Sim", "url": "labs/standalone/Sim_Ch2_Photoelectric_deBroglie.html" },
         { "label": "วัตถุดำ", "url": "labs/3d-lab/modules/blackbody/index.html" },
-        { "label": "โฟโตอิเล็กทริก", "url": "labs/3d-lab/modules/photoelectric/index.html" }
+        { "label": "โฟโตอิเล็กทริก", "url": "labs/3d-lab/modules/photoelectric/index.html" },
+        { "label": "📋 ใบงาน 2", "url": "assessment/worksheets.html?lab=2" },
+        { "label": "📋 ใบงาน 3", "url": "assessment/worksheets.html?lab=3" },
+        { "label": "📋 ใบงาน 4", "url": "assessment/worksheets.html?lab=4" }
       ]
     },
     {
       "week": "6",
       "topic": "สมบัติความเป็นคลื่นของอนุภาค",
-      "activity": "ปฏิบัติการที่ 2 การเลี้ยวเบนอิเล็กตรอน",
+      "activity": "ปฏิบัติการที่ 5: การเลี้ยวเบนอิเล็กตรอน & คลื่นสสารเดอบรอยล์",
       "weeklyLabs": [{ "label": "สัปดาห์ 6", "url": "labs/weekly/week-06.html" }],
-      "extraSims": [{ "label": "3D", "url": "labs/3d-lab/modules/duality/index.html" }]
+      "extraSims": [
+        { "label": "3D", "url": "labs/3d-lab/modules/duality/index.html" },
+        { "label": "📋 ส่งใบงาน 5", "url": "assessment/worksheets.html?lab=5" }
+      ]
     },
     {
       "week": "7",
       "topic": "โครงสร้างอะตอมและแบบจำลองอะตอม",
-      "activity": "ปฏิบัติการที่ 3 สเปกตรัมไฮโดรเจน",
+      "activity": "ปฏิบัติการที่ 6: สเปกตรัมไฮโดรเจน 5 อนุกรม & ฟรังก์-เฮิรตซ์",
       "weeklyLabs": [{ "label": "สัปดาห์ 7", "url": "labs/weekly/week-07.html" }],
       "extraSims": [
         { "label": "Sim", "url": "labs/standalone/Sim_Ch4_Bohr_Atom_Spectra.html" },
-        { "label": "3D", "url": "labs/3d-lab/modules/hydrogen/index.html" }
+        { "label": "3D", "url": "labs/3d-lab/modules/hydrogen/index.html" },
+        { "label": "📋 ส่งใบงาน 6", "url": "assessment/worksheets.html?lab=6" }
       ]
     },
     {
       "week": "8",
       "topic": "ทบทวนและสอบกลางภาค",
-      "activity": "สถานีสอบปฏิบัติการ",
+      "activity": "สถานีสอบปฏิบัติการกลางภาค (บทที่ 1–6)",
       "weeklyLabs": [{ "label": "สัปดาห์ 8", "url": "labs/weekly/week-08.html" }],
       "extraSims": []
     },
     {
       "week": "9–10",
       "topic": "กลศาสตร์ควอนตัมเบื้องต้น",
-      "activity": "ปฏิบัติการที่ 4 บ่อศักย์และการทะลุผ่าน",
+      "activity": "ปฏิบัติการที่ 7: บ่อศักย์ชเรอดิงเงอร์ & Quantum Tunneling",
       "weeklyLabs": [
         { "label": "สัปดาห์ 9", "url": "labs/weekly/week-09.html" },
         { "label": "สัปดาห์ 10", "url": "labs/weekly/week-10.html" }
       ],
       "extraSims": [
         { "label": "Sim", "url": "labs/standalone/Sim_Ch3_Schrodinger_Potential_Well.html" },
-        { "label": "3D", "url": "labs/3d-lab/modules/quantum/index.html" }
+        { "label": "3D", "url": "labs/3d-lab/modules/quantum/index.html" },
+        { "label": "📋 ส่งใบงาน 7", "url": "assessment/worksheets.html?lab=7" }
       ]
     },
     {
       "week": "11",
       "topic": "อะตอมไฮโดรเจนเชิงควอนตัมและอะตอมหลายอิเล็กตรอน",
-      "activity": "กิจกรรมจำลองออร์บิทัลและซีมาน",
+      "activity": "ปฏิบัติการที่ 8: ออร์บิทัล 3 มิติ สปิน & ปรากฏการณ์ซีมาน",
       "weeklyLabs": [{ "label": "สัปดาห์ 11", "url": "labs/weekly/week-11.html" }],
-      "extraSims": [{ "label": "XR", "url": "labs/xr/index.html" }]
+      "extraSims": [
+        { "label": "XR", "url": "labs/xr/index.html" },
+        { "label": "📋 ส่งใบงาน 8", "url": "assessment/worksheets.html?lab=8" }
+      ]
     },
     {
       "week": "12",
       "topic": "โมเลกุลและฟิสิกส์สถานะของแข็ง",
-      "activity": "ปฏิบัติการที่ 5 LED และช่องว่างแถบพลังงาน",
+      "activity": "ปฏิบัติการที่ 9: สารกึ่งตัวนำ LED และช่องว่างแถบพลังงาน",
       "weeklyLabs": [{ "label": "สัปดาห์ 12", "url": "labs/weekly/week-12.html" }],
-      "extraSims": []
+      "extraSims": [
+        { "label": "📋 ส่งใบงาน 9", "url": "assessment/worksheets.html?lab=9" }
+      ]
     },
     {
       "week": "13",
       "topic": "โครงสร้างนิวเคลียสและกัมมันตภาพรังสี",
-      "activity": "ปฏิบัติการที่ 6 ชุดกิจกรรมครึ่งชีวิต",
+      "activity": "ปฏิบัติการที่ 10: กัมมันตภาพรังสี ครึ่งชีวิต และแบบจำลองควาร์ก",
       "weeklyLabs": [{ "label": "สัปดาห์ 13", "url": "labs/weekly/week-13.html" }],
       "extraSims": [
         { "label": "Sim", "url": "labs/standalone/Sim_Ch5_Radioactive_Decay.html" },
-        { "label": "3D", "url": "labs/3d-lab/modules/nuclear/index.html" }
+        { "label": "3D", "url": "labs/3d-lab/modules/nuclear/index.html" },
+        { "label": "📋 ส่งใบงาน 10", "url": "assessment/worksheets.html?lab=10" }
       ]
     },
     {
@@ -379,7 +397,7 @@
       "tagClass": "tag-tqf",
       "accent": "emerald",
       "title": "📑 ชุดเอกสารนักศึกษาตาม มคอ.3 ฉบับใหม่",
-      "desc": "เอกสารฉบับเผยแพร่สำหรับนักศึกษา: ใบงานปฏิบัติการที่ 1–6 แบบทดสอบย่อยรายหน่วย และเอกสารคำสอนปรับตาม มคอ.3 (ข้อสอบและรายชื่อนักศึกษาถูกแยกเก็บปลอดภัยในโซนผู้สอน)",
+      "desc": "เอกสารฉบับเผยแพร่สำหรับนักศึกษา: ใบงานปฏิบัติการที่ 1–10 แบบทดสอบย่อยรายหน่วย และเอกสารคำสอนปรับตาม มคอ.3 (ข้อสอบและรายชื่อนักศึกษาถูกแยกเก็บปลอดภัยในโซนผู้สอน)",
       "meta": "ดาวน์โหลด .docx",
       "actions": [
         { "label": "ใบงาน 1–6", "url": "downloads/worksheets/lab-worksheets-1-6-tqf3.docx" },
