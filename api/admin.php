@@ -100,16 +100,53 @@ try {
                 $st['posttest'] = ($po && $po['s'] !== null) ? round((float)$po['s'], 1) : null;
                 $st['hake_g'] = ($st['pretest'] !== null && $st['posttest'] !== null && $st['pretest'] < 100)
                     ? round(($st['posttest'] - $st['pretest']) / (100 - $st['pretest']), 3) : null;
+                $st['pin_code'] = get_student_pin($pdo, $sid);
             }
             unset($st);
 
             admin_out([
-                'success'     => true,
-                'driver'      => db_driver($pdo),
-                'students'    => $students,
-                'submissions' => $subs,
-                'certificates'=> $certs
+                'success'      => true,
+                'driver'       => db_driver($pdo),
+                'students'     => $students,
+                'submissions'  => $subs,
+                'certificates' => $certs,
+                'lab_settings' => get_all_lab_settings($pdo)
             ]);
+            break;
+
+        // 1B. SET / RESET STUDENT 4-DIGIT PIN
+        case 'save_pin':
+            $sid = isset($post['student_id']) ? trim($post['student_id']) : '';
+            $pin = isset($post['pin_code']) ? trim($post['pin_code']) : '';
+            if ($sid === '') admin_out(['success' => false, 'error' => 'กรุณาระบุ student_id'], 400);
+            $activePin = set_student_pin($pdo, $sid, $pin);
+            admin_out(['success' => true, 'student_id' => $sid, 'pin_code' => $activePin, 'message' => "อัปเดตรหัส PIN ของ {$sid} เป็น {$activePin} สำเร็จ"]);
+            break;
+
+        // 1C. SAVE LAB DEADLINE & OPEN/CLOSE STATUS (LABS 1-10)
+        case 'save_lab_settings':
+            $items = isset($post['settings']) && is_array($post['settings']) ? $post['settings'] : [];
+            if (empty($items) && isset($post['lab_id'])) {
+                $items = [[
+                    'lab_id' => $post['lab_id'],
+                    'is_open' => isset($post['is_open']) ? (int)$post['is_open'] : 1,
+                    'due_date' => isset($post['due_date']) ? trim($post['due_date']) : ''
+                ]];
+            }
+            foreach ($items as $it) {
+                $lid = isset($it['lab_id']) ? trim((string)$it['lab_id']) : '';
+                if (!preg_match('/^(10|[1-9])$/', $lid)) continue;
+                $isOpen = isset($it['is_open']) ? ((int)$it['is_open'] ? 1 : 0) : 1;
+                $due = isset($it['due_date']) ? trim((string)$it['due_date']) : '';
+                $chk = $pdo->prepare("SELECT `lab_id` FROM `{$p}lab_settings` WHERE `lab_id` = ?");
+                $chk->execute([$lid]);
+                if ($chk->fetch()) {
+                    $pdo->prepare("UPDATE `{$p}lab_settings` SET `is_open` = ?, `due_date` = ?, `updated_at` = CURRENT_TIMESTAMP WHERE `lab_id` = ?")->execute([$isOpen, $due, $lid]);
+                } else {
+                    $pdo->prepare("INSERT INTO `{$p}lab_settings` (`lab_id`, `is_open`, `due_date`) VALUES (?, ?, ?)")->execute([$lid, $isOpen, $due]);
+                }
+            }
+            admin_out(['success' => true, 'settings' => get_all_lab_settings($pdo), 'message' => 'บันทึกกำหนดการส่งงานทั้ง 10 ปฏิบัติการเรียบร้อยแล้ว']);
             break;
 
         // 2. ADD / EDIT STUDENT & EXAM SCORES

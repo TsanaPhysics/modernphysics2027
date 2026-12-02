@@ -107,6 +107,18 @@
                 color: #03150e !important;
                 box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
             }
+            .mp-dock-sync {
+                background: linear-gradient(135deg, #38bdf8, #0284c7);
+                color: #03131e !important;
+                border: none;
+                cursor: pointer;
+                display: inline-flex; align-items: center; gap: 5px;
+                padding: 5px 11px; border-radius: 999px;
+                font-family: inherit; font-size: 12px; font-weight: 700; white-space: nowrap;
+                box-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
+                transition: transform 0.15s ease, filter 0.15s ease;
+            }
+            .mp-dock-sync:hover { transform: translateY(-1px); filter: brightness(1.12); }
             .mp-dock-submit-support {
                 background: rgba(16, 185, 129, 0.14);
                 color: #6ee7b7 !important;
@@ -143,6 +155,10 @@
         if (isCore) {
             dock.innerHTML = `
                 <span class="mp-dock-tag core">✅ ปฏิบัติการบังคับส่งที่ ${matched.lab}/10</span>
+                <button type="button" class="mp-dock-sync" id="mpDockSyncBtn" title="บันทึกค่าที่วัดได้จาก Simulator เข้าตารางใบงานอัตโนมัติ (Telemetry Sync)">
+                    <span>📡</span>
+                    <span>บันทึกค่าเข้าใบงาน</span>
+                </button>
                 <a href="${worksheetUrl}" class="mp-dock-submit-core" title="ส่งใบงานกลุ่ม + สรุปผล + อภิปราย + คำถาม 3 ข้อ + แนบไฟล์รายงาน">
                     <span>📋</span>
                     <span>ส่งรายงานกลุ่ม <span class="mp-dock-hide-sm">(แนบไฟล์)</span></span>
@@ -167,7 +183,170 @@
         }
 
         dock.querySelector('.mp-dock-close').onclick = () => dock.remove();
+        const syncBtn = dock.querySelector('#mpDockSyncBtn');
+        if (syncBtn) {
+            syncBtn.onclick = () => ensureTelemetryLoaded(() => captureCoreLabTelemetry(matched.lab));
+        }
         document.body.appendChild(dock);
+    }
+
+    function ensureTelemetryLoaded(cb) {
+        if (window.LabTelemetry) { cb(); return; }
+        const s = document.createElement('script');
+        s.src = `${rootPrefix}core/engine/telemetry-bridge.js`;
+        s.onload = cb;
+        document.head.appendChild(s);
+    }
+
+    function nearestIndex(arr, val) {
+        let best = 0, bestDist = Infinity;
+        for (let i = 0; i < arr.length; i++) {
+            const d = Math.abs(arr[i] - val);
+            if (d < bestDist) { bestDist = d; best = i; }
+        }
+        return best;
+    }
+
+    function nextUnrecordedIndex(labKey, maxRows) {
+        const pending = window.LabTelemetry ? window.LabTelemetry.getPending(String(labKey)) : null;
+        const used = new Set(((pending && pending.entries) || []).map(e => e.rowIndex));
+        for (let i = 0; i < maxRows; i++) {
+            if (!used.has(i)) return i;
+        }
+        return 0;
+    }
+
+    function captureCoreLabTelemetry(labNum) {
+        const key = String(labNum);
+        const HC = 1239.84193;
+        const readNum = (ids, fallback) => {
+            for (const id of ids) {
+                const el = document.getElementById(id);
+                if (el && el.value !== undefined && el.value !== '') {
+                    const n = parseFloat(el.value);
+                    if (isFinite(n)) return n;
+                }
+            }
+            return fallback;
+        };
+
+        if (labNum === 1) {
+            const rows = [0.2, 0.4, 0.6, 0.8, 0.95];
+            let beta = readNum(['slider-v3', 'slider-v', 'slider-v4', 'slider-v5'], 0.60);
+            if (beta > 1) beta = beta / 100;
+            beta = Math.min(0.99, Math.max(0.05, beta));
+            const rowIndex = nearestIndex(rows, beta);
+            const g = 1 / Math.sqrt(1 - beta * beta);
+            const t = +g.toFixed(3);
+            const L = +(10 / g).toFixed(2);
+            window.LabTelemetry.record(key, {
+                rowIndex,
+                values: { t, L },
+                label: `v = ${beta.toFixed(2)}c → t = ${t} μs, L = ${L} m (แถว ${rows[rowIndex].toFixed(2)}c)`
+            });
+        } else if (labNum === 2) {
+            const rows = [3000, 4000, 5000, 6000, 7000];
+            const T = readNum(['temp-slider', 'slider-temp'], 5000);
+            const rowIndex = nearestIndex(rows, T);
+            const lm = +(2.8977719e6 / T).toFixed(1);
+            window.LabTelemetry.record(key, {
+                rowIndex,
+                values: { lm },
+                label: `T = ${Math.round(T)} K → λ_max = ${lm} nm (แถว ${rows[rowIndex]} K)`
+            });
+        } else if (labNum === 3) {
+            const rows = [300, 350, 400, 450, 500];
+            const lam = readNum(['wavelength-slider', 'slider-lam'], 400);
+            const rowIndex = nearestIndex(rows, lam);
+            const vs = Math.max(0, +(HC / lam - 2.36).toFixed(2));
+            window.LabTelemetry.record(key, {
+                rowIndex,
+                values: { vs },
+                label: `λ = ${Math.round(lam)} nm → V_s = ${vs} V (แถว ${rows[rowIndex]} nm)`
+            });
+        } else if (labNum === 4) {
+            const rows = [30, 60, 90, 120, 180];
+            const deg = readNum(['slider-cangle'], 90);
+            const rowIndex = nearestIndex(rows, deg);
+            const dl = +(2.42631 * (1 - Math.cos(deg * Math.PI / 180))).toFixed(3);
+            window.LabTelemetry.record(key, {
+                rowIndex,
+                values: { dl },
+                label: `θ = ${Math.round(deg)}° → Δλ = ${dl} pm (แถว ${rows[rowIndex]}°)`
+            });
+        } else if (labNum === 5) {
+            const rows = [50, 100, 150];
+            const rowIndex = nextUnrecordedIndex(key, rows.length);
+            const V = rows[rowIndex];
+            const lm = +(1.2264 / Math.sqrt(V)).toFixed(4);
+            window.LabTelemetry.record(key, {
+                rowIndex,
+                values: { lm },
+                label: `V = ${V} V → λ_deBroglie = ${lm} nm`
+            });
+        } else if (labNum === 6) {
+            const rows = [['H_α', 3], ['H_β', 4], ['H_γ', 5], ['H_δ', 6]];
+            const rowIndex = nextUnrecordedIndex(key, rows.length);
+            const [name, ni] = rows[rowIndex];
+            const lm = +(1e9 / (1.09678e7 * (0.25 - 1 / (ni * ni)))).toFixed(1);
+            window.LabTelemetry.record(key, {
+                rowIndex,
+                values: { lm },
+                label: `Balmer ${name} (n=${ni}→2) → λ = ${lm} nm`
+            });
+        } else if (labNum === 7) {
+            const rows = [1, 2, 3];
+            const rowIndex = nextUnrecordedIndex(key, rows.length);
+            const n = rows[rowIndex];
+            const em = +(1.504 * n * n).toFixed(3);
+            window.LabTelemetry.record(key, {
+                rowIndex,
+                values: { em },
+                label: `สถานะควอนตัม n = ${n} (จุดบัพ ${n - 1}) → E_${n} = ${em} eV`
+            });
+        } else if (labNum === 8) {
+            const rows = [0.5, 1.0, 2.0];
+            const rowIndex = nextUnrecordedIndex(key, rows.length);
+            const B = rows[rowIndex];
+            const dlm = +(656.1 * 656.1 * 5.788e-5 * B / HC).toFixed(4);
+            window.LabTelemetry.record(key, {
+                rowIndex,
+                values: { dlm },
+                label: `สนามแม่เหล็ก B = ${B.toFixed(1)} T → Zeeman Δλ = ${dlm} nm`
+            });
+        } else if (labNum === 9) {
+            const leds = [
+                { name: 'แดง (630 nm)', vDef: 1.97 },
+                { name: 'เหลือง (590 nm)', vDef: 2.10 },
+                { name: 'เขียว (525 nm)', vDef: 2.36 },
+                { name: 'น้ำเงิน (465 nm)', vDef: 2.67 }
+            ];
+            let rowIndex = nextUnrecordedIndex(key, leds.length);
+            // Detect currently selected LED button in week-12.html (btnLED_1..4 map to rows 0..3)
+            for (let b = 1; b <= 4; b++) {
+                const btn = document.getElementById('btnLED_' + b);
+                if (btn && btn.className && btn.className.includes('shadow')) {
+                    rowIndex = b - 1;
+                    break;
+                }
+            }
+            const vfSlider = document.getElementById('sliderM3VF');
+            const von = vfSlider ? +parseFloat(vfSlider.value || leds[rowIndex].vDef).toFixed(2) : leds[rowIndex].vDef;
+            window.LabTelemetry.record(key, {
+                rowIndex,
+                values: { von },
+                label: `LED ${leds[rowIndex].name} → V_on = ${von} V`
+            });
+        } else if (labNum === 10) {
+            const rowIndex = nextUnrecordedIndex(key, 11);
+            const exact = 100 * Math.pow(5 / 6, rowIndex);
+            const n = rowIndex === 0 ? 100 : Math.max(1, Math.round(exact));
+            window.LabTelemetry.record(key, {
+                rowIndex,
+                values: { n },
+                label: `รอบที่ ${rowIndex} → นิวเคลียสที่เหลือ N = ${n}`
+            });
+        }
     }
 
     if (document.readyState === 'loading') {

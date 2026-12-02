@@ -675,11 +675,44 @@
                 }).catch(() => {});
         }
 
+        let LAB_SETTINGS = {};
+
+        async function loadLabSettings() {
+            try {
+                const r = await fetch('../api/submit.php?action=lab_settings');
+                const d = await r.json();
+                if (d && d.success && d.settings) {
+                    LAB_SETTINGS = d.settings;
+                    renderDeadlineBanner();
+                }
+            } catch {}
+        }
+
+        function renderDeadlineBanner() {
+            const slot = document.getElementById('deadlineBannerSlot');
+            const submitBtn = document.getElementById('btnSubmitLab');
+            if (!slot) return;
+            const s = LAB_SETTINGS[String(currentLabId)];
+            if (!s) { slot.innerHTML = ''; return; }
+            if (Number(s.is_open) === 0) {
+                slot.innerHTML = `<div class="btn-no-print" style="margin-bottom:0.85rem; padding:0.75rem 1rem; border-radius:8px; background:rgba(244,63,94,0.14); border:1px solid rgba(244,63,94,0.5); color:#fda4af; font-size:0.86rem; font-weight:600;">🔒 ปฏิบัติการที่ ${currentLabId} ถูกปิดรับงานชั่วคราวโดยผู้สอน</div>`;
+                if (submitBtn) submitBtn.disabled = true;
+            } else if (s.due_date) {
+                const isLate = Date.now() > new Date(s.due_date.replace(' ', 'T')).getTime();
+                slot.innerHTML = `<div class="btn-no-print" style="margin-bottom:0.85rem; padding:0.65rem 1rem; border-radius:8px; background:${isLate ? 'rgba(245,158,11,0.14)' : 'rgba(56,189,248,0.1)'}; border:1px solid ${isLate ? 'rgba(245,158,11,0.45)' : 'rgba(56,189,248,0.35)'}; color:${isLate ? '#fde68a' : '#7dd3fc'}; font-size:0.84rem;">
+                    ⏰ กำหนดส่งปฏิบัติการที่ ${currentLabId}: <strong>${s.due_date}</strong> ${isLate ? ' • <strong style="color:#fbbf24;">⚠️ เลยกำหนดส่งแล้ว (ระบบจะบันทึกสถานะ "ส่งช้า")</strong>' : ' • เปิดรับงานปกติ'}
+                </div>`;
+            } else {
+                slot.innerHTML = '';
+            }
+        }
+
         function selectLab(id) {
             currentLabId = id;
             renderMenu();
             renderWorksheet();
             populateRosterSelect();
+            renderDeadlineBanner();
             renderTelemetryBanner();
             checkUnitGate();
             if (window.QuantumAudio) QuantumAudio.playTick(750);
@@ -748,6 +781,7 @@
                     </div>
                     <div class="meta-field"><label>ชื่อ-นามสกุล นักศึกษา</label><input type="text" id="studentName" placeholder="เช่น นางสาวกนกวรรณ พึ่งฉ่ำ"></div>
                     <div class="meta-field"><label>รหัสนักศึกษา</label><input type="text" id="studentId" placeholder="เช่น 6614611001"></div>
+                    <div class="meta-field"><label>🔐 รหัสยืนยันตัวตน (PIN 4 หลัก)</label><input type="password" id="studentPin" maxlength="8" placeholder="4 ตัวท้ายรหัส นศ. (เช่น 1001)" value="${sessionStorage.getItem('mp2027_student_pin') || ''}"></div>
                     <div class="meta-field"><label>กลุ่มเรียน / สาขาวิชา</label><input type="text" id="studentMajor" value="Sec.1 • ครุศาสตรบัณฑิต วิทยาศาสตร์ทั่วไป"></div>
                     <div class="meta-field"><label>วันที่ทำปฏิบัติการ</label><input type="date" id="labDate" value="${new Date().toISOString().split('T')[0]}"></div>
                 </div>
@@ -777,6 +811,7 @@
                     <p style="font-size: 0.84rem; color: var(--accent-amber); margin-top: 4px;">⚙️ ${data.params}</p>
                 </div>
 
+                <div id="deadlineBannerSlot"></div>
                 <div id="unitGateBannerSlot"></div>
                 <div id="telemetryBannerSlot"></div>
 
@@ -914,10 +949,17 @@
         async function autoCalculateAndGrade() {
             const name = document.getElementById('studentName').value.trim();
             const sid = document.getElementById('studentId').value.trim();
+            const pin = (document.getElementById('studentPin')?.value || '').trim();
             if (!name || !sid) { 
                 alert('กรุณากรอกชื่อ-นามสกุล และรหัสนักศึกษาก่อนส่งประเมินผล'); 
                 return; 
             }
+            if (!pin) {
+                alert('กรุณากรอกรหัสยืนยันตัวตน (PIN 4 หลัก — ค่าเริ่มต้นคือ 4 ตัวท้ายของรหัสนักศึกษา)');
+                document.getElementById('studentPin')?.focus();
+                return;
+            }
+            sessionStorage.setItem('mp2027_student_pin', pin);
             
             const btn = document.getElementById('btnSubmitLab');
             btn.disabled = true;
@@ -977,6 +1019,7 @@
                     const fd = new FormData();
                     fd.append('student_id', sid);
                     fd.append('full_name', name);
+                    fd.append('student_pin', pin);
                     fd.append('lab_id', currentLabId);
                     fd.append('title', data.title);
                     if (groupName) {
@@ -990,6 +1033,7 @@
                         body: fd
                     });
                 } else {
+                    payloadData.student_pin = pin;
                     if (groupName) {
                         payloadData.group_name = groupName;
                         payloadData.group_members = groupMembers;
@@ -1001,6 +1045,13 @@
                     });
                 }
                 const result = await res.json();
+
+                if (res.status === 403 || res.status === 400) {
+                    alert('❌ ' + (result.error || 'ไม่สามารถส่งงานได้'));
+                    btn.disabled = false;
+                    btn.innerHTML = '🚀 ส่งตรวจประเมินด้วย AI Multi-Rubric & บันทึกผล';
+                    return;
+                }
 
                 if (result.success && result.evaluation) {
                     const ev = result.evaluation;
@@ -1181,6 +1232,7 @@
         renderMenu();
         renderWorksheet();
         loadOfficialRoster();
+        loadLabSettings();
         renderTelemetryBanner();
         if (urlParams.get('import') === '1') {
             importTelemetryToTable();

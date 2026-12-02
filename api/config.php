@@ -218,6 +218,21 @@ function ensure_schema($pdo) {
             `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )");
 
+        // 4C. Student 4-Digit PIN Table
+        $pdo->exec("CREATE TABLE IF NOT EXISTS `{$p}student_pins` (
+            `student_id` TEXT PRIMARY KEY,
+            `pin_code` TEXT NOT NULL,
+            `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )");
+
+        // 4D. Lab Deadlines & Open/Close Settings Table (Labs 1-10)
+        $pdo->exec("CREATE TABLE IF NOT EXISTS `{$p}lab_settings` (
+            `lab_id` TEXT PRIMARY KEY,
+            `is_open` INTEGER DEFAULT 1,
+            `due_date` TEXT DEFAULT '',
+            `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )");
+
         // 5. Student Summary View
         $pdo->exec("CREATE VIEW IF NOT EXISTS `vw_{$p}student_summary` AS
             SELECT 
@@ -308,6 +323,19 @@ function ensure_schema($pdo) {
             `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
+        $pdo->exec("CREATE TABLE IF NOT EXISTS `{$p}student_pins` (
+            `student_id` VARCHAR(30) NOT NULL PRIMARY KEY,
+            `pin_code` VARCHAR(16) NOT NULL,
+            `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS `{$p}lab_settings` (
+            `lab_id` VARCHAR(20) NOT NULL PRIMARY KEY,
+            `is_open` TINYINT(1) DEFAULT 1,
+            `due_date` VARCHAR(32) DEFAULT '',
+            `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
         $pdo->exec("CREATE OR REPLACE VIEW `vw_{$p}student_summary` AS
             SELECT 
                 s.student_id,
@@ -395,4 +423,74 @@ function db_seed_demo($pdo, $cleanDemo = false) {
     foreach (get_official_roster_2569() as $s) {
         db_upsert_student($pdo, $s[0], $s[1], $s[2], null);
     }
+}
+
+/**
+ * Returns the active 4-digit PIN for a student (custom PIN if set, otherwise last 4 chars of student_id).
+ */
+function get_student_pin($pdo, $studentId) {
+    $p = MP_DB_PREFIX;
+    $sid = trim((string)$studentId);
+    $stmt = $pdo->prepare("SELECT `pin_code` FROM `{$p}student_pins` WHERE `student_id` = ?");
+    $stmt->execute([$sid]);
+    $row = $stmt->fetch();
+    if ($row && trim((string)$row['pin_code']) !== '') {
+        return trim((string)$row['pin_code']);
+    }
+    return strlen($sid) >= 4 ? substr($sid, -4) : $sid;
+}
+
+/**
+ * Verifies a student's 4-digit PIN (case-insensitive for PUB-* open learners).
+ */
+function verify_student_pin($pdo, $studentId, $providedPin) {
+    $expected = get_student_pin($pdo, $studentId);
+    $pin = trim((string)$providedPin);
+    if ($pin === '') return false;
+    return strcasecmp($expected, $pin) === 0;
+}
+
+/**
+ * Sets or resets a student's PIN (PHP 5.5 + SQLite 3.7 safe SELECT-then-UPDATE/INSERT).
+ */
+function set_student_pin($pdo, $studentId, $newPin) {
+    $p = MP_DB_PREFIX;
+    $sid = trim((string)$studentId);
+    $pin = trim((string)$newPin);
+    if ($pin === '') {
+        $pdo->prepare("DELETE FROM `{$p}student_pins` WHERE `student_id` = ?")->execute([$sid]);
+        return get_student_pin($pdo, $sid);
+    }
+    $chk = $pdo->prepare("SELECT `student_id` FROM `{$p}student_pins` WHERE `student_id` = ?");
+    $chk->execute([$sid]);
+    if ($chk->fetch()) {
+        $pdo->prepare("UPDATE `{$p}student_pins` SET `pin_code` = ?, `updated_at` = CURRENT_TIMESTAMP WHERE `student_id` = ?")->execute([$pin, $sid]);
+    } else {
+        $pdo->prepare("INSERT INTO `{$p}student_pins` (`student_id`, `pin_code`) VALUES (?, ?)")->execute([$sid, $pin]);
+    }
+    return $pin;
+}
+
+/**
+ * Fetches lab open/close and deadline settings for all 10 required labs.
+ */
+function get_all_lab_settings($pdo) {
+    $p = MP_DB_PREFIX;
+    $defaults = [];
+    for ($i = 1; $i <= 10; $i++) {
+        $k = (string)$i;
+        $defaults[$k] = ['lab_id' => $k, 'is_open' => 1, 'due_date' => ''];
+    }
+    $rows = $pdo->query("SELECT `lab_id`, `is_open`, `due_date` FROM `{$p}lab_settings`")->fetchAll();
+    foreach ($rows as $r) {
+        $k = trim((string)$r['lab_id']);
+        if (isset($defaults[$k])) {
+            $defaults[$k] = [
+                'lab_id' => $k,
+                'is_open' => (int)$r['is_open'],
+                'due_date' => trim((string)$r['due_date'])
+            ];
+        }
+    }
+    return $defaults;
 }

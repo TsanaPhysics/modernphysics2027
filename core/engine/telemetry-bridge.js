@@ -42,7 +42,7 @@
             toast = document.createElement('div');
             toast.id = 'mpTelemetryToast';
             toast.style.cssText = [
-                'position:fixed', 'bottom:24px', 'left:24px', 'z-index:99998',
+                'position:fixed', 'bottom:72px', 'left:16px', 'z-index:99998',
                 'background:rgba(14,20,34,0.96)', 'color:#f8fafc',
                 'border:1px solid rgba(16,185,129,0.55)', 'border-radius:12px',
                 'padding:12px 16px', 'max-width:380px',

@@ -54,7 +54,9 @@
                     <option value="">-- เลือกรายชื่อ นศ. (20 คน) --</option>
                 </select>
                 <input id="lpSid" class="inp" style="margin-bottom:6px;" placeholder="รหัสนักศึกษา หรือ PUB-XXXXXX" onchange="loadStudentProgress()">
-                <input id="lpName" class="inp" placeholder="ชื่อ-นามสกุล">
+                <input id="lpName" class="inp" style="margin-bottom:6px;" placeholder="ชื่อ-นามสกุล">
+                <input id="lpPin" type="password" maxlength="8" class="inp" placeholder="🔐 รหัส PIN 4 หลัก (4 ตัวท้ายรหัส นศ.)" oninput="sessionStorage.setItem('mp2027_student_pin', this.value.trim())">
+                <div style="font-size:0.74rem; color:var(--text-muted); margin-top:4px;">ค่าเริ่มต้นคือ 4 ตัวท้ายของรหัสนักศึกษา (เช่น 1001)</div>
             </div>
 
             <div class="lp-card">
@@ -334,12 +336,19 @@
         function ensureIdentity() {
             const sid = document.getElementById('lpSid').value.trim();
             const name = document.getElementById('lpName').value.trim();
+            const pin = (document.getElementById('lpPin')?.value || '').trim();
             if (!sid || !name) {
                 alert('กรุณาเลือกรายชื่อนักศึกษา (หรือกรอกรหัสและชื่อ-นามสกุล) ด้านซ้ายก่อนครับ');
                 return null;
             }
+            if (!pin) {
+                alert('กรุณากรอกรหัสยืนยันตัวตน (PIN 4 หลัก — ค่าเริ่มต้นคือ 4 ตัวท้ายของรหัสนักศึกษา)');
+                document.getElementById('lpPin')?.focus();
+                return null;
+            }
             localStorage.setItem('mp2027_student_id', sid);
-            return { sid, name };
+            sessionStorage.setItem('mp2027_student_pin', pin);
+            return { sid, name, pin };
         }
 
         async function submitUnitTest(testType) {
@@ -362,6 +371,7 @@
                 body: JSON.stringify({
                     student_id: id.sid,
                     full_name: id.name,
+                    student_pin: id.pin,
                     unit: unit.u,
                     test_type: testType,
                     quiz_id: `${testType}_u${unit.u}`,
@@ -385,7 +395,7 @@
             const res = await fetch('../api/submit.php?action=mark_studied', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ student_id: id.sid, full_name: id.name, unit: activeUnit })
+                body: JSON.stringify({ student_id: id.sid, full_name: id.name, student_pin: id.pin, unit: activeUnit })
             });
             const data = await res.json();
             if (!data.success) return alert(data.error || 'บันทึกไม่สำเร็จ');
@@ -420,6 +430,8 @@
         }
 
         // Init
+        const savedPin = sessionStorage.getItem('mp2027_student_pin') || '';
+        if (savedPin && document.getElementById('lpPin')) document.getElementById('lpPin').value = savedPin;
         const urlU = parseInt(new URLSearchParams(window.location.search).get('unit') || '1', 10);
         if (urlU >= 1 && urlU <= 10) activeUnit = urlU;
 

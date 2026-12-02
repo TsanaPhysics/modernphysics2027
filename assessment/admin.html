@@ -25,6 +25,24 @@
         .sub-detail-modal { position: fixed; inset: 0; background: rgba(4,7,15,0.85); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 1.25rem; z-index: 9999; }
         .sub-detail-modal.open { display: flex; }
         .sub-modal-box { width: 100%; max-width: 780px; max-height: 88vh; overflow-y: auto; background: var(--bg-surface); border: 1px solid var(--border-glow); border-radius: 14px; padding: 1.5rem; }
+        .badge-ontime { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.74rem; font-weight:700; background:rgba(16,185,129,0.16); color:#34d399; border:1px solid rgba(16,185,129,0.4); }
+        .badge-late { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.74rem; font-weight:700; background:rgba(244,63,94,0.16); color:#fb7185; border:1px solid rgba(244,63,94,0.45); }
+        .tqf-sheet { background:#ffffff; color:#0f172a; border-radius:12px; padding:2rem 2.25rem; font-family:'Sarabun',sans-serif; line-height:1.55; box-shadow:0 12px 32px rgba(0,0,0,0.4); }
+        .tqf-sheet h2, .tqf-sheet h3 { color:#0f172a; margin:0 0 0.5rem; }
+        .tqf-sheet table { width:100%; border-collapse:collapse; margin:0.75rem 0 1.25rem; font-size:0.9rem; }
+        .tqf-sheet th, .tqf-sheet td { border:1px solid #cbd5e1; padding:6px 10px; text-align:left; }
+        .tqf-sheet th { background:#f1f5f9; font-weight:700; color:#1e293b; }
+        .tqf-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; margin:1rem 0 1.25rem; }
+        .tqf-kpi { border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; background:#f8fafc; text-align:center; }
+        .tqf-kpi .k-val { font-size:1.35rem; font-weight:700; color:#0369a1; font-family:'JetBrains Mono',monospace; }
+        .tqf-kpi .k-lbl { font-size:0.78rem; color:#475569; }
+        @media print {
+            body { background:#ffffff !important; color:#000 !important; }
+            .lab-header, .adm-tabs, .no-print, #loginScreen, #viewStudents, #viewSubmissions, #viewPrePost, #viewCerts, #viewDeadlines, #subModal { display:none !important; }
+            .adm-wrap { max-width:100% !important; margin:0 !important; padding:0 !important; }
+            #viewTQF5 { display:block !important; border:none !important; background:transparent !important; padding:0 !important; box-shadow:none !important; }
+            .tqf-sheet { box-shadow:none !important; padding:0.4cm !important; border-radius:0 !important; }
+        }
     </style>
 </head>
 <body>
@@ -55,7 +73,7 @@
 
         <!-- ADMIN DASHBOARD -->
         <section id="adminApp" style="display:none;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+            <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
                 <div>
                     <h1 style="font-family:var(--font-heading); font-size:1.65rem; margin:0;">⚙️ ระบบหลังบ้านผู้สอน (Human-in-the-Loop AI CMS)</h1>
                     <div id="dbDriverBadge" style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;"></div>
@@ -67,9 +85,11 @@
             </div>
 
             <div class="adm-tabs">
-                <button class="adm-tab active" id="tabStudents" onclick="showTab('Students')">👩‍🎓 จัดการนักศึกษา &amp; คะแนนสอบ</button>
+                <button class="adm-tab active" id="tabStudents" onclick="showTab('Students')">👩‍🎓 จัดการนักศึกษา &amp; PIN</button>
                 <button class="adm-tab" id="tabSubmissions" onclick="showTab('Submissions')">🤖 ตรวจใบงาน &amp; ปรับแก้ผล AI</button>
+                <button class="adm-tab" id="tabDeadlines" onclick="showTab('Deadlines')">⏰ กำหนดวันส่งงาน (10 แล็บ)</button>
                 <button class="adm-tab" id="tabPrePost" onclick="showTab('PrePost')">📈 สรุป Pre/Post &amp; Hake's g</button>
+                <button class="adm-tab" id="tabTQF5" onclick="showTab('TQF5')">📄 รายงาน มคอ.5 (PDF)</button>
                 <button class="adm-tab" id="tabCerts" onclick="showTab('Certs')">🏅 จัดการใบเกียรติบัตร</button>
             </div>
 
@@ -84,7 +104,7 @@
                 </div>
                 <table class="adm-table">
                     <thead>
-                        <tr><th>รหัส</th><th>ชื่อ-นามสกุล</th><th>กลุ่ม</th><th>กลางภาค (25)</th><th>ปลายภาค (30)</th><th>จริยธรรม (10)</th><th>จัดการ</th></tr>
+                        <tr><th>รหัส</th><th>ชื่อ-นามสกุล</th><th>กลุ่ม</th><th>PIN (4 หลัก)</th><th>กลางภาค (25)</th><th>ปลายภาค (30)</th><th>จริยธรรม (10)</th><th>จัดการ</th></tr>
                     </thead>
                     <tbody id="studentsBody"></tbody>
                 </table>
@@ -94,13 +114,30 @@
             <div id="viewSubmissions" class="adm-panel" style="display:none;">
                 <table class="adm-table">
                     <thead>
-                        <tr><th>#</th><th>ผู้เรียน</th><th>ประเภท / ปฏิบัติการ</th><th>คะแนน AI</th><th>คะแนนอาจารย์</th><th>สถานะ</th><th>วันที่ส่ง</th><th>จัดการ</th></tr>
+                        <tr><th>#</th><th>ผู้เรียน</th><th>ประเภท / ปฏิบัติการ</th><th>คะแนน AI</th><th>คะแนนอาจารย์</th><th>สถานะ</th><th>วันที่ส่ง / กำหนดเวลา</th><th>จัดการ</th></tr>
                     </thead>
                     <tbody id="submissionsBody"></tbody>
                 </table>
             </div>
 
-            <!-- TAB 3: PRE-TEST VS POST-TEST (HAKE'S GAIN) -->
+            <!-- TAB 3: LAB DEADLINES & OPEN/CLOSE TOGGLE (LABS 1-10) -->
+            <div id="viewDeadlines" class="adm-panel" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+                    <div>
+                        <strong style="color:var(--accent-cyan); font-size:1.02rem;">⏰ กำหนดวันปิดรับและสถานะเปิด/ปิดส่งงาน 10 ปฏิบัติการบังคับ</strong>
+                        <div style="font-size:0.82rem; color:var(--text-muted);">หากปิดรับงาน ระบบจะบล็อกการส่งใบงานอัตโนมัติ (HTTP 403) • หากส่งเกินกำหนดเวลาจะติดป้าย ⚠️ ส่งช้า ให้อาจารย์พิจารณา</div>
+                    </div>
+                    <button class="btn-tool primary" onclick="saveAllLabSettings()">💾 บันทึกกำหนดการทั้งหมด</button>
+                </div>
+                <table class="adm-table">
+                    <thead>
+                        <tr><th>แล็บ</th><th>ชื่อปฏิบัติการบังคับ</th><th>สถานะรับงาน</th><th>กำหนดส่งงาน (Due Date)</th><th>จัดการ</th></tr>
+                    </thead>
+                    <tbody id="deadlinesBody"></tbody>
+                </table>
+            </div>
+
+            <!-- TAB 4: PRE-TEST VS POST-TEST (HAKE'S GAIN) -->
             <div id="viewPrePost" class="adm-panel" style="display:none;">
                 <div id="classGainSummary" style="margin-bottom:1rem; padding:0.9rem 1.1rem; border-radius:10px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.35); font-size:0.9rem;"></div>
                 <table class="adm-table">
@@ -111,7 +148,19 @@
                 </table>
             </div>
 
-            <!-- TAB 4: CERTIFICATES -->
+            <!-- TAB 5: TQF5 AUTO-REPORT (PDF / PRINT) -->
+            <div id="viewTQF5" class="adm-panel" style="display:none;">
+                <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+                    <div>
+                        <strong style="color:#34d399; font-size:1.02rem;">📄 รายงานผลการดำเนินการของรายวิชา (มคอ.5 อัตโนมัติ)</strong>
+                        <div style="font-size:0.82rem; color:var(--text-muted);">คำนวณสถิติเกรด A–F, ค่าเฉลี่ย, SD, Hake's Gain และผลสัมฤทธิ์ CLO 1–4 แบบเรียลไทม์ พร้อมพิมพ์เป็น PDF ขนาด A4</div>
+                    </div>
+                    <button class="btn-tool primary" onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF (มคอ.5)</button>
+                </div>
+                <div id="tqf5Printable" class="tqf-sheet"></div>
+            </div>
+
+            <!-- TAB 6: CERTIFICATES -->
             <div id="viewCerts" class="adm-panel" style="display:none;">
                 <table class="adm-table">
                     <thead>
@@ -198,8 +247,21 @@
             location.reload();
         }
 
+        const CORE_LAB_TITLES = {
+            '1': 'ปฏิบัติการที่ 1: ทฤษฎีสัมพัทธภาพพิเศษ การยืดเวลา & การหดสั้นของความยาว',
+            '2': 'ปฏิบัติการที่ 2: การแผ่รังสีของวัตถุดำ & กฎการกระจัดของวีน',
+            '3': 'ปฏิบัติการที่ 3: ปรากฏการณ์โฟโตอิเล็กทริกและค่าคงตัวของพลังค์',
+            '4': 'ปฏิบัติการที่ 4: รังสีเอกซ์และการกระเจิงคอมพ์ตัน',
+            '5': 'ปฏิบัติการที่ 5: การเลี้ยวเบนของอิเล็กตรอนและทวิภาวะคลื่น-อนุภาค',
+            '6': 'ปฏิบัติการที่ 6: สเปกตรัมอะตอมไฮโดรเจน 5 อนุกรม & ค่าคงตัวริดเบิร์ก',
+            '7': 'ปฏิบัติการที่ 7: คลื่นนิ่งในบ่อศักย์และ Quantum Tunneling',
+            '8': 'ปฏิบัติการที่ 8: ออร์บิทัล 3 มิติ สปิน และปรากฏการณ์ซีมาน',
+            '9': 'ปฏิบัติการที่ 9: สารกึ่งตัวนำ LED และช่องว่างแถบพลังงาน (Band Gap)',
+            '10': 'ปฏิบัติการที่ 10: กัมมันตภาพรังสี ครึ่งชีวิต และแบบจำลองควาร์ก'
+        };
+
         function showTab(name) {
-            ['Students', 'Submissions', 'PrePost', 'Certs'].forEach(t => {
+            ['Students', 'Submissions', 'Deadlines', 'PrePost', 'TQF5', 'Certs'].forEach(t => {
                 document.getElementById('view' + t).style.display = (t === name) ? 'block' : 'none';
                 document.getElementById('tab' + t).classList.toggle('active', t === name);
             });
@@ -212,7 +274,9 @@
             document.getElementById('dbDriverBadge').textContent = `Database Driver: ${res.driver.toUpperCase()} • นักศึกษา ${res.students.length} คน • ส่งงาน ${res.submissions.length} รายการ • เกียรติบัตร ${res.certificates.length} ใบ`;
             renderStudents();
             renderSubmissions();
+            renderDeadlines();
             renderPrePost();
+            renderTQF5();
             renderCerts();
         }
 
@@ -220,8 +284,12 @@
             document.getElementById('studentsBody').innerHTML = DATA.students.map(s => `
                 <tr>
                     <td style="font-family:var(--font-mono); font-weight:600;">${s.student_id}</td>
-                    <td><input class="inp" id="nm_${s.student_id}" value="${s.full_name}" style="width:210px;"></td>
+                    <td><input class="inp" id="nm_${s.student_id}" value="${s.full_name}" style="width:195px;"></td>
                     <td><span class="progress-pill">${s.section}</span></td>
+                    <td style="white-space:nowrap;">
+                        <input type="text" maxlength="4" class="inp inp-num" id="pin_${s.student_id}" value="${s.pin_code || ''}" style="width:62px;" title="รหัส PIN 4 หลัก (ว่างไว้เพื่อรีเซ็ตเป็น 4 ตัวท้ายรหัส นศ.)">
+                        <button class="btn-tool" style="padding:4px 8px; font-size:0.78rem;" title="บันทึก/รีเซ็ต PIN" onclick="savePin('${s.student_id}')">🔐</button>
+                    </td>
                     <td><input type="number" step="0.5" min="0" max="25" class="inp inp-num" id="mid_${s.student_id}" value="${s.midterm}"></td>
                     <td><input type="number" step="0.5" min="0" max="30" class="inp inp-num" id="fin_${s.student_id}" value="${s.final}"></td>
                     <td><input type="number" step="0.5" min="0" max="10" class="inp inp-num" id="cnd_${s.student_id}" value="${s.conduct}"></td>
@@ -231,6 +299,14 @@
                     </td>
                 </tr>
             `).join('');
+        }
+
+        async function savePin(sid) {
+            const el = document.getElementById('pin_' + sid);
+            const pin = el ? el.value.trim() : '';
+            const res = await apiCall('save_pin', { student_id: sid, pin_code: pin });
+            alert(res.message || res.error);
+            if (res.success && el) el.value = res.pin_code || '';
         }
 
         async function addStudent() {
@@ -263,7 +339,13 @@
         }
 
         function renderSubmissions() {
-            document.getElementById('submissionsBody').innerHTML = DATA.submissions.map(sub => `
+            document.getElementById('submissionsBody').innerHTML = DATA.submissions.map(sub => {
+                let p = {};
+                try { p = JSON.parse(sub.payload_json || '{}'); } catch {}
+                const timeBadge = p.timeliness === 'late'
+                    ? '<div style="margin-top:3px;"><span class="badge-late">⚠️ ส่งช้า</span></div>'
+                    : (p.timeliness === 'on_time' ? '<div style="margin-top:3px;"><span class="badge-ontime">✅ ตรงเวลา</span></div>' : '');
+                return `
                 <tr>
                     <td style="font-family:var(--font-mono);">#${sub.id}</td>
                     <td><strong>${sub.full_name || sub.student_id}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${sub.student_id}</div></td>
@@ -271,10 +353,212 @@
                     <td style="font-family:var(--font-mono); color:#38bdf8;">${Number(sub.ai_score || 0).toFixed(1)}</td>
                     <td style="font-family:var(--font-mono); color:#34d399; font-weight:700;">${sub.teacher_score !== null ? Number(sub.teacher_score).toFixed(1) : '–'}</td>
                     <td><span class="progress-pill">${sub.status}</span></td>
-                    <td style="font-size:0.78rem; color:var(--text-muted);">${sub.submitted_at || ''}</td>
+                    <td style="font-size:0.78rem; color:var(--text-muted);">${sub.submitted_at || ''}${timeBadge}</td>
                     <td><button class="btn-tool primary" onclick="openSubModal(${sub.id})">🔍 ตรวจ / แก้ไข</button></td>
-                </tr>
-            `).join('');
+                </tr>`;
+            }).join('');
+        }
+
+        function renderDeadlines() {
+            const settings = DATA.lab_settings || {};
+            const rows = [];
+            for (let i = 1; i <= 10; i++) {
+                const k = String(i);
+                const s = settings[k] || { lab_id: k, is_open: 1, due_date: '' };
+                const isOpen = Number(s.is_open) !== 0;
+                const dueVal = (s.due_date || '').replace(' ', 'T').slice(0, 16);
+                rows.push(`
+                    <tr>
+                        <td style="font-family:var(--font-mono); font-weight:700; color:var(--accent-cyan);">Lab ${k}</td>
+                        <td>${CORE_LAB_TITLES[k] || ('ปฏิบัติการที่ ' + k)}</td>
+                        <td>
+                            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; color:${isOpen ? '#34d399' : '#fb7185'};">
+                                <input type="checkbox" id="dl_open_${k}" ${isOpen ? 'checked' : ''} onchange="this.nextElementSibling.textContent = this.checked ? '🟢 เปิดรับงาน' : '🔒 ปิดรับงาน'; this.parentElement.style.color = this.checked ? '#34d399' : '#fb7185';">
+                                <span>${isOpen ? '🟢 เปิดรับงาน' : '🔒 ปิดรับงาน'}</span>
+                            </label>
+                        </td>
+                        <td>
+                            <input type="datetime-local" id="dl_due_${k}" class="inp" value="${dueVal}" style="min-width:205px;">
+                        </td>
+                        <td>
+                            <button class="btn-tool" style="padding:4px 10px; font-size:0.78rem;" onclick="clearDueDate('${k}')">ล้างเวลา</button>
+                        </td>
+                    </tr>
+                `);
+            }
+            document.getElementById('deadlinesBody').innerHTML = rows.join('');
+        }
+
+        function clearDueDate(lid) {
+            const el = document.getElementById('dl_due_' + lid);
+            if (el) el.value = '';
+        }
+
+        async function saveAllLabSettings() {
+            const settings = [];
+            for (let i = 1; i <= 10; i++) {
+                const k = String(i);
+                const openEl = document.getElementById('dl_open_' + k);
+                const dueEl = document.getElementById('dl_due_' + k);
+                settings.push({
+                    lab_id: k,
+                    is_open: openEl && openEl.checked ? 1 : 0,
+                    due_date: dueEl ? dueEl.value.trim() : ''
+                });
+            }
+            const res = await apiCall('save_lab_settings', { settings });
+            alert(res.message || res.error);
+            if (res.success) loadOverview();
+        }
+
+        function renderTQF5() {
+            const enrolled = DATA.students.filter(s => s.section !== 'PUBLIC');
+            const subs = DATA.submissions || [];
+
+            // Compute per-student scores matching Gradebook weights: Midterm 25, Final 30, Conduct 10, Labs 20, Quizzes/Post 15
+            const perStudent = enrolled.map(st => {
+                const mySubs = subs.filter(x => x.student_id === st.student_id);
+                const labMap = {};
+                const quizScores = [];
+                mySubs.forEach(sub => {
+                    const eff = sub.teacher_score !== null ? Number(sub.teacher_score) : Number(sub.ai_score || 0);
+                    if (sub.assignment_type === 'worksheet') {
+                        const k = String(sub.assignment_key || '');
+                        if (!labMap[k] || eff > labMap[k]) labMap[k] = eff;
+                    } else if (sub.assignment_type === 'quiz' || sub.assignment_type === 'posttest') {
+                        quizScores.push(eff);
+                    }
+                });
+                const labVals = Object.values(labMap);
+                const labAvg100 = labVals.length ? (labVals.reduce((a, b) => a + b, 0) / 10) : 0; // out of 10 core labs
+                const labPt = (labAvg100 / 100) * 20;
+                const quizAvg100 = quizScores.length ? (quizScores.reduce((a, b) => a + b, 0) / quizScores.length) : 0;
+                const quizPt = (quizAvg100 / 100) * 15;
+                const mid = Number(st.midterm || 0);
+                const fin = Number(st.final || 0);
+                const cond = Number(st.conduct || 0);
+                const total = Math.min(100, mid + fin + cond + labPt + quizPt);
+
+                let grade = 'F';
+                if (total >= 80) grade = 'A';
+                else if (total >= 75) grade = 'B+';
+                else if (total >= 70) grade = 'B';
+                else if (total >= 65) grade = 'C+';
+                else if (total >= 60) grade = 'C';
+                else if (total >= 55) grade = 'D+';
+                else if (total >= 50) grade = 'D';
+
+                return { ...st, labAvg100, labCount: labVals.length, quizAvg100, labPt, quizPt, total, grade };
+            });
+
+            const N = perStudent.length;
+            const totals = perStudent.map(x => x.total);
+            const mean = N ? totals.reduce((a, b) => a + b, 0) / N : 0;
+            const sd = N > 1 ? Math.sqrt(totals.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (N - 1)) : 0;
+            const minV = N ? Math.min(...totals) : 0;
+            const maxV = N ? Math.max(...totals) : 0;
+            const passN = perStudent.filter(x => x.total >= 50).length;
+            const passRate = N ? (passN / N) * 100 : 0;
+
+            const gradeOrder = ['A', 'B+', 'B', 'C+', 'C', 'D+', 'D', 'F'];
+            const gradeCounts = Object.fromEntries(gradeOrder.map(g => [g, 0]));
+            perStudent.forEach(x => { gradeCounts[x.grade] = (gradeCounts[x.grade] || 0) + 1; });
+
+            const pres = enrolled.map(s => s.pretest).filter(v => v !== null);
+            const posts = enrolled.map(s => s.posttest).filter(v => v !== null);
+            const avgPre = pres.length ? pres.reduce((a, b) => a + b, 0) / pres.length : null;
+            const avgPost = posts.length ? posts.reduce((a, b) => a + b, 0) / posts.length : null;
+            const classG = (avgPre !== null && avgPost !== null && avgPre < 100) ? ((avgPost - avgPre) / (100 - avgPre)) : null;
+
+            const avgExamPct = N ? perStudent.reduce((a, x) => a + ((Number(x.midterm || 0) + Number(x.final || 0)) / 55) * 100, 0) / N : 0;
+            const avgLabPct = N ? perStudent.reduce((a, x) => a + x.labAvg100, 0) / N : 0;
+            const avgQuizPct = N ? perStudent.reduce((a, x) => a + x.quizAvg100, 0) / N : 0;
+            const avgCondPct = N ? perStudent.reduce((a, x) => a + (Number(x.conduct || 0) / 10) * 100, 0) / N : 0;
+
+            const todayStr = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+            const cloRow = (code, desc, tools, pct) => {
+                const ok = pct >= 60;
+                return `<tr>
+                    <td><strong>${code}</strong></td>
+                    <td>${desc}</td>
+                    <td>${tools}</td>
+                    <td style="text-align:center; font-family:'JetBrains Mono',monospace; font-weight:700;">${pct.toFixed(1)}%</td>
+                    <td style="text-align:center; color:${ok ? '#047857' : '#b45309'}; font-weight:700;">${ok ? '✔ บรรลุเกณฑ์' : '⚠ อยู่ระหว่างดำเนินการ'}</td>
+                </tr>`;
+            };
+
+            document.getElementById('tqf5Printable').innerHTML = `
+                <div style="text-align:center; border-bottom:2px solid #0f172a; padding-bottom:0.85rem; margin-bottom:1.1rem;">
+                    <div style="font-size:1.15rem; font-weight:700;">รายงานผลการดำเนินการของรายวิชา (มคอ.5)</div>
+                    <div style="font-size:0.95rem;">คณะวิทยาศาสตร์และเทคโนโลยี / คณะครุศาสตร์ มหาวิทยาลัยราชภัฏรำไพพรรณี</div>
+                    <div style="font-size:0.9rem; color:#334155; margin-top:4px;">
+                        <strong>รายวิชา:</strong> 4012920 ฟิสิกส์ยุคใหม่ (Modern Physics) &nbsp;|&nbsp;
+                        <strong>ภาคเรียนที่:</strong> 2/2569 &nbsp;|&nbsp;
+                        <strong>ผู้รับผิดชอบรายวิชา:</strong> ผศ.ดร.ชีวะ ทัศนา
+                    </div>
+                </div>
+
+                <h3 style="font-size:1rem;">หมวดที่ 1: สรุปสถิติผลสัมฤทธิ์ทางการเรียนและพัฒนาการ (Learning Gain)</h3>
+                <div class="tqf-kpi-grid">
+                    <div class="tqf-kpi"><div class="k-val">${N}</div><div class="k-lbl">จำนวนนักศึกษาทั้งหมด (คน)</div></div>
+                    <div class="tqf-kpi"><div class="k-val">${mean.toFixed(2)}</div><div class="k-lbl">คะแนนเฉลี่ย (Mean / 100)</div></div>
+                    <div class="tqf-kpi"><div class="k-val">${sd.toFixed(2)}</div><div class="k-lbl">ส่วนเบี่ยงเบนมาตรฐาน (SD)</div></div>
+                    <div class="tqf-kpi"><div class="k-val">${passRate.toFixed(1)}%</div><div class="k-lbl">อัตราสอบผ่าน (≥50%)</div></div>
+                    <div class="tqf-kpi"><div class="k-val">${avgPre !== null ? avgPre.toFixed(1) + '%' : '–'} → ${avgPost !== null ? avgPost.toFixed(1) + '%' : '–'}</div><div class="k-lbl">Pre-Test → Post-Test</div></div>
+                    <div class="tqf-kpi"><div class="k-val">${classG !== null ? classG.toFixed(3) : '–'}</div><div class="k-lbl">Hake's Normalized Gain ⟨g⟩</div></div>
+                </div>
+
+                <h3 style="font-size:1rem;">หมวดที่ 2: การกระจายตัวของระดับคะแนน (Grade Distribution A–F)</h3>
+                <table>
+                    <thead>
+                        <tr><th>ระดับคะแนน (Grade)</th><th>ช่วงคะแนน</th><th style="text-align:center;">จำนวน (คน)</th><th style="text-align:center;">ร้อยละ (%)</th><th>สัดส่วน</th></tr>
+                    </thead>
+                    <tbody>
+                        ${[
+                            ['A', '80 – 100'], ['B+', '75 – 79'], ['B', '70 – 74'], ['C+', '65 – 69'],
+                            ['C', '60 – 64'], ['D+', '55 – 59'], ['D', '50 – 54'], ['F', '0 – 49']
+                        ].map(([g, rng]) => {
+                            const c = gradeCounts[g] || 0;
+                            const p = N ? (c / N) * 100 : 0;
+                            return `<tr>
+                                <td style="font-weight:700;">${g}</td>
+                                <td>${rng}</td>
+                                <td style="text-align:center; font-family:'JetBrains Mono',monospace;">${c}</td>
+                                <td style="text-align:center; font-family:'JetBrains Mono',monospace;">${p.toFixed(1)}%</td>
+                                <td><div style="background:#e2e8f0; height:10px; border-radius:99px; overflow:hidden;"><div style="width:${p.toFixed(1)}%; background:#0284c7; height:100%;"></div></div></td>
+                            </tr>`;
+                        }).join('')}
+                        <tr style="background:#f1f5f9; font-weight:700;">
+                            <td colspan="2">รวมทั้งหมด (ต่ำสุด ${minV.toFixed(1)} • สูงสุด ${maxV.toFixed(1)})</td>
+                            <td style="text-align:center;">${N}</td>
+                            <td style="text-align:center;">100.0%</td>
+                            <td>ผ่านเกณฑ์ ${passN}/${N} คน (${passRate.toFixed(1)}%)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3 style="font-size:1rem;">หมวดที่ 3: สรุปผลสัมฤทธิ์ตามผลลัพธ์การเรียนรู้ของรายวิชา (CLO 1–4)</h3>
+                <table>
+                    <thead>
+                        <tr><th>CLO</th><th>ผลลัพธ์การเรียนรู้ที่คาดหวังของรายวิชา</th><th>เครื่องมือประเมินหลัก</th><th style="text-align:center;">คะแนนเฉลี่ย</th><th style="text-align:center;">ผลการประเมิน</th></tr>
+                    </thead>
+                    <tbody>
+                        ${cloRow('CLO 1', 'อธิบายหลักการทฤษฎีสัมพัทธภาพพิเศษ ทฤษฎีควอนตัม โครงสร้างอะตอม และฟิสิกส์นิวเคลียร์ได้ถูกต้อง', 'แบบทดสอบ Pre/Post & Quiz 6 บท', avgPost !== null ? avgPost : avgQuizPct)}
+                        ${cloRow('CLO 2', 'วิเคราะห์และคำนวณโจทย์ปัญหาเชิงปริมาณทางฟิสิกส์ยุคใหม่ได้อย่างเป็นระบบ', 'สอบกลางภาค (25%) & ปลายภาค (30%)', avgExamPct)}
+                        ${cloRow('CLO 3', 'ปฏิบัติการทดลองเสมือน 3D/AR/XR บันทึกค่า วิเคราะห์ความคลาดเคลื่อน และอภิปรายผลเชิงวิทยาศาสตร์', '10 ปฏิบัติการบังคับ (AI + อาจารย์ตรวจ)', avgLabPct)}
+                        ${cloRow('CLO 4', 'แสดงจรรยาบรรณทางวิชาการ การทำงานเป็นกลุ่ม และประยุกต์ใช้ความรู้ฟิสิกส์ยุคใหม่อย่างรับผิดชอบ', 'จิตพิสัย/การทำงานกลุ่ม (10%)', avgCondPct)}
+                    </tbody>
+                </table>
+
+                <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:2rem; padding-top:1rem; border-top:1px dashed #94a3b8; font-size:0.88rem;">
+                    <div>วันที่ออกรายงานอัตโนมัติ: <strong>${todayStr}</strong><br><span style="color:#64748b;">สร้างโดยระบบ Modern Physics 2027 LMS (chewa.rbru.ac.th/modernphysics2027)</span></div>
+                    <div style="text-align:center; min-width:240px;">
+                        <div style="margin-bottom:28px;">ลงชื่อ ............................................................</div>
+                        <div>(ผศ.ดร.ชีวะ ทัศนา)</div>
+                        <div style="color:#475569;">อาจารย์ผู้รับผิดชอบรายวิชา 4012920</div>
+                    </div>
+                </div>
+            `;
         }
 
         function openSubModal(id) {

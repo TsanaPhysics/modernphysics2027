@@ -73,6 +73,28 @@ try {
                 json_out(['success' => false, 'error' => 'กรุณากรอกรหัสนักศึกษาและชื่อ-นามสกุล'], 400);
             }
 
+            // Verify 4-digit Student PIN (default = last 4 chars of student_id)
+            $studentPin = isset($postData['student_pin']) ? trim($postData['student_pin']) : '';
+            if (!verify_student_pin($pdo, $studentId, $studentPin)) {
+                json_out(['success' => false, 'error' => 'รหัสยืนยันตัวตน (PIN 4 หลัก) ไม่ถูกต้อง — ค่าเริ่มต้นคือ 4 ตัวท้ายของรหัสนักศึกษา หากลืมติดต่ออาจารย์รีเซ็ตในระบบหลังบ้าน'], 403);
+            }
+
+            // Check Lab Deadline & Open/Close status
+            $allLabSettings = get_all_lab_settings($pdo);
+            if (isset($allLabSettings[$labId])) {
+                $ls = $allLabSettings[$labId];
+                if ((int)$ls['is_open'] === 0) {
+                    json_out(['success' => false, 'error' => "ปฏิบัติการที่ {$labId} ถูกปิดรับงานชั่วคราวโดยผู้สอน กรุณาติดต่ออาจารย์"], 403);
+                }
+                if ($ls['due_date'] !== '') {
+                    $dueTs = strtotime($ls['due_date']);
+                    $payload['due_date'] = $ls['due_date'];
+                    $payload['timeliness'] = ($dueTs && time() > $dueTs) ? 'late' : 'on_time';
+                } else {
+                    $payload['timeliness'] = 'on_time';
+                }
+            }
+
             // Handle optional Lab Report file upload (.docx, .pdf, .txt, .md, .jpg, .png)
             $savedAttachment = null;
             if (isset($_FILES['report_file']) && $_FILES['report_file']['error'] === UPLOAD_ERR_OK) {
@@ -209,6 +231,12 @@ try {
             if (empty($studentId) || empty($fullName)) {
                 json_out(['success' => false, 'error' => 'กรุณากรอกรหัสนักศึกษาและชื่อ-นามสกุล'], 400);
             }
+            if ($action === 'submit_prepost') {
+                $studentPin = isset($postData['student_pin']) ? trim($postData['student_pin']) : '';
+                if (!verify_student_pin($pdo, $studentId, $studentPin)) {
+                    json_out(['success' => false, 'error' => 'รหัสยืนยันตัวตน (PIN 4 หลัก) ไม่ถูกต้อง — ค่าเริ่มต้นคือ 4 ตัวท้ายของรหัสนักศึกษา'], 403);
+                }
+            }
 
             $sec = (stripos($studentId, 'PUB-') === 0) ? 'PUBLIC' : 'Sec.1';
             db_upsert_student($pdo, $studentId, $fullName, $sec);
@@ -281,6 +309,10 @@ try {
             if ($studentId === '' || $unitNum < 1 || $unitNum > 10) {
                 json_out(['success' => false, 'error' => 'กรุณาระบุ student_id และ unit (1–10)'], 400);
             }
+            $studentPin = isset($postData['student_pin']) ? trim($postData['student_pin']) : '';
+            if (!verify_student_pin($pdo, $studentId, $studentPin)) {
+                json_out(['success' => false, 'error' => 'รหัสยืนยันตัวตน (PIN 4 หลัก) ไม่ถูกต้อง — ค่าเริ่มต้นคือ 4 ตัวท้ายของรหัสนักศึกษา'], 403);
+            }
             $sec = (stripos($studentId, 'PUB-') === 0) ? 'PUBLIC' : 'Sec.1';
             if ($fullName !== '') db_upsert_student($pdo, $studentId, $fullName, $sec);
 
@@ -295,6 +327,13 @@ try {
                 $ins->execute([$studentId, $modId, "เข้าเรียนเนื้อหาบทที่ {$unitNum}", $now]);
             }
             json_out(['success' => true, 'unit' => $unitNum, 'studied' => true, 'message' => "บันทึกการเข้าเรียนบทที่ {$unitNum} สำเร็จ"]);
+            break;
+
+        // ==============================================================
+        // 2D. PUBLIC LAB SETTINGS (DEADLINES & OPEN/CLOSE STATUS)
+        // ==============================================================
+        case 'lab_settings':
+            json_out(['success' => true, 'settings' => get_all_lab_settings($pdo)]);
             break;
 
         // ==============================================================
