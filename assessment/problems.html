@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คลังโจทย์คำนวณ Interactive Real-Time (40 ข้อ) | 4012920 ฟิสิกส์ยุคใหม่</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../core/css/theme.css">
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    <script src="problems-data.js"></script>
+    <style>
+        .prob-wrap { max-width: 1180px; margin: 1.5rem auto 4rem; padding: 0 1.25rem; }
+        .chap-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+        .chap-tab {
+            padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border-subtle);
+            background: var(--bg-card); color: var(--text-secondary);
+            cursor: pointer; font-family: var(--font-ui); font-weight: 600; font-size: 0.86rem;
+            transition: all 0.15s;
+        }
+        .chap-tab.active { background: rgba(56,189,248,0.2); border-color: var(--accent-cyan); color: #7dd3fc; }
+        .prob-card {
+            background: var(--bg-card); border: 1px solid var(--border-subtle);
+            border-radius: 14px; padding: 1.35rem 1.5rem; margin-bottom: 1.25rem;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+        }
+        .prob-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem; }
+        .prob-title { margin: 0; font-family: var(--font-heading); font-size: 1.18rem; color: #38bdf8; }
+        .prob-prompt {
+            padding: 0.9rem 1.15rem; border-radius: 10px;
+            background: rgba(7,13,28,0.72); border-left: 4px solid #38bdf8;
+            font-size: 1.02rem; line-height: 1.65; margin-bottom: 1rem; color: var(--text-primary);
+        }
+        .param-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 0.85rem; margin-bottom: 1rem;
+        }
+        .param-box {
+            padding: 0.75rem 0.9rem; border-radius: 10px;
+            background: rgba(15,23,42,0.75); border: 1px solid rgba(56,189,248,0.22);
+        }
+        .param-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.85rem; }
+        .param-num {
+            width: 82px; padding: 4px 7px; border-radius: 6px;
+            background: #070d1c; border: 1px solid rgba(56,189,248,0.4);
+            color: #fbbf24; font-family: var(--font-mono); font-weight: 700; text-align: right;
+        }
+        .param-slider { width: 100%; accent-color: #38bdf8; cursor: pointer; }
+        .check-bar {
+            display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center;
+            padding-top: 0.75rem; border-top: 1px solid var(--border-subtle);
+        }
+        .ans-input {
+            width: 145px; padding: 7px 10px; border-radius: 8px;
+            background: #070d1c; border: 1px solid rgba(16,185,129,0.45);
+            color: #fff; font-family: var(--font-mono); font-size: 0.92rem;
+        }
+        .sol-box {
+            display: none; margin-top: 1rem; padding: 1.05rem 1.25rem; border-radius: 12px;
+            background: rgba(16,185,129,0.09); border: 1px solid rgba(16,185,129,0.45);
+        }
+        .sol-box.open { display: block; }
+        .sol-step { margin: 0.45rem 0; line-height: 1.65; font-size: 0.96rem; color: #e2e8f0; }
+        .sol-final {
+            margin-top: 0.75rem; padding: 0.6rem 0.9rem; border-radius: 8px;
+            background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.45);
+            color: #fde68a; font-weight: 700; font-family: var(--font-mono); font-size: 0.98rem;
+        }
+
+        /* High-Contrast Projector Light Mode */
+        html[data-theme="projector"] body { background: #f1f5f9 !important; color: #0f172a !important; }
+        html[data-theme="projector"] .lab-header { background: #ffffff !important; border-bottom: 1px solid #cbd5e1 !important; }
+        html[data-theme="projector"] .prob-card { background: #ffffff; border-color: #cbd5e1; box-shadow: 0 6px 20px rgba(15,23,42,0.08); }
+        html[data-theme="projector"] .prob-title { color: #0369a1; }
+        html[data-theme="projector"] .prob-prompt { background: #f8fafc; color: #0f172a; }
+        html[data-theme="projector"] .param-box { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+        html[data-theme="projector"] .param-num, html[data-theme="projector"] .ans-input { background: #ffffff; color: #0f172a; }
+        html[data-theme="projector"] .sol-box { background: #ecfdf5; border-color: #059669; }
+        html[data-theme="projector"] .sol-step { color: #0f172a; }
+        html[data-theme="projector"] .sol-final { background: #fef9c3; color: #713f12; }
+        html[data-theme="projector"] .chap-tab { background: #ffffff; color: #334155; border-color: #cbd5e1; }
+        html[data-theme="projector"] .chap-tab.active { background: #0284c7; color: #ffffff; }
+    </style>
+</head>
+<body>
+    <header class="lab-header">
+        <div class="lab-breadcrumb">
+            <a href="../index.html">⚛️ MODERN PHYSICS 2027</a>
+            <span class="separator">/</span>
+            <span class="current">INTERACTIVE CALCULATION PROBLEMS (40 ข้อ)</span>
+        </div>
+        <div class="header-tools">
+            <a href="../slides/index.html" class="btn-tool">🎞️ สไลด์สอน 57 หน้า</a>
+            <a href="worksheets.html" class="btn-tool">📋 ส่งใบงาน 10 แล็บ</a>
+            <button class="btn-tool" id="projToggleBtn" onclick="toggleProjector()">☀️ โหมดโปรเจกเตอร์</button>
+        </div>
+    </header>
+
+    <main class="prob-wrap">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem; margin-bottom:1.1rem;">
+            <div>
+                <h1 style="font-family:var(--font-heading); font-size:1.7rem; margin:0;">🧮 คลังโจทย์คำนวณฟิสิกส์ยุคใหม่แบบ Interactive Real-Time (40 ข้อ)</h1>
+                <p style="margin:4px 0 0; font-size:0.9rem; color:var(--text-muted);">ปรับตัวเลขและเงื่อนไขได้อิสระทั้ง 8 บท (บทละ 5 ข้อ) • ซ่อน/แสดงเฉลยวิธีทำ P-S-C-T ที่คำนวณอัปเดตสดทันทีตามแถบเลื่อน</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-tool" onclick="toggleAllSolutions(true)">👁️ แสดงเฉลยทั้งบท</button>
+                <button class="btn-tool" onclick="toggleAllSolutions(false)">🙈 ซ่อนเฉลยทั้งบท</button>
+            </div>
+        </div>
+
+        <div class="chap-tabs" id="chapTabs"></div>
+        <h2 id="activeChapTitle" style="font-family:var(--font-heading); font-size:1.3rem; margin:0 0 1rem; color:#fbbf24;"></h2>
+        <div id="problemsList"></div>
+    </main>
+
+    <script>
+        const CHAPTERS = window.MP2027_PROBLEMS || [];
+        let activeCh = 1;
+        const STATE = {}; // pid -> { params: {}, solOpen: false }
+
+        function initState() {
+            CHAPTERS.forEach(c => {
+                c.problems.forEach(pr => {
+                    const p = {};
+                    pr.params.forEach(pm => p[pm.key] = pm.def);
+                    STATE[pr.id] = { params: p, solOpen: false };
+                });
+            });
+            const urlCh = parseInt(new URLSearchParams(window.location.search).get('ch') || '1', 10);
+            if (urlCh >= 1 && urlCh <= 8) activeCh = urlCh;
+        }
+
+        function renderTabs() {
+            document.getElementById('chapTabs').innerHTML = CHAPTERS.map(c =>
+                `<button class="chap-tab ${c.ch === activeCh ? 'active' : ''}" onclick="selectChapter(${c.ch})">${c.short} (5)</button>`
+            ).join('');
+        }
+
+        function selectChapter(ch) {
+            activeCh = ch;
+            renderTabs();
+            renderProblems();
+        }
+
+        function renderProblems() {
+            const chap = CHAPTERS.find(c => c.ch === activeCh) || CHAPTERS[0];
+            document.getElementById('activeChapTitle').textContent = `${chap.name} — โจทย์คำนวณ Interactive 5 ข้อ`;
+            document.getElementById('problemsList').innerHTML = chap.problems.map(pr => {
+                const st = STATE[pr.id];
+                const paramHtml = pr.params.map(pm => `
+                    <div class="param-box">
+                        <div class="param-row">
+                            <label for="sl_${pr.id}_${pm.key}"><strong>${pm.label}</strong></label>
+                            <input type="number" class="param-num" id="num_${pr.id}_${pm.key}" value="${st.params[pm.key]}" min="${pm.min}" max="${pm.max}" step="${pm.step}" oninput="updateParam('${pr.id}','${pm.key}',this.value)">
+                        </div>
+                        <input type="range" class="param-slider" id="sl_${pr.id}_${pm.key}" value="${st.params[pm.key]}" min="${pm.min}" max="${pm.max}" step="${pm.step}" oninput="updateParam('${pr.id}','${pm.key}',this.value)">
+                    </div>
+                `).join('');
+
+                return `
+                <article class="prob-card" id="card_${pr.id}">
+                    <div class="prob-head">
+                        <h3 class="prob-title">${pr.title}</h3>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button class="btn-tool" style="padding:4px 10px; font-size:0.8rem;" onclick="randomizeProblem('${pr.id}')">🎲 สุ่มตัวเลขใหม่</button>
+                            <button class="btn-tool" style="padding:4px 10px; font-size:0.8rem;" onclick="resetProblem('${pr.id}')">↺ ค่าเริ่มต้น</button>
+                        </div>
+                    </div>
+                    <div class="prob-prompt" id="prompt_${pr.id}"></div>
+                    <div class="param-grid">${paramHtml}</div>
+                    <div class="check-bar">
+                        <label style="font-size:0.86rem; font-weight:600;" id="ansLbl_${pr.id}">คำตอบของฉัน:</label>
+                        <input type="number" step="any" class="ans-input" id="userAns_${pr.id}" placeholder="พิมพ์ตัวเลข...">
+                        <button class="btn-tool primary" style="padding:6px 14px;" onclick="checkUserAnswer('${pr.id}')">✅ ตรวจคำตอบ</button>
+                        <button class="btn-tool" id="solBtn_${pr.id}" style="padding:6px 14px; border-color:rgba(16,185,129,0.5); color:#34d399;" onclick="toggleSolution('${pr.id}')">👁️ แสดงเฉลย Real-Time</button>
+                        <span id="fb_${pr.id}" style="font-size:0.86rem; font-weight:700;"></span>
+                    </div>
+                    <div class="sol-box ${st.solOpen ? 'open' : ''}" id="sol_${pr.id}"></div>
+                </article>`;
+            }).join('');
+
+            chap.problems.forEach(pr => refreshProblemUI(pr.id, false));
+            typesetEl(document.getElementById('problemsList'));
+        }
+
+        function findProblem(pid) {
+            for (const c of CHAPTERS) {
+                const f = c.problems.find(p => p.id === pid);
+                if (f) return f;
+            }
+            return null;
+        }
+
+        let typesetTimers = {};
+        function typesetEl(el) {
+            if (window.MathJax && MathJax.typesetPromise && el) {
+                MathJax.typesetPromise([el]).catch(() => {});
+            }
+        }
+
+        function refreshProblemUI(pid, doTypeset = true) {
+            const pr = findProblem(pid);
+            if (!pr) return;
+            const st = STATE[pid];
+            const res = pr.solve(st.params);
+
+            document.getElementById('prompt_' + pid).innerHTML = pr.prompt(st.params);
+            document.getElementById('ansLbl_' + pid).textContent = `${res.ansLabel}:`;
+
+            const solBox = document.getElementById('sol_' + pid);
+            solBox.innerHTML = `
+                <div style="font-weight:700; color:#34d399; margin-bottom:6px; font-size:0.9rem;">⚡ เฉลยวิธีทำแบบ Real-Time (เลื่อนแถบด้านบนเพื่อดูตัวเลขเปลี่ยนสด!)</div>
+                ${res.steps.map(s => `<div class="sol-step">${s}</div>`).join('')}
+                <div class="sol-final">✅ คำตอบสุดท้าย: ${res.ans} ${res.unit}</div>
+            `;
+            solBox.classList.toggle('open', st.solOpen);
+            const btn = document.getElementById('solBtn_' + pid);
+            if (btn) btn.textContent = st.solOpen ? '🙈 ซ่อนเฉลย' : '👁️ แสดงเฉลย Real-Time';
+
+            if (doTypeset) {
+                clearTimeout(typesetTimers[pid]);
+                typesetTimers[pid] = setTimeout(() => {
+                    typesetEl(document.getElementById('card_' + pid));
+                }, 40);
+            }
+        }
+
+        function updateParam(pid, key, rawVal) {
+            const val = parseFloat(rawVal);
+            if (!isFinite(val)) return;
+            STATE[pid].params[key] = val;
+            const sl = document.getElementById(`sl_${pid}_${key}`);
+            const nm = document.getElementById(`num_${pid}_${key}`);
+            if (sl && parseFloat(sl.value) !== val) sl.value = val;
+            if (nm && parseFloat(nm.value) !== val) nm.value = val;
+            document.getElementById('fb_' + pid).textContent = '';
+            refreshProblemUI(pid, true);
+        }
+
+        function randomizeProblem(pid) {
+            const pr = findProblem(pid);
+            if (!pr) return;
+            pr.params.forEach(pm => {
+                const steps = Math.max(1, Math.round((pm.max - pm.min) / pm.step));
+                const rStep = Math.floor(Math.random() * (steps + 1));
+                const val = +(pm.min + rStep * pm.step).toFixed(4);
+                STATE[pid].params[pm.key] = val;
+                const sl = document.getElementById(`sl_${pid}_${pm.key}`);
+                const nm = document.getElementById(`num_${pid}_${pm.key}`);
+                if (sl) sl.value = val;
+                if (nm) nm.value = val;
+            });
+            document.getElementById('userAns_' + pid).value = '';
+            document.getElementById('fb_' + pid).textContent = '';
+            refreshProblemUI(pid, true);
+        }
+
+        function resetProblem(pid) {
+            const pr = findProblem(pid);
+            if (!pr) return;
+            pr.params.forEach(pm => {
+                STATE[pid].params[pm.key] = pm.def;
+                const sl = document.getElementById(`sl_${pid}_${pm.key}`);
+                const nm = document.getElementById(`num_${pid}_${pm.key}`);
+                if (sl) sl.value = pm.def;
+                if (nm) nm.value = pm.def;
+            });
+            document.getElementById('fb_' + pid).textContent = '';
+            refreshProblemUI(pid, true);
+        }
+
+        function toggleSolution(pid) {
+            STATE[pid].solOpen = !STATE[pid].solOpen;
+            refreshProblemUI(pid, true);
+        }
+
+        function toggleAllSolutions(openState) {
+            const chap = CHAPTERS.find(c => c.ch === activeCh);
+            if (!chap) return;
+            chap.problems.forEach(pr => {
+                STATE[pr.id].solOpen = openState;
+                refreshProblemUI(pr.id, false);
+            });
+            typesetEl(document.getElementById('problemsList'));
+        }
+
+        function checkUserAnswer(pid) {
+            const pr = findProblem(pid);
+            const inp = document.getElementById('userAns_' + pid);
+            const fb = document.getElementById('fb_' + pid);
+            const val = parseFloat(inp.value);
+            if (!isFinite(val)) {
+                fb.style.color = '#fbbf24';
+                fb.textContent = '⚠️ กรุณากรอกคำตอบเป็นตัวเลขก่อนตรวจ';
+                return;
+            }
+            const res = pr.solve(STATE[pid].params);
+            const target = Number(res.ans);
+            const tol = Math.max(0.05, Math.abs(target) * 0.025);
+            if (Math.abs(val - target) <= tol) {
+                fb.style.color = '#34d399';
+                fb.textContent = `🎉 ถูกต้อง! (${res.ans} ${res.unit})`;
+            } else {
+                fb.style.color = '#fb7185';
+                fb.textContent = `❌ ยังคลาดเคลื่อน (ลองเช็กหน่วยหรือกด '👁️ แสดงเฉลย Real-Time')`;
+            }
+        }
+
+        function toggleProjector() {
+            const html = document.documentElement;
+            const isProj = html.getAttribute('data-theme') === 'projector';
+            html.setAttribute('data-theme', isProj ? 'dark' : 'projector');
+            document.getElementById('projToggleBtn').textContent = isProj ? '☀️ โหมดโปรเจกเตอร์' : '🌙 โหมดมืด';
+        }
+
+        initState();
+        renderTabs();
+        renderProblems();
+    </script>
+</body>
+</html>

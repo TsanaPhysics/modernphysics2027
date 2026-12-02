@@ -268,6 +268,7 @@
             <select id="chapSelect" class="chap-select" onchange="goToSlide(Number(this.value))"></select>
             <button class="timer-badge" id="timerBtn" onclick="toggleTimer()" title="เริ่ม/หยุด นาฬิกาจับเวลา 2 ชม.">⏱️ 120:00</button>
             <button class="pill-btn" id="poeBtn" onclick="openPOE()" title="คำถามท้าทายความคิดก่อนทดลอง (Predict-Observe-Explain)">💡 คำถาม POE</button>
+            <button class="pill-btn" onclick="openChapterProblems()" title="เปิดคลังโจทย์คำนวณ Interactive ประจำบทนี้">🧮 โจทย์บทนี้</button>
             <button class="pill-btn" id="projBtn" onclick="toggleProjectorMode()" title="สลับโหมดโปรเจกเตอร์พื้นสว่างสำหรับห้องเรียนเปิดไฟ">☀️ โปรเจกเตอร์</button>
             <button class="pill-btn" onclick="openGrid()">🗂️ สารบัญ (G)</button>
             <a href="../downloads/slides/modern-physics-4012920-slides-16x9.pdf" target="_blank" class="pill-btn emerald">📥 PDF 16:9</a>
@@ -493,6 +494,10 @@ function revealPOE() {
     if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('poeAnswer')]).catch(() => {});
 }
 function closePOE() { document.getElementById('poeModal').classList.remove('open'); }
+function openChapterProblems() {
+    const ch = (SLIDES[idx] && SLIDES[idx].ch >= 1) ? SLIDES[idx].ch : 1;
+    window.open(`../assessment/problems.html?ch=${ch}`, '_blank');
+}
 
 function toggleTimer() {
     if (timerRunning) { clearInterval(timerInterval); timerRunning = false; }

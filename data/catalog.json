@@ -418,6 +418,20 @@
       "actions": [{ "label": "เปิดแล็บ 3D ↗", "url": "labs/3d-lab/modules/blackbody/index.html", "style": "primary" }]
     },
     {
+      "id": "interactive-problems-40",
+      "category": "book",
+      "tag": "INTERACTIVE PROBLEMS • 40 QUESTIONS • REAL-TIME",
+      "tagClass": "tag-tqf",
+      "accent": "emerald",
+      "featured": true,
+      "title": "🧮 คลังโจทย์คำนวณ Interactive Real-Time (40 ข้อ • 8 บท × 5 ข้อ)",
+      "desc": "ฝึกแก้โจทย์คำนวณฟิสิกส์ยุคใหม่ครบทั้ง 8 บท (บทละ 5 ข้อ) ปรับตัวเลขและเงื่อนไขด้วยแถบเลื่อนได้อิสระ สุ่มโจทย์ใหม่ ตรวจคำตอบอัตโนมัติ และซ่อน/แสดงเฉลยวิธีทำ P-S-C-T ที่คำนวณสดทันที",
+      "meta": "✨ 40 ข้อ • ซ่อน/แสดงเฉลย Real-Time",
+      "actions": [
+        { "label": "🧮 เปิดคลังโจทย์คำนวณ 40 ข้อ ↗", "url": "assessment/problems.html", "style": "primary" }
+      ]
+    },
+    {
       "id": "teaching-slides-16x9",
       "category": "book",
       "tag": "TEACHING SLIDES 16:9 • 57 SLIDES + LIVE SIMULATOR",
