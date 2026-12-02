@@ -532,10 +532,45 @@
                 </li>`).join('');
         }
 
+        let OFFICIAL_ROSTER = [];
+
+        function populateRosterSelect() {
+            const sel = document.getElementById('studentRosterSelect');
+            if (!sel) return;
+            const savedSid = localStorage.getItem('mp2027_student_id') || '';
+            sel.innerHTML = '<option value="">-- เลือกชื่อนักศึกษาจากรายชื่อลงทะเบียน (20 คน) --</option>' +
+                OFFICIAL_ROSTER.map((s, i) => `<option value="${s.student_id}" ${s.student_id === savedSid ? 'selected' : ''}>${i + 1}. ${s.student_id} — ${s.full_name}</option>`).join('');
+            if (savedSid) applyRosterSelection(savedSid);
+        }
+
+        function applyRosterSelection(sid) {
+            if (!sid) return;
+            const st = OFFICIAL_ROSTER.find(s => s.student_id === sid);
+            if (st) {
+                const nameEl = document.getElementById('studentName');
+                const idEl = document.getElementById('studentId');
+                if (nameEl) nameEl.value = st.full_name;
+                if (idEl) idEl.value = st.student_id;
+                localStorage.setItem('mp2027_student_id', st.student_id);
+            }
+        }
+
+        function loadOfficialRoster() {
+            fetch('../api/submit.php?action=roster')
+                .then(r => r.ok ? r.json() : null)
+                .then(res => {
+                    if (res && res.success && Array.isArray(res.students)) {
+                        OFFICIAL_ROSTER = res.students;
+                        populateRosterSelect();
+                    }
+                }).catch(() => {});
+        }
+
         function selectLab(id) {
             currentLabId = id;
             renderMenu();
             renderWorksheet();
+            populateRosterSelect();
             renderTelemetryBanner();
             if (window.QuantumAudio) QuantumAudio.playTick(750);
         }
@@ -595,9 +630,15 @@
                 </div>
 
                 <div class="student-meta-bar">
-                    <div class="meta-field"><label>ชื่อ-นามสกุล นักศึกษา</label><input type="text" id="studentName" placeholder="เช่น นายสมคิด เรียนดี"></div>
-                    <div class="meta-field"><label>รหัสนักศึกษา</label><input type="text" id="studentId" placeholder="เช่น 661412001"></div>
-                    <div class="meta-field"><label>กลุ่มเรียน / สาขาวิชา</label><input type="text" id="studentMajor" value="ครุศาสตรบัณฑิต วิทยาศาสตร์ทั่วไป (ปี 4)"></div>
+                    <div class="meta-field" style="grid-column: 1 / -1;">
+                        <label>🎓 เลือกรายชื่อนักศึกษาที่ลงทะเบียน (20 คน • 4012920-62 Sec.1) — เลือกแล้วกรอกรหัสและชื่อให้อัตโนมัติ</label>
+                        <select id="studentRosterSelect" onchange="applyRosterSelection(this.value)" style="width:100%; padding:8px 12px; border-radius:6px; background:rgba(15,23,42,0.85); color:#f8fafc; border:1px solid rgba(56,189,248,0.4); font-family:var(--font-ui); font-size:0.92rem;">
+                            <option value="">-- กำลังโหลดรายชื่อนักศึกษา 20 คน... --</option>
+                        </select>
+                    </div>
+                    <div class="meta-field"><label>ชื่อ-นามสกุล นักศึกษา</label><input type="text" id="studentName" placeholder="เช่น นางสาวกนกวรรณ พึ่งฉ่ำ"></div>
+                    <div class="meta-field"><label>รหัสนักศึกษา</label><input type="text" id="studentId" placeholder="เช่น 6614611001"></div>
+                    <div class="meta-field"><label>กลุ่มเรียน / สาขาวิชา</label><input type="text" id="studentMajor" value="Sec.1 • ครุศาสตรบัณฑิต วิทยาศาสตร์ทั่วไป"></div>
                     <div class="meta-field"><label>วันที่ทำปฏิบัติการ</label><input type="date" id="labDate" value="${new Date().toISOString().split('T')[0]}"></div>
                 </div>
 
@@ -961,6 +1002,7 @@
 
         renderMenu();
         renderWorksheet();
+        loadOfficialRoster();
         renderTelemetryBanner();
         if (urlParams.get('import') === '1') {
             importTelemetryToTable();

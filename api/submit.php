@@ -231,11 +231,20 @@ try {
             break;
 
         // ==============================================================
+        // 3B. OFFICIAL ENROLLED ROSTER (20 STUDENTS - SEC. 1 2/2569)
+        // ==============================================================
+        case 'roster':
+            db_seed_demo($pdo, false);
+            $stmt = $pdo->query("SELECT `student_id`, `full_name`, `section` FROM `{$p}students` ORDER BY `student_id` ASC");
+            json_out(['success' => true, 'students' => $stmt->fetchAll()]);
+            break;
+
+        // ==============================================================
         // 4. GRADEBOOK DATA & TQF METRICS
         // ==============================================================
         case 'gradebook':
-            // Ensure seeded demo if empty
-            db_seed_demo($pdo);
+            // Ensure official 20-student roster exists
+            db_seed_demo($pdo, false);
 
             $stmt = $pdo->query("SELECT * FROM `{$p}students` ORDER BY `student_id` ASC");
             $students = $stmt->fetchAll();
@@ -251,16 +260,6 @@ try {
                 return ['grade' => 'F', 'pts' => 0.0, 'cls' => 'grade-F'];
             };
 
-            // Preset realistic components for cohort
-            $baseScores = [
-                '661412001' => ['mid' => 21.9, 'fin' => 26.4, 'quiz' => 14.1, 'lab' => 19.0, 'cond' => 9.5],
-                '661412002' => ['mid' => 23.8, 'fin' => 28.8, 'quiz' => 14.7, 'lab' => 19.5, 'cond' => 10.0],
-                '661412003' => ['mid' => 20.0, 'fin' => 23.4, 'quiz' => 12.6, 'lab' => 17.7, 'cond' => 8.5],
-                '661412004' => ['mid' => 24.4, 'fin' => 29.4, 'quiz' => 15.0, 'lab' => 20.0, 'cond' => 10.0],
-                '661412005' => ['mid' => 18.1, 'fin' => 21.6, 'quiz' => 11.7, 'lab' => 16.7, 'cond' => 8.0],
-                '661412006' => ['mid' => 21.2, 'fin' => 25.2, 'quiz' => 13.5, 'lab' => 18.3, 'cond' => 9.0]
-            ];
-
             $cohort = [];
             $allTotals = [];
             $allGPAs = [];
@@ -271,18 +270,17 @@ try {
                 $sSub->execute([$sid]);
                 $labData = $sSub->fetch();
 
-                $def = isset($baseScores[$sid]) ? $baseScores[$sid] : ['mid' => 20.0, 'fin' => 24.0, 'quiz' => 12.5, 'lab' => 17.5, 'cond' => 9.0];
-                
-                // If student has actual lab submissions, compute scaled lab score out of 20
+                $qSub = $pdo->prepare("SELECT AVG(ai_score) as avg_quiz, COUNT(*) as c FROM `{$p}submissions` WHERE `student_id` = ? AND `assignment_type` = 'quiz'");
+                $qSub->execute([$sid]);
+                $quizData = $qSub->fetch();
+
+                $def = ['mid' => 0.0, 'fin' => 0.0, 'quiz' => 0.0, 'lab' => 0.0, 'cond' => 10.0];
                 if ($labData && (int)$labData['c'] > 0) {
                     $def['lab'] = round(((float)$labData['avg_lab'] / 100) * 20, 1);
                 }
-
-                $def['mid'] = round((float)$def['mid'], 1);
-                $def['fin'] = round((float)$def['fin'], 1);
-                $def['quiz'] = round((float)$def['quiz'], 1);
-                $def['cond'] = round((float)$def['cond'], 1);
-                $def['lab'] = round((float)$def['lab'], 1);
+                if ($quizData && (int)$quizData['c'] > 0) {
+                    $def['quiz'] = round(((float)$quizData['avg_quiz'] / 100) * 15, 1);
+                }
 
                 $total = round($def['mid'] + $def['fin'] + $def['quiz'] + $def['lab'] + $def['cond'], 1);
                 $gInfo = $gradeScale($total);
@@ -302,7 +300,7 @@ try {
                     'grade' => $gInfo['grade'],
                     'grade_class' => $gInfo['cls'],
                     'grade_pts' => $gInfo['pts'],
-                    'submission_count' => (int)($labData ? $labData['c'] : 0)
+                    'submission_count' => (int)($labData ? $labData['c'] : 0) + (int)($quizData ? $quizData['c'] : 0)
                 ];
             }
 
@@ -395,11 +393,12 @@ try {
             break;
 
         // ==============================================================
-        // 6. SEED DEMO DATA
+        // 6. SYNC OFFICIAL 20-STUDENT ROSTER (CLEAN DEMO RECORDS)
         // ==============================================================
+        case 'sync_roster':
         case 'seed_demo':
-            db_seed_demo($pdo);
-            json_out(['success' => true, 'message' => 'จำลองฐานข้อมูลผู้เรียนและคะแนนตัวอย่างสำเร็จ']);
+            db_seed_demo($pdo, true);
+            json_out(['success' => true, 'message' => 'ซิงก์รายชื่อนักศึกษาลงทะเบียนจริง 20 คน (4012920-62 Sec.1) และล้างข้อมูลจำลองสำเร็จ']);
             break;
 
         default:

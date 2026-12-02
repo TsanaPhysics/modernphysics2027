@@ -42,20 +42,24 @@ function get_pdo() {
         if ($isProd && is_array($cfg)) {
             $pHost = isset($cfg['host']) ? $cfg['host'] : 'localhost';
             $pUser = isset($cfg['user']) ? $cfg['user'] : '';
-            $pPass = isset($cfg['pass']) ? $cfg['pass'] : '';
+            $passes = (isset($cfg['pass_candidates']) && is_array($cfg['pass_candidates']))
+                ? $cfg['pass_candidates']
+                : [isset($cfg['pass']) ? $cfg['pass'] : ''];
             $candidates = (isset($cfg['db_candidates']) && is_array($cfg['db_candidates'])) ? $cfg['db_candidates'] : ['chewa'];
             foreach ($candidates as $candDb) {
-                try {
-                    $dsn = "mysql:host={$pHost};dbname={$candDb};charset=utf8mb4";
-                    $pdo = new PDO($dsn, $pUser, $pPass, [
-                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                        PDO::ATTR_TIMEOUT => 3
-                    ]);
-                    ensure_schema($pdo);
-                    return $pdo;
-                } catch (Exception $e) {
-                    // Try next candidate database name, or fall back to SQLite
+                foreach ($passes as $pPass) {
+                    try {
+                        $dsn = "mysql:host={$pHost};dbname={$candDb};charset=utf8mb4";
+                        $pdo = new PDO($dsn, $pUser, $pPass, [
+                            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                            PDO::ATTR_TIMEOUT => 3
+                        ]);
+                        ensure_schema($pdo);
+                        return $pdo;
+                    } catch (Exception $e) {
+                        // Try next password / database candidate
+                    }
                 }
             }
         }
@@ -302,55 +306,44 @@ function db_upsert_student($pdo, $student_id, $full_name, $section = 'SC401', $e
 }
 
 /**
- * Populates sample cohort data (RBRU General Science 4th Year Cohort)
- * for immediate testing and production readiness.
+ * Official Enrolled Student Roster — Course 4012920-62 Modern Physics Sec. 1 (Semester 2/2569)
+ * 20 Students, General Science (B.Ed.), Rambhai Barni Rajabhat University (RBRU)
  */
-function db_seed_demo($pdo) {
-    $p = MP_DB_PREFIX;
-    $students = [
-        ['661412001', 'นายกิตติศักดิ์ พรหมมินทร์', 'SC401', 'kittisak.p@rbru.ac.th'],
-        ['661412002', 'นางสาวจินตนาการ วงศ์สุวรรณ', 'SC401', 'jintanakarn.w@rbru.ac.th'],
-        ['661412003', 'นายชลทิศ ภักดีรัตน์', 'SC401', 'chontit.p@rbru.ac.th'],
-        ['661412004', 'นางสาวณิชานันท์ รัตนโชติ', 'SC401', 'nichanan.r@rbru.ac.th'],
-        ['661412005', 'นายธีรภัทร สมบูรณ์', 'SC401', 'theerapat.s@rbru.ac.th'],
-        ['661412006', 'นางสาวพรชนก สันติสุข', 'SC401', 'pornchanok.s@rbru.ac.th']
+function get_official_roster_2569() {
+    return [
+        ['6614611001', 'นางสาวกนกวรรณ พึ่งฉ่ำ', 'Sec.1'],
+        ['6614611002', 'นางสาวกาญจน์สณี ทรงศรี', 'Sec.1'],
+        ['6614611003', 'นางสาวกิติยา แสงทอง', 'Sec.1'],
+        ['6614611004', 'นางสาวชุลีขวัญ คนขยัน', 'Sec.1'],
+        ['6614611005', 'นางสาวณัฐณิชา นาคาพยัคฆ์', 'Sec.1'],
+        ['6614611006', 'นางสาวณัฐวรรณ คำกอก', 'Sec.1'],
+        ['6614611007', 'นางสาวเณศรา โพธิ์นิล', 'Sec.1'],
+        ['6614611009', 'นางสาวธันยธรณ์ หมั่นกู้', 'Sec.1'],
+        ['6614611010', 'นางสาวธิชานันท์ นนเทศา', 'Sec.1'],
+        ['6614611011', 'นางสาวนภัสนา วงศ์จันทร์', 'Sec.1'],
+        ['6614611012', 'นางสาวพรทิพย์ บรรณสาร', 'Sec.1'],
+        ['6614611013', 'นางสาวพัชรา พรมจีน', 'Sec.1'],
+        ['6614611014', 'นางสาวภัทริดา เจ๊ะมัด', 'Sec.1'],
+        ['6614611015', 'นายมนตรี จันทร์เทศ', 'Sec.1'],
+        ['6614611018', 'นายอชิระ สราภิรมย์', 'Sec.1'],
+        ['6614611019', 'นายอุดมชัย บุตรอุดม', 'Sec.1'],
+        ['6614611021', 'นางสาวจิฬาภรณ์ อภิบาลศรี', 'Sec.1'],
+        ['6614611024', 'นายมงคล ศรีสมบัติ', 'Sec.1'],
+        ['6614611025', 'นางสาววาสินี สุวรรณา', 'Sec.1'],
+        ['6614611029', 'นางสาวรัตมณี เถาวัลณีย์', 'Sec.1']
     ];
+}
 
-    foreach ($students as $s) {
-        db_upsert_student($pdo, $s[0], $s[1], $s[2], $s[3]);
+function db_seed_demo($pdo, $cleanDemo = false) {
+    $p = MP_DB_PREFIX;
+    if ($cleanDemo) {
+        $demoIds = ['661412001', '661412002', '661412003', '661412004', '661412005', '661412006', '661412999'];
+        $in = implode(',', array_fill(0, count($demoIds), '?'));
+        $pdo->prepare("DELETE FROM `{$p}submissions` WHERE `student_id` IN ({$in})")->execute($demoIds);
+        $pdo->prepare("DELETE FROM `{$p}students` WHERE `student_id` IN ({$in})")->execute($demoIds);
     }
 
-    // Seed realistic sample submissions if empty
-    $chk = $pdo->query("SELECT COUNT(*) AS c FROM `{$p}submissions`")->fetch();
-    if ($chk && (int)$chk['c'] === 0) {
-        $labs = [
-            ['lab1_photoelectric', 'ปฏิบัติการที่ 1: ปรากฏการณ์โฟโตอิเล็กทริกและฟังก์ชันงาน', 92.5, 'การทดลองความสัมพันธ์ระหว่างศักย์หยุดยั้งและความถี่แสง'],
-            ['lab2_electron_diffraction', 'ปฏิบัติการที่ 2: การเลี้ยวเบนของอิเล็กตรอนและความยาวคลื่นเดอบรอยล์', 88.0, 'การวัดวงแหวนการเลี้ยวเบนผ่านแผ่นเกรไฟต์'],
-            ['lab3_hydrogen_spectra', 'ปฏิบัติการที่ 3: สเปกตรัมอะตอมไฮโดรเจนและค่าคงตัวริดเบิร์ก', 95.0, 'การวิเคราะห์อนุกรมบัลเมอร์ด้วยสเปกโตรมิเตอร์'],
-            ['lab4_quantum_tunneling', 'ปฏิบัติการที่ 4: การทะลุผ่านกำแพงศักย์และกล้อง STM', 85.0, 'แบบจำลองกำแพงศักย์ 1 มิติ'],
-            ['lab5_zeeman_effect', 'ปฏิบัติการที่ 5: ปรากฏการณ์ซีมานและการแยกสปิน', 90.0, 'การแยกเส้นสเปกตรัมในสนามแม่เหล็กภายนอก'],
-            ['lab6_radioactivity', 'ปฏิบัติการที่ 6: การสลายตัวของกัมมันตรังสีและครึ่งชีวิต', 87.5, 'การนับอัตราการสลายและคำนวณครึ่งชีวิต Ba-137m']
-        ];
-
-        $stmt = $pdo->prepare("INSERT INTO `{$p}submissions` 
-            (`student_id`, `assignment_type`, `module_id`, `title`, `auto_score`, `ai_score`, `ai_rubric_json`, `ai_feedback`, `status`, `submitted_at`)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'graded', ?)");
-
-        $now = date('Y-m-d H:i:s');
-        foreach ($students as $idx => $s) {
-            $lab = $labs[$idx % count($labs)];
-            $score = $lab[2] - (float)($idx * 1.5);
-            $rubric = json_encode([
-                'pillars' => [
-                    'simulation_data' => ['score' => 38, 'max' => 40, 'detail' => 'การบันทึกข้อมูลการทดลองและพารามิเตอร์ครบถ้วน'],
-                    'formula_derivation' => ['score' => 33, 'max' => 35, 'detail' => 'สมการคณิตศาสตร์และหน่วยสอดคล้องกับทฤษฎี'],
-                    'scientific_reasoning' => ['score' => round($score - 71, 1), 'max' => 25, 'detail' => 'การให้เหตุผลเชิงวิทยาศาสตร์และการวิเคราะห์ความคลาดเคลื่อน']
-                ],
-                'clo_mapped' => ['CLO1' => 88, 'CLO2' => 85, 'CLO3' => 90]
-            ], JSON_UNESCAPED_UNICODE);
-
-            $fb = "ผลการทดลองสอดคล้องกับแบบจำลองทฤษฎี การวิเคราะห์กราฟเชิงเส้นแสดงค่าคงตัวทางฟิสิกส์ได้อย่างแม่นยำ (ความคลาดเคลื่อน < 5%) ข้อเสนอแนะ: ควรเพิ่มการอภิปรายผลในส่วนของความไม่แน่นอนจากการวัดเชิงสถิติ";
-            $stmt->execute([$s[0], 'worksheet', $lab[0], $lab[1], $score, $score, $rubric, $fb, $now]);
-        }
+    foreach (get_official_roster_2569() as $s) {
+        db_upsert_student($pdo, $s[0], $s[1], $s[2], null);
     }
 }
