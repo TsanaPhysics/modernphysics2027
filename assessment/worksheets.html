@@ -598,7 +598,21 @@
             const savedSid = localStorage.getItem('mp2027_student_id') || '';
             sel.innerHTML = '<option value="">-- เลือกชื่อนักศึกษาจากรายชื่อลงทะเบียน (20 คน) --</option>' +
                 OFFICIAL_ROSTER.map((s, i) => `<option value="${s.student_id}" ${s.student_id === savedSid ? 'selected' : ''}>${i + 1}. ${s.student_id} — ${s.full_name}</option>`).join('');
+            const grpGrid = document.getElementById('groupMembersGrid');
+            if (grpGrid) {
+                grpGrid.innerHTML = OFFICIAL_ROSTER.map((s, i) => `
+                    <label style="display:flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--text-secondary); cursor:pointer; padding:3px 6px; border-radius:4px;">
+                        <input type="checkbox" class="grp-mem-chk" value="${s.student_id}" data-name="${s.full_name}" ${s.student_id === savedSid ? 'checked' : ''}>
+                        <span>${i + 1}. ${s.full_name}</span>
+                    </label>
+                `).join('');
+            }
             if (savedSid) applyRosterSelection(savedSid);
+        }
+
+        function toggleGroupPicker(val) {
+            const box = document.getElementById('groupMembersBox');
+            if (box) box.style.display = val ? 'block' : 'none';
         }
 
         function applyRosterSelection(sid) {
@@ -738,6 +752,25 @@
                     <div class="meta-field"><label>วันที่ทำปฏิบัติการ</label><input type="date" id="labDate" value="${new Date().toISOString().split('T')[0]}"></div>
                 </div>
 
+                <div class="btn-no-print" style="margin-bottom: 1.25rem; padding: 1rem 1.25rem; border-radius: var(--radius-sm); background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.35);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                        <label style="font-weight:700; color:#c084fc; font-size:0.92rem;">👥 ส่งรายงานแบบกลุ่ม (1 ไฟล์ต่อกลุ่ม — คะแนนเข้าสมาชิกทุกคนในกลุ่มอัตโนมัติ)</label>
+                        <select id="groupNameSelect" onchange="toggleGroupPicker(this.value)" style="padding:5px 10px; border-radius:6px; background:rgba(15,23,42,0.9); color:#f8fafc; border:1px solid rgba(168,85,247,0.45); font-family:var(--font-ui); font-size:0.86rem;">
+                            <option value="">ส่งเดี่ยว (Individual)</option>
+                            <option value="กลุ่ม 1">กลุ่ม 1 (Group 1)</option>
+                            <option value="กลุ่ม 2">กลุ่ม 2 (Group 2)</option>
+                            <option value="กลุ่ม 3">กลุ่ม 3 (Group 3)</option>
+                            <option value="กลุ่ม 4">กลุ่ม 4 (Group 4)</option>
+                            <option value="กลุ่ม 5">กลุ่ม 5 (Group 5)</option>
+                            <option value="กลุ่ม 6">กลุ่ม 6 (Group 6)</option>
+                        </select>
+                    </div>
+                    <div id="groupMembersBox" style="display:none; margin-top:8px;">
+                        <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px;">ติ๊กเลือกสมาชิกทุกคนในกลุ่ม (ระบบจะบันทึกไฟล์เดียวแต่ลงคะแนนให้ทุกคนที่ติ๊ก):</div>
+                        <div id="groupMembersGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:5px; max-height:175px; overflow-y:auto; padding:6px; background:rgba(7,11,20,0.55); border-radius:8px; border:1px solid var(--border-subtle);"></div>
+                    </div>
+                </div>
+
                 <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
                     <div style="font-weight: 600; color: var(--accent-cyan); font-size: 0.9rem; margin-bottom: 4px;">🔬 สาระสำคัญเชิงทฤษฎีและการตั้งค่า:</div>
                     <p style="font-size: 0.88rem; color: var(--text-secondary);">${data.theory}</p>
@@ -783,12 +816,12 @@
                     `).join('')}
                 </div>
 
-                <div class="btn-no-print" style="margin-top: 1.25rem; padding: 1rem 1.25rem; border-radius: var(--radius-sm); background: rgba(56, 189, 248, 0.06); border: 1px dashed rgba(56, 189, 248, 0.4);">
-                    <label for="labReportFile" style="display:block; font-weight:600; color: var(--accent-cyan); font-size:0.92rem; margin-bottom:6px;">
-                        📎 แนบไฟล์รายงานปฏิบัติการ / ชิ้นงาน (ไม่บังคับ — ระบบ AI Ollama จะอ่านเนื้อหาไฟล์ .docx / .txt / .md เพื่อตรวจและให้ Feedback อัตโนมัติ)
+                <div class="btn-no-print" style="margin-top: 1.25rem; padding: 1.1rem 1.25rem; border-radius: var(--radius-sm); background: rgba(16, 185, 129, 0.08); border: 1.5px dashed rgba(16, 185, 129, 0.55);">
+                    <label for="labReportFile" style="display:block; font-weight:700; color: #34d399; font-size:0.94rem; margin-bottom:6px;">
+                        📎 แนบไฟล์รายงานสรุปผลการทดลองของกลุ่ม (PDF / Word .docx / ภาพถ่ายลายมือ .jpg, .png — แนะนำให้แนบทุกปฏิบัติการ)
                     </label>
-                    <input type="file" id="labReportFile" accept=".docx,.pdf,.txt,.md,.jpg,.jpeg,.png" style="font-size:0.86rem; color: var(--text-secondary);">
-                    <div id="labReportFileHint" style="font-size:0.78rem; color: var(--text-muted); margin-top:4px;">รองรับ .docx, .pdf, .txt, .md, .jpg, .png (สูงสุด 15 MB)</div>
+                    <input type="file" id="labReportFile" accept=".docx,.pdf,.txt,.md,.jpg,.jpeg,.png" style="font-size:0.88rem; color: var(--text-primary);">
+                    <div id="labReportFileHint" style="font-size:0.78rem; color: var(--text-muted); margin-top:4px;">รองรับไฟล์เขียนด้วยลายมือสแกนเป็น .pdf / .jpg / .png หรือไฟล์ .docx / .txt (สูงสุด 15 MB) — อาจารย์สามารถเปิดดูและตรวจร่วมกับ AI ได้ทันที</div>
                 </div>
 
                 <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1.75rem;" class="btn-no-print">
@@ -928,6 +961,15 @@
 
             const fileInput = document.getElementById('labReportFile');
             const attachedFile = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+            const groupName = (document.getElementById('groupNameSelect')?.value || '').trim();
+            const groupMembers = groupName
+                ? Array.from(document.querySelectorAll('.grp-mem-chk:checked')).map(cb => ({ student_id: cb.value, full_name: cb.dataset.name }))
+                : [];
+
+            if (!attachedFile) {
+                const okNoFile = confirm('คุณยังไม่ได้แนบไฟล์รายงานสรุปผลการทดลอง (.pdf / .docx / รูปถ่ายลายมือ)\nต้องการส่งเฉพาะข้อมูลออนไลน์โดยไม่แนบไฟล์หรือไม่?');
+                if (!okNoFile) { btn.disabled = false; btn.innerHTML = '🚀 ส่งตรวจประเมินด้วย AI Multi-Rubric & บันทึกผล'; return; }
+            }
 
             try {
                 let res;
@@ -937,6 +979,10 @@
                     fd.append('full_name', name);
                     fd.append('lab_id', currentLabId);
                     fd.append('title', data.title);
+                    if (groupName) {
+                        fd.append('group_name', groupName);
+                        fd.append('group_members', JSON.stringify(groupMembers));
+                    }
                     fd.append('payload', JSON.stringify(payloadData.payload));
                     fd.append('report_file', attachedFile);
                     res = await fetch('../api/submit.php?action=submit_worksheet', {
@@ -944,6 +990,10 @@
                         body: fd
                     });
                 } else {
+                    if (groupName) {
+                        payloadData.group_name = groupName;
+                        payloadData.group_members = groupMembers;
+                    }
                     res = await fetch('../api/submit.php?action=submit_worksheet', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },

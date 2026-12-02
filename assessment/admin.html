@@ -142,6 +142,9 @@
                             <option value="submitted">submitted (รอตรวจ)</option>
                         </select>
                     </label>
+                    <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.84rem; color:#fde68a; cursor:pointer;">
+                        <input type="checkbox" id="mApplyGroup" checked> ใช้กับสมาชิกทั้งกลุ่ม
+                    </label>
                     <button class="btn-tool" onclick="regradeWithAI()">🤖 ให้ AI ตรวจวิเคราะห์ใหม่</button>
                 </div>
                 <textarea id="mTeacherFeedback" class="inp" style="width:100%; min-height:85px; margin-bottom:0.75rem;" placeholder="เพิ่มความเห็น / ข้อเสนอแนะของอาจารย์เพิ่มเติมจาก AI..."></textarea>
@@ -286,12 +289,20 @@
                 ? payload.post_lab_answers.map((qa, i) => `<div style="margin-top:4px;"><strong>Q${i+1}:</strong> ${qa.question}<br><span style="color:#bae6fd;">→ ${qa.answer || '(ไม่ได้ตอบ)'}</span></div>`).join('')
                 : '';
 
+            const groupHtml = payload.group_name
+                ? `<div style="margin-bottom:8px; padding:6px 10px; border-radius:6px; background:rgba(168,85,247,0.14); border:1px solid rgba(168,85,247,0.35);"><strong>👥 ${payload.group_name}</strong> (${(payload.group_members || []).length} คน): ${(payload.group_members || []).map(m => m.full_name).join(', ')}</div>`
+                : '';
+            const dlUrl = payload.attachment_saved
+                ? `../api/admin.php?action=download&file=${encodeURIComponent(payload.attachment_saved)}&admin_key=${encodeURIComponent(ADMIN_KEY)}`
+                : '';
+
             document.getElementById('modalSubContent').innerHTML = `
+                ${groupHtml}
                 <div style="margin-bottom:8px;"><strong>📊 ผลวิเคราะห์ตาราง:</strong> ${payload.analysis || '–'}</div>
                 ${payload.conclusion ? `<div style="margin-bottom:8px;"><strong>📌 สรุปผล:</strong> ${payload.conclusion}</div>` : ''}
                 ${payload.discussion ? `<div style="margin-bottom:8px;"><strong>🔬 วิเคราะห์/อภิปราย:</strong> ${payload.discussion}</div>` : ''}
                 ${postHtml ? `<div style="margin-bottom:8px;"><strong>❓ คำถามท้ายการทดลอง:</strong>${postHtml}</div>` : ''}
-                ${payload.attachment_name ? `<div style="margin-bottom:8px; color:#fbbf24;"><strong>📎 ไฟล์แนบ:</strong> ${payload.attachment_name} (บันทึกใน data/uploads/${payload.attachment_saved || ''})</div>` : ''}
+                ${payload.attachment_name ? `<div style="margin-bottom:10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;"><strong style="color:#fbbf24;">📎 ไฟล์รายงานที่แนบ:</strong> <span>${payload.attachment_name}</span> <a href="${dlUrl}" target="_blank" class="btn-tool primary" style="padding:4px 12px; font-size:0.8rem;">📥 เปิดดู / ดาวน์โหลดไฟล์ ↗</a></div>` : ''}
                 <div style="padding:0.8rem; border-radius:8px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); white-space:pre-line;">
                     <strong>🤖 AI Feedback (${sub.ai_model || 'AI'} • ${sub.ai_score}/100):</strong>\n${sub.ai_feedback || '–'}
                 </div>
@@ -309,7 +320,8 @@
                 submission_id: activeSubId,
                 teacher_score: document.getElementById('mTeacherScore').value,
                 teacher_feedback: document.getElementById('mTeacherFeedback').value,
-                status: document.getElementById('mStatus').value
+                status: document.getElementById('mStatus').value,
+                apply_to_group: document.getElementById('mApplyGroup')?.checked || false
             });
             alert(res.message || res.error);
             if (res.success) { closeSubModal(); loadOverview(); }

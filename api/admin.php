@@ -169,11 +169,45 @@ try {
             $tScore = isset($post['teacher_score']) && $post['teacher_score'] !== '' ? (float)$post['teacher_score'] : null;
             $tFb    = isset($post['teacher_feedback']) ? trim($post['teacher_feedback']) : '';
             $status = isset($post['status']) && in_array($post['status'], ['submitted', 'graded', 'resubmit'], true) ? $post['status'] : 'graded';
+            $applyGroup = !empty($post['apply_to_group']);
+
+            if ($applyGroup) {
+                $curStmt = $pdo->prepare("SELECT `module_id`, `title`, `submitted_at` FROM `{$p}submissions` WHERE `id` = ?");
+                $curStmt->execute([$subId]);
+                $cur = $curStmt->fetch();
+                if ($cur) {
+                    $updG = $pdo->prepare("UPDATE `{$p}submissions` SET `teacher_score` = ?, `teacher_feedback` = ?, `status` = ?, `graded_at` = CURRENT_TIMESTAMP WHERE `module_id` = ? AND `title` = ? AND `submitted_at` = ?");
+                    $updG->execute([$tScore, $tFb, $status, $cur['module_id'], $cur['title'], $cur['submitted_at']]);
+                    $cnt = $updG->rowCount();
+                    admin_out(['success' => true, 'message' => "บันทึกคะแนนและ Feedback ของอาจารย์ให้สมาชิกทั้งกลุ่ม ({$cnt} คน) สำเร็จ"]);
+                }
+            }
 
             $upd = $pdo->prepare("UPDATE `{$p}submissions` SET `teacher_score` = ?, `teacher_feedback` = ?, `status` = ?, `graded_at` = CURRENT_TIMESTAMP WHERE `id` = ?");
             $upd->execute([$tScore, $tFb, $status, $subId]);
             admin_out(['success' => true, 'message' => "บันทึกคะแนนและ Feedback ของอาจารย์สำหรับรายการ #{$subId} สำเร็จ"]);
             break;
+
+        // 4B. SECURE DOWNLOAD OF STUDENT UPLOADED REPORT FILE (INSTRUCTOR ONLY)
+        case 'download':
+            $file = isset($_GET['file']) ? basename(trim($_GET['file'])) : '';
+            $path = __DIR__ . '/../data/uploads/' . $file;
+            if ($file === '' || !is_file($path) || !is_readable($path)) {
+                admin_out(['success' => false, 'error' => 'ไม่พบไฟล์รายงานที่ต้องการ'], 404);
+            }
+            $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+            $mimes = [
+                'pdf' => 'application/pdf',
+                'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                'txt' => 'text/plain; charset=utf-8',
+                'md' => 'text/plain; charset=utf-8',
+                'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png'
+            ];
+            header('Content-Type: ' . (isset($mimes[$ext]) ? $mimes[$ext] : 'application/octet-stream'));
+            header('Content-Disposition: inline; filename="' . $file . '"');
+            header('Content-Length: ' . filesize($path));
+            readfile($path);
+            exit;
 
         // 5. DELETE SUBMISSION
         case 'delete_submission':

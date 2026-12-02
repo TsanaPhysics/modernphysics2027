@@ -108,11 +108,35 @@ try {
                 }
             }
 
-            // Upsert student record (preserve PUBLIC learner isolation)
-            $sec = (stripos($studentId, 'PUB-') === 0) ? 'PUBLIC' : 'Sec.1';
-            db_upsert_student($pdo, $studentId, $fullName, $sec);
+            // Parse optional Group Submission members
+            $groupName = isset($postData['group_name']) ? trim($postData['group_name']) : '';
+            $rawMembers = isset($postData['group_members']) ? $postData['group_members'] : [];
+            if (is_string($rawMembers)) {
+                $decMem = json_decode($rawMembers, true);
+                $rawMembers = is_array($decMem) ? $decMem : [];
+            }
+            $members = [];
+            $seenSids = [];
+            // Always include primary submitter
+            $members[] = ['student_id' => $studentId, 'full_name' => $fullName];
+            $seenSids[$studentId] = true;
+            if (is_array($rawMembers)) {
+                foreach ($rawMembers as $m) {
+                    $msid = isset($m['student_id']) ? trim($m['student_id']) : '';
+                    $mname = isset($m['full_name']) ? trim($m['full_name']) : '';
+                    if ($msid !== '' && $mname !== '' && !isset($seenSids[$msid])) {
+                        $members[] = ['student_id' => $msid, 'full_name' => $mname];
+                        $seenSids[$msid] = true;
+                    }
+                }
+            }
+            if ($groupName !== '') {
+                $payload['group_name'] = $groupName;
+                $payload['group_members'] = $members;
+                $payload['submitted_by'] = $studentId;
+            }
 
-            // Execute AI Multi-Rubric Grading (Ollama LLM + Hybrid Fallback)
+            // Execute AI Multi-Rubric Grading ONCE for the report (Ollama LLM + Hybrid Fallback)
             $eval = ai_grade_worksheet($labId, $payload);
             $aiScore = $eval['total_score'];
             $aiRubricJson = json_encode($eval['rubric'], JSON_UNESCAPED_UNICODE);
@@ -120,27 +144,41 @@ try {
             $aiModel = $eval['model'];
             $payloadJson = json_encode($payload, JSON_UNESCAPED_UNICODE);
             $now = date('Y-m-d H:i:s');
+            $finalTitle = $groupName !== '' ? "[{$groupName}] {$title}" : $title;
 
-            // Save submission record
-            $stmt = $pdo->prepare("INSERT INTO `{$p}submissions` 
+            // Fan-out: save linked submission record for every member in the group
+            $subIds = [];
+            $insStmt = $pdo->prepare("INSERT INTO `{$p}submissions` 
                 (`student_id`, `assignment_type`, `module_id`, `title`, `auto_score`, `ai_score`, `ai_rubric_json`, `ai_feedback`, `ai_model`, `ai_graded_at`, `payload_json`, `student_note`, `status`, `submitted_at`)
                 VALUES (?, 'worksheet', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-            $stmt->execute([
-                $studentId, $labId, $title, $aiScore, $aiScore, 
-                $aiRubricJson, $aiFeedback, $aiModel, $now, 
-                $payloadJson, $note, $eval['status'], $now
-            ]);
-            $subId = $pdo->lastInsertId();
+
+            foreach ($members as $mem) {
+                $sec = (stripos($mem['student_id'], 'PUB-') === 0) ? 'PUBLIC' : 'Sec.1';
+                db_upsert_student($pdo, $mem['student_id'], $mem['full_name'], $sec);
+                $insStmt->execute([
+                    $mem['student_id'], $labId, $finalTitle, $aiScore, $aiScore,
+                    $aiRubricJson, $aiFeedback, $aiModel, $now,
+                    $payloadJson, $note, $eval['status'], $now
+                ]);
+                $subIds[] = $pdo->lastInsertId();
+            }
+            $subId = $subIds[0];
 
             json_out([
                 'success' => true,
-                'message' => 'บันทึกและประเมินผลด้วย AI สำเร็จ',
+                'message' => count($members) > 1
+                    ? "บันทึกรายงานกลุ่ม ({$groupName}) และกระจายคะแนนให้สมาชิกครบทั้ง " . count($members) . " คนสำเร็จ"
+                    : 'บันทึกและประเมินผลด้วย AI สำเร็จ',
                 'submission_id' => $subId,
+                'group_submission_ids' => $subIds,
+                'group_member_count' => count($members),
                 'evaluation' => [
                     'student_id' => $studentId,
                     'full_name' => $fullName,
+                    'group_name' => $groupName,
+                    'group_members' => $members,
                     'lab_id' => $labId,
-                    'title' => $title,
+                    'title' => $finalTitle,
                     'score' => $aiScore,
                     'max_score' => 100,
                     'status' => $eval['status'],
