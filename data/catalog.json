@@ -420,13 +420,13 @@
     {
       "id": "teaching-slides-16x9",
       "category": "book",
-      "tag": "TEACHING SLIDES 16:9 • 2H THEORY + 2H LAB",
+      "tag": "TEACHING SLIDES 16:9 • 57 SLIDES + LIVE SIMULATOR",
       "tagClass": "tag-lab",
       "accent": "cyan",
       "featured": true,
-      "title": "🎞️ สไลด์การสอน 16:9 (ทฤษฎี 2 ชม. + ปฏิบัติการ 2 ชม.)",
-      "desc": "ชุดสไลด์การสอนครบทั้ง 8 บท (15 สัปดาห์) เน้นภาพอินโฟกราฟิกความละเอียดสูงและแก่นสมการ แบ่งช่วงทฤษฎี 2 ชม. และปฏิบัติการ 3D/AR/XR 2 ชม. พร้อมปุ่มเปิดแล็บสดจากสไลด์และไฟล์ PDF 16:9",
-      "meta": "✨ Interactive 16:9 + PDF ดาวน์โหลด",
+      "title": "🎞️ สไลด์การสอน 16:9 (57 สไลด์ • ทฤษฎี 2 ชม. + Live Simulator + ปฏิบัติการ 2 ชม.)",
+      "desc": "ชุดสไลด์การสอนครบทั้ง 8 บท (บทละ 7 สไลด์ รวม 57 สไลด์) เน้นภาพอินโฟกราฟิกความละเอียดสูง สมการ MathJax พร้อมฝัง Live 3D/AR/XR Simulator สดในสไลด์ทุกบท และไฟล์ PDF 16:9 ครบ 58 หน้า",
+      "meta": "✨ 57 สไลด์ + 9 Live Simulators + PDF 58 หน้า",
       "actions": [
         { "label": "▶️ เปิดสไลด์สอนออนไลน์ 16:9 ↗", "url": "slides/index.html", "style": "blue", "target": "_blank" },
         { "label": "📥 ดาวน์โหลด PDF 16:9 ↗", "url": "downloads/slides/modern-physics-4012920-slides-16x9.pdf", "style": "primary", "target": "_blank" }
