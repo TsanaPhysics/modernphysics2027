@@ -130,7 +130,7 @@
         </div>
 
         <div class="header-tools">
-            <button class="btn-tool" style="background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.5); color: #34d399; font-weight: 600;" onclick="recordPhotoelectricToWorksheet()">📡 บันทึกค่าเข้าใบงาน (Lab 1)</button>
+            <button class="btn-tool" style="background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.5); color: #34d399; font-weight: 600;" onclick="recordPhotoelectricToWorksheet()">📡 บันทึกค่าเข้าใบงาน (Lab 3)</button>
             <a href="../../../intro-quantum/index.html" class="btn-tool" style="background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.5); color: #fbbf24; text-decoration: none; font-weight: 600;">✨ Hyper-Realistic Suite</a>
             <button class="cmd-k-trigger" onclick="openCommandPalette()">
                 <span>🔍 ค้นหา</span>
@@ -262,7 +262,7 @@
                 const d = Math.abs(lam - st.lambdaNm);
                 if (d < bestDiff) { bestDiff = d; bestIdx = i; }
             });
-            LabTelemetry.record('1', {
+            LabTelemetry.record('3', {
                 rowIndex: bestIdx,
                 values: { vs: st.vs },
                 label: `λ ≈ ${st.lambdaNm} nm (${st.metal}) → V_s = ${st.vs} V (จับคู่แถว ${WS_LAMBDAS[bestIdx]} nm)`

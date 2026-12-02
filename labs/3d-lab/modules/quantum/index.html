@@ -129,7 +129,7 @@
                 </div>
 
                 <button id="btn-reset" class="action-btn">Reset Wave Packet</button>
-                <button type="button" class="action-btn" style="background: linear-gradient(135deg, #10b981, #059669); margin-top: 8px;" onclick="recordQuantumToWorksheet()">📡 บันทึกค่าเข้าใบงาน (Lab 4)</button>
+                <button type="button" class="action-btn" style="background: linear-gradient(135deg, #10b981, #059669); margin-top: 8px;" onclick="recordQuantumToWorksheet()">📡 บันทึกค่าเข้าใบงาน (Lab 7)</button>
             </div>
 
             <div class="info-panel">
@@ -172,7 +172,7 @@
             const rowIndex = qRowIdx;
             qRowIdx = (qRowIdx + 1) % 3;
             const enVal = +(1.504 * n * n).toFixed(3);
-            LabTelemetry.record('4', {
+            LabTelemetry.record('7', {
                 rowIndex,
                 values: { em: enVal },
                 label: `สถานะ n = ${n}: E_${n} = ${enVal} eV (E = ${st.E} eV, V₀ = ${st.V} eV, L = ${st.L} nm)`

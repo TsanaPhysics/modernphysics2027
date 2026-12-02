@@ -375,34 +375,55 @@
         }
 
         const LAB_LIST = [
-            { key: 'A', num: 'กิจกรรม ก • สัปดาห์ 1–3 • 6 ชม.', name: 'ไมเคิลสัน-มอร์เลย์ การยืดของเวลา และการหดสั้นของความยาว' },
-            { key: '1', num: 'ปฏิบัติการที่ 1 • สัปดาห์ 4–5 • 4 ชม.', name: 'โฟโตอิเล็กทริกและค่าคงตัวของพลังค์' },
-            { key: '2', num: 'ปฏิบัติการที่ 2 • สัปดาห์ 6 • 2 ชม.', name: 'การเลี้ยวเบนของอิเล็กตรอนและทวิภาวะ' },
-            { key: '3', num: 'ปฏิบัติการที่ 3 • สัปดาห์ 7 • 2 ชม.', name: 'สเปกตรัมไฮโดรเจนและค่าคงตัวริดเบิร์ก' },
-            { key: '4', num: 'ปฏิบัติการที่ 4 • สัปดาห์ 9–10 • 4 ชม.', name: 'บ่อศักย์และการทะลุผ่านกำแพงศักย์' },
-            { key: 'B', num: 'กิจกรรม ข • สัปดาห์ 11 • 2 ชม.', name: 'ออร์บิทัล สปิน และปรากฏการณ์ซีมาน' },
-            { key: '5', num: 'ปฏิบัติการที่ 5 • สัปดาห์ 12 • 2 ชม.', name: 'สารกึ่งตัวนำ/LED และช่องว่างแถบพลังงาน' },
-            { key: '6', num: 'ปฏิบัติการที่ 6 • สัปดาห์ 13 • 2 ชม.', name: 'อุปมาการสลายตัวและชุดกิจกรรมครึ่งชีวิต' },
-            { key: 'P', num: 'โครงงาน • สัปดาห์ 14–15 • 4 ชม.', name: 'พัฒนาสื่อ/ชุดกิจกรรมฟิสิกส์ยุคใหม่' }
+            { key: '1',  num: 'ปฏิบัติการที่ 1 • สัปดาห์ 1–3',  name: 'ทฤษฎีสัมพัทธภาพพิเศษ ไมเคิลสัน-มอร์เลย์ การยืดเวลา & หดความยาว' },
+            { key: '2',  num: 'ปฏิบัติการที่ 2 • สัปดาห์ 4',    name: 'การแผ่รังสีของวัตถุดำ กฎของพลังค์ และกฎการกระจัดของวีน' },
+            { key: '3',  num: 'ปฏิบัติการที่ 3 • สัปดาห์ 5',    name: 'ปรากฏการณ์โฟโตอิเล็กทริกและค่าคงตัวของพลังค์' },
+            { key: '4',  num: 'ปฏิบัติการที่ 4 • สัปดาห์ 5',    name: 'รังสีเอกซ์ การกระเจิงคอมพ์ตัน และการผลิตคู่อนุภาค' },
+            { key: '5',  num: 'ปฏิบัติการที่ 5 • สัปดาห์ 6',    name: 'การเลี้ยวเบนของอิเล็กตรอนและทวิภาวะคลื่น-อนุภาค' },
+            { key: '6',  num: 'ปฏิบัติการที่ 6 • สัปดาห์ 7',    name: 'สเปกตรัมอะตอมไฮโดรเจน 5 อนุกรม และค่าคงตัวริดเบิร์ก' },
+            { key: '7',  num: 'ปฏิบัติการที่ 7 • สัปดาห์ 9–10', name: 'คลื่นนิ่งในบ่อศักย์และการทะลุผ่านกำแพงศักย์ควอนตัม' },
+            { key: '8',  num: 'ปฏิบัติการที่ 8 • สัปดาห์ 11',   name: 'ออร์บิทัล 3 มิติ สปิน และปรากฏการณ์ซีมาน' },
+            { key: '9',  num: 'ปฏิบัติการที่ 9 • สัปดาห์ 12',   name: 'สารกึ่งตัวนำ LED และช่องว่างแถบพลังงาน (Band Gap)' },
+            { key: '10', num: 'ปฏิบัติการที่ 10 • สัปดาห์ 13–14', name: 'กัมมันตภาพรังสี ครึ่งชีวิต และแบบจำลองควาร์ก' }
         ];
 
         const LAB_DATA = {
-            A: {
-                title: 'กิจกรรมจำลอง ก: ไมเคิลสัน-มอร์เลย์ การยืดของเวลา และการหดสั้นของความยาว', time: '6 ชั่วโมง (สัปดาห์ 1–3)',
-                clos: 'CLO 1, CLO 3', simUrl: WK + 'week-02.html', simUrl2: WK + 'week-01.html',
-                theory: 'สมมติฐานสัมพัทธภาพพิเศษ: การยืดของเวลา $t = \\gamma t_0$ และการหดสั้นของความยาว $L = \\frac{L_0}{\\gamma} = L_0\\sqrt{1 - \\frac{v^2}{c^2}}$ โดยแฟกเตอร์ลอเรนตซ์ $\\gamma = \\frac{1}{\\sqrt{1 - v^2/c^2}}$ และมวลสัมพัทธ์ $m_{\\text{rel}} = \\gamma m_0$ • วิเคราะห์การทดลองไมเคิลสัน-มอร์เลย์ยืนยันอัตราเร็วแสงคงที่ $c$',
+            1: {
+                title: 'ปฏิบัติการที่ 1: ทฤษฎีสัมพัทธภาพพิเศษ ไมเคิลสัน-มอร์เลย์ การยืดเวลา และการหดสั้นของความยาว', time: '6 ชั่วโมง (สัปดาห์ 1–3)',
+                clos: 'CLO 1, CLO 2, CLO 3', simUrl: SIM + '3d-lab/modules/relativity/index.html', simUrl2: SIM + 'special-relativity/index.html',
+                theory: 'สมมติฐานสัมพัทธภาพพิเศษ: การยืดของเวลา $t = \\gamma t_0$ และการหดสั้นของความยาว $L = L_0 / \\gamma$ โดย $\\gamma = 1/\\sqrt{1 - v^2/c^2}$ และอัตราเร็วแสงคงที่ $c$ ในทุกกรอบเฉื่อย',
                 params: 'เวลาแท้จริง $t_0 = 1.00\\text{ }\\mu\\text{s}$, ความยาวแท้จริง $L_0 = 10.0\\text{ m}$',
                 cols: ['อัตราเร็ว $v$', '$\\gamma$ (ทฤษฎี)', '$t$ ที่วัด ($\\mu$s)', '$t$ ทฤษฎี ($\\mu$s)', '$L$ ที่วัด (m)', '$L$ ทฤษฎี (m)', '% คลาดเคลื่อน ($t$)'],
                 rows: [0.2, 0.4, 0.6, 0.8, 0.95].map(b => ({ label: b.toFixed(2) + 'c', g: 1 / Math.sqrt(1 - b * b) })),
                 inputs: ['t', 'L'],
                 rowCells: (r, v) => [r.label, r.g.toFixed(3), 'IN:t', r.g.toFixed(3), 'IN:L', (10 / r.g).toFixed(2), fmtPct(pct(v.t, r.g))],
                 summary: (rows, vals) => meanErr(rows.map((r, i) => pct(vals[i].t, r.g))),
-                prompt: 'เขียนกราฟความสัมพันธ์ระหว่าง $\\gamma$ กับ $v/c$ อธิบายแนวโน้มของมวลสัมพัทธ์ $m_{\\text{rel}} = \\gamma m_0$ เมื่อ $v \\to c$ และเสนอวิธีใช้นาฬิกาแสงอธิบายการยืดของเวลาแก่นักเรียนมัธยมศึกษา'
+                questions: [
+                    '1. ผลการทดลองไมเคิลสัน-มอร์เลย์ที่ตรวจไม่พบการเลื่อนของริ้วแทรกสอดมีความหมายสำคัญต่อแนวคิดอีเทอร์และอัตราเร็วแสงอย่างไร?',
+                    '2. เมื่ออัตราเร็วของยานเข้าใกล้ความเร็วแสง ($v \\to c$) ค่าแฟกเตอร์ลอเรนตซ์ $\\gamma$, เวลา $t$ และความยาว $L$ เปลี่ยนแปลงในแนวโน้มใด?',
+                    '3. เหตุใดอนุภาคมิวออนจากรังสีคอสมิกที่มีอายุขัยแท้จริงเพียง $2.2\\text{ }\\mu\\text{s}$ จึงสามารถเดินทางมาถึงผิวโลกได้?'
+                ]
             },
-            1: {
-                title: 'ปฏิบัติการที่ 1: วัตถุดำ ปรากฏการณ์โฟโตอิเล็กทริก และค่าคงตัวของพลังค์', time: '4 ชั่วโมง (สัปดาห์ 4–5)',
-                clos: 'CLO 1, CLO 3', simUrl: WK + 'week-04.html', simUrl2: SIM + '3d-lab/modules/photoelectric/index.html',
-                theory: 'สมการโฟโตอิเล็กทริกของไอน์สไตน์: $e V_s = hf - \\Phi = \\frac{hc}{\\lambda} - \\Phi$ ดังนั้นกราฟความสัมพันธ์ระหว่างศักย์หยุดยั้ง $V_s$ กับความถี่แสง $f$ มีความชันเป็น $\\frac{h}{e}$ และจุดตัดแกนตั้งคือ $-\\frac{\\Phi}{e}$ • กฎการกระจัดของวีน: $\\lambda_{\\max} T = 2.898 \\times 10^{-3}\\text{ m}\\cdot\\text{K}$',
+            2: {
+                title: 'ปฏิบัติการที่ 2: การแผ่รังสีของวัตถุดำ กฎของพลังค์ และกฎการกระจัดของวีน', time: '2 ชั่วโมง (สัปดาห์ 4)',
+                clos: 'CLO 1, CLO 2, CLO 3', simUrl: SIM + '3d-lab/modules/blackbody/index.html', simUrl2: WK + 'week-04.html',
+                theory: 'กฎการกระจัดของวีน: $\\lambda_{\\max} T = b = 2.898 \\times 10^{-3}\\text{ m}\\cdot\\text{K}$ และกฎของสเตฟาน-โบลตซ์มันน์ $I = \\sigma T^4$ โดยพลังค์เสนอว่าพลังงานถูกควอนไทซ์ $E_n = nhf$',
+                params: 'ปรับอุณหภูมิเตาหลอมวัตถุดำ $T = 3000, 4000, 5000, 6000, 7000\\text{ K}$ แล้ววัด $\\lambda_{\\max}$ (nm)',
+                cols: ['อุณหภูมิ $T\\text{ (K)}$', '$\\lambda_{\\max}$ ที่วัด (nm)', '$\\lambda_{\\max}$ ทฤษฎี (nm)', '$\\lambda_{\\max} T$ ($\\times 10^{-3}\\text{ m}\\cdot\\text{K}$)', '% คลาดเคลื่อน'],
+                rows: [3000, 4000, 5000, 6000, 7000].map(T => ({ T, lt: 2.898e6 / T })),
+                inputs: ['lm'],
+                rowCells: (r, v) => [r.T, 'IN:lm', r.lt.toFixed(1), v.lm ? ((v.lm * r.T) / 1e6).toFixed(3) : '–', fmtPct(pct(v.lm, r.lt))],
+                summary: (rows, vals) => meanErr(rows.map((r, i) => pct(vals[i].lm, r.lt))),
+                questions: [
+                    '1. หายนะอัลตราไวโอเลต (Ultraviolet Catastrophe) ในทฤษฎีเรย์ลี-จีนส์คืออะไร และสมมติฐานควอนตัมของพลังค์แก้ปัญหานี้ได้อย่างไร?',
+                    '2. เมื่ออุณหภูมิของวัตถุดำเพิ่มขึ้นจาก $3000\\text{ K}$ เป็น $6000\\text{ K}$ ความยาวคลื่นที่ความเข้มสูงสุด $\\lambda_{\\max}$ และสีของวัตถุดำเปลี่ยนแปลงอย่างไร?',
+                    '3. จงประยุกต์ใช้กฎของวีนประมาณอุณหภูมิผิวของดาวฤกษ์สีน้ำเงินเทียบกับดาวฤกษ์สีแดง'
+                ]
+            },
+            3: {
+                title: 'ปฏิบัติการที่ 3: ปรากฏการณ์โฟโตอิเล็กทริกและค่าคงตัวของพลังค์', time: '4 ชั่วโมง (สัปดาห์ 5)',
+                clos: 'CLO 1, CLO 2, CLO 3', simUrl: SIM + '3d-lab/modules/photoelectric/index.html', simUrl2: SIM + 'intro-quantum/index.html',
+                theory: 'สมการโฟโตอิเล็กทริกของไอน์สไตน์: $e V_s = hf - \\Phi = \\frac{hc}{\\lambda} - \\Phi$ กราฟ $V_s$ กับความถี่ $f$ มีความชันเท่ากับ $h/e$ และจุดตัดแกนตั้งคือ $-\\Phi/e$',
                 params: 'โลหะโซเดียม $\\Phi = 2.36\\text{ eV}$ ($f_0 = 5.70 \\times 10^{14}\\text{ Hz}$)',
                 cols: ['$\\lambda\\text{ (nm)}$', '$f\\text{ }(\\times 10^{14}\\text{ Hz})$', '$V_s\\text{ ที่วัด (V)}$', '$V_s\\text{ ทฤษฎี (V)}$', '% คลาดเคลื่อน'],
                 rows: [300, 350, 400, 450, 500].map(l => ({ l, f: 2.99792458e8 / (l * 1e-9), vt: HC / l - 2.36 })),
@@ -415,25 +436,49 @@
                     const h = fit.m * 1.602176634e-19;
                     return `h = ${(h * 1e34).toFixed(3)} × 10⁻³⁴ J·s (คลาดเคลื่อน ${pct(h, 6.62607015e-34).toFixed(2)}%) • Φ = ${(-fit.b).toFixed(2)} eV`;
                 },
-                prompt: 'เมื่อเพิ่มความเข้มแสงที่ $\\lambda = 400\\text{ nm}$ ปริมาณใดเปลี่ยนและปริมาณใดคงเดิม เพราะเหตุใด (อธิบายเปรียบเทียบระหว่างฟิสิกส์ดั้งเดิมกับทฤษฎีควอนตัมของแสง)'
+                questions: [
+                    '1. เมื่อเพิ่มความเข้มแสงที่ $\\lambda = 400\\text{ nm}$ ปริมาณใดเปลี่ยนและปริมาณใดคงเดิม เพราะเหตุใด?',
+                    '2. ความถี่ขีดเริ่ม ($f_0$) และฟังก์ชันงาน ($\\Phi$) มีความสัมพันธ์กันอย่างไร หากเปลี่ยนโลหะจากโซเดียมเป็นแพลทินัมผลจะเปลี่ยนอย่างไร?',
+                    '3. เหตุใดทฤษฎีคลื่นแม่เหล็กไฟฟ้าแบบดั้งเดิมจึงไม่สามารถอธิบายปรากฏการณ์โฟโตอิเล็กทริกได้?'
+                ]
             },
-            2: {
-                title: 'ปฏิบัติการที่ 2: การเลี้ยวเบนของอิเล็กตรอนและทวิภาวะคลื่น-อนุภาค', time: '2 ชั่วโมง (สัปดาห์ 6)',
-                clos: 'CLO 1, CLO 3', simUrl: WK + 'week-06.html', simUrl2: SIM + '3d-lab/modules/duality/index.html',
-                theory: 'สมมติฐานเดอบรอยล์: $\\lambda = \\frac{h}{p} = \\frac{1.226}{\\sqrt{V}}\\text{ nm}$ สำหรับอิเล็กตรอนที่ถูกเร่งด้วยแรงดันไฟฟ้า $V$ และคำนวณจากริ้วการแทรกสอด $\\lambda = \\frac{d \\Delta y}{D}$',
-                params: 'บันทึก $\\lambda$ ที่คำนวณจากระยะห่างริ้วการแทรกสอด $(d \\Delta y / D)$',
+            4: {
+                title: 'ปฏิบัติการที่ 4: รังสีเอกซ์ กฎดวน-ฮันต์ และการกระเจิงคอมพ์ตัน', time: '2 ชั่วโมง (สัปดาห์ 5)',
+                clos: 'CLO 1, CLO 2, CLO 3', simUrl: SIM + 'intro-quantum/index.html', simUrl2: WK + 'week-05.html',
+                theory: 'การกระเจิงคอมพ์ตัน: $\\Delta \\lambda = \\lambda\' - \\lambda = \\frac{h}{m_e c}(1 - \\cos\\theta)$ โดยความยาวคลื่นคอมพ์ตัน $\\lambda_C = 2.426\\text{ pm}$ และความยาวคลื่นสั้นสุดของรังสีเอกซ์ $\\lambda_{\\min} = hc / (eV)$',
+                params: 'ยิงโฟตอนรังสีเอกซ์ชนอิเล็กตรอนอิสระ วัดการเลื่อนความยาวคลื่น $\\Delta \\lambda$ (pm) ที่มุมกระเจิง $\\theta$',
+                cols: ['มุมกระเจิง $\\theta$', '$1 - \\cos\\theta$', '$\\Delta \\lambda$ ที่วัด (pm)', '$\\Delta \\lambda$ ทฤษฎี (pm)', '% คลาดเคลื่อน'],
+                rows: [30, 60, 90, 120, 180].map(deg => ({ deg, f: 1 - Math.cos(deg * Math.PI / 180), dt: 2.4263 * (1 - Math.cos(deg * Math.PI / 180)) })),
+                inputs: ['dl'],
+                rowCells: (r, v) => [r.deg + '°', r.f.toFixed(3), 'IN:dl', r.dt.toFixed(3), fmtPct(pct(v.dl, r.dt))],
+                summary: (rows, vals) => meanErr(rows.map((r, i) => pct(vals[i].dl, r.dt))),
+                questions: [
+                    '1. การกระเจิงคอมพ์ตันยืนยันสมบัติความเป็นอนุภาคและโมเมนตัมของโฟตอน ($p = h/\\lambda$) ได้อย่างไร?',
+                    '2. ที่มุมกระเจิงใดที่โฟตอนสูญเสียพลังงานให้อิเล็กตรอนมากที่สุด และค่า $\\Delta \\lambda$ สูงสุดมีค่าเท่าใด?',
+                    '3. รังสีเอกซ์แบบต่อเนื่อง (Bremsstrahlung) กับรังสีเอกซ์เฉพาะตัว (Characteristic X-ray) มีกลไกการเกิดต่างกันอย่างไร?'
+                ]
+            },
+            5: {
+                title: 'ปฏิบัติการที่ 5: การเลี้ยวเบนของอิเล็กตรอนและทวิภาวะคลื่น-อนุภาค', time: '2 ชั่วโมง (สัปดาห์ 6)',
+                clos: 'CLO 1, CLO 2, CLO 3', simUrl: SIM + '3d-lab/modules/duality/index.html', simUrl2: WK + 'week-06.html',
+                theory: 'สมมติฐานเดอบรอยล์: $\\lambda = \\frac{h}{p} = \\frac{1.226}{\\sqrt{V}}\\text{ nm}$ สำหรับอิเล็กตรอนที่ถูกเร่งด้วยแรงดันไฟฟ้า $V$ และคำนวณจากริ้วการแทรกสอด $\\lambda = d\\Delta y / D$',
+                params: 'บันทึก $\\lambda$ ของอิเล็กตรอนที่แรงดันเร่ง $V = 50, 100, 150\\text{ V}$',
                 cols: ['แรงดันเร่ง $V\\text{ (V)}$', '$\\lambda\\text{ ทฤษฎี (nm)}$', '$\\lambda\\text{ จากริ้ว (nm)}$', '% คลาดเคลื่อน'],
                 rows: [50, 100, 150].map(V => ({ V, lt: 1.226 / Math.sqrt(V) })),
                 inputs: ['lm'],
                 rowCells: (r, v) => [r.V, r.lt.toFixed(4), 'IN:lm', fmtPct(pct(v.lm, r.lt))],
                 summary: (rows, vals) => meanErr(rows.map((r, i) => pct(vals[i].lm, r.lt))),
-                prompt: 'อธิบายภาพริ้วที่เกิดจากการยิงอิเล็กตรอนทีละตัว และผลเมื่อติดตัวตรวจจับที่สลิตใดสลิตหนึ่งโดยอิงหลักความไม่แน่นอน $\\Delta x \\cdot \\Delta p_x \\ge \\frac{\\hbar}{2}$'
+                questions: [
+                    '1. เมื่อยิงอิเล็กตรอนทีละตัวผ่านช่องแคบคู่ ภาพสะสมบนฉากจะมีลักษณะอย่างไร และแสดงสมบัติใดของสสาร?',
+                    '2. หากติดตัวตรวจจับเพื่อดูว่าอิเล็กตรอนผ่านสลิตใด ริ้วการแทรกสอดจะเปลี่ยนแปลงอย่างไร จงอธิบายด้วยหลักความไม่แน่นอนของไฮเซนเบิร์ก',
+                    '3. เมื่อเพิ่มแรงดันเร่งอิเล็กตรอนจาก $50\\text{ V}$ เป็น $200\\text{ V}$ ความยาวคลื่นเดอบรอยล์จะเปลี่ยนแปลงกี่เท่า?'
+                ]
             },
-            3: {
-                title: 'ปฏิบัติการที่ 3: สเปกตรัมอะตอมไฮโดรเจนและค่าคงตัวริดเบิร์ก', time: '2 ชั่วโมง (สัปดาห์ 7)',
-                clos: 'CLO 1, CLO 3', simUrl: WK + 'week-07.html', simUrl2: SIM + 'standalone/Sim_Ch4_Bohr_Atom_Spectra.html',
-                theory: 'สูตรของริดเบิร์กสำหรับอนุกรมบาลเมอร์: $\\frac{1}{\\lambda} = R_H\\left(\\frac{1}{2^2} - \\frac{1}{n^2}\\right)$ ความชันของกราฟ $\\frac{1}{\\lambda}$ กับ $\\left(\\frac{1}{4} - \\frac{1}{n^2}\\right)$ คือค่าคงตัวริดเบิร์ก $R_H$',
-                params: 'ค่ามาตรฐาน $R_H = 1.09678 \\times 10^7\\text{ m}^{-1}$',
+            6: {
+                title: 'ปฏิบัติการที่ 6: สเปกตรัมอะตอมไฮโดรเจน 5 อนุกรม และค่าคงตัวริดเบิร์ก', time: '2 ชั่วโมง (สัปดาห์ 7)',
+                clos: 'CLO 1, CLO 2, CLO 3', simUrl: SIM + '3d-lab/modules/hydrogen/index.html', simUrl2: SIM + 'standalone/Sim_Ch4_Bohr_Atom_Spectra.html',
+                theory: 'สูตรของริดเบิร์ก: $\\frac{1}{\\lambda} = R_H\\left(\\frac{1}{n_f^2} - \\frac{1}{n_i^2}\\right)$ โดยอนุกรมบาลเมอร์ ($n_f=2$) อยู่ในช่วงแสงที่ตามองเห็น ความชันกราฟ $1/\\lambda$ กับ $(1/4 - 1/n^2)$ คือ $R_H$',
+                params: 'ค่ามาตรฐาน $R_H = 1.09678 \\times 10^7\\text{ m}^{-1}$ (ทดลองครบทั้ง 5 อนุกรม Lyman–Pfund และบันทึก 4 เส้นของ Balmer)',
                 cols: ['เส้นสเปกตรัม', '$n_i$', '$\\left(\\frac{1}{4} - \\frac{1}{n^2}\\right)$', '$\\lambda\\text{ ที่วัด (nm)}$', '$\\lambda\\text{ ทฤษฎี (nm)}$', '% คลาดเคลื่อน'],
                 rows: [['H_α', 3], ['H_β', 4], ['H_γ', 5], ['H_δ', 6]].map(([s, n]) => ({ s, n, x: 0.25 - 1 / (n * n), lt: 1e9 / (1.09678e7 * (0.25 - 1 / (n * n))) })),
                 inputs: ['lm'],
@@ -445,36 +490,48 @@
                     const R = sxy / sx2;
                     return `R_H = ${(R / 1e7).toFixed(4)} × 10⁷ m⁻¹ (คลาดเคลื่อน ${pct(R, 1.09678e7).toFixed(2)}%)`;
                 },
-                prompt: 'ใช้ผลการทดลองของฟรังก์-เฮิรตซ์อธิบายว่าระดับพลังงานในอะตอมไม่ต่อเนื่อง และเปรียบเทียบแบบจำลองอะตอมของทอมสัน รัทเทอร์ฟอร์ด และโบร์'
+                questions: [
+                    '1. เปรียบเทียบช่วงคลื่นแม่เหล็กไฟฟ้าของอนุกรม Lyman, Balmer และ Paschen เหตุใดตามนุษย์จึงมองเห็นเฉพาะอนุกรม Balmer?',
+                    '2. สเปกตรัมเปล่งแสง (Emission) และสเปกตรัมดูดกลืน (Absorption) ของไฮโดรเจนมีความสัมพันธ์กันอย่างไร?',
+                    '3. ผลการทดลองของฟรังก์-เฮิรตซ์ช่วยยืนยันแบบจำลองระดับพลังงานไม่ต่อเนื่องของโบร์ได้อย่างไร?'
+                ]
             },
-            4: {
-                title: 'ปฏิบัติการที่ 4: คลื่นนิ่งในบ่อศักย์และการทะลุผ่านกำแพงศักย์', time: '4 ชั่วโมง (สัปดาห์ 9–10)',
-                clos: 'CLO 1, CLO 3', simUrl: WK + 'week-09.html', simUrl2: WK + 'week-10.html',
-                theory: 'ระดับพลังงานในบ่อศักย์ลึกอนันต์: $E_n = \\frac{n^2 h^2}{8 m_e L^2} = \\frac{n^2 \\pi^2 \\hbar^2}{2 m_e L^2}$ • สัมประสิทธิ์การทะลุผ่านกำแพงศักย์ (Tunneling): $T \\approx e^{-2\\kappa L}$ โดย $\\kappa = \\frac{\\sqrt{2m(U_0 - E)}}{\\hbar}$',
+            7: {
+                title: 'ปฏิบัติการที่ 7: คลื่นนิ่งในบ่อศักย์และการทะลุผ่านกำแพงศักย์ (Quantum Tunneling)', time: '4 ชั่วโมง (สัปดาห์ 9–10)',
+                clos: 'CLO 1, CLO 2, CLO 3', simUrl: SIM + '3d-lab/modules/quantum/index.html', simUrl2: SIM + 'standalone/Sim_Ch3_Schrodinger_Potential_Well.html',
+                theory: 'บ่อศักย์ลึกอนันต์: $E_n = \\frac{n^2 h^2}{8 m_e L^2}$ • สัมประสิทธิ์การทะลุผ่านกำแพงศักย์: $T \\approx e^{-2\\kappa L}$ โดย $\\kappa = \\sqrt{2m(U_0 - E)}/\\hbar$',
                 params: 'อิเล็กตรอนในบ่อศักย์ $L = 0.500\\text{ nm}$ ($E_1\\text{ ทฤษฎี} = 1.504\\text{ eV}$)',
                 cols: ['$n$', 'จำนวนจุดบัพภายในบ่อ', '$E_n\\text{ ที่วัด (eV)}$', '$E_n\\text{ ทฤษฎี (eV)}$', '% คลาดเคลื่อน'],
                 rows: [1, 2, 3].map(n => ({ n, et: 1.504 * n * n })),
                 inputs: ['em'],
                 rowCells: (r, v) => [r.n, r.n - 1, 'IN:em', r.et.toFixed(3), fmtPct(pct(v.em, r.et))],
                 summary: (rows, vals) => meanErr(rows.map((r, i) => pct(vals[i].em, r.et))),
-                prompt: 'เหตุใดระดับพลังงาน $E_n$ ในบ่อศักย์จำกัดจึงต่ำกว่าบ่อศักย์อนันต์ และเมื่อกำแพงศักย์กว้างขึ้น 2 เท่า ค่าการทะลุผ่าน $T$ เปลี่ยนแปลงอย่างไร'
+                questions: [
+                    '1. เหตุใดพลังงานสถานะพื้น ($E_1$) ของอนุภาคในบ่อศักย์จึงไม่เท่ากับศูนย์ (Zero-Point Energy)?',
+                    '2. เมื่อเพิ่มความกว้างกำแพงศักย์ $L$ เป็น 2 เท่า สัมประสิทธิ์การทะลุผ่าน $T$ จะเปลี่ยนแปลงอย่างไร เพราะเหตุใด?',
+                    '3. จงยกตัวอย่างการประยุกต์ใช้ปรากฏการณ์ Quantum Tunneling ในเทคโนโลยีสมัยใหม่ (เช่น STM หรือ Flash Memory)'
+                ]
             },
-            B: {
-                title: 'กิจกรรมจำลอง ข: ออร์บิทัล สปิน และปรากฏการณ์ซีมาน', time: '2 ชั่วโมง (สัปดาห์ 11)',
-                clos: 'CLO 1, CLO 3', simUrl: WK + 'week-11.html', simUrl2: '../labs/xr/index.html',
-                theory: 'การแยกชั้นพลังงานในสนามแม่เหล็กภายนอก: $\\Delta E = \\mu_B B$ (โดย $\\mu_B = 5.788 \\times 10^{-5}\\text{ eV/T}$) และ $\\Delta \\lambda \\approx \\frac{\\lambda^2 \\Delta E}{hc}$',
-                params: 'เส้นสเปกตรัมไฮโดรเจน $\\lambda = 656.1\\text{ nm}$ ($H_\\alpha$)',
+            8: {
+                title: 'ปฏิบัติการที่ 8: ออร์บิทัล 3 มิติ สปิน และปรากฏการณ์ซีมาน (Zeeman Effect)', time: '2 ชั่วโมง (สัปดาห์ 11)',
+                clos: 'CLO 1, CLO 2, CLO 3', simUrl: SIM + 'xr/index.html', simUrl2: WK + 'week-11.html',
+                theory: 'การแยกชั้นพลังงานในสนามแม่เหล็กภายนอก: $\\Delta E = \\mu_B B$ ($\\mu_B = 5.788 \\times 10^{-5}\\text{ eV/T}$) และ $\\Delta \\lambda \\approx \\lambda^2 \\Delta E / (hc)$',
+                params: 'เส้นสเปกตรัมไฮโดรเจน $\\lambda = 656.1\\text{ nm}$ ($H_\\alpha$) ในสนามแม่เหล็ก $B = 0.5, 1.0, 2.0\\text{ T}$',
                 cols: ['$B\\text{ (T)}$', '$\\Delta E\\text{ ทฤษฎี (}\\times 10^{-5}\\text{ eV)}$', '$\\Delta \\lambda\\text{ ที่วัด (nm)}$', '$\\Delta \\lambda\\text{ ทฤษฎี (nm)}$', '% คลาดเคลื่อน'],
                 rows: [0.5, 1.0, 2.0].map(B => ({ B, dE: 5.788e-5 * B, dl: 656.1 * 656.1 * 5.788e-5 * B / HC })),
                 inputs: ['dlm'],
                 rowCells: (r, v) => [r.B.toFixed(1), (r.dE * 1e5).toFixed(3), 'IN:dlm', r.dl.toFixed(4), fmtPct(pct(v.dlm, r.dl))],
                 summary: (rows, vals) => meanErr(rows.map((r, i) => pct(vals[i].dlm, r.dl))),
-                prompt: 'เขียนการจัดเรียงอิเล็กตรอนของ C, Na, Ar และอธิบายว่าเหตุใดคาบของตารางธาตุจึงยาว 2, 8, 8, 18 ธาตุตามเลขควอนตัม $n, \\ell, m_\\ell, m_s$'
+                questions: [
+                    '1. เลขควอนตัมทั้ง 4 ตัว ($n, \\ell, m_\\ell, m_s$) บอกสมบัติใดของอิเล็กตรอนในอะตอมบ้าง?',
+                    '2. หลักการกีดกันของเพาลี (Pauli Exclusion Principle) อธิบายการจัดเรียงอิเล็กตรอนและโครงสร้างตารางธาตุได้อย่างไร?',
+                    '3. การทดลองสเติร์น-เกอร์แลคและปรากฏการณ์ซีมานแสดงให้เห็นหลักฐานเชิงประจักษ์เรื่องใด?'
+                ]
             },
-            5: {
-                title: 'ปฏิบัติการที่ 5: สารกึ่งตัวนำ/LED และช่องว่างแถบพลังงาน', time: '2 ชั่วโมง (สัปดาห์ 12)',
-                clos: 'CLO 1, CLO 3', simUrl: WK + 'week-12.html', simUrl2: WK + 'week-12.html',
-                theory: 'ความสัมพันธ์พลังงานโฟตอนกับแรงดันเริ่มเปล่งแสง: $e V_{\\text{on}} \\approx E_g \\approx \\frac{hc}{\\lambda}$ ดังนั้นกราฟความสัมพันธ์ระหว่าง $V_{\\text{on}}$ กับ $1/\\lambda$ มีความชันเป็น $\\frac{hc}{e}$',
+            9: {
+                title: 'ปฏิบัติการที่ 9: สารกึ่งตัวนำ LED และช่องว่างแถบพลังงาน (Band Gap)', time: '2 ชั่วโมง (สัปดาห์ 12)',
+                clos: 'CLO 1, CLO 2, CLO 3', simUrl: WK + 'week-12.html', simUrl2: WK + 'week-12.html',
+                theory: 'พลังงานโฟตอนกับแรงดันเริ่มเปล่งแสง: $e V_{\\text{on}} \\approx E_g \\approx hc/\\lambda$ กราฟระหว่าง $V_{\\text{on}}$ กับ $1/\\lambda$ มีความชันเท่ากับ $hc/e$',
                 params: 'LED แดง ($630\\text{ nm}$), เหลือง ($590\\text{ nm}$), เขียว ($525\\text{ nm}$), น้ำเงิน ($465\\text{ nm}$)',
                 cols: ['LED', '$\\lambda\\text{ (nm)}$', '$1/\\lambda\\text{ (}\\times 10^6\\text{ m}^{-1})$', '$V_{\\text{on}}\\text{ ที่วัด (V)}$', '$hc/\\lambda\\text{ (eV)}$', '$E_g \\approx eV_{\\text{on}}\\text{ (eV)}$'],
                 rows: [['แดง', 630], ['เหลือง', 590], ['เขียว', 525], ['น้ำเงิน', 465]].map(([s, l]) => ({ s, l, inv: 1 / (l * 1e-9) })),
@@ -487,13 +544,17 @@
                     const h = fit.m * 1.602176634e-19 / 2.99792458e8;
                     return `h = ${(h * 1e34).toFixed(3)} × 10⁻³⁴ J·s (คลาดเคลื่อน ${pct(h, 6.62607015e-34).toFixed(2)}%)`;
                 },
-                prompt: 'อธิบายด้วยทฤษฎีแถบพลังงาน (Band Theory) ว่าเหตุใดสีของ LED จึงขึ้นกับช่องว่างแถบพลังงาน $E_g$ ของสารกึ่งตัวนำ'
+                questions: [
+                    '1. จงอธิบายความแตกต่างระหว่างตัวนำ ฉนวน และสารกึ่งตัวนำโดยใช้ทฤษฎีแถบพลังงาน (Band Theory)',
+                    '2. เหตุใดหลอด LED สีน้ำเงินจึงต้องใช้แรงดันเริ่มเปล่งแสง ($V_{\\text{on}}$) สูงกว่าหลอด LED สีแดง?',
+                    '3. การเจือสารกึ่งตัวนำชนิด n-type และ p-type แตกต่างกันอย่างไร และเกิดการเปล่งแสงที่รอยต่อ p-n ได้อย่างไร?'
+                ]
             },
-            6: {
-                title: 'ปฏิบัติการที่ 6: อุปมาการสลายตัวกัมมันตรังสีและการออกแบบชุดกิจกรรมครึ่งชีวิต', time: '2 ชั่วโมง (สัปดาห์ 13)',
-                clos: 'CLO 1, CLO 3', simUrl: WK + 'week-13.html', simUrl2: SIM + 'standalone/Sim_Ch5_Radioactive_Decay.html',
-                theory: 'กฎการสลายตัวเชิงสถิติ: $N(t) = N_0 e^{-\\lambda t} = N_0 \\left(\\frac{1}{2}\\right)^{t/T_{1/2}}$ • ทอยลูกเต๋า 100 ลูก คัดหน้า 6 ออก ค่าทฤษฎี $\\lambda = -\\ln(5/6) = 0.182\\text{ ต่อรอบ}, T_{1/2} = 3.80\\text{ รอบ}$',
-                params: 'เริ่มต้น $N_0 = 100\\text{ ลูก}$',
+            10: {
+                title: 'ปฏิบัติการที่ 10: กัมมันตภาพรังสี ครึ่งชีวิต และแบบจำลองควาร์ก', time: '4 ชั่วโมง (สัปดาห์ 13–14)',
+                clos: 'CLO 1, CLO 2, CLO 3, CLO 4', simUrl: SIM + '3d-lab/modules/nuclear/index.html', simUrl2: SIM + 'standalone/Sim_Ch6_Quark_Builder.html',
+                theory: 'กฎการสลายตัว: $N(t) = N_0 e^{-\\lambda t} = N_0 (1/2)^{t/T_{1/2}}$ • แบบจำลองควาร์ก: โปรตอน ($uud$, $+1e$), นิวตรอน ($udd$, $0$)',
+                params: 'เริ่มต้น $N_0 = 100$ นิวเคลียส ทอยลูกเต๋า/จำลองมอนติคาร์โล 10 รอบ ($\\lambda_{\\text{th}} = 0.182$, $T_{1/2} = 3.80$ รอบ)',
                 cols: ['รอบที่', '$N\\text{ ที่เหลือ}$', '$\\ln N$', '$N\\text{ ทฤษฎี}$'],
                 rows: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => ({ k, nt: 100 * Math.pow(5 / 6, k) })),
                 inputs: ['n'],
@@ -505,14 +566,11 @@
                     const lam = -fit.m;
                     return `λ = ${lam.toFixed(3)} ต่อรอบ (คลาดเคลื่อน ${pct(lam, -Math.log(5 / 6)).toFixed(1)}%) • T½ = ${(Math.LN2 / lam).toFixed(2)} รอบ`;
                 },
-                prompt: 'อธิบายความแตกต่างระหว่างกัมมันตภาพรังสี ($A = \\lambda N$) กับปริมาณรังสีดูดกลืน และร่างใบกิจกรรม 1 หน้าสำหรับนักเรียน'
-            },
-            P: {
-                title: 'โครงงานพัฒนาสื่อ/ชุดกิจกรรมฟิสิกส์ยุคใหม่ (Phy_PLO 3, YLO 3)', time: '4 ชั่วโมง (สัปดาห์ 14–15)',
-                clos: 'CLO 3, CLO 4', simUrl: WK + 'week-15.html', simUrl2: WK + 'week-14.html', project: true,
-                theory: 'ออกแบบต้นแบบสื่อหรือชุดกิจกรรมสำหรับมัธยมศึกษา ทดลองใช้ ปรับปรุง และนำเสนอสัปดาห์ที่ 15 หัวข้อแนะนำ: Quark Builder, LED หาค่าคงตัวของพลังค์, ชุดกิจกรรมครึ่งชีวิต หรือสื่อจำลอง 3 มิติหัวข้อใดก็ได้ในสัปดาห์ 1–14',
-                params: 'เกณฑ์ 100 คะแนน: ความถูกต้องทางวิชาการ 30 • การออกแบบและคุณภาพสื่อ 20 • ความเหมาะสมต่อผู้เรียนและการทดลองใช้ 25 • การนำเสนอ 15 • ความรับผิดชอบ การทำงานกลุ่ม และการอ้างอิง (CLO 4) 10',
-                prompt: 'สรุปชื่อสื่อ จุดประสงค์ กลุ่มเป้าหมาย ผลการทดลองใช้ และสิ่งที่ปรับปรุง'
+                questions: [
+                    '1. เหตุใดการสลายตัวของนิวเคลียสกัมมันตรังสีจึงเป็นกระบวนการสุ่มเชิงสถิติ และความชันกราฟ $\\ln N$ กับ $t$ บอกค่าใด?',
+                    '2. เปรียบเทียบอำนาจการทะลุทะลวงและอันตรายทางชีวภาพของรังสีแอลฟา ($\\alpha$), บีตา ($\\beta$) และแกมมา ($\\gamma$)',
+                    '3. จากแบบจำลองมาตรฐาน (Standard Model) จงแสดงการรวมประจุไฟฟ้าของควาร์กในโปรตอน ($uud$) และนิวตรอน ($udd$)'
+                ]
             }
         };
 
@@ -522,7 +580,7 @@
             return a.length ? `ความคลาดเคลื่อนเฉลี่ย ${(a.reduce((s, x) => s + x, 0) / a.length).toFixed(2)}% (${a.length} แถว)` : 'กรอกค่าที่วัดได้เพื่อคำนวณความคลาดเคลื่อน';
         }
 
-        let currentLabId = 'A';
+        let currentLabId = '1';
 
         function renderMenu() {
             document.getElementById('labMenuList').innerHTML = LAB_LIST.map(l => `
@@ -661,10 +719,29 @@
                     <button class="btn-tool btn-no-print" onclick="refreshCalculations()">⚡ ตรวจสอบการคำนวณ</button>
                 </div>
 
+                <!-- Part 1: Conclusion -->
                 <div style="margin-top: 1.5rem;">
-                    <h3 style="font-family: var(--font-heading); font-size: 1.15rem; color: #fff; margin-bottom: 0.3rem;">📝 สรุปและอภิปรายผล (Scientific Reasoning)</h3>
-                    <p style="font-size: 0.85rem; color: var(--text-muted);">${data.prompt}</p>
-                    <textarea class="analysis-textarea" id="labDiscussion" placeholder="พิมพ์การวิเคราะห์ผล การเปรียบเทียบกับทฤษฎี การให้เหตุผลเชิงฟิสิกส์ และแนวทางนำไปจัดการเรียนรู้..."></textarea>
+                    <h3 style="font-family: var(--font-heading); font-size: 1.12rem; color: #38bdf8; margin-bottom: 0.3rem;">📌 ส่วนที่ 1: สรุปผลการทดลอง (Conclusion)</h3>
+                    <p style="font-size: 0.83rem; color: var(--text-muted);">สรุปความสัมพันธ์และค่าพารามิเตอร์สำคัญที่ได้จากการทดลองเสมือนจริง พร้อมระบุหน่วยให้ถูกต้อง</p>
+                    <textarea class="analysis-textarea" id="labConclusion" style="min-height: 95px;" placeholder="สรุปผลการทดลองอย่างกระชับ ชัดเจน เช่น ค่าคงตัวที่วัดได้ ความสัมพันธ์ระหว่างตัวแปรต้นและตัวแปรตาม..."></textarea>
+                </div>
+
+                <!-- Part 2: Analysis & Discussion -->
+                <div style="margin-top: 1.25rem;">
+                    <h3 style="font-family: var(--font-heading); font-size: 1.12rem; color: #a855f7; margin-bottom: 0.3rem;">🔬 ส่วนที่ 2: วิเคราะห์และอภิปรายผลการทดลอง (Analysis &amp; Discussion)</h3>
+                    <p style="font-size: 0.83rem; color: var(--text-muted);">เปรียบเทียบผลการทดลองกับทฤษฎี อภิปรายสาเหตุความคลาดเคลื่อน (% Error) และเชื่อมโยงสมการฟิสิกส์</p>
+                    <textarea class="analysis-textarea" id="labDiscussion" style="min-height: 115px;" placeholder="วิเคราะห์แนวโน้มกราฟ เปรียบเทียบค่าทดลองกับค่าทฤษฎี อธิบายสาเหตุความคลาดเคลื่อนและหลักการทางฟิสิกส์..."></textarea>
+                </div>
+
+                <!-- Part 3: Post-Lab Questions (3 Questions) -->
+                <div style="margin-top: 1.25rem; padding: 1.15rem 1.25rem; border-radius: var(--radius-sm); background: rgba(168, 85, 247, 0.06); border: 1px solid rgba(168, 85, 247, 0.3);">
+                    <h3 style="font-family: var(--font-heading); font-size: 1.12rem; color: #fbbf24; margin-bottom: 0.75rem;">❓ ส่วนที่ 3: คำถามท้ายการทดลอง (Post-Lab Questions — ตอบให้ครบทั้ง 3 ข้อ)</h3>
+                    ${(data.questions || []).map((q, qi) => `
+                        <div style="margin-bottom: 0.9rem;">
+                            <label for="postQ${qi}" style="display:block; font-size:0.88rem; color: var(--text-primary); margin-bottom:5px; line-height:1.5;">${q}</label>
+                            <textarea class="analysis-textarea" id="postQ${qi}" style="min-height: 74px;" placeholder="พิมพ์คำตอบข้อที่ ${qi + 1} พร้อมเหตุผลเชิงฟิสิกส์..."></textarea>
+                        </div>
+                    `).join('')}
                 </div>
 
                 <div class="btn-no-print" style="margin-top: 1.25rem; padding: 1rem 1.25rem; border-radius: var(--radius-sm); background: rgba(56, 189, 248, 0.06); border: 1px dashed rgba(56, 189, 248, 0.4);">
@@ -777,7 +854,17 @@
             const data = LAB_DATA[currentLabId];
             const vals = data.project ? null : readVals();
             const analysisText = document.getElementById('avgErrorDisplay').innerText;
-            const discussionText = document.getElementById('labDiscussion').value;
+            const conclusionText = (document.getElementById('labConclusion')?.value || '').trim();
+            const discussionText = (document.getElementById('labDiscussion')?.value || '').trim();
+            const postLabAnswers = (data.questions || []).map((q, qi) => ({
+                question: q,
+                answer: (document.getElementById(`postQ${qi}`)?.value || '').trim()
+            }));
+            const answeredCount = postLabAnswers.filter(x => x.answer.length >= 10).length;
+            if (!conclusionText || !discussionText || answeredCount < 3) {
+                const proceed = confirm(`คุณกรอกสรุปผล / อภิปรายผล หรือคำถามท้ายการทดลองยังไม่ครบ (ตอบคำถามท้ายแล็บ ${answeredCount}/3 ข้อ)\nต้องการส่งตรวจเลยหรือไม่?`);
+                if (!proceed) { btn.disabled = false; btn.innerHTML = '🚀 ส่งตรวจประเมินด้วย AI Multi-Rubric & บันทึกผล'; return; }
+            }
 
             // Extract error percentage if available
             let errPct = null;
@@ -792,7 +879,9 @@
                 payload: {
                     values: vals,
                     analysis: analysisText,
+                    conclusion: conclusionText,
                     discussion: discussionText,
+                    post_lab_answers: postLabAnswers,
                     error_pct: errPct,
                     date: document.getElementById('labDate').value
                 }

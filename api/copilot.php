@@ -28,6 +28,9 @@ function out_json($data, $status = 200) {
 }
 
 function ollama_request($endpoint, $payload = null, $timeout = 45) {
+    if (!function_exists('curl_init')) {
+        return ['ok' => false, 'error' => 'PHP cURL extension not enabled on server', 'http_code' => 0];
+    }
     $url = rtrim(OLLAMA_BASE_URL, '/') . $endpoint;
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);

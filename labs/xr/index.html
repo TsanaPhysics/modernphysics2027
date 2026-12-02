@@ -344,7 +344,7 @@
     <script src="../../core/js/ai-copilot.js"></script>
 
     <!-- Floating Telemetry Trigger for Activity B (Zeeman / Orbital) -->
-    <button type="button" onclick="recordZeemanActivityB()" style="position:fixed;bottom:24px;left:24px;z-index:9990;padding:10px 16px;border:none;border-radius:999px;background:linear-gradient(135deg,#10b981,#059669);color:#04120c;font-weight:700;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,0.45);font-size:0.84rem;">📡 บันทึกค่าซีมานเข้าใบงาน (กิจกรรม ข)</button>
+    <button type="button" onclick="recordZeemanActivityB()" style="position:fixed;bottom:24px;left:24px;z-index:9990;padding:10px 16px;border:none;border-radius:999px;background:linear-gradient(135deg,#10b981,#059669);color:#04120c;font-weight:700;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,0.45);font-size:0.84rem;">📡 บันทึกค่าซีมานเข้าใบงาน (Lab 8)</button>
     <script>
         let zeemanIdx = 0;
         const ZEEMAN_B = [0.5, 1.0, 2.0];
@@ -353,7 +353,7 @@
             const idx = zeemanIdx;
             zeemanIdx = (zeemanIdx + 1) % ZEEMAN_B.length;
             const dl = +((656.1 * 656.1 * 5.788e-5 * B) / 1239.84).toFixed(4);
-            LabTelemetry.record('B', {
+            LabTelemetry.record('8', {
                 rowIndex: idx,
                 values: { dlm: dl },
                 label: `B = ${B.toFixed(1)} T (H_α 656.1 nm) → Δλ = ${dl} nm`

@@ -120,7 +120,7 @@
         </div>
 
         <div class="header-tools">
-            <button class="btn-tool" style="background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.5); color: #34d399; font-weight: 600;" onclick="recordRelativityToWorksheet()">📡 บันทึกค่าเข้าใบงาน (กิจกรรม ก)</button>
+            <button class="btn-tool" style="background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.5); color: #34d399; font-weight: 600;" onclick="recordRelativityToWorksheet()">📡 บันทึกค่าเข้าใบงาน (Lab 1)</button>
             <a href="../../../special-relativity/index.html" class="btn-tool" style="background: rgba(6, 182, 212, 0.2); border-color: rgba(6, 182, 212, 0.5); color: #38bdf8; text-decoration: none; font-weight: 600;">✨ Hyper-Realistic Suite</a>
             <button class="cmd-k-trigger" onclick="openCommandPalette()">
                 <span>🔍 ค้นหา</span>
@@ -238,7 +238,7 @@
                 const d = Math.abs(b - st.beta);
                 if (d < bestDiff) { bestDiff = d; bestIdx = i; }
             });
-            LabTelemetry.record('A', {
+            LabTelemetry.record('1', {
                 rowIndex: bestIdx,
                 values: { t: st.dilatedTime_us, L: st.contractedLength_m },
                 label: `v = ${st.beta}c (γ = ${st.gamma}) → t = ${st.dilatedTime_us} μs, L = ${st.contractedLength_m} m (แถว ${WS_BETAS[bestIdx].toFixed(2)}c)`

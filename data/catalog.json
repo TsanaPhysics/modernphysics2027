@@ -126,7 +126,7 @@
       "tagClass": "tag-tqf",
       "accent": "cyan",
       "title": "📋 ใบงานปฏิบัติการเสมือนจริง (AI Graded Worksheets)",
-      "desc": "ระบบบันทึกผลแล็บ 1–6 เชื่อมต่อฐานข้อมูล Dual-Engine (SQLite/MySQL) พร้อมเอนจิน AI ตรวจประเมิน 3 มิติ (Data Mastery 40, Method 35, Scientific Reasoning 25) สรุปผลเรียลไทม์",
+      "desc": "ระบบบันทึกผลครบ 10 ปฏิบัติการเสมือนจริง พร้อมสรุปผล วิเคราะห์ อภิปราย และตอบคำถามท้ายการทดลอง 3 ข้อ เชื่อมต่อฐานข้อมูล Dual-Engine (SQLite/MySQL) พร้อมเอนจิน AI ตรวจประเมิน 3 มิติ (Data Mastery 40, Method 35, Scientific Reasoning 25) สรุปผลเรียลไทม์",
       "meta": "20% ตาม มคอ.3 • CLO 1, 2, 3",
       "actions": [{ "label": "เปิดใบงานดิจิทัล ↗", "url": "assessment/worksheets.html", "style": "primary" }]
     },

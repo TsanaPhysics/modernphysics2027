@@ -186,7 +186,7 @@
                     <button id="start-btn" class="action-btn">Start Decay</button>
                     <button id="reset-btn" class="action-btn" style="background: rgba(255,255,255,0.1);">Reset</button>
                 </div>
-                <button type="button" class="action-btn" style="background: linear-gradient(135deg, #0284c7, #2563eb); margin-top: 8px;" onclick="recordNuclearToWorksheet()">📡 บันทึกค่าเข้าใบงาน (Lab 6)</button>
+                <button type="button" class="action-btn" style="background: linear-gradient(135deg, #0284c7, #2563eb); margin-top: 8px;" onclick="recordNuclearToWorksheet()">📡 บันทึกค่าเข้าใบงาน (Lab 10)</button>
             </div>
 
             <div class="graph-container">
@@ -228,7 +228,7 @@
             const rowIndex = Math.min(10, nuclearRoundIdx);
             nuclearRoundIdx = (nuclearRoundIdx + 1) % 11;
             if (window.QuantumAudio && QuantumAudio.playGeiger) QuantumAudio.playGeiger();
-            LabTelemetry.record('6', {
+            LabTelemetry.record('10', {
                 rowIndex,
                 values: { n: st.remaining },
                 label: `รอบที่ ${rowIndex}: เหลือนิวเคลียส N = ${st.remaining} (t = ${st.timeSec}s, T½ = ${st.halfLife}s)`

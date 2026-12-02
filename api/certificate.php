@@ -44,14 +44,16 @@ $action = isset($_GET['action']) ? trim($_GET['action']) : (isset($post['action'
 function normalize_lab_key($mod) {
     $m = strtolower(trim((string)$mod));
     $map = [
-        'a' => 'relativity', 'relativity' => 'relativity',
-        '1' => 'photoelectric', 'lab1_photoelectric' => 'photoelectric',
-        '2' => 'diffraction', 'lab2_electron_diffraction' => 'diffraction',
-        '3' => 'hydrogen_spectra', 'lab3_hydrogen_spectra' => 'hydrogen_spectra',
-        '4' => 'quantum_tunneling', 'lab4_quantum_tunneling' => 'quantum_tunneling',
-        'b' => 'zeeman', 'lab5_zeeman_effect' => 'zeeman',
-        '5' => 'led_bandgap', 'lab5_led' => 'led_bandgap',
-        '6' => 'radioactivity', 'lab6_radioactivity' => 'radioactivity',
+        '1' => 'relativity', 'a' => 'relativity', 'relativity' => 'relativity',
+        '2' => 'blackbody', 'blackbody' => 'blackbody',
+        '3' => 'photoelectric', 'lab1_photoelectric' => 'photoelectric',
+        '4' => 'xray_compton', 'compton' => 'xray_compton',
+        '5' => 'diffraction', 'lab2_electron_diffraction' => 'diffraction',
+        '6' => 'hydrogen_spectra', 'lab3_hydrogen_spectra' => 'hydrogen_spectra',
+        '7' => 'quantum_tunneling', 'lab4_quantum_tunneling' => 'quantum_tunneling',
+        '8' => 'zeeman', 'b' => 'zeeman', 'lab5_zeeman_effect' => 'zeeman',
+        '9' => 'led_bandgap', 'lab5_led' => 'led_bandgap',
+        '10' => 'radioactivity', 'lab6_radioactivity' => 'radioactivity',
         'p' => 'project'
     ];
     return isset($map[$m]) ? $map[$m] : $m;
@@ -86,8 +88,8 @@ function evaluate_learner_progress($pdo, $learnerId) {
     $allScores = array_merge(array_values($labBest), array_values($quizBest));
     $avgScore = count($allScores) > 0 ? round(array_sum($allScores) / count($allScores), 1) : 0.0;
 
-    // International Competency Criteria: at least 6 distinct virtual labs AND average score >= 70%
-    $minLabsRequired = 6;
+    // International Competency Criteria: complete all 10 virtual labs AND average score >= 70%
+    $minLabsRequired = 10;
     $minAvgRequired  = 70.0;
     $eligible = ($labsCount >= $minLabsRequired && $avgScore >= $minAvgRequired);
     $distinction = $avgScore >= 85.0 ? 'With Distinction' : 'Completed';

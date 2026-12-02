@@ -261,7 +261,7 @@
                 </div>
 
                 <button id="jump-btn" class="action-btn">Transition</button>
-                <button type="button" class="action-btn" style="background: linear-gradient(135deg, #10b981, #059669); margin-top: 8px;" onclick="recordHydrogenToWorksheet()">📡 บันทึกค่าเข้าใบงาน (Lab 3)</button>
+                <button type="button" class="action-btn" style="background: linear-gradient(135deg, #10b981, #059669); margin-top: 8px;" onclick="recordHydrogenToWorksheet()">📡 บันทึกค่าเข้าใบงาน (Lab 6)</button>
                 <div id="info-display">
                     <!-- Stats will appear here -->
                 </div>
@@ -427,7 +427,7 @@
             if (!st.lambdaNm) return;
             const balmerIdx = [3, 4, 5, 6].indexOf(Math.max(st.ni, st.nf));
             const rowIndex = balmerIdx >= 0 ? balmerIdx : 0;
-            LabTelemetry.record('3', {
+            LabTelemetry.record('6', {
                 rowIndex,
                 values: { lm: st.lambdaNm },
                 label: `n = ${st.ni} → ${st.nf} | λ = ${st.lambdaNm} nm (ΔE = ${st.dE} eV)`

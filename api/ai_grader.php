@@ -82,6 +82,14 @@ function ollama_grade_report($profile, $payload, $baseline) {
     }
 
     $discussion = trim((string)(isset($payload['discussion']) ? $payload['discussion'] : ''));
+    $conclusion = trim((string)(isset($payload['conclusion']) ? $payload['conclusion'] : ''));
+    $postLabs   = isset($payload['post_lab_answers']) && is_array($payload['post_lab_answers']) ? $payload['post_lab_answers'] : [];
+    $postLabTxt = '';
+    foreach ($postLabs as $idx => $qa) {
+        $q = isset($qa['question']) ? $qa['question'] : ('Q' . ($idx + 1));
+        $a = isset($qa['answer']) ? trim($qa['answer']) : '';
+        $postLabTxt .= "{$q}\nคำตอบ: " . ($a !== '' ? $a : '(ไม่ได้ตอบ)') . "\n";
+    }
     $reportText = trim((string)(isset($payload['report_text']) ? $payload['report_text'] : ''));
     $analysis   = trim((string)(isset($payload['analysis']) ? $payload['analysis'] : ''));
     $attName    = trim((string)(isset($payload['attachment_name']) ? $payload['attachment_name'] : ''));
@@ -92,7 +100,9 @@ function ollama_grade_report($profile, $payload, $baseline) {
         . "หัวข้อปฏิบัติการ: {$profile['title']}\n"
         . "ค่าที่บันทึกในตาราง: {$valsJson}\n"
         . "ผลการวิเคราะห์/ความคลาดเคลื่อน: {$analysis} (Error: {$errPct})\n"
-        . "คำอภิปรายผลของนักศึกษา: " . ($discussion !== '' ? $discussion : '(ไม่ได้กรอก)') . "\n"
+        . "ส่วนที่ 1 สรุปผลการทดลอง: " . ($conclusion !== '' ? $conclusion : '(ไม่ได้กรอก)') . "\n"
+        . "ส่วนที่ 2 วิเคราะห์และอภิปรายผล: " . ($discussion !== '' ? $discussion : '(ไม่ได้กรอก)') . "\n"
+        . ($postLabTxt !== '' ? "ส่วนที่ 3 คำถามท้ายการทดลอง:\n{$postLabTxt}" : "")
         . ($attName !== '' ? "ไฟล์รายงานที่แนบ: {$attName}\n" : "")
         . ($reportText !== '' ? "เนื้อหาที่ดึงจากไฟล์รายงาน:\n" . mb_substr($reportText, 0, 3500, 'UTF-8') . "\n" : "")
         . "\nจงตรวจประเมินและตอบกลับเป็น JSON เท่านั้นตามโครงสร้างนี้:\n"
@@ -226,8 +236,17 @@ function ai_grade_worksheet($moduleId, $payload) {
     $profile = get_lab_rubric_profile($moduleId);
     $values = isset($payload['values']) && is_array($payload['values']) ? $payload['values'] : [];
     $analysis = isset($payload['analysis']) ? (string)$payload['analysis'] : '';
+    $conclusion = isset($payload['conclusion']) ? trim((string)$payload['conclusion']) : '';
+    $postLabs = isset($payload['post_lab_answers']) && is_array($payload['post_lab_answers']) ? $payload['post_lab_answers'] : [];
+    $postAnsConcat = '';
+    $answeredPostCount = 0;
+    foreach ($postLabs as $qa) {
+        $ans = isset($qa['answer']) ? trim((string)$qa['answer']) : '';
+        if (mp_len($ans) >= 8) $answeredPostCount++;
+        $postAnsConcat .= ' ' . $ans;
+    }
     $reportText = isset($payload['report_text']) ? (string)$payload['report_text'] : '';
-    $discussion = trim((isset($payload['discussion']) ? (string)$payload['discussion'] : '') . "\n" . $reportText);
+    $discussion = trim($conclusion . "\n" . (isset($payload['discussion']) ? (string)$payload['discussion'] : '') . "\n" . $postAnsConcat . "\n" . $reportText);
     $rawError = isset($payload['error_pct']) ? (float)$payload['error_pct'] : null;
 
     // --- Pillar 1: Simulation & Data Mastery (40 Points) ---
