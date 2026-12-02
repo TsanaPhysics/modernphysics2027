@@ -280,7 +280,7 @@
                     <button type="button" class="series-tab" data-nf="4" onclick="selectSeries(4)">Brackett (IR)</button>
                     <button type="button" class="series-tab" data-nf="5" onclick="selectSeries(5)">Pfund (Far-IR)</button>
                 </div>
-                <div id="seriesDesc" style="font-size:0.78rem; color:#94a3b8; margin-bottom:4px;">อนุกรมบาลเมอร์ (n_f = 2) • ช่วงแสงที่ตามองเห็น (380–700 nm)</div>
+                <div id="seriesDesc" style="font-size:0.78rem; color:#94a3b8; margin-bottom:4px;">อนุกรมบาลเมอร์ (n<sub>f</sub> = 2) • ช่วงแสงที่ตามองเห็น (380–700 nm)</div>
                 <div class="spectrum-bar" id="spectrumBar" title="คลิกที่เส้นสเปกตรัมเพื่อให้อิเล็กตรอนกระโดดเปลี่ยนชั้น"></div>
                 <div class="spec-pills" id="specLinePills"></div>
                 <div id="specReadout" style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.1); font-size:0.8rem; color:#e2e8f0; font-family:'JetBrains Mono', monospace;">
@@ -360,7 +360,7 @@
             });
             const info = SERIES_INFO[nf];
             const desc = document.getElementById('seriesDesc');
-            if (desc) desc.textContent = `${info.name} (n_f = ${nf}) • ${info.region}`;
+            if (desc) desc.innerHTML = `${info.name} (n<sub>f</sub> = ${nf}) • ${info.region}`;
 
             const bar = document.getElementById('spectrumBar');
             const pills = document.getElementById('specLinePills');

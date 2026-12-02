@@ -113,6 +113,22 @@ export class Simulation {
         });
     }
 
+    updateElectronPosition(n) {
+        if (!this.electron) return;
+        this.isAnimating = false;
+        const r = 2.2 * (n || this.physics.initialOrbit || 1);
+        const angle = Math.atan2(this.electron.position.z, this.electron.position.x) || 0;
+        this.electron.position.set(r * Math.cos(angle), 0, r * Math.sin(angle));
+        this.updateOrbitFocus();
+    }
+
+    triggerTransition() {
+        const fromN = this.physics.initialOrbit;
+        const toN = this.physics.finalOrbit;
+        if (fromN === toN) return;
+        this.transition(fromN, toN);
+    }
+
     transition(fromN, toN) {
         this.isAnimating = true;
         const startR = 2.2 * fromN;

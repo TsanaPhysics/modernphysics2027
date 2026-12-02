@@ -24,6 +24,19 @@
   <link rel="stylesheet" href="css/panels.css">
   <link rel="stylesheet" href="css/meters.css">
   <link rel="stylesheet" href="css/ar.css">
+
+  <!-- MathJax 3 for Scientific Typography -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body class="flex flex-col min-h-screen select-none">
 
@@ -581,10 +594,8 @@
         <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-cyan-400">
           <h4 class="font-bold text-cyan-300 mb-1">1. ปรากฏการณ์โฟโตอิเล็กตริก (Photoelectric Effect — หน้า 16-23)</h4>
           <p>สมการโฟโตอิเล็กตริกของไอน์สไตน์:</p>
-          <div class="font-mono-tech bg-slate-950 p-2 rounded-lg text-cyan-200 my-1.5">
-            E = hν = hc / λ<br>
-            K_max = hν - Φ = e V_s<br>
-            V_s = (h / e) ν - (Φ / e)
+          <div class="bg-slate-950/90 border border-cyan-500/25 p-3 rounded-lg text-cyan-100 my-1.5 text-center overflow-x-auto">
+            $$E = h\nu = \frac{hc}{\lambda}, \qquad K_{\max} = h\nu - \Phi = e V_s, \qquad V_s = \left(\frac{h}{e}\right)\nu - \frac{\Phi}{e}$$
           </div>
           <p>เมื่อ $h = 6.626 \times 10^{-34}\text{ J}\cdot\text{s}$, $hc \approx 1240\text{ eV}\cdot\text{nm}$, $\Phi$ คือฟังก์ชันงาน (Work Function) ของโลหะ</p>
         </div>
@@ -592,36 +603,29 @@
         <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-amber-400">
           <h4 class="font-bold text-amber-300 mb-1">2. การกระเจิงของคอมป์ตัน (Compton Scattering — หน้า 24-32)</h4>
           <p>ความยาวคลื่นที่เลื่อนไปของโฟตอนรังสีเอ็กซ์หลังชนกับอิเล็กตรอนที่หยุดนิ่ง:</p>
-          <div class="font-mono-tech bg-slate-950 p-2 rounded-lg text-amber-200 my-1.5">
-            Δλ = λ' - λ₀ = λ_c (1 - cos θ)<br>
-            λ_c = h / (m_e c) = 0.00243 nm (2.426 pm)
+          <div class="bg-slate-950/90 border border-amber-500/25 p-3 rounded-lg text-amber-100 my-1.5 text-center overflow-x-auto">
+            $$\Delta\lambda = \lambda' - \lambda_0 = \lambda_C (1 - \cos\theta), \qquad \lambda_C = \frac{h}{m_e c} \approx 2.426\text{ pm}$$
           </div>
         </div>
 
         <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-emerald-400">
           <h4 class="font-bold text-emerald-300 mb-1">3. สมมติฐานเดอบรอยล์ &amp; การเลี้ยวเบนของอิเล็กตรอน (หน้า 37-50)</h4>
-          <div class="font-mono-tech bg-slate-950 p-2 rounded-lg text-emerald-200 my-1.5">
-            λ = h / p = h / √(2 m_e e ΔV) = 1.226 / √(ΔV) nm<br>
-            กฎของแบรกก์: 2 d sin θ = n λ (สำหรับ Davisson-Germer: d sin φ = n λ)
+          <div class="bg-slate-950/90 border border-emerald-500/25 p-3 rounded-lg text-emerald-100 my-1.5 text-center overflow-x-auto">
+            $$\lambda = \frac{h}{p} = \frac{h}{\sqrt{2 m_e e \Delta V}} \approx \frac{1.226}{\sqrt{\Delta V}}\text{ nm}, \qquad 2d\sin\theta = n\lambda$$
           </div>
         </div>
 
         <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-indigo-400">
           <h4 class="font-bold text-indigo-300 mb-1">4. กลศาสตร์ควอนตัม &amp; การลอดอุโมงค์ศักย์ (หน้า 86-127)</h4>
-          <div class="font-mono-tech bg-slate-950 p-2 rounded-lg text-indigo-200 my-1.5">
-            กล่องศักย์ 3 มิติ: E_(nx,ny,nz) = (h² / 8 m L²) (nx² + ny² + nz²)<br>
-            สัมประสิทธิ์การทะลุผ่าน (Tunneling): T ≈ e^(-2 K L), โดย K = √(2 m (U₀ - E)) / ℏ
+          <div class="bg-slate-950/90 border border-indigo-500/25 p-3 rounded-lg text-indigo-100 my-1.5 text-center overflow-x-auto">
+            $$E_{n_x,n_y,n_z} = \frac{h^2}{8 m L^2}\left(n_x^2 + n_y^2 + n_z^2\right), \qquad T \approx e^{-2\kappa L},\quad \kappa = \frac{\sqrt{2m(U_0 - E)}}{\hbar}$$
           </div>
         </div>
 
         <div class="glass-card p-3.5 rounded-xl border-l-4 border-l-rose-400">
           <h4 class="font-bold text-rose-300 mb-1">5. ทฤษฎีสัมพัทธภาพพิเศษ (Special Relativity — หน้า 141-175)</h4>
-          <div class="font-mono-tech bg-slate-950 p-2 rounded-lg text-rose-200 my-1.5">
-            γ = 1 / √(1 - β²),  β = u / c<br>
-            การยืดของเวลา: Δt = γ Δt₀<br>
-            การหดสั้นของความยาว: L = L₀ / γ = L₀ √(1 - β²)<br>
-            การบวกความเร็วสัมพัทธ์: v = (u + v') / (1 + uv'/c²)<br>
-            มวล พลังงาน และโมเมนตัม: E = γ m₀ c²,  E² = (pc)² + (m₀c²)²
+          <div class="bg-slate-950/90 border border-rose-500/25 p-3 rounded-lg text-rose-100 my-1.5 text-center overflow-x-auto">
+            $$\gamma = \frac{1}{\sqrt{1 - \beta^2}}, \qquad \Delta t = \gamma\Delta t_0, \qquad L = \frac{L_0}{\gamma}, \qquad E^2 = (pc)^2 + (m_0 c^2)^2$$
           </div>
         </div>
 

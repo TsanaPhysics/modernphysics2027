@@ -66,6 +66,10 @@
     }
 
     /* 3D Canvas container */
+    .viewport-3d-shell {
+      position: relative;
+      min-height: 460px;
+    }
     #canvas-container {
       width: 100%;
       height: 100%;
@@ -73,6 +77,41 @@
       top: 0;
       left: 0;
       z-index: 0;
+    }
+    #canvas-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* Crisp Scientific Equation Cards */
+    .math-formula-box {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(8, 47, 73, 0.38));
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-left: 3px solid #38bdf8;
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      margin: 0.5rem 0;
+      text-align: center;
+      overflow-x: auto;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 14px rgba(0, 0, 0, 0.35);
+      font-size: 0.95rem;
+      color: #e0f2fe;
+    }
+    .math-formula-box.amber {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(120, 53, 15, 0.32));
+      border-color: rgba(251, 191, 36, 0.34);
+      border-left-color: #fbbf24;
+      color: #fef3c7;
+    }
+    .math-formula-box.rose {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(136, 19, 55, 0.32));
+      border-color: rgba(251, 113, 133, 0.34);
+      border-left-color: #fb7185;
+      color: #ffe4e6;
+    }
+    .math-formula-box mjx-container[display="true"] {
+      margin: 0.15em 0 !important;
     }
 
     /* Animated pulse dot */
@@ -164,7 +203,7 @@
     <section class="lg:col-span-8 flex flex-col gap-3">
       
       <!-- 3D Canvas Box -->
-      <div class="relative rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-950 shadow-2xl h-[420px] sm:h-[480px] md:h-[540px]">
+      <div class="viewport-3d-shell relative rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-950 shadow-2xl h-[420px] sm:h-[480px] md:h-[540px]">
         
         <!-- Live WebGL Canvas Container -->
         <div id="canvas-container"></div>
@@ -307,32 +346,44 @@
 
     // --- 2. Master Three.js Scene Setup ---
     const container = document.getElementById('canvas-container');
-    let width = container.clientWidth;
-    let height = container.clientHeight;
+    let width = container.clientWidth || 820;
+    let height = container.clientHeight || 520;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x030712);
-    scene.fog = new THREE.FogExp2(0x030712, 0.015);
+    scene.fog = new THREE.FogExp2(0x030712, 0.012);
 
     const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 1000);
     camera.position.set(0, 10, 20);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
     container.appendChild(renderer.domElement);
 
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
 
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    // Studio PBR Lighting (Hemisphere + Key + Cool Fill + Warm Rim so metallic apparatus shines clearly)
+    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.75);
+    scene.add(hemiLight);
+    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.85);
     scene.add(ambientLight);
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
-    dirLight.position.set(10, 20, 15);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.45);
+    dirLight.position.set(12, 22, 16);
+    dirLight.castShadow = true;
     scene.add(dirLight);
+    const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
+    fillLight.position.set(-14, 12, -10);
+    scene.add(fillLight);
+    const rimLight = new THREE.PointLight(0xf59e0b, 1.1, 45);
+    rimLight.position.set(0, 14, -14);
+    scene.add(rimLight);
 
     // Reset Camera
     document.getElementById('btn-reset-cam').onclick = () => {
@@ -348,13 +399,40 @@
       }
     };
 
-    window.addEventListener('resize', () => {
-      width = container.clientWidth;
-      height = container.clientHeight;
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
-    });
+    function syncViewportSize() {
+      const w = container.clientWidth || 820;
+      const h = container.clientHeight || 520;
+      if (w > 0 && h > 0) {
+        width = w;
+        height = h;
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height);
+      }
+    }
+    window.addEventListener('resize', syncViewportSize);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(syncViewportSize).observe(container);
+    }
+
+    function typesetMath(elements) {
+      const targets = elements.filter(Boolean);
+      if (!targets.length) return;
+      const doTypeset = () => {
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          if (window.MathJax.typesetClear) window.MathJax.typesetClear(targets);
+          window.MathJax.typesetPromise(targets).catch(() => {});
+        }
+      };
+      if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+        window.MathJax.startup.promise.then(doTypeset).catch(() => {});
+      } else if (window.MathJax && window.MathJax.typesetPromise) {
+        doTypeset();
+      } else {
+        const script = document.getElementById('MathJax-script');
+        if (script) script.addEventListener('load', () => setTimeout(doTypeset, 50), { once: true });
+      }
+    }
 
     // --- 3. Dynamic Station Architecture & State ---
     let currentStation = 1;
@@ -365,7 +443,8 @@
     let paramV = 0.60;           // v/c ratio
     let paramEther = false;      // Ether wind enabled
     let paramAngle = 0;          // Doppler observation angle
-    let paramRestMass = 1.0;     // Rest mass (in MeV/c^2 or a.u.)
+    let paramRestMass = 938.27;  // Rest mass (MeV/c^2)
+    let station3Running = true;
     let animClock = 0;
     let particlesList = [];
 
@@ -374,8 +453,8 @@
       1: {
         title: "สถานีที่ 1: สมมติฐานของไอน์สไตน์และการทดลองไมเคิลสัน-มอร์เลย์",
         subtitle: "Einstein's Postulates & Michelson-Morley Interferometer (Null Result)",
-        camPos: [0, 14, 18],
-        target: [0, 0, 0],
+        camPos: [0, 13, 19],
+        target: [0, 0.5, 0],
         setup: setupStation1,
         update: updateStation1,
         renderControls: () => `
@@ -391,19 +470,19 @@
             </div>
           </div>
           <div>
-            <label class="block text-slate-300 font-medium mb-1">ความเร็วลมพัดอีเทอร์สมมติ (v_ether): <span id="lbl-ether" class="text-cyan-400 font-mono">${(paramEther ? 30 : 0)} km/s</span></label>
+            <label class="block text-slate-300 font-medium mb-1">ความเร็วลมพัดอีเทอร์สมมติ ($v_{\\text{ether}}$): <span id="lbl-ether" class="text-cyan-400 font-mono">${(paramEther ? 30 : 0)} km/s</span></label>
             <input type="range" id="slider-ether" min="0" max="60" value="${paramEther ? 30 : 0}" class="w-full">
           </div>
           <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 text-[11px] font-mono-tech text-slate-300">
-            ริ้วการแทรกสอด: <span id="fringe-status" class="text-emerald-400 font-bold">คงที่สมบูรณ์ (Null Shift ΔN = 0.00)</span>
+            ริ้วการแทรกสอด: <span id="fringe-status" class="text-emerald-400 font-bold">${paramEther ? 'เลื่อนตามทฤษฎีคลาสสิก (ΔN ≈ 0.0004)' : 'คงที่สมบูรณ์ (Null Shift ΔN = 0.00)'}</span>
           </div>
         `,
         attachEvents: () => {
           document.getElementById('btn-ether-off').onclick = () => { paramEther = false; switchStation(1); };
-          document.getElementById('btn-ether-on').onclick = () => { paramEther = true; switchStation(1); };
+          document.getElementById('btn-ether-on').onclick = () => { paramEther = true; switchStation(1); updateMetrics1(30); };
           const se = document.getElementById('slider-ether');
           se.oninput = () => {
-            paramEther = se.value > 0;
+            paramEther = parseFloat(se.value) > 0;
             document.getElementById('lbl-ether').textContent = se.value + ' km/s';
             updateMetrics1(se.value);
           };
@@ -411,27 +490,27 @@
         theory: `
           <h4 class="font-bold text-white text-sm mb-1">1. สมมติฐาน 2 ข้อของไอน์สไตน์ (Einstein's Postulates 1905)</h4>
           <p><strong class="text-cyan-300">ข้อที่ 1 (Principle of Relativity):</strong> กฎฟิสิกส์ทุกข้อมีรูปสมการเดียวกันในทุกกรอบอ้างอิงเฉื่อย (Inertial Reference Frames)</p>
-          <p><strong class="text-cyan-300">ข้อที่ 2 (Invariance of Light Speed):</strong> อัตราเร็วของแสงในสุญญากาศ ($c = 299,792,458\\text{ m/s}$) มีค่าคงตัวสัมบูรณ์เท่ากันเสมอในทุกกรอบอ้างอิงเฉื่อย โดยไม่ขึ้นกับความเร็วของผู้สังเกตหรือแหล่งกำเนิดแสง</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 my-1 text-center">
-            c = \\frac{1}{\\sqrt{\\mu_0 \\varepsilon_0}} \\approx 3.00 \\times 10^8 \\text{ m/s}
+          <p><strong class="text-cyan-300">ข้อที่ 2 (Invariance of Light Speed):</strong> อัตราเร็วของแสงในสุญญากาศ ($c = 299{,}792{,}458\\text{ m/s}$) มีค่าคงตัวสัมบูรณ์เท่ากันเสมอในทุกกรอบอ้างอิงเฉื่อย โดยไม่ขึ้นกับความเร็วของผู้สังเกตหรือแหล่งกำเนิดแสง</p>
+          <div class="math-formula-box">
+            $$c = \\frac{1}{\\sqrt{\\mu_0 \\varepsilon_0}} \\approx 3.00 \\times 10^8\\text{ m/s}$$
           </div>
-          <p class="text-slate-400 text-[11px]">การทดลองของไมเคิลสัน-มอร์เลย์ (1887) ล้มเหลวในการตรวจจับลมพัดอีเทอร์ (Null Result) ซึ่งเป็นหลักฐานยืนยันความถูกต้องของสมมติฐานไอน์สไตน์</p>
+          <p class="text-slate-400 text-[11px]">การทดลองของไมเคิลสัน-มอร์เลย์ (1887) คาดการณ์การเลื่อนริ้ว $\\Delta N = \\frac{2Lv^2}{\\lambda c^2}$ แต่ผลวัดจริงเป็นศูนย์ (Null Result) ยืนยันความถูกต้องของสมมติฐานไอน์สไตน์</p>
         `,
         metrics: () => `
           <div class="glass-card p-3 border-l-4 border-l-cyan-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">ความเร็วแสง c</div>
+            <div class="text-[11px] text-slate-400">ความเร็วแสง $c$</div>
             <div class="text-sm font-bold text-cyan-300 font-mono-tech">299,792 km/s</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-amber-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">ลมพัดอีเทอร์ v_e</div>
-            <div id="m-ether" class="text-sm font-bold text-amber-300 font-mono-tech">0.0 km/s</div>
+            <div class="text-[11px] text-slate-400">ลมพัดอีเทอร์ $v_e$</div>
+            <div id="m-ether" class="text-sm font-bold text-amber-300 font-mono-tech">${paramEther ? '30.0' : '0.0'} km/s</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-emerald-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">การเลื่อนของริ้วแทรกสอด ΔN</div>
-            <div id="m-fringe" class="text-sm font-bold text-emerald-400 font-mono-tech">0.000 ริ้ว</div>
+            <div class="text-[11px] text-slate-400">การเลื่อนริ้วแทรกสอด $\\Delta N$</div>
+            <div id="m-fringe" class="text-sm font-bold text-emerald-400 font-mono-tech">0.0000 ริ้ว</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-purple-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">ผลการทดลอง</div>
+            <div class="text-[11px] text-slate-400">ผลการทดลองจริง</div>
             <div class="text-sm font-bold text-purple-300 font-mono-tech">NULL RESULT ✅</div>
           </div>
         `
@@ -440,23 +519,23 @@
       2: {
         title: "สถานีที่ 2: การแปลงกาล-อวกาศ แบบกาลิเลียนและลอเรนตซ์ (3D Light Cone)",
         subtitle: "Galilean vs. Lorentz Spacetime Transformations & Minkowski Light Cone",
-        camPos: [0, 10, 22],
-        target: [0, 0, 0],
+        camPos: [0, 12, 22],
+        target: [0, 5.5, 0],
         setup: setupStation2,
         update: updateStation2,
         renderControls: () => `
           <div>
-            <label class="block text-slate-300 font-medium mb-1">ความเร็วสัมพัทธ์ (v/c): <span id="lbl-v" class="text-cyan-400 font-mono">${paramV.toFixed(2)} c</span></label>
+            <label class="block text-slate-300 font-medium mb-1">ความเร็วสัมพัทธ์ ($v/c$): <span id="lbl-v" class="text-cyan-400 font-mono">${paramV.toFixed(2)} c</span></label>
             <input type="range" id="slider-v" min="0" max="0.95" step="0.01" value="${paramV}" class="w-full">
           </div>
           <div class="grid grid-cols-2 gap-2 mt-2">
-            <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
-              <span class="text-[10px] text-slate-400">กาลิเลียน:</span>
-              <div class="text-xs font-mono text-amber-300">t' = t (เวลาสัมบูรณ์)</div>
+            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+              <span class="text-[10px] text-slate-400 block mb-0.5">กาลิเลียน:</span>
+              <div class="text-xs text-amber-300">$t' = t$ (เวลาสัมบูรณ์)</div>
             </div>
-            <div class="bg-slate-950 p-2 rounded-lg border border-slate-800">
-              <span class="text-[10px] text-slate-400">ลอเรนตซ์:</span>
-              <div class="text-xs font-mono text-cyan-300">t' = γ(t - vx/c²)</div>
+            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+              <span class="text-[10px] text-slate-400 block mb-0.5">ลอเรนตซ์:</span>
+              <div class="text-xs text-cyan-300">$t' = \\gamma\\left(t - \\dfrac{vx}{c^2}\\right)$</div>
             </div>
           </div>
         `,
@@ -471,30 +550,30 @@
         theory: `
           <h4 class="font-bold text-white text-sm mb-1">2. การแปลงกาล-อวกาศ (Spacetime Transformations)</h4>
           <p><strong class="text-amber-300">การแปลงกาลิเลียน (Galilean Transform):</strong> สันนิษฐานว่าเวลาเป็นสากลและสัมบูรณ์ ($t' = t$)</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-amber-300 text-xs my-1">
-            x' = x - vt, \\quad y' = y, \\quad z' = z, \\quad t' = t
+          <div class="math-formula-box amber">
+            $$x' = x - vt, \\quad y' = y, \\quad z' = z, \\quad t' = t$$
           </div>
           <p><strong class="text-cyan-300">การแปลงลอเรนตซ์ (Lorentz Transform):</strong> กาลและอวกาศเชื่อมโยงเป็นโครงสร้าง 4 มิติ (Minkowski Spacetime)</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1">
-            x' = \\gamma (x - vt), \\quad t' = \\gamma \\left(t - \\frac{vx}{c^2}\\right), \\quad \\gamma = \\frac{1}{\\sqrt{1 - v^2/c^2}}
+          <div class="math-formula-box">
+            $$\\begin{aligned} x' &= \\gamma (x - vt), \\quad t' = \\gamma \\left(t - \\frac{vx}{c^2}\\right) \\\\[4pt] \\gamma &= \\frac{1}{\\sqrt{1 - v^2/c^2}} \\end{aligned}$$
           </div>
           <p class="text-slate-400 text-[11px]">กรวยแสง (Light Cone) แบ่งกาลอวกาศออกเป็น Timelike ($s^2 > 0$), Lightlike ($s^2 = 0$) และ Spacelike ($s^2 < 0$)</p>
         `,
         metrics: () => `
           <div class="glass-card p-3 border-l-4 border-l-cyan-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">Lorentz Factor γ</div>
+            <div class="text-[11px] text-slate-400">ตัวคูณลอเรนตซ์ $\\gamma$</div>
             <div id="m-gamma2" class="text-sm font-bold text-cyan-300 font-mono-tech">1.250</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-indigo-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">อัตราเร็ว v/c</div>
+            <div class="text-[11px] text-slate-400">อัตราเร็วสัมพัทธ์ $v/c$</div>
             <div id="m-beta2" class="text-sm font-bold text-indigo-300 font-mono-tech">${paramV.toFixed(2)} c</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-emerald-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">การเอียงระนาบกาลเวลา</div>
-            <div id="m-tilt" class="text-sm font-bold text-emerald-400 font-mono-tech">36.9°</div>
+            <div class="text-[11px] text-slate-400">การเอียงระนาบพร้อมกัน $\\alpha$</div>
+            <div id="m-tilt" class="text-sm font-bold text-emerald-400 font-mono-tech">31.0°</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-rose-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">ช่วงกาลอวกาศ s²</div>
+            <div class="text-[11px] text-slate-400">ช่วงกาลอวกาศ $s^2$</div>
             <div class="text-sm font-bold text-rose-300 font-mono-tech">INVARIANT (คงตัว)</div>
           </div>
         `
@@ -502,19 +581,19 @@
 
       3: {
         title: "สถานีที่ 3: การยืดของเวลา และการหดสั้นของความยาว (Light Clock 3D)",
-        subtitle: "Time Dilation & Length Contraction with Relativistic Starship",
-        camPos: [0, 8, 20],
-        target: [0, 0, 0],
+        subtitle: "Time Dilation & Length Contraction with Relativistic Linear Air Track",
+        camPos: [0, 8.5, 20],
+        target: [0, 2.2, 0],
         setup: setupStation3,
         update: updateStation3,
         renderControls: () => `
           <div>
-            <label class="block text-slate-300 font-medium mb-1">ความเร็วยานอวกาศ (v/c): <span id="lbl-v3" class="text-cyan-400 font-mono">${paramV.toFixed(2)} c</span></label>
+            <label class="block text-slate-300 font-medium mb-1">ความเร็วยาน/แอร์แทร็ก ($v/c$): <span id="lbl-v3" class="text-cyan-400 font-mono">${paramV.toFixed(2)} c</span></label>
             <input type="range" id="slider-v3" min="0" max="0.98" step="0.01" value="${paramV}" class="w-full">
           </div>
           <div class="flex items-center gap-2 mt-2">
             <button id="btn-clock-toggle" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition">
-              ⏸️ หยุด / เดินเวลาต่อ
+              ${station3Running ? '⏸️ หยุดชั่วคราว' : '▶️ เดินเวลาต่อ'}
             </button>
             <button id="btn-clock-reset" class="py-1.5 px-3 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
               🔄 รีเซ็ต
@@ -528,10 +607,9 @@
             document.getElementById('lbl-v3').textContent = paramV.toFixed(2) + ' c';
             updateMetrics3();
           };
-          let running = true;
           document.getElementById('btn-clock-toggle').onclick = () => {
-            running = !running;
-            document.getElementById('btn-clock-toggle').textContent = running ? '⏸️ หยุด' : '▶️ เล่นต่อ';
+            station3Running = !station3Running;
+            document.getElementById('btn-clock-toggle').textContent = station3Running ? '⏸️ หยุดชั่วคราว' : '▶️ เดินเวลาต่อ';
           };
           document.getElementById('btn-clock-reset').onclick = () => {
             animClock = 0;
@@ -539,31 +617,31 @@
         },
         theory: `
           <h4 class="font-bold text-white text-sm mb-1">3. การยืดของเวลา &amp; การหดสั้นของความยาว</h4>
-          <p><strong class="text-cyan-300">การยืดของเวลา (Time Dilation):</strong> เวลาในกรอบที่เคลื่อนที่จะเดินช้ากว่าเวลาแท้จริง ($t_0$)</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
-            \\Delta t = \\gamma \\Delta t_0 = \\frac{\\Delta t_0}{\\sqrt{1 - v^2/c^2}} \\ge \\Delta t_0
+          <p><strong class="text-cyan-300">การยืดของเวลา (Time Dilation):</strong> เวลาในกรอบที่เคลื่อนที่จะเดินช้ากว่าเวลาแท้จริง ($\\Delta t_0$)</p>
+          <div class="math-formula-box">
+            $$\\Delta t = \\gamma \\Delta t_0 = \\frac{\\Delta t_0}{\\sqrt{1 - v^2/c^2}} \\ge \\Delta t_0$$
           </div>
           <p><strong class="text-amber-300">การหดสั้นของความยาว (Length Contraction):</strong> ความยาวของวัตถุขนานกับทิศทางการเคลื่อนที่จะหดสั้นลงเมื่อวัดจากกรอบอ้างอิงภายนอก</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-amber-300 text-xs my-1 text-center">
-            L = \\frac{L_0}{\\gamma} = L_0 \\sqrt{1 - v^2/c^2} \\le L_0
+          <div class="math-formula-box amber">
+            $$L = \\frac{L_0}{\\gamma} = L_0 \\sqrt{1 - v^2/c^2} \\le L_0$$
           </div>
         `,
         metrics: () => `
           <div class="glass-card p-3 border-l-4 border-l-cyan-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">Lorentz Factor γ</div>
+            <div class="text-[11px] text-slate-400">ตัวคูณลอเรนตซ์ $\\gamma$</div>
             <div id="m-gamma3" class="text-sm font-bold text-cyan-300 font-mono-tech">1.250</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-emerald-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">เวลาแท้จริงในยาน t₀</div>
+            <div class="text-[11px] text-slate-400">เวลาแท้จริงในยาน $t_0$</div>
             <div id="m-t0" class="text-sm font-bold text-emerald-400 font-mono-tech">0.00 s</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-amber-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">เวลาผู้สังเกตบนโลก t</div>
+            <div class="text-[11px] text-slate-400">เวลาผู้สังเกตบนโลก $t$</div>
             <div id="m-t" class="text-sm font-bold text-amber-300 font-mono-tech">0.00 s</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-rose-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">ความยาวหดสั้น L</div>
-            <div id="m-len" class="text-sm font-bold text-rose-300 font-mono-tech">80.0 m (L₀=100)</div>
+            <div class="text-[11px] text-slate-400">ความยาวหดสั้น $L$ ($L_0=100\\text{ m}$)</div>
+            <div id="m-len" class="text-sm font-bold text-rose-300 font-mono-tech">80.0 m</div>
           </div>
         `
       },
@@ -571,17 +649,17 @@
       4: {
         title: "สถานีที่ 4: ปรากฏการณ์ดอปเพลอร์สัมพัทธภาพ (Relativistic Doppler Effect)",
         subtitle: "Longitudinal & Transverse Relativistic Optical Doppler Shift",
-        camPos: [0, 16, 20],
-        target: [0, 0, 0],
+        camPos: [0, 14, 20],
+        target: [0, 1.5, 0],
         setup: setupStation4,
         update: updateStation4,
         renderControls: () => `
           <div>
-            <label class="block text-slate-300 font-medium mb-1">ความเร็วแหล่งกำเนิดแสง (v/c): <span id="lbl-v4" class="text-cyan-400 font-mono">${paramV.toFixed(2)} c</span></label>
+            <label class="block text-slate-300 font-medium mb-1">ความเร็วแหล่งกำเนิดแสง ($v/c$): <span id="lbl-v4" class="text-cyan-400 font-mono">${paramV.toFixed(2)} c</span></label>
             <input type="range" id="slider-v4" min="0" max="0.95" step="0.01" value="${paramV}" class="w-full">
           </div>
           <div>
-            <label class="block text-slate-300 font-medium mb-1">มุมผู้สังเกตเทียบแนวเคลื่อนที่ (&theta;): <span id="lbl-ang" class="text-cyan-400 font-mono">${paramAngle}°</span></label>
+            <label class="block text-slate-300 font-medium mb-1">มุมผู้สังเกตเทียบแนวเคลื่อนที่ ($\\theta$): <span id="lbl-ang" class="text-cyan-400 font-mono">${paramAngle}°</span></label>
             <input type="range" id="slider-ang" min="0" max="180" step="15" value="${paramAngle}" class="w-full">
           </div>
           <button id="btn-play-doppler" class="w-full py-1.5 rounded-lg text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition flex items-center justify-center gap-1.5 shadow">
@@ -611,34 +689,34 @@
         },
         theory: `
           <h4 class="font-bold text-white text-sm mb-1">4. ปรากฏการณ์ดอปเพลอร์สัมพัทธภาพ</h4>
-          <p><strong class="text-cyan-300">แนวตามยาว (เคลื่อนที่เข้าหา &theta; = 0°):</strong> แสงเลื่อนไปทางน้ำเงิน (Blueshift)</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
-            f_{\\text{obs}} = f_0 \\sqrt{\\frac{1 + \\beta}{1 - \\beta}} > f_0
+          <p><strong class="text-cyan-300">แนวตามยาว (เคลื่อนที่เข้าหา $\\theta = 0^\\circ$):</strong> แสงเลื่อนไปทางน้ำเงิน (Blueshift)</p>
+          <div class="math-formula-box">
+            $$f_{\\text{obs}} = f_0 \\sqrt{\\frac{1 + \\beta}{1 - \\beta}} > f_0$$
           </div>
-          <p><strong class="text-rose-300">แนวตามยาว (เคลื่อนที่หนีออก &theta; = 180°):</strong> แสงเลื่อนไปทางแดง (Redshift)</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-rose-300 text-xs my-1 text-center">
-            f_{\\text{obs}} = f_0 \\sqrt{\\frac{1 - \\beta}{1 + \\beta}} < f_0
+          <p><strong class="text-rose-300">แนวตามยาว (เคลื่อนที่หนีออก $\\theta = 180^\\circ$):</strong> แสงเลื่อนไปทางแดง (Redshift)</p>
+          <div class="math-formula-box rose">
+            $$f_{\\text{obs}} = f_0 \\sqrt{\\frac{1 - \\beta}{1 + \\beta}} < f_0$$
           </div>
-          <p><strong class="text-amber-300">แนวขวาง (Transverse Doppler &theta; = 90°):</strong> ผลลัพธ์เฉพาะของสัมพัทธภาพพิเศษจาก Time Dilation เพียวๆ!</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-amber-300 text-xs my-1 text-center">
-            f_{\\text{trans}} = \\frac{f_0}{\\gamma} = f_0 \\sqrt{1 - \\beta^2}
+          <p><strong class="text-amber-300">แนวขวาง (Transverse Doppler $\\theta = 90^\\circ$):</strong> ผลลัพธ์เฉพาะของสัมพัทธภาพพิเศษจาก Time Dilation</p>
+          <div class="math-formula-box amber">
+            $$f_{\\text{trans}} = \\frac{f_0}{\\gamma} = f_0 \\sqrt{1 - \\beta^2}$$
           </div>
         `,
         metrics: () => `
           <div class="glass-card p-3 border-l-4 border-l-cyan-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">ความถี่สังเกต f_obs</div>
+            <div class="text-[11px] text-slate-400">ความถี่สังเกต $f_{\\text{obs}}$</div>
             <div id="m-fobs" class="text-sm font-bold text-cyan-300 font-mono-tech">880 Hz (2.00x)</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-purple-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">การเลื่อนสเปกตรัม z</div>
+            <div class="text-[11px] text-slate-400">การเลื่อนสเปกตรัม $z$</div>
             <div id="m-z" class="text-sm font-bold text-purple-300 font-mono-tech">-0.500 (Blue)</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-amber-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">ความยาวคลื่น &lambda;_obs</div>
+            <div class="text-[11px] text-slate-400">ความยาวคลื่น $\\lambda_{\\text{obs}}$</div>
             <div id="m-lam" class="text-sm font-bold text-amber-300 font-mono-tech">275 nm (UV)</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-emerald-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">Transverse Factor</div>
+            <div class="text-[11px] text-slate-400">แฟกเตอร์แนวขวาง $1/\\gamma$</div>
             <div id="m-trans" class="text-sm font-bold text-emerald-400 font-mono-tech">0.800</div>
           </div>
         `
@@ -646,18 +724,18 @@
 
       5: {
         title: "สถานีที่ 5: โมเมนตัมและพลังงานเชิงสัมพัทธภาพ (Synchrotron Beamline)",
-        subtitle: "Relativistic Momentum & Kinetic Energy Divergence as v -> c",
+        subtitle: "Relativistic Momentum & Kinetic Energy Divergence as v → c",
         camPos: [0, 12, 22],
-        target: [0, 0, 0],
+        target: [0, 1.8, 0],
         setup: setupStation5,
         update: updateStation5,
         renderControls: () => `
           <div>
-            <label class="block text-slate-300 font-medium mb-1">ความเร็วอนุภาค (v/c): <span id="lbl-v5" class="text-cyan-400 font-mono">${paramV.toFixed(3)} c</span></label>
+            <label class="block text-slate-300 font-medium mb-1">ความเร็วอนุภาค ($v/c$): <span id="lbl-v5" class="text-cyan-400 font-mono">${paramV.toFixed(3)} c</span></label>
             <input type="range" id="slider-v5" min="0" max="0.999" step="0.005" value="${paramV}" class="w-full">
           </div>
           <div>
-            <label class="block text-slate-300 font-medium mb-1">มวลนิ่งของอนุภาค (m₀): <span id="lbl-m0" class="text-cyan-400 font-mono">โปรตอน (938 MeV/c²)</span></label>
+            <label class="block text-slate-300 font-medium mb-1">มวลนิ่งของอนุภาค ($m_0$):</label>
             <select id="sel-particle" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-cyan-300">
               <option value="938.27">โปรตอน (Proton: m₀ = 938.3 MeV/c²)</option>
               <option value="0.511">อิเล็กตรอน (Electron: m₀ = 0.511 MeV/c²)</option>
@@ -673,38 +751,40 @@
             updateMetrics5();
           };
           const sp = document.getElementById('sel-particle');
+          sp.value = String(paramRestMass || 938.27);
           sp.onchange = () => {
             paramRestMass = parseFloat(sp.value);
             updateMetrics5();
           };
+          updateMetrics5();
         },
         theory: `
           <h4 class="font-bold text-white text-sm mb-1">5. โมเมนตัม &amp; พลังงานเชิงสัมพัทธภาพ</h4>
           <p><strong class="text-cyan-300">โมเมนตัมเชิงสัมพัทธภาพ (Relativistic Momentum):</strong></p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
-            p = \\gamma m_0 v = \\frac{m_0 v}{\\sqrt{1 - v^2/c^2}}
+          <div class="math-formula-box">
+            $$p = \\gamma m_0 v = \\frac{m_0 v}{\\sqrt{1 - v^2/c^2}}$$
           </div>
-          <p>เมื่อ $v \\to c$ โมเมนตัมจะลู่เข้าสู่อนันต์ ($p \\to \\infty$) จึงต้องใช้แรงและพลังงานมหาศาลเร่งอนุภาค</p>
+          <p>เมื่อ $v \\to c$ โมเมนตัมจะลู่เข้าสู่อนันต์ ($p \\to \\infty$) จึงต้องใช้แรงและพลังงานมหาศาลเร่งอนุภาคในวงแหวนซิงโครตรอน</p>
           <p><strong class="text-amber-300">พลังงานจลน์เชิงสัมพัทธภาพ (Relativistic Kinetic Energy):</strong></p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-amber-300 text-xs my-1 text-center">
-            K = E - E_0 = (\\gamma - 1) m_0 c^2
+          <div class="math-formula-box amber">
+            $$K = E - E_0 = (\\gamma - 1) m_0 c^2$$
           </div>
         `,
         metrics: () => `
           <div class="glass-card p-3 border-l-4 border-l-cyan-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">Lorentz Factor γ</div>
+            <div class="text-[11px] text-slate-400">ตัวคูณลอเรนตซ์ $\\gamma$</div>
             <div id="m-gamma5" class="text-sm font-bold text-cyan-300 font-mono-tech">1.250</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-amber-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">โมเมนตัมสัมพัทธ์ p</div>
+            <div class="text-[11px] text-slate-400">โมเมนตัมสัมพัทธ์ $p$</div>
             <div id="m-p" class="text-sm font-bold text-amber-300 font-mono-tech">703.7 MeV/c</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-emerald-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานจลน์ K</div>
+            <div class="text-[11px] text-slate-400">พลังงานจลน์ $K$</div>
             <div id="m-k" class="text-sm font-bold text-emerald-400 font-mono-tech">234.6 MeV</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-rose-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานรวม E = γm₀c²</div>
+            <div class="text-[11px] text-slate-400">พลังงานรวม $E = \\gamma m_0 c^2$</div>
             <div id="m-etot" class="text-sm font-bold text-rose-300 font-mono-tech">1,172.8 MeV</div>
           </div>
         `
@@ -714,16 +794,16 @@
         title: "สถานีที่ 6: ความสมมูลระหว่างมวลและพลังงาน (E = mc² & Invariant Mass)",
         subtitle: "Mass-Energy Equivalence, Invariant Mass & Pair Annihilation Chamber",
         camPos: [0, 12, 22],
-        target: [0, 0, 0],
+        target: [0, 3.5, 0],
         setup: setupStation6,
         update: updateStation6,
         renderControls: () => `
           <div>
-            <label class="block text-slate-300 font-medium mb-1">มวลสารที่เปลี่ยนเป็นพลังงาน (Δm): <span id="lbl-dm" class="text-cyan-400 font-mono">1.00 กรัม</span></label>
+            <label class="block text-slate-300 font-medium mb-1">มวลสารที่เปลี่ยนเป็นพลังงาน ($\\Delta m$): <span id="lbl-dm" class="text-cyan-400 font-mono">1.00 กรัม</span></label>
             <input type="range" id="slider-dm" min="0.1" max="10.0" step="0.1" value="1.0" class="w-full">
           </div>
           <button id="btn-annihilate" class="w-full py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 to-rose-600 text-slate-950 hover:opacity-90 transition shadow flex items-center justify-center gap-1.5">
-            <span>💥</span> จำลองการประลัย (Pair Annihilation: e⁻ + e⁺ → 2γ)
+            <span>💥</span> จำลองการประลัย ($e^- + e^+ \\to 2\\gamma$)
           </button>
         `,
         attachEvents: () => {
@@ -741,31 +821,31 @@
         theory: `
           <h4 class="font-bold text-white text-sm mb-1">6. ความสมมูลระหว่างมวลและพลังงาน ($E_0 = m_0 c^2$)</h4>
           <p>มวลนิ่งของสสารคือรูปแบบหนึ่งของพลังงานที่มีความเข้มข้นมหาศาล:</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-amber-300 text-xs my-1 text-center">
-            E_0 = m_0 c^2
+          <div class="math-formula-box amber">
+            $$E_0 = m_0 c^2$$
           </div>
-          <p><strong class="text-cyan-300">ความสัมพันธ์ระหว่างพลังงานและโมเมนตัม (Energy-Momentum Invariant):</strong></p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
-            E^2 = (pc)^2 + (m_0 c^2)^2
+          <p><strong class="text-cyan-300">ความสัมพันธ์ไม่แปรเปลี่ยนระหว่างพลังงานและโมเมนตัม (Energy-Momentum Invariant):</strong></p>
+          <div class="math-formula-box">
+            $$E^2 = (pc)^2 + (m_0 c^2)^2$$
           </div>
           <p class="text-slate-400 text-[11px]">สำหรับโฟตอนซึ่งไม่มีมวลนิ่ง ($m_0 = 0$) สมการจะลดรูปเหลือ $E = pc$</p>
         `,
         metrics: () => `
           <div class="glass-card p-3 border-l-4 border-l-amber-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานปลดปล่อย E = mc²</div>
+            <div class="text-[11px] text-slate-400">พลังงานปลดปล่อย $E = \\Delta m c^2$</div>
             <div id="m-joules" class="text-sm font-bold text-amber-300 font-mono-tech">8.99 × 10¹³ J</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-rose-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">เทียบเท่าวินาศกรรม TNT</div>
+            <div class="text-[11px] text-slate-400">เทียบเท่าระเบิด TNT</div>
             <div id="m-tnt" class="text-sm font-bold text-rose-300 font-mono-tech">21.5 กิโลตัน</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-cyan-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานไฟฟ้า (kWh)</div>
+            <div class="text-[11px] text-slate-400">พลังงานไฟฟ้า (kWh)</div>
             <div id="m-kwh" class="text-sm font-bold text-cyan-300 font-mono-tech">25.0 ล้าน kWh</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-emerald-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">Invariant Interval</div>
-            <div class="text-sm font-bold text-emerald-400 font-mono-tech">E² - (pc)² = m₀²c⁴</div>
+            <div class="text-[11px] text-slate-400">ความไม่แปรเปลี่ยนสัมพัทธภาพ</div>
+            <div class="text-xs sm:text-sm font-bold text-emerald-400">$E^2 - (pc)^2 = m_0^2 c^4$</div>
           </div>
         `
       }
@@ -791,16 +871,17 @@
       document.getElementById('station-title').textContent = st.title;
       document.getElementById('station-subtitle').textContent = st.subtitle;
 
-      // Update Sidebar Controls & Theory
-      document.getElementById('station-controls').innerHTML = st.renderControls();
-      document.getElementById('theory-content').innerHTML = st.theory;
-      document.getElementById('metrics-bar').innerHTML = st.metrics();
+      // Update Sidebar Controls, Theory & Metrics
+      const controlsEl = document.getElementById('station-controls');
+      const theoryEl = document.getElementById('theory-content');
+      const metricsEl = document.getElementById('metrics-bar');
+      controlsEl.innerHTML = st.renderControls();
+      theoryEl.innerHTML = st.theory;
+      metricsEl.innerHTML = st.metrics();
       st.attachEvents();
 
-      // Trigger MathJax typeset
-      if (window.MathJax && window.MathJax.typesetPromise) {
-        window.MathJax.typesetPromise([document.getElementById('theory-content')]);
-      }
+      // Trigger MathJax typeset across all dynamic panels
+      typesetMath([controlsEl, theoryEl, metricsEl]);
 
       // Clear 3D Group
       while (stationGroup.children.length > 0) {
@@ -814,6 +895,7 @@
 
       // Build 3D Station Scene
       st.setup();
+      syncViewportSize();
     }
 
     function resetCameraForStation(stationNum) {
@@ -1412,7 +1494,9 @@
 
     function updateStation3() {
       const gamma = 1 / Math.sqrt(Math.max(0.001, 1 - paramV * paramV));
-      animClock += 0.025;
+      if (station3Running) {
+        animClock += 0.025;
+      }
 
       if (airGliderGroup) {
         // Real-time Length Contraction: Scale glider along X-axis by 1/gamma!
@@ -1431,10 +1515,14 @@
       }
 
       // Live metrics update
-      document.getElementById('m-t0').textContent = (animClock / gamma).toFixed(2) + ' s';
-      document.getElementById('m-t').textContent = animClock.toFixed(2) + ' s';
-      document.getElementById('m-len').textContent = (100 / gamma).toFixed(1) + ' m (L₀=100)';
-      document.getElementById('m-gamma3').textContent = gamma.toFixed(3);
+      const elT0 = document.getElementById('m-t0');
+      const elT = document.getElementById('m-t');
+      const elLen = document.getElementById('m-len');
+      const elGam = document.getElementById('m-gamma3');
+      if (elT0) elT0.textContent = (animClock / gamma).toFixed(2) + ' s';
+      if (elT) elT.textContent = animClock.toFixed(2) + ' s';
+      if (elLen) elLen.textContent = (100 / gamma).toFixed(1) + ' m';
+      if (elGam) elGam.textContent = gamma.toFixed(3);
     }
 
     function updateMetrics3() {
@@ -1704,6 +1792,15 @@
         annElectron.position.x = -3.5 + Math.abs(cycle) * 3.4;
         annPositron.position.x = 3.5 - Math.abs(cycle) * 3.4;
       }
+      for (let i = particlesList.length - 1; i >= 0; i--) {
+        const p = particlesList[i];
+        if (p.userData.vy) p.position.z += p.userData.vy;
+        p.userData.life--;
+        if (p.userData.life <= 0) {
+          stationGroup.remove(p);
+          particlesList.splice(i, 1);
+        }
+      }
     }
 
     function updateMetrics6(grams) {
@@ -1728,6 +1825,31 @@
         stationGroup.add(gammaBeam);
         particlesList.push(gammaBeam);
       }
+    }
+
+    // --- 6. 60 FPS Master Render Loop ---
+    let lastTime = performance.now();
+    let frameCount = 0;
+    const fpsElem = document.getElementById('fps-counter');
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      frameCount++;
+      const now = performance.now();
+      if (now - lastTime >= 1000) {
+        if (fpsElem) fpsElem.textContent = frameCount;
+        frameCount = 0;
+        lastTime = now;
+      }
+
+      controls.update();
+
+      if (stations[currentStation] && stations[currentStation].update) {
+        stations[currentStation].update();
+      }
+
+      renderer.render(scene, camera);
     }
 
     // Initialize Station 1

@@ -58,11 +58,24 @@
         },
 
         renderMath: function (elements) {
-            if (window.MathJax && window.MathJax.typesetPromise) {
-                const target = elements ? (Array.isArray(elements) ? elements : [elements]) : undefined;
-                window.MathJax.typesetPromise(target).catch(err => {
-                    console.warn('MathJax typeset error:', err);
-                });
+            const run = () => {
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    const target = elements ? (Array.isArray(elements) ? elements : [elements]) : undefined;
+                    if (target && window.MathJax.typesetClear) window.MathJax.typesetClear(target);
+                    window.MathJax.typesetPromise(target).catch(err => {
+                        console.warn('MathJax typeset error:', err);
+                    });
+                }
+            };
+            if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+                window.MathJax.startup.promise.then(run).catch(() => {});
+            } else if (window.MathJax && window.MathJax.typesetPromise) {
+                run();
+            } else {
+                const script = document.getElementById('MathJax-script');
+                if (script) {
+                    script.addEventListener('load', () => setTimeout(() => this.renderMath(elements), 60), { once: true });
+                }
             }
         },
 

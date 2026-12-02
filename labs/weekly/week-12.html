@@ -106,14 +106,61 @@
     <script>
         window.MathJax = {
             tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['9477', '9477'], ['\\[', '\\]']],
+                inlineMath: [['$', '$'], ['\(', '\)']],
+                displayMath: [['$$', '$$'], ['\[', '\]']],
                 processEscapes: true
             },
             options: {
                 skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
             }
         };
+        (function () {
+            const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+            if (!desc || !desc.set) return;
+            const pending = new Set();
+            let timer = null;
+            function flushMath() {
+                timer = null;
+                if (!pending.size) return;
+                const els = Array.from(pending).filter(el => el && el.isConnected);
+                pending.clear();
+                if (!els.length) return;
+                const run = () => {
+                    if (window.MathJax && window.MathJax.typesetPromise) {
+                        if (window.MathJax.typesetClear) window.MathJax.typesetClear(els);
+                        window.MathJax.typesetPromise(els).catch(() => {});
+                    }
+                };
+                if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+                    window.MathJax.startup.promise.then(run).catch(() => {});
+                } else if (window.MathJax && window.MathJax.typesetPromise) {
+                    run();
+                } else {
+                    els.forEach(e => pending.add(e));
+                    timer = setTimeout(flushMath, 120);
+                }
+            }
+            Object.defineProperty(Element.prototype, 'innerHTML', {
+                configurable: true,
+                enumerable: desc.enumerable,
+                get: desc.get,
+                set: function (val) {
+                    const str = String(val == null ? '' : val);
+                    if (str.indexOf('$') !== -1 && !(this.closest && this.closest('mjx-container'))) {
+                        if (this.__lastMathHTML === str && !this.querySelector('input,select,textarea') && (pending.has(this) || this.querySelector('mjx-container'))) {
+                            return;
+                        }
+                        this.__lastMathHTML = str;
+                        desc.set.call(this, str);
+                        pending.add(this);
+                        if (!timer) timer = setTimeout(flushMath, 35);
+                        return;
+                    }
+                    this.__lastMathHTML = null;
+                    desc.set.call(this, val);
+                }
+            });
+        })();
     </script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>

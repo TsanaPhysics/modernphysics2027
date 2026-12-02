@@ -63,6 +63,10 @@
       box-shadow: 0 4px 18px rgba(217, 119, 6, 0.45);
     }
 
+    .viewport-3d-shell {
+      position: relative;
+      min-height: 480px;
+    }
     #canvas-container {
       width: 100%;
       height: 100%;
@@ -70,6 +74,40 @@
       top: 0;
       left: 0;
       z-index: 0;
+    }
+    #canvas-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .math-formula-box {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(8, 47, 73, 0.38));
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-left: 3px solid #38bdf8;
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      margin: 0.5rem 0;
+      text-align: center;
+      overflow-x: auto;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 14px rgba(0, 0, 0, 0.35);
+      font-size: 0.95rem;
+      color: #e0f2fe;
+    }
+    .math-formula-box.amber {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(120, 53, 15, 0.32));
+      border-color: rgba(251, 191, 36, 0.34);
+      border-left-color: #fbbf24;
+      color: #fef3c7;
+    }
+    .math-formula-box.rose {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(136, 19, 55, 0.32));
+      border-color: rgba(251, 113, 133, 0.34);
+      border-left-color: #fb7185;
+      color: #ffe4e6;
+    }
+    .math-formula-box mjx-container[display="true"] {
+      margin: 0.15em 0 !important;
     }
 
     @keyframes pulseGlow {
@@ -160,7 +198,7 @@
     <section class="lg:col-span-8 flex flex-col gap-3">
       
       <!-- 3D Canvas Box -->
-      <div class="relative rounded-2xl overflow-hidden border border-amber-500/30 bg-slate-950 shadow-2xl h-[440px] sm:h-[500px] md:h-[560px]">
+      <div class="viewport-3d-shell relative rounded-2xl overflow-hidden border border-amber-500/30 bg-slate-950 shadow-2xl h-[440px] sm:h-[500px] md:h-[560px]">
         
         <!-- Live WebGL Canvas Container -->
         <div id="canvas-container"></div>
@@ -193,7 +231,7 @@
           <div class="glass-panel px-3 py-1.5 rounded-xl text-xs font-mono-tech text-amber-300 pointer-events-auto flex items-center gap-3">
             <span>FPS: <strong id="fps-counter" class="text-emerald-400">60</strong></span>
             <span>อุปกรณ์: <strong class="text-white">Authentic Physics Apparatus</strong></span>
-            <span>แสงเงา: <strong class="text-cyan-300">PBR Studio Studio Lighting</strong></span>
+            <span>แสงเงา: <strong class="text-cyan-300">PBR Studio Lighting</strong></span>
           </div>
           <button id="btn-fullscreen-viewport" class="glass-panel px-3 py-1.5 rounded-xl text-xs text-slate-200 hover:text-white pointer-events-auto transition">
             ⛶ ขยายเต็มจอ
@@ -308,8 +346,8 @@
 
     // --- 2. Master Three.js Scene Setup (Studio PBR Environment) ---
     const container = document.getElementById('canvas-container');
-    let width = container.clientWidth;
-    let height = container.clientHeight;
+    let width = container.clientWidth || 820;
+    let height = container.clientHeight || 520;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x060914);
@@ -318,9 +356,9 @@
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
     camera.position.set(0, 10, 24);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -394,13 +432,40 @@
       }
     };
 
-    window.addEventListener('resize', () => {
-      width = container.clientWidth;
-      height = container.clientHeight;
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
-    });
+    function syncViewportSize() {
+      const w = container.clientWidth || 820;
+      const h = container.clientHeight || 520;
+      if (w > 0 && h > 0) {
+        width = w;
+        height = h;
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height);
+      }
+    }
+    window.addEventListener('resize', syncViewportSize);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(syncViewportSize).observe(container);
+    }
+
+    function typesetMath(elements) {
+      const targets = elements.filter(Boolean);
+      if (!targets.length) return;
+      const doTypeset = () => {
+        if (window.MathJax && window.MathJax.typesetPromise) {
+          if (window.MathJax.typesetClear) window.MathJax.typesetClear(targets);
+          window.MathJax.typesetPromise(targets).catch(() => {});
+        }
+      };
+      if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+        window.MathJax.startup.promise.then(doTypeset).catch(() => {});
+      } else if (window.MathJax && window.MathJax.typesetPromise) {
+        doTypeset();
+      } else {
+        const script = document.getElementById('MathJax-script');
+        if (script) script.addEventListener('load', () => setTimeout(doTypeset, 50), { once: true });
+      }
+    }
 
     // --- 3. Dynamic Station State & Physics Engine ---
     let currentStation = 1;
@@ -469,7 +534,7 @@
         renderControls: () => `
           <div>
             <label class="block text-slate-300 font-medium mb-1 flex justify-between">
-              <span>อุณหภูมิโพรงวัตถุดำ (T):</span>
+              <span>อุณหภูมิโพรงวัตถุดำ ($T$):</span>
               <span id="lbl-temp" class="text-amber-400 font-mono font-bold">${paramTemp} K</span>
             </label>
             <input type="range" id="slider-temp" min="1000" max="8000" step="50" value="${paramTemp}" class="w-full">
@@ -479,9 +544,9 @@
             <button class="preset-temp py-1 px-1 rounded bg-slate-800 text-[11px] hover:bg-slate-700 text-amber-300 border border-slate-700" data-t="5778">ดวงอาทิตย์ 5778K</button>
             <button class="preset-temp py-1 px-1 rounded bg-slate-800 text-[11px] hover:bg-slate-700 text-amber-300 border border-slate-700" data-t="7500">ดาวซิริอุส 7500K</button>
           </div>
-          <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 text-[11px] font-mono-tech text-slate-300 space-y-1 mt-2">
-            <div>จุดสูงสุดของพลังค์: <span id="lbl-planck-peak" class="text-amber-400 font-bold">603 nm</span></div>
-            <div>หายนะรังสีเหนือม่วง: <span class="text-rose-400 font-semibold">Classical Rayleigh-Jeans (1/λ⁴) Diverges!</span></div>
+          <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 text-[11px] text-slate-300 space-y-1 mt-2">
+            <div>จุดสูงสุดของพลังค์ ($\\lambda_{\\max}$): <span id="lbl-planck-peak" class="text-amber-400 font-mono font-bold">603 nm</span></div>
+            <div>หายนะรังสีเหนือม่วง: <span class="text-rose-400 font-semibold">Rayleigh–Jeans ($\\propto \\lambda^{-4}$) ลู่เข้าสู่อนันต์!</span></div>
           </div>
         `,
         attachEvents: () => {
@@ -503,33 +568,33 @@
         theory: `
           <h4 class="font-bold text-white text-sm mb-1">1. การแผ่รังสีของวัตถุดำและสมมติฐานของพลังค์ (Max Planck 1900)</h4>
           <p><strong class="text-amber-300">1. กฎของพลังค์ (Planck's Law):</strong> อะตอมในผนังโพรงสั่นแบบฮาร์มอนิกและปลดปล่อยพลังงานเป็นก้อนควอนตัม ($E = nhf$):</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
-            u(\\lambda, T) = \\frac{8\\pi hc}{\\lambda^5} \\frac{1}{e^{hc/\\lambda k_B T} - 1}
+          <div class="math-formula-box">
+            $$u(\\lambda, T) = \\frac{8\\pi hc}{\\lambda^5} \\frac{1}{e^{hc/(\\lambda k_B T)} - 1}$$
           </div>
           <p><strong class="text-amber-300">2. กฎการกระจัดของวีน (Wien's Displacement Law):</strong> ความยาวคลื่นที่ให้ความเข้มสูงสุดแปรผกผันกับอุณหภูมิสัมบูรณ์:</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-amber-300 text-xs my-1 text-center">
-            \\lambda_{\\max} T = b \\approx 2.8978 \\times 10^{-3} \\text{ m}\\cdot\\text{K}
+          <div class="math-formula-box amber">
+            $$\\lambda_{\\max} T = b \\approx 2.8978 \\times 10^{-3}\\text{ m}\\cdot\\text{K}$$
           </div>
           <p><strong class="text-rose-300">3. กฎของสเตฟาน-โบลต์ซมันน์ (Stefan-Boltzmann):</strong> ความเข้มการแผ่รังสีรวมทุกความยาวคลื่นแปรผันตาม $T^4$:</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-rose-300 text-xs my-1 text-center">
-            I_{\\text{total}} = \\sigma T^4, \\quad \\sigma = 5.6704 \\times 10^{-8} \\text{ W}/(\\text{m}^2\\cdot\\text{K}^4)
+          <div class="math-formula-box rose">
+            $$I_{\\text{total}} = \\sigma T^4, \\quad \\sigma = 5.6704 \\times 10^{-8}\\text{ W}/(\\text{m}^2\\cdot\\text{K}^4)$$
           </div>
         `,
         metrics: () => `
           <div class="glass-card p-3 border-l-4 border-l-amber-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">ความยาวคลื่นสูงสุด &lambda;_max</div>
+            <div class="text-[11px] text-slate-400">ความยาวคลื่นสูงสุด $\\lambda_{\\max}$</div>
             <div id="m-lammax" class="text-sm font-bold text-amber-300 font-mono-tech">603 nm</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-rose-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">ความเข้มรวม &sigma;T⁴</div>
+            <div class="text-[11px] text-slate-400">ความเข้มรวม $\\sigma T^4$</div>
             <div id="m-intensity" class="text-sm font-bold text-rose-300 font-mono-tech">3.01 MW/m²</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-cyan-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานควอนตัม hf_max</div>
+            <div class="text-[11px] text-slate-400">พลังงานควอนตัม $hf_{\\max}$</div>
             <div id="m-hf" class="text-sm font-bold text-cyan-300 font-mono-tech">2.05 eV</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-purple-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">อุณหภูมิสี (CIE)</div>
+            <div class="text-[11px] text-slate-400">อุณหภูมิสี (CIE)</div>
             <div id="m-color-badge" class="text-sm font-bold text-purple-300 font-mono-tech">Warm White</div>
           </div>
         `
@@ -544,18 +609,18 @@
         update: updateStation2,
         renderControls: () => `
           <div>
-            <label class="block text-slate-300 font-medium mb-1">โลหะเป้าแคโทด (Work Function &Phi;):</label>
+            <label class="block text-slate-300 font-medium mb-1">โลหะเป้าแคโทด (Work Function $\\Phi$):</label>
             <select id="sel-metal" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-amber-300 font-mono">
-              <option value="2.14">ซีเซียม (Cs: &Phi; = 2.14 eV, &lambda;₀ = 579 nm)</option>
-              <option value="2.36" selected>โซเดียม (Na: &Phi; = 2.36 eV, &lambda;₀ = 525 nm)</option>
-              <option value="4.30">สังกะสี (Zn: &Phi; = 4.30 eV, &lambda;₀ = 288 nm)</option>
-              <option value="4.70">ทองแดง (Cu: &Phi; = 4.70 eV, &lambda;₀ = 264 nm)</option>
-              <option value="6.35">แพลทินัม (Pt: &Phi; = 6.35 eV, &lambda;₀ = 195 nm)</option>
+              <option value="2.14">ซีเซียม (Cs: Φ = 2.14 eV, λ₀ = 579 nm)</option>
+              <option value="2.36" selected>โซเดียม (Na: Φ = 2.36 eV, λ₀ = 525 nm)</option>
+              <option value="4.30">สังกะสี (Zn: Φ = 4.30 eV, λ₀ = 288 nm)</option>
+              <option value="4.70">ทองแดง (Cu: Φ = 4.70 eV, λ₀ = 264 nm)</option>
+              <option value="6.35">แพลทินัม (Pt: Φ = 6.35 eV, λ₀ = 195 nm)</option>
             </select>
           </div>
           <div>
             <label class="block text-slate-300 font-medium mb-1 flex justify-between">
-              <span>ความยาวคลื่นแสงตกกระทบ (&lambda;):</span>
+              <span>ความยาวคลื่นแสงตกกระทบ ($\\lambda$):</span>
               <span id="lbl-lam" class="text-amber-400 font-mono font-bold">${paramLam} nm</span>
             </label>
             <input type="range" id="slider-lam" min="160" max="750" step="5" value="${paramLam}" class="w-full">
@@ -590,31 +655,31 @@
         theory: `
           <h4 class="font-bold text-white text-sm mb-1">2. ปรากฏการณ์โฟโตอิเล็กทริก (Albert Einstein 1905)</h4>
           <p>แสงประพฤติตัวเป็นกลุ่มก้อนพลังงาน เรียกว่า <strong>โฟตอน (Photon)</strong> เมื่อโฟตอนชนอิเล็กตรอนที่ผิวโลหะ จะถ่ายทอดพลังงาน $E = hf$ ทั้งหมดให้แก่อิเล็กตรอนตัวเดียวแบบ 1 ต่อ 1:</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
-            K_{\\max} = hf - \\Phi = \\frac{hc}{\\lambda} - \\Phi = e V_s
+          <div class="math-formula-box">
+            $$K_{\\max} = hf - \\Phi = \\frac{hc}{\\lambda} - \\Phi = e V_s$$
           </div>
           <p><strong class="text-amber-300">กฎความถี่ขีดเริ่ม (Threshold Frequency):</strong></p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-amber-300 text-xs my-1 text-center">
-            f_0 = \\frac{\\Phi}{h}, \\quad \\lambda_0 = \\frac{hc}{\\Phi}
+          <div class="math-formula-box amber">
+            $$f_0 = \\frac{\\Phi}{h}, \\quad \\lambda_0 = \\frac{hc}{\\Phi}$$
           </div>
-          <p class="text-slate-400 text-[11px]">หาก $\lambda > \lambda_0$ โฟโตอิเล็กตรอนจะไม่หลุดออกมาเลย ไม่ว่าจะเพิ่มความเข้มแสงมากเท่าใดก็ตาม</p>
+          <p class="text-slate-400 text-[11px]">หาก $\\lambda > \\lambda_0$ โฟโตอิเล็กตรอนจะไม่หลุดออกมาเลย ไม่ว่าจะเพิ่มความเข้มแสงมากเท่าใดก็ตาม</p>
         `,
         metrics: () => `
           <div class="glass-card p-3 border-l-4 border-l-amber-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานโฟตอน E</div>
+            <div class="text-[11px] text-slate-400">พลังงานโฟตอน $E$</div>
             <div id="m-ephot" class="text-sm font-bold text-amber-300 font-mono-tech">3.87 eV</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-cyan-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานจลน์สูงสุด K_max</div>
+            <div class="text-[11px] text-slate-400">พลังงานจลน์สูงสุด $K_{\\max}$</div>
             <div id="m-kmax" class="text-sm font-bold text-cyan-300 font-mono-tech">1.51 eV</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-emerald-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">ศักย์หยุดยั้ง V_s</div>
+            <div class="text-[11px] text-slate-400">ศักย์หยุดยั้ง $V_s$</div>
             <div id="m-vs" class="text-sm font-bold text-emerald-400 font-mono-tech">1.51 V</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-rose-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">กระแสโฟโตอิเล็กทริก</div>
-            <div id="m-current" class="text-sm font-bold text-rose-300 font-mono-tech">28.4 &mu;A</div>
+            <div class="text-[11px] text-slate-400">กระแสโฟโตอิเล็กทริก $I_p$</div>
+            <div id="m-current" class="text-sm font-bold text-rose-300 font-mono-tech">28.4 μA</div>
           </div>
         `
       },
@@ -629,7 +694,7 @@
         renderControls: () => `
           <div>
             <label class="block text-slate-300 font-medium mb-1 flex justify-between">
-              <span>ความต่างศักย์เร่งอิเล็กตรอน (V_acc):</span>
+              <span>ความต่างศักย์เร่งอิเล็กตรอน ($V_{\\text{acc}}$):</span>
               <span id="lbl-vacc" class="text-amber-400 font-mono font-bold">${paramVacc} kV</span>
             </label>
             <input type="range" id="slider-vacc" min="15" max="100" step="1" value="${paramVacc}" class="w-full">
@@ -637,9 +702,9 @@
           <div>
             <label class="block text-slate-300 font-medium mb-1">ชนิดโลหะเป้าแอโนด (Anode Material):</label>
             <select id="sel-target" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-1.5 text-xs text-amber-300 font-mono">
-              <option value="W" selected>ทังสเตน (Tungsten: Z = 74, K_alpha = 59.3 keV)</option>
-              <option value="Mo">โมลิบดีนัม (Molybdenum: Z = 42, K_alpha = 17.5 keV)</option>
-              <option value="Cu">ทองแดง (Copper: Z = 29, K_alpha = 8.05 keV)</option>
+              <option value="W" selected>ทังสเตน (Tungsten: Z = 74, Kα = 59.3 keV)</option>
+              <option value="Mo">โมลิบดีนัม (Molybdenum: Z = 42, Kα = 17.5 keV)</option>
+              <option value="Cu">ทองแดง (Copper: Z = 29, Kα = 8.05 keV)</option>
             </select>
           </div>
           <button id="btn-fire-xray" class="w-full py-2 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 hover:opacity-90 transition shadow flex items-center justify-center gap-1.5 mt-2">
@@ -661,26 +726,26 @@
         theory: `
           <h4 class="font-bold text-white text-sm mb-1">3. การผลิตรังสีเอกซ์ (หลอดคูลิดจ์: Coolidge Tube)</h4>
           <p><strong class="text-amber-300">1. สเปกตรัมต่อเนื่อง (Bremsstrahlung / รังสีหน่วง):</strong> อิเล็กตรอนถูกหน่วงความเร็วโดยแรงคูลอมบ์จากนิวเคลียส พลังงานจลน์ทั้งหมดเปลี่ยนเป็นโฟตอนรังสีเอกซ์ เกิดขีดจำกัดความยาวคลื่นสั้นสุดตาม <strong>กฎดวน-ฮันต์ (Duane-Hunt Law)</strong>:</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
-            \\lambda_{\\min} = \\frac{hc}{e V_{\\text{acc}}} = \\frac{1239.84}{V_{\\text{acc}} \\text{ (V)}} \\text{ nm}
+          <div class="math-formula-box">
+            $$\\lambda_{\\min} = \\frac{hc}{e V_{\\text{acc}}} = \\frac{1239.84}{V_{\\text{acc}}\\text{ (V)}}\\text{ nm}$$
           </div>
           <p><strong class="text-cyan-300">2. สเปกตรัมเฉพาะตัว (Characteristic X-rays):</strong> อิเล็กตรอนชนกระเด็นอิเล็กตรอนวงใน (K-shell) อิเล็กตรอนวงนอกจึงตกลงมาแทนที่ พร้อมเปล่งโฟตอนรังสีเอกซ์เฉพาะตัว $K_\\alpha, K_\\beta$</p>
         `,
         metrics: () => `
           <div class="glass-card p-3 border-l-4 border-l-cyan-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">ขีดจำกัดดวน-ฮันต์ &lambda;_min</div>
+            <div class="text-[11px] text-slate-400">ขีดจำกัดดวน-ฮันต์ $\\lambda_{\\min}$</div>
             <div id="m-lammin" class="text-sm font-bold text-cyan-300 font-mono-tech">0.0248 nm</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-amber-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานจลน์อิเล็กตรอน K_e</div>
+            <div class="text-[11px] text-slate-400">พลังงานจลน์อิเล็กตรอน $K_e$</div>
             <div id="m-ke" class="text-sm font-bold text-amber-300 font-mono-tech">50.0 keV</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-emerald-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">ความถี่สูงสุด f_max</div>
+            <div class="text-[11px] text-slate-400">ความถี่สูงสุด $f_{\\max}$</div>
             <div id="m-fmax" class="text-sm font-bold text-emerald-400 font-mono-tech">1.21 × 10¹⁹ Hz</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-rose-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">พีคเฉพาะตัว K_alpha</div>
+            <div class="text-[11px] text-slate-400">พีคเฉพาะตัว $K_\\alpha$</div>
             <div id="m-kalpha" class="text-sm font-bold text-rose-300 font-mono-tech">59.3 keV (W)</div>
           </div>
         `
@@ -696,7 +761,7 @@
         renderControls: () => `
           <div>
             <label class="block text-slate-300 font-medium mb-1 flex justify-between">
-              <span>มุมการกระเจิงของโฟตอน (&theta;):</span>
+              <span>มุมการกระเจิงของโฟตอน ($\\theta$):</span>
               <span id="lbl-cangle" class="text-amber-400 font-mono font-bold">${paramComptonAngle}°</span>
             </label>
             <input type="range" id="slider-cangle" min="0" max="180" step="5" value="${paramComptonAngle}" class="w-full">
@@ -732,31 +797,31 @@
         },
         theory: `
           <h4 class="font-bold text-white text-sm mb-1">4. ปรากฏการณ์คอมพ์ตัน (Arthur H. Compton 1923)</h4>
-          <p>การทดลองยิงโฟตอนรังสีเอกซ์ชนอิเล็กตรอนในแท่งแกรไฟต์ ถือเป็น **การชนแบบยืดหยุ่นเชิงสัมพัทธภาพ** ระหว่างอนุภาค 2 ตัว (โฟตอนและอิเล็กตรอน) โดยอนุรักษ์ทั้งโมเมนตัมและพลังงานรวม:</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
-            \\Delta \\lambda = \\lambda' - \\lambda_0 = \\frac{h}{m_e c} (1 - \\cos\\theta) = \\lambda_C (1 - \\cos\\theta)
+          <p>การทดลองยิงโฟตอนรังสีเอกซ์ชนอิเล็กตรอนในแท่งแกรไฟต์ ถือเป็น <strong class="text-amber-300">การชนแบบยืดหยุ่นเชิงสัมพัทธภาพ</strong> ระหว่างอนุภาค 2 ตัว (โฟตอนและอิเล็กตรอน) โดยอนุรักษ์ทั้งโมเมนตัมและพลังงานรวม:</p>
+          <div class="math-formula-box">
+            $$\\Delta \\lambda = \\lambda' - \\lambda_0 = \\frac{h}{m_e c} (1 - \\cos\\theta) = \\lambda_C (1 - \\cos\\theta)$$
           </div>
-          <p><strong class="text-amber-300">ความยาวคลื่นคอมพ์ตันของอิเล็กตรอน (&lambda;_C):</strong></p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-amber-300 text-xs my-1 text-center">
-            \\lambda_C = \\frac{h}{m_e c} \\approx 2.4263 \\times 10^{-12} \\text{ m} = 0.002426 \\text{ nm}
+          <p><strong class="text-amber-300">ความยาวคลื่นคอมพ์ตันของอิเล็กตรอน ($\\lambda_C$):</strong></p>
+          <div class="math-formula-box amber">
+            $$\\lambda_C = \\frac{h}{m_e c} \\approx 2.4263 \\times 10^{-12}\\text{ m} = 0.002426\\text{ nm}$$
           </div>
-          <p class="text-slate-400 text-[11px]">การเลื่อนความยาวคลื่น $\Delta\lambda$ ขึ้นกับมุมการกระเจิง $\theta$ เท่านั้น โดยมีค่าสูงสุดเมื่อ $\theta = 180^\circ$ ($\Delta\lambda = 2\lambda_C = 0.00485\text{ nm}$)</p>
+          <p class="text-slate-400 text-[11px]">การเลื่อนความยาวคลื่น $\\Delta\\lambda$ ขึ้นกับมุมการกระเจิง $\\theta$ เท่านั้น โดยมีค่าสูงสุดเมื่อ $\\theta = 180^\\circ$ ($\\Delta\\lambda = 2\\lambda_C = 0.00485\\text{ nm}$)</p>
         `,
         metrics: () => `
           <div class="glass-card p-3 border-l-4 border-l-amber-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">การเลื่อนความยาวคลื่น &Delta;&lambda;</div>
+            <div class="text-[11px] text-slate-400">การเลื่อนความยาวคลื่น $\\Delta\\lambda$</div>
             <div id="m-dlam" class="text-sm font-bold text-amber-300 font-mono-tech">0.00121 nm</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-cyan-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">ความยาวคลื่นหลังกระเจิง &lambda;'</div>
+            <div class="text-[11px] text-slate-400">ความยาวคลื่นหลังกระเจิง $\\lambda'$</div>
             <div id="m-lamp" class="text-sm font-bold text-cyan-300 font-mono-tech">0.0722 nm</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-emerald-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">มุมดีดกลับอิเล็กตรอน &phi;</div>
+            <div class="text-[11px] text-slate-400">มุมดีดกลับอิเล็กตรอน $\\phi$</div>
             <div id="m-recoilphi" class="text-sm font-bold text-emerald-400 font-mono-tech">58.6°</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-purple-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานจลน์อิเล็กตรอน K_e</div>
+            <div class="text-[11px] text-slate-400">พลังงานจลน์อิเล็กตรอน $K_e$</div>
             <div id="m-krec" class="text-sm font-bold text-purple-300 font-mono-tech">0.29 keV</div>
           </div>
         `
@@ -774,10 +839,10 @@
             <label class="block text-slate-300 font-medium mb-1">เลือกการทดลองฟิสิกส์พลังงานสูง:</label>
             <div class="grid grid-cols-2 gap-2 mt-1">
               <button id="btn-pair-prod" class="py-1.5 px-2 rounded-lg font-semibold ${paramPairMode === 'production' ? 'bg-amber-600 text-white' : 'bg-slate-800 text-slate-300'} border border-slate-700">
-                1. ผลิตคู่อนุภาค (γ → e⁻ + e⁺)
+                1. ผลิตคู่ ($\\gamma \\to e^- + e^+$)
               </button>
               <button id="btn-pair-ann" class="py-1.5 px-2 rounded-lg font-semibold ${paramPairMode === 'annihilation' ? 'bg-amber-600 text-white' : 'bg-slate-800 text-slate-300'} border border-slate-700">
-                2. ประลัยคู่ (e⁻ + e⁺ → 2γ)
+                2. ประลัยคู่ ($e^- + e^+ \\to 2\\gamma$)
               </button>
             </div>
           </div>
@@ -802,29 +867,29 @@
         theory: `
           <h4 class="font-bold text-white text-sm mb-1">5. การผลิตคู่อนุภาคและการประลัยคู่</h4>
           <p><strong class="text-cyan-300">1. การผลิตคู่ (Pair Production):</strong> โฟตอนรังสีแกมมาพลังงานสูงวิ่งผ่านสนามไฟฟ้าของนิวเคลียส เปลี่ยนพลังงานเป็นคู่อนุภาค-ปฏิยานุภาค ($e^- + e^+$) พลังงานขีดเริ่มต่ำสุด:</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-cyan-300 text-xs my-1 text-center">
-            h f_{\\min} = 2 m_e c^2 = 2 (0.511 \\text{ MeV}) = 1.022 \\text{ MeV}
+          <div class="math-formula-box">
+            $$h f_{\\min} = 2 m_e c^2 = 2 (0.511\\text{ MeV}) = 1.022\\text{ MeV}$$
           </div>
-          <p><strong class="text-rose-300">2. การประลัยคู่ (Pair Annihilation):</strong> อิเล็กตรอนและโพซิตรอนรวมตัวกัน สลายมวลกลายเป็นโฟตอนรังสีแกมมา 2 ตัว พุ่งออกทำมุม $180^\circ$ ตรงข้ามกัน:</p>
-          <div class="bg-slate-900 p-2 rounded-lg font-mono-tech text-rose-300 text-xs my-1 text-center">
-            e^- + e^+ \\to 2\\gamma \\quad (E_\\gamma = 511 \\text{ keV ต่อตัว})
+          <p><strong class="text-rose-300">2. การประลัยคู่ (Pair Annihilation):</strong> อิเล็กตรอนและโพซิตรอนรวมตัวกัน สลายมวลกลายเป็นโฟตอนรังสีแกมมา 2 ตัว พุ่งออกทำมุม $180^\\circ$ ตรงข้ามกัน:</p>
+          <div class="math-formula-box rose">
+            $$e^- + e^+ \\to 2\\gamma \\quad (E_\\gamma = 511\\text{ keV ต่อตัว})$$
           </div>
         `,
         metrics: () => `
           <div class="glass-card p-3 border-l-4 border-l-cyan-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานขีดเริ่มต่ำสุด</div>
-            <div class="text-sm font-bold text-cyan-300 font-mono-tech">1.022 MeV (2 m_e c²)</div>
+            <div class="text-[11px] text-slate-400">พลังงานขีดเริ่ม $2m_e c^2$</div>
+            <div class="text-sm font-bold text-cyan-300 font-mono-tech">1.022 MeV</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-amber-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">ความยาวคลื่นโฟตอน &lambda;_thresh</div>
+            <div class="text-[11px] text-slate-400">ความยาวคลื่นขีดเริ่ม $\\lambda_{\\text{th}}$</div>
             <div class="text-sm font-bold text-amber-300 font-mono-tech">0.00121 nm (แกมมา)</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-emerald-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">การอนุรักษ์ประจุรวม</div>
-            <div class="text-sm font-bold text-emerald-400 font-mono-tech">Q_tot = 0 (คงที่)</div>
+            <div class="text-[11px] text-slate-400">การอนุรักษ์ประจุรวม</div>
+            <div class="text-sm font-bold text-emerald-400">$Q_{\\text{tot}} = 0$ (คงที่)</div>
           </div>
           <div class="glass-card p-3 border-l-4 border-l-rose-400">
-            <div class="text-[10px] text-slate-400 font-mono-tech">พลังงานโฟตอนประลัย</div>
+            <div class="text-[11px] text-slate-400">พลังงานโฟตอนประลัย</div>
             <div class="text-sm font-bold text-rose-300 font-mono-tech">511 keV × 2 ตัว</div>
           </div>
         `
@@ -848,14 +913,16 @@
 
       document.getElementById('station-title').textContent = st.title;
       document.getElementById('station-subtitle').textContent = st.subtitle;
-      document.getElementById('station-controls').innerHTML = st.renderControls();
-      document.getElementById('theory-content').innerHTML = st.theory;
-      document.getElementById('metrics-bar').innerHTML = st.metrics();
+
+      const controlsEl = document.getElementById('station-controls');
+      const theoryEl = document.getElementById('theory-content');
+      const metricsEl = document.getElementById('metrics-bar');
+      controlsEl.innerHTML = st.renderControls();
+      theoryEl.innerHTML = st.theory;
+      metricsEl.innerHTML = st.metrics();
       st.attachEvents();
 
-      if (window.MathJax && window.MathJax.typesetPromise) {
-        window.MathJax.typesetPromise([document.getElementById('theory-content')]);
-      }
+      typesetMath([controlsEl, theoryEl, metricsEl]);
 
       while (stationGroup.children.length > 0) {
         const obj = stationGroup.children[0];
@@ -865,6 +932,7 @@
 
       resetCameraForStation(stationNum);
       st.setup();
+      syncViewportSize();
     }
 
     function resetCameraForStation(stationNum) {

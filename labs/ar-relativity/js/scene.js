@@ -55,6 +55,9 @@ function initThreeJS() {
   createLabEnvironment();
 
   window.addEventListener('resize', onWindowResize);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(onWindowResize).observe(container);
+  }
 }
 
 function createLabEnvironment() {

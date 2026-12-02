@@ -104,6 +104,7 @@ export class Simulation {
             roughness: 0.3
         });
         this.innerSphere = new THREE.Mesh(innerGeo, this.innerMat);
+        this.mat = this.innerMat;
         this.furnaceGroup.add(this.innerSphere);
 
         // Front Aperture Snout (Lummer-Pringsheim collimating hole)
