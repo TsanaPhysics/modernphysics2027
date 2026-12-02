@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 define('OLLAMA_BASE_URL', getenv('OLLAMA_HOST') ?: 'http://127.0.0.1:11434');
-define('OLLAMA_PREFERRED_MODELS', ['gemma4:latest', 'llama3.2:latest', 'deepseek-r1:latest', 'qwen3.6:latest', 'llama3:latest']);
+$OLLAMA_PREFERRED_MODELS = ['gemma4:latest', 'llama3.2:latest', 'deepseek-r1:latest', 'qwen3.6:latest', 'llama3:latest'];
 
 function out_json($data, $status = 200) {
     http_response_code($status);
@@ -51,13 +51,14 @@ function ollama_request($endpoint, $payload = null, $timeout = 45) {
 }
 
 function fetch_available_models() {
+    global $OLLAMA_PREFERRED_MODELS;
     $res = ollama_request('/api/tags', null, 3);
     if (!$res['ok'] || !isset($res['data']['models'])) {
-        return ['online' => false, 'models' => [], 'default_model' => null, 'error' => $res['error'] ?? 'Ollama offline'];
+        return ['online' => false, 'models' => [], 'default_model' => null, 'error' => isset($res['error']) ? $res['error'] : 'Ollama offline'];
     }
     $models = [];
     foreach ($res['data']['models'] as $m) {
-        $name = $m['name'] ?? '';
+        $name = isset($m['name']) ? $m['name'] : '';
         if (!$name) continue;
         // Skip pure embedding models
         if (stripos($name, 'embed') !== false) continue;
@@ -66,8 +67,8 @@ function fetch_available_models() {
     }
 
     $names = array_column($models, 'name');
-    $default = $names[0] ?? null;
-    foreach (OLLAMA_PREFERRED_MODELS as $pref) {
+    $default = isset($names[0]) ? $names[0] : null;
+    foreach ($OLLAMA_PREFERRED_MODELS as $pref) {
         if (in_array($pref, $names, true)) {
             $default = $pref;
             break;
@@ -88,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' || $action === 'models') {
         'ollama_url'    => OLLAMA_BASE_URL,
         'default_model' => $info['default_model'],
         'models'        => $info['models'],
-        'error'         => $info['error'] ?? null
+        'error'         => isset($info['error']) ? $info['error'] : null
     ]);
 }
 
@@ -99,12 +100,12 @@ if (!is_array($input)) {
     out_json(['success' => false, 'error' => 'Invalid JSON payload'], 400);
 }
 
-$message = trim($input['message'] ?? '');
+$message = trim(isset($input['message']) ? $input['message'] : '');
 if ($message === '') {
     out_json(['success' => false, 'error' => 'กรุณาระบุข้อความคำถาม'], 400);
 }
 
-$model = trim($input['model'] ?? '');
+$model = trim(isset($input['model']) ? $input['model'] : '');
 if ($model === '') {
     $info = fetch_available_models();
     if (!$info['online'] || !$info['default_model']) {
@@ -113,9 +114,9 @@ if ($model === '') {
     $model = $info['default_model'];
 }
 
-$context = is_array($input['context'] ?? null) ? $input['context'] : [];
-$pageTitle = $context['pageTitle'] ?? 'Modern Physics 2027';
-$labPath   = $context['path'] ?? '/';
+$context = (isset($input['context']) && is_array($input['context'])) ? $input['context'] : [];
+$pageTitle = isset($context['pageTitle']) ? $context['pageTitle'] : 'Modern Physics 2027';
+$labPath   = isset($context['path']) ? $context['path'] : '/';
 $labParams = isset($context['parameters']) ? json_encode($context['parameters'], JSON_UNESCAPED_UNICODE) : '';
 
 $systemPrompt = "คุณคือ PhARxAI Quantum Copilot ติวเตอร์ฟิสิกส์ยุคใหม่ (รายวิชา 4012920 ฟิสิกส์ยุคใหม่ มหาวิทยาลัยราชภัฏรำไพพรรณี พัฒนาโดย ผศ.ดร.ชีวะ ทัศนา)\n"
@@ -132,8 +133,8 @@ $messages = [['role' => 'system', 'content' => $systemPrompt]];
 if (isset($input['history']) && is_array($input['history'])) {
     $recent = array_slice($input['history'], -6);
     foreach ($recent as $h) {
-        $role = ($h['role'] ?? '') === 'assistant' ? 'assistant' : 'user';
-        $content = trim($h['content'] ?? '');
+        $role = (isset($h['role']) && $h['role'] === 'assistant') ? 'assistant' : 'user';
+        $content = trim(isset($h['content']) ? $h['content'] : '');
         if ($content !== '') {
             $messages[] = ['role' => $role, 'content' => $content];
         }
@@ -153,14 +154,15 @@ $res = ollama_request('/api/chat', [
 ], 60);
 
 if (!$res['ok']) {
+    $errMsg = isset($res['error']) ? $res['error'] : (isset($res['data']['error']) ? $res['data']['error'] : 'Ollama request failed');
     out_json([
         'success' => false,
         'online'  => false,
-        'error'   => $res['error'] ?? ($res['data']['error'] ?? 'Ollama request failed')
+        'error'   => $errMsg
     ], 502);
 }
 
-$reply = $res['data']['message']['content'] ?? '';
+$reply = isset($res['data']['message']['content']) ? $res['data']['message']['content'] : '';
 // Strip <think>...</think> reasoning tags if a reasoning model (e.g. deepseek-r1) emits them
 $reply = trim(preg_replace('/<think>[\s\S]*?<\/think>/i', '', $reply));
 

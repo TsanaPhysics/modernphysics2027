@@ -70,7 +70,8 @@ function ollama_grade_report($profile, $payload, $baseline) {
     if ($tagsCode < 200 || $tagsCode >= 300 || !$tagsRaw) return null;
 
     $tags = json_decode($tagsRaw, true);
-    $names = array_values(array_filter(array_map(function($m) { return $m['name'] ?? ''; }, $tags['models'] ?? []), function($n) {
+    $rawModels = (isset($tags['models']) && is_array($tags['models'])) ? $tags['models'] : [];
+    $names = array_values(array_filter(array_map(function($m) { return isset($m['name']) ? $m['name'] : ''; }, $rawModels), function($n) {
         return $n !== '' && stripos($n, 'embed') === false;
     }));
     if (empty($names)) return null;
@@ -80,12 +81,12 @@ function ollama_grade_report($profile, $payload, $baseline) {
         if (in_array($pref, $names, true)) { $model = $pref; break; }
     }
 
-    $discussion = trim((string)($payload['discussion'] ?? ''));
-    $reportText = trim((string)($payload['report_text'] ?? ''));
-    $analysis   = trim((string)($payload['analysis'] ?? ''));
-    $attName    = trim((string)($payload['attachment_name'] ?? ''));
+    $discussion = trim((string)(isset($payload['discussion']) ? $payload['discussion'] : ''));
+    $reportText = trim((string)(isset($payload['report_text']) ? $payload['report_text'] : ''));
+    $analysis   = trim((string)(isset($payload['analysis']) ? $payload['analysis'] : ''));
+    $attName    = trim((string)(isset($payload['attachment_name']) ? $payload['attachment_name'] : ''));
     $errPct     = isset($payload['error_pct']) && $payload['error_pct'] !== null ? $payload['error_pct'] . '%' : 'ไม่ระบุ';
-    $valsJson   = json_encode($payload['values'] ?? [], JSON_UNESCAPED_UNICODE);
+    $valsJson   = json_encode(isset($payload['values']) ? $payload['values'] : [], JSON_UNESCAPED_UNICODE);
 
     $prompt = "คุณคืออาจารย์ผู้ตรวจรายงานปฏิบัติการฟิสิกส์ยุคใหม่ (รายวิชา 4012920 มรภ.รำไพพรรณี)\n"
         . "หัวข้อปฏิบัติการ: {$profile['title']}\n"
@@ -121,7 +122,7 @@ function ollama_grade_report($profile, $payload, $baseline) {
 
     if ($resCode < 200 || $resCode >= 300 || !$resRaw) return null;
     $res = json_decode($resRaw, true);
-    $content = trim($res['message']['content'] ?? '');
+    $content = trim(isset($res['message']['content']) ? $res['message']['content'] : '');
     $content = trim(preg_replace('/<think>[\s\S]*?<\/think>/i', '', $content));
     $parsed = json_decode($content, true);
     if (!is_array($parsed) || !isset($parsed['p1_score'])) return null;

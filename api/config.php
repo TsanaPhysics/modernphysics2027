@@ -31,7 +31,35 @@ function get_pdo() {
     $db_name = 'modernphysics2027';
     $db_user = 'root';
     $db_pass = '';
-    $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
+    $host = isset($_SERVER['HTTP_HOST']) ? strtolower($_SERVER['HTTP_HOST']) : '';
+
+    // Strategy 0: Production University Server MySQL (via untracked api/config.local.php)
+    $localCfgFile = __DIR__ . '/config.local.php';
+    if (is_file($localCfgFile)) {
+        $cfg = include $localCfgFile;
+        $prodHosts = (isset($cfg['prod_hosts']) && is_array($cfg['prod_hosts'])) ? $cfg['prod_hosts'] : [];
+        $isProd = ($host !== '' && in_array($host, $prodHosts, true)) || !file_exists('/Applications/XAMPP/xamppfiles');
+        if ($isProd && is_array($cfg)) {
+            $pHost = isset($cfg['host']) ? $cfg['host'] : 'localhost';
+            $pUser = isset($cfg['user']) ? $cfg['user'] : '';
+            $pPass = isset($cfg['pass']) ? $cfg['pass'] : '';
+            $candidates = (isset($cfg['db_candidates']) && is_array($cfg['db_candidates'])) ? $cfg['db_candidates'] : ['chewa'];
+            foreach ($candidates as $candDb) {
+                try {
+                    $dsn = "mysql:host={$pHost};dbname={$candDb};charset=utf8mb4";
+                    $pdo = new PDO($dsn, $pUser, $pPass, [
+                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                        PDO::ATTR_TIMEOUT => 3
+                    ]);
+                    ensure_schema($pdo);
+                    return $pdo;
+                } catch (Exception $e) {
+                    // Try next candidate database name, or fall back to SQLite
+                }
+            }
+        }
+    }
 
     // Strategy 1: Local MySQL via Unix Socket (XAMPP standard)
     $socket = '/Applications/XAMPP/xamppfiles/var/mysql/mysql.sock';
@@ -251,14 +279,16 @@ function db_upsert_student($pdo, $student_id, $full_name, $section = 'SC401', $e
     $p = MP_DB_PREFIX;
 
     if ($driver === 'sqlite') {
-        $stmt = $pdo->prepare("INSERT INTO `{$p}students` (`student_id`, `full_name`, `section`, `email`, `updated_at`)
-            VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
-            ON CONFLICT(`student_id`) DO UPDATE SET
-                `full_name` = excluded.`full_name`,
-                `section` = excluded.`section`,
-                `email` = COALESCE(excluded.`email`, `email`),
-                `updated_at` = CURRENT_TIMESTAMP");
-        return $stmt->execute([$student_id, $full_name, $section, $email]);
+        // Compatible with all SQLite 3.x versions (including SQLite 3.7 on PHP 5.5)
+        $chk = $pdo->prepare("SELECT `student_id` FROM `{$p}students` WHERE `student_id` = ?");
+        $chk->execute([$student_id]);
+        if ($chk->fetch()) {
+            $stmt = $pdo->prepare("UPDATE `{$p}students` SET `full_name` = ?, `section` = ?, `email` = COALESCE(?, `email`), `updated_at` = CURRENT_TIMESTAMP WHERE `student_id` = ?");
+            return $stmt->execute([$full_name, $section, $email, $student_id]);
+        } else {
+            $stmt = $pdo->prepare("INSERT INTO `{$p}students` (`student_id`, `full_name`, `section`, `email`, `created_at`, `updated_at`) VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)");
+            return $stmt->execute([$student_id, $full_name, $section, $email]);
+        }
     } else {
         $stmt = $pdo->prepare("INSERT INTO `{$p}students` (`student_id`, `full_name`, `section`, `email`, `created_at`, `updated_at`)
             VALUES (?, ?, ?, ?, NOW(), NOW())

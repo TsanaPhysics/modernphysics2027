@@ -1,4 +1,4 @@
-# Deny direct browser access to SQLite database
+# Deny direct browser access to SQLite database & uploads, while allowing catalog.json
 <IfModule mod_authz_core.c>
     Require all denied
 </IfModule>
@@ -6,3 +6,12 @@
     Order deny,allow
     Deny from all
 </IfModule>
+
+<Files "catalog.json">
+    <IfModule mod_authz_core.c>
+        Require all granted
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Allow from all
+    </IfModule>
+</Files>

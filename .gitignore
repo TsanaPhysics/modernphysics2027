@@ -6,7 +6,8 @@ Thumbs.db
 # Private instructor sources, drafts, exams, zips & LaTeX build files
 _sources/
 
-# Runtime databases, student uploads & logs
+# Runtime databases, student uploads, local secrets & logs
+api/config.local.php
 data/*.db
 data/*.sqlite
 data/*.sqlite3

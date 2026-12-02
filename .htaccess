@@ -1,30 +1,28 @@
-# Modern Physics 2027 - Apache Security & Clean Web Configuration
+# Modern Physics 2027 - Compatible Apache Security Configuration
 
-# 1. Disable directory browsing across the entire site
-Options -Indexes
+# Block direct access to SQLite databases, SQL dumps, and internal PHP config files
+<FilesMatch "\.(db|sqlite|sqlite3|sql|env|log|bak)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
 
-# 2. Block direct web access to private source/archive folders and dotfiles
+<FilesMatch "^(config|config\.local|ai_grader)\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule ^_sources(/|$) - [F,L]
     RewriteRule ^data/uploads(/|$) - [F,L]
-    RewriteRule ^\.git(/|$) - [F,L]
-    RewriteRule ^\.vscode(/|$) - [F,L]
-</IfModule>
-
-# 3. Protect SQLite databases, SQL dumps, and hidden config files
-<FilesMatch "\.(db|sqlite|sqlite3|sql|env|log|bak|aux|out|toc|tex)$">
-    Require all denied
-</FilesMatch>
-
-# 4. Block direct execution/reading of internal PHP config & grader modules
-<FilesMatch "^(config|ai_grader)\.php$">
-    Require all denied
-</FilesMatch>
-
-# 5. Basic security headers
-<IfModule mod_headers.c>
-    Header set X-Content-Type-Options "nosniff"
-    Header set X-Frame-Options "SAMEORIGIN"
-    Header set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
