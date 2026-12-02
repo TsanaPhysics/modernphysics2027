@@ -1,7 +1,7 @@
 {
   "name": "Modern Physics 2027 | Quantum Virtual Lab & Academic Suite",
   "short_name": "ModernPhysics2027",
-  "description": "ระบบนิเวศการเรียนรู้ฟิสิกส์แผนใหม่ ตำราวิชาการ มคอ. และห้องทดลองเสมือนจริง 3D / AR / XR มหาวิทยาลัยราชภัฏรำไพพรรณี",
+  "description": "ระบบนิเวศการเรียนรู้ฟิสิกส์แผนใหม่ ตำราวิชาการ มคอ. และห้องทดลองเสมือนจริง 3D AR Simulator มหาวิทยาลัยราชภัฏรำไพพรรณี",
   "start_url": "index.html",
   "display": "standalone",
   "orientation": "any",
