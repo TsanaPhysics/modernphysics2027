@@ -81,7 +81,7 @@ window.MP2027_SLIDES = [
       "<strong>ประยุกต์จริง:</strong> ระบบดาวเทียม GPS ต้องชดเชยผลสัมพัทธภาพทุกวันเพื่อให้พิกัดแม่นยำ"
     ],
     "formula": "$$\\Delta t = \\gamma \\Delta t_0 = \\frac{\\Delta t_0}{\\sqrt{1 - v^2/c^2}} \\quad (v=0.80c \\Rightarrow \\gamma = 1.667)$$",
-    "image": "../assets/covers/cover_relativity_final.jpg",
+    "image": "../assets/slides/diag-01.png",
     "caption": "ภาพประกอบการยืดของเวลาและนาฬิกาแสงสัมพัทธภาพ"
   },
   {
@@ -115,7 +115,7 @@ window.MP2027_SLIDES = [
       "<strong>ตัวอย่างโจทย์:</strong> อิเล็กตรอน ($m_e c^2 = 0.511\\text{ MeV}$) ที่ $\\gamma = 3$ มีพลังงานจลน์ $K = 2(0.511) = 1.022\\text{ MeV}$"
     ],
     "formula": "$$p = \\gamma mv, \\qquad K = (\\gamma - 1)mc^2, \\qquad E^2 = (pc)^2 + (mc^2)^2$$",
-    "image": "../assets/covers/cover_modern_physics_final.jpg",
+    "image": "../assets/slides/diag-02.png",
     "caption": "ความสมมูลมวล–พลังงานและพลศาสตร์อนุภาคพลังงานสูง"
   },
   {
@@ -160,8 +160,8 @@ window.MP2027_SLIDES = [
       "<strong>ส่งรายงานกลุ่ม:</strong> สรุปผล อภิปรายอนุภาคมิวออน ตอบคำถาม 3 ข้อ แนบไฟล์และกรอก PIN 4 หลัก"
     ],
     "formula": "$$0.20c:\\,\\gamma=1.021 \\;\\mid\\; 0.60c:\\,\\gamma=1.250 \\;\\mid\\; 0.80c:\\,\\gamma=1.667 \\;\\mid\\; 0.95c:\\,\\gamma=3.203$$",
-    "image": "../assets/covers/lab_manual_10labs_cover_front.png",
-    "caption": "คู่มือปฏิบัติการที่ 1: ตารางบันทึกผลและคำถามท้ายการทดลอง",
+    "image": "../assets/slides/diag-01.png",
+    "caption": "ปฏิบัติการที่ 1: นาฬิกาแสงสัมพัทธภาพและกราฟ γ(v/c)",
     "actions": [
       {
         "label": "🚀 เปิดแล็บ 3D Lab 1",
@@ -403,8 +403,8 @@ window.MP2027_SLIDES = [
       "<strong>กฎของโมสลีย์:</strong> $\\sqrt{f} \\propto (Z - 1)$ สำหรับรังสีเอกซ์ $K_\\alpha$ ใช้จัดเรียงตารางธาตุตามเลขอะตอม $Z$"
     ],
     "formula": "$$\\Delta E_{\\text{Hg}} = 4.9\\text{ eV} \\Rightarrow \\lambda = \\frac{1240}{4.9} \\approx 253\\text{ nm}, \\qquad \\sqrt{f} = a(Z - b)$$",
-    "image": "../assets/covers/Book03_Modern_Physics_with_AR_XR_Python.png",
-    "caption": "การประยุกต์ทฤษฎีอะตอมในการทดลองฟรังก์–เฮิรตซ์และสเปกโทรสโกปี"
+    "image": "../assets/slides/diag-03.png",
+    "caption": "กราฟการทดลองฟรังก์–เฮิรตซ์ (ΔV = 4.9 V) และกฎของโมสลีย์"
   },
   {
     "ch": 3,
@@ -544,8 +544,8 @@ window.MP2027_SLIDES = [
       "<strong>เทคโนโลยีเปลี่ยนโลก:</strong> กล้องจุลทรรศน์ STM (ส่องอะตอมเดี่ยว), หน่วยความจำ Flash/SSD, การสลายแอลฟา และฟิวชันในดวงอาทิตย์"
     ],
     "formula": "$$T \\approx e^{-2\\kappa L}, \\qquad \\kappa = \\frac{\\sqrt{2m(U_0 - E)}}{\\hbar}$$",
-    "image": "../assets/covers/cover_quantum_physics_final.jpg",
-    "caption": "ปรากฏการณ์ทะลุผ่านกำแพงศักย์และการประยุกต์ในเทคโนโลยีควอนตัม"
+    "image": "../assets/slides/diag-04.png",
+    "caption": "ฟังก์ชันคลื่น Quantum Tunneling ทะลุผ่านกำแพงศักย์ U₀ > E"
   },
   {
     "ch": 4,
@@ -651,8 +651,8 @@ window.MP2027_SLIDES = [
       "<strong>ความน่าจะเป็นเชิงรัศมี:</strong> $P(r) = 4\\pi r^2 |R_{n\\ell}(r)|^2$ มีค่าสูงสุดของ $1s$ ที่ $r = a_0 = 0.0529\\text{ nm}$ พอดี!"
     ],
     "formula": "$$\\text{จำนวนสถานะในชั้น }n = 2n^2 \\quad (n=1:2,\\; n=2:8,\\; n=3:18,\\; n=4:32)$$",
-    "image": "../assets/covers/cover_quantum_physics_final.jpg",
-    "caption": "กลุ่มหมอกออร์บิทัล 3 มิติและการกระจายความน่าจะเป็นของอิเล็กตรอน"
+    "image": "../assets/slides/diag-05.png",
+    "caption": "รูปร่างออร์บิทัล s, p, d และความน่าจะเป็นเชิงรัศมี P(r)"
   },
   {
     "ch": 5,
@@ -668,8 +668,8 @@ window.MP2027_SLIDES = [
       "<strong>การคู่ควบสปิน–วงโคจร:</strong> เกิดโครงสร้างละเอียด (Fine Structure) เช่น เส้นคู่โซเดียม $589.0$ และ $589.6\\text{ nm}$"
     ],
     "formula": "$$S = \\sqrt{s(s+1)}\\,\\hbar = \\frac{\\sqrt{3}}{2}\\hbar, \\qquad S_z = \\pm\\frac{1}{2}\\hbar$$",
-    "image": "../assets/infographics/บทที่ 4_ทฤษฎีอะตอมและสเปกตรัม_ภาพรวม.jpg",
-    "caption": "การทดลองสเติร์น–เกอร์ลัคและโมเมนตัมเชิงมุมสปิน"
+    "image": "../assets/slides/diag-06.png",
+    "caption": "แผนภาพการทดลองสเติร์น–เกอร์ลัคและการแยก 2 ลำสปิน"
   },
   {
     "ch": 5,
@@ -685,8 +685,8 @@ window.MP2027_SLIDES = [
       "<strong>การประยุกต์ทางดาราศาสตร์:</strong> ใช้วัดความเข้มสนามแม่เหล็กบนจุดดับดวงอาทิตย์และดาวฤกษ์ห่างไกล!"
     ],
     "formula": "$$\\Delta E = \\mu_B B = (5.788\\times 10^{-5}\\text{ eV/T})B, \\qquad \\Delta\\lambda \\approx \\frac{\\lambda^2 \\Delta E}{hc}$$",
-    "image": "../assets/infographics/อินโฟกราฟิกทฤษฎีอะตอมและสเปกตรัม.png",
-    "caption": "การแยกชั้นพลังงานและเส้นสเปกตรัมในปรากฏการณ์ซีมาน"
+    "image": "../assets/slides/diag-07.png",
+    "caption": "แผนภาพปรากฏการณ์ซีมาน (Zeeman Triplet) ในสนามแม่เหล็ก B"
   },
   {
     "ch": 5,
@@ -702,7 +702,7 @@ window.MP2027_SLIDES = [
       "<strong>ผลระดับจักรวาล:</strong> แรงดันเสื่อมของอิเล็กตรอนจากหลักเพาลีช่วยค้ำจุนดาวแคระขาวไม่ให้ยุบตัว!"
     ],
     "formula": "$$\\text{Pauli: } (n_1,\\ell_1,m_{\\ell 1},m_{s1}) \\neq (n_2,\\ell_2,m_{\\ell 2},m_{s2})$$",
-    "image": "../assets/covers/modern_physics_book_cover_1787561088030.jpg",
+    "image": "../assets/slides/diag-08.png",
     "caption": "หลักการกีดกันของเพาลีและโครงสร้างอะตอมหลายอิเล็กตรอน"
   },
   {
@@ -746,8 +746,8 @@ window.MP2027_SLIDES = [
       "<strong>อภิปรายและส่งงาน:</strong> อธิบายความหมายเลขควอนตัม 4 ตัว หลักเพาลี และสเติร์น–เกอร์ลัค พร้อม PIN 4 หลัก"
     ],
     "formula": "$$0.5\\text{ T}:\\,0.0100\\text{ nm} \\;\\mid\\; 1.0\\text{ T}:\\,0.0201\\text{ nm} \\;\\mid\\; 2.0\\text{ T}:\\,0.0402\\text{ nm}$$",
-    "image": "../assets/covers/lab_manual_10labs_cover_front.png",
-    "caption": "ปฏิบัติการที่ 8: ออร์บิทัล 3D และปรากฏการณ์ซีมาน",
+    "image": "../assets/slides/diag-07.png",
+    "caption": "ปฏิบัติการที่ 8: การวัด Δλ ของปรากฏการณ์ซีมานในสนามแม่เหล็ก B",
     "actions": [
       {
         "label": "🥽 เปิดแล็บ XR Lab 8",
@@ -775,8 +775,8 @@ window.MP2027_SLIDES = [
       "<strong>การประยุกต์:</strong> เทคนิค FTIR และ Raman Spectroscopy ใช้วิเคราะห์โครงสร้างโมเลกุลและแก๊สเรือนกระจก"
     ],
     "formula": "$$E_{\\text{rot}} = \\frac{\\hbar^2}{2I}\\ell(\\ell+1), \\qquad E_{\\text{vib}} = \\left(v + \\frac{1}{2}\\right)hf$$",
-    "image": "../assets/infographics/อินโฟกราฟิกฟิสิกส์ยุคใหม่ PhARxAI.png",
-    "caption": "พันธะโมเลกุลและสเปกตรัมพลังงานการหมุน–การสั่น"
+    "image": "../assets/slides/diag-09.png",
+    "caption": "หลุมศักย์มอร์สและสเปกตรัมการหมุน–การสั่นของโมเลกุล"
   },
   {
     "ch": 6,
@@ -809,8 +809,8 @@ window.MP2027_SLIDES = [
       "<strong>ฉนวน (Insulator):</strong> ช่องว่างพลังงานกว้างมาก ($E_g > 5\\text{ eV}$) อิเล็กตรอนข้ามไม่ได้ที่อุณหภูมิห้อง"
     ],
     "formula": "$$\\text{Conductor: }E_g = 0 \\;\\mid\\; \\text{Semiconductor: }E_g \\approx 1\\text{--}3\\text{ eV} \\;\\mid\\; \\text{Insulator: }E_g > 5\\text{ eV}$$",
-    "image": "../assets/infographics/บทที่ 5_เอกซ์เรย์และฟิสิกส์นิวเคลียร์_ภาพรวม.jpg",
-    "caption": "เปรียบเทียบแถบพลังงานของตัวนำ สารกึ่งตัวนำ และฉนวน"
+    "image": "../assets/slides/diag-10.png",
+    "caption": "ทฤษฎีแถบพลังงาน: ตัวนำ สารกึ่งตัวนำ และฉนวน"
   },
   {
     "ch": 6,
@@ -826,7 +826,7 @@ window.MP2027_SLIDES = [
       "<strong>สีของหลอด LED:</strong> $E_g$ กว้างให้แสงสีน้ำเงิน ($V_{\\text{on}}$ สูง), $E_g$ แคบให้แสงสีแดง ($V_{\\text{on}}$ ต่ำ)"
     ],
     "formula": "$$e V_{\\text{on}} \\approx E_g \\approx \\frac{hc}{\\lambda} \\quad\\Longrightarrow\\quad V_{\\text{on}} \\approx \\left(\\frac{hc}{e}\\right)\\frac{1}{\\lambda}$$",
-    "image": "../assets/covers/modern_physics_banner_1787561067746.jpg",
+    "image": "../assets/slides/diag-11.png",
     "caption": "รอยต่อ p-n และพลังงานโฟตอนของหลอด LED หลากสี"
   },
   {
@@ -843,8 +843,8 @@ window.MP2027_SLIDES = [
       "<strong>การประยุกต์:</strong> เครื่องสแกน MRI, รถไฟแม่เหล็กความเร็วสูง Maglev และคิวบิตในคอมพิวเตอร์ควอนตัม"
     ],
     "formula": "$$T < T_c \\;\\Longrightarrow\\; R = 0, \\quad B_{\\text{inside}} = 0 \\;\\text{(Meissner Effect)}$$",
-    "image": "../assets/covers/Book03_Modern_Physics_with_AR_XR_Python.png",
-    "caption": "ตัวนำยวดยิ่ง ปรากฏการณ์ไมส์เนอร์ และการประยุกต์ในเทคโนโลยีควอนตัม"
+    "image": "../assets/slides/diag-12.png",
+    "caption": "กราฟความต้านทาน R(T) และปรากฏการณ์ไมส์เนอร์ของตัวนำยวดยิ่ง"
   },
   {
     "ch": 6,
@@ -887,8 +887,8 @@ window.MP2027_SLIDES = [
       "<strong>วิเคราะห์กราฟ:</strong> ความชันของกราฟ $V_{\\text{on}}$ กับ $1/\\lambda$ เท่ากับ $hc/e$ ตรวจ % คลาดเคลื่อนของ $h$ แล้วส่งใบงานด้วย PIN 4 หลัก"
     ],
     "formula": "$$\\text{แดง }1.97\\text{ eV} < \\text{เหลือง }2.10\\text{ eV} < \\text{เขียว }2.36\\text{ eV} < \\text{น้ำเงิน }2.67\\text{ eV}$$",
-    "image": "../assets/infographics/บทที่ 5.2_การเลี้ยวเบนรังสีเอ็กซ์ตามกฎของแบรกก์.jpg",
-    "caption": "ปฏิบัติการที่ 9: การหาช่องว่างพลังงานและค่าคงตัวพลังค์จากหลอด LED",
+    "image": "../assets/slides/diag-11.png",
+    "caption": "ปฏิบัติการที่ 9: รอยต่อ p-n และกราฟ V_on กับ 1/λ ของหลอด LED 4 สี",
     "actions": [
       {
         "label": "💡 เปิดแล็บ LED Lab 9",
