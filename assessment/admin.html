@@ -112,6 +112,7 @@
 
             <!-- TAB 2: SUBMISSIONS & HUMAN-IN-THE-LOOP AI GRADING -->
             <div id="viewSubmissions" class="adm-panel" style="display:none;">
+                <div id="misconceptionRadarSlot" style="margin-bottom:1.1rem;"></div>
                 <table class="adm-table">
                     <thead>
                         <tr><th>#</th><th>ผู้เรียน</th><th>ประเภท / ปฏิบัติการ</th><th>คะแนน AI</th><th>คะแนนอาจารย์</th><th>สถานะ</th><th>วันที่ส่ง / กำหนดเวลา</th><th>จัดการ</th></tr>
@@ -338,7 +339,59 @@
             loadOverview();
         }
 
+        function renderMisconceptionRadar() {
+            const slot = document.getElementById('misconceptionRadarSlot');
+            if (!slot) return;
+            const subs = DATA.submissions || [];
+            if (!subs.length) {
+                slot.innerHTML = `<div style="padding:0.85rem 1rem; border-radius:10px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28); font-size:0.85rem; color:var(--text-muted);">🎯 <strong>Misconception Radar:</strong> รอข้อมูลการส่งใบงาน/แบบทดสอบเพื่อวิเคราะห์จุดอ่อนของทั้งชั้นเรียน</div>`;
+                return;
+            }
+            const byKey = {};
+            let lateTotal = 0;
+            subs.forEach(sub => {
+                const k = `${sub.assignment_type}:${sub.title || sub.assignment_key}`;
+                if (!byKey[k]) byKey[k] = { label: sub.title || sub.assignment_key, type: sub.assignment_type, scores: [], late: 0 };
+                const eff = sub.teacher_score !== null ? Number(sub.teacher_score) : Number(sub.ai_score || 0);
+                byKey[k].scores.push(eff);
+                try {
+                    const p = JSON.parse(sub.payload_json || '{}');
+                    if (p.timeliness === 'late') { byKey[k].late++; lateTotal++; }
+                } catch {}
+            });
+            const ranked = Object.values(byKey).map(g => ({
+                ...g,
+                avg: g.scores.reduce((a, b) => a + b, 0) / g.scores.length
+            })).sort((a, b) => a.avg - b.avg).slice(0, 4);
+
+            const cards = ranked.map(r => {
+                const isWeak = r.avg < 70;
+                const border = isWeak ? 'rgba(244,63,94,0.5)' : 'rgba(16,185,129,0.4)';
+                const col = isWeak ? '#fb7185' : '#34d399';
+                const tag = isWeak ? '⚠️ ควรทบทวนในชั้นเรียน' : '✅ ผ่านเกณฑ์ดี';
+                return `<div style="padding:10px 12px; border-radius:10px; background:rgba(7,13,28,0.85); border:1px solid ${border};">
+                    <div style="display:flex; justify-content:space-between; gap:6px; align-items:center;">
+                        <span style="font-size:0.75rem; color:var(--text-muted);">${r.type.toUpperCase()} • ${r.scores.length} ชิ้น</span>
+                        <span style="font-family:var(--font-mono); font-weight:700; color:${col};">${r.avg.toFixed(1)}%</span>
+                    </div>
+                    <div style="font-weight:700; font-size:0.86rem; margin:4px 0; color:#f8fafc;">${r.label}</div>
+                    <div style="font-size:0.76rem; color:${col};">${tag}${r.late ? ` • ส่งช้า ${r.late} ชิ้น` : ''}</div>
+                </div>`;
+            }).join('');
+
+            slot.innerHTML = `
+                <div style="padding:1rem 1.15rem; border-radius:12px; background:rgba(168,85,247,0.08); border:1px solid rgba(168,85,247,0.35);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:0.75rem;">
+                        <strong style="color:#e9d5ff; font-size:0.96rem;">🎯 Misconception Radar — จัดอันดับหัวข้อที่ควรเน้นย้ำ (คะแนนเฉลี่ยต่ำสุด → สูงสุด)</strong>
+                        <span style="font-size:0.8rem; color:var(--text-muted);">วิเคราะห์จาก ${subs.length} รายการส่ง • ส่งช้ารวม ${lateTotal} รายการ</span>
+                    </div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px;">${cards}</div>
+                </div>
+            `;
+        }
+
         function renderSubmissions() {
+            renderMisconceptionRadar();
             document.getElementById('submissionsBody').innerHTML = DATA.submissions.map(sub => {
                 let p = {};
                 try { p = JSON.parse(sub.payload_json || '{}'); } catch {}

@@ -742,6 +742,94 @@
                 });
             });
             document.getElementById('avgErrorDisplay').innerText = data.summary(data.rows, vals);
+            drawLiveLabChart(data, vals);
+        }
+
+        function drawLiveLabChart(data, vals) {
+            const canvas = document.getElementById('liveLabChart');
+            const metaEl = document.getElementById('liveChartMeta');
+            if (!canvas || !data || data.project) return;
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width, H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+            ctx.fillStyle = '#070d1c';
+            ctx.fillRect(0, 0, W, H);
+
+            const labSpecs = {
+                '1':  { xLbl: 'อัตราเร็ว v/c', yLbl: 'เวลา t (μs)', getXY: (r, v) => [parseFloat(r.label), v.t, r.g] },
+                '2':  { xLbl: 'อุณหภูมิ T (K)', yLbl: 'λ_max (nm)', getXY: (r, v) => [r.T, v.lm, r.lt] },
+                '3':  { xLbl: 'ความถี่ f (×10¹⁴ Hz)', yLbl: 'ศักย์หยุดยั้ง V_s (V)', getXY: (r, v) => [r.f / 1e14, v.vs, r.vt] },
+                '4':  { xLbl: '1 - cos θ', yLbl: 'Δλ (pm)', getXY: (r, v) => [r.f, v.dl, r.dt] },
+                '5':  { xLbl: 'แรงดันเร่ง V (V)', yLbl: 'λ เดอบรอยล์ (nm)', getXY: (r, v) => [r.V, v.lm, r.lt] },
+                '6':  { xLbl: '1/4 - 1/n²', yLbl: '1/λ (×10⁶ m⁻¹)', getXY: (r, v) => [r.x, v.lm ? 1e3 / v.lm : null, 1e3 / r.lt] },
+                '7':  { xLbl: 'n²', yLbl: 'พลังงาน E_n (eV)', getXY: (r, v) => [r.n * r.n, v.em, r.et] },
+                '8':  { xLbl: 'สนามแม่เหล็ก B (T)', yLbl: 'Zeeman Δλ (nm)', getXY: (r, v) => [r.B, v.dlm, r.dl] },
+                '9':  { xLbl: '1/λ (×10⁶ m⁻¹)', yLbl: 'V_on (V)', getXY: (r, v) => [r.inv / 1e6, v.von, HC / r.l] },
+                '10': { xLbl: 'รอบที่ k', yLbl: 'ln N', getXY: (r, v) => [r.k, v.n > 0 ? Math.log(v.n) : null, Math.log(r.nt)] }
+            };
+            const spec = labSpecs[String(currentLabId)];
+            if (!spec) return;
+
+            const pts = data.rows.map((r, i) => {
+                const [x, ym, yt] = spec.getXY(r, vals[i] || {});
+                return { x, ym: (ym !== null && isFinite(ym)) ? ym : null, yt };
+            });
+
+            const xs = pts.map(p => p.x);
+            const ysAll = pts.map(p => p.yt).concat(pts.map(p => p.ym).filter(v => v !== null));
+            const minX = Math.min(...xs), maxX = Math.max(...xs);
+            const minY = Math.min(0, ...ysAll), maxY = Math.max(...ysAll) * 1.12 || 1;
+            const padL = 64, padR = 24, padT = 22, padB = 42;
+            const sx = x => padL + ((x - minX) / (maxX - minX || 1)) * (W - padL - padR);
+            const sy = y => H - padB - ((y - minY) / (maxY - minY || 1)) * (H - padT - padB);
+
+            // Grid
+            ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+            ctx.lineWidth = 1;
+            for (let g = 0; g <= 4; g++) {
+                const gy = padT + g * (H - padT - padB) / 4;
+                ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+                const val = maxY - g * (maxY - minY) / 4;
+                ctx.fillStyle = '#94a3b8'; ctx.font = '11px JetBrains Mono, monospace'; ctx.textAlign = 'right';
+                ctx.fillText(val.toFixed(val >= 100 ? 0 : 2), padL - 8, gy + 4);
+            }
+            // Axes
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
+            ctx.fillStyle = '#cbd5e1'; ctx.font = '12px Sarabun, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(spec.xLbl, (padL + W - padR) / 2, H - 10);
+            ctx.save(); ctx.translate(16, (padT + H - padB) / 2); ctx.rotate(-Math.PI / 2);
+            ctx.fillText(spec.yLbl, 0, 0); ctx.restore();
+
+            // Theoretical curve (dashed cyan)
+            ctx.strokeStyle = 'rgba(56,189,248,0.65)'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2;
+            ctx.beginPath();
+            pts.forEach((p, i) => { if (i === 0) ctx.moveTo(sx(p.x), sy(p.yt)); else ctx.lineTo(sx(p.x), sy(p.yt)); });
+            ctx.stroke(); ctx.setLineDash([]);
+
+            // Measured points & Linear Regression
+            const meas = pts.filter(p => p.ym !== null);
+            let r2Text = 'กรอกค่าอย่างน้อย 2 แถว (หรือกด ⚡ เติมค่าจาก Telemetry) เพื่อแสดงเส้นแนวโน้มและ R²';
+            if (meas.length >= 2) {
+                const fit = linfit(meas.map(p => p.x), meas.map(p => p.ym));
+                if (fit) {
+                    const yMean = meas.reduce((a, p) => a + p.ym, 0) / meas.length;
+                    const ssTot = meas.reduce((a, p) => a + Math.pow(p.ym - yMean, 2), 0);
+                    const ssRes = meas.reduce((a, p) => a + Math.pow(p.ym - (fit.m * p.x + fit.b), 2), 0);
+                    const r2 = ssTot > 0 ? Math.max(0, 1 - ssRes / ssTot) : 1;
+                    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(sx(minX), sy(fit.m * minX + fit.b));
+                    ctx.lineTo(sx(maxX), sy(fit.m * maxX + fit.b));
+                    ctx.stroke();
+                    r2Text = `📈 Linear Fit: y = ${fit.m.toFixed(3)}x + (${fit.b.toFixed(3)}) • R² = ${r2.toFixed(4)} (${meas.length}/${pts.length} จุด)`;
+                }
+            }
+            meas.forEach(p => {
+                ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(sx(p.x), sy(p.ym), 5.5, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#070d1c'; ctx.lineWidth = 1.5; ctx.stroke();
+            });
+            if (metaEl) metaEl.textContent = r2Text;
         }
 
         function renderWorksheet() {
@@ -824,6 +912,15 @@
                         <div style="font-family: var(--font-mono); font-size: 1.1rem; font-weight: 700; color: #34d399;" id="avgErrorDisplay">${data.project ? 'ประเมินด้วยรูบริก' : data.summary(data.rows, empty)}</div>
                     </div>
                     <button class="btn-tool btn-no-print" onclick="refreshCalculations()">⚡ ตรวจสอบการคำนวณ</button>
+                </div>
+
+                <!-- Live Scatter + Linear Regression Chart -->
+                <div style="margin-top: 1.15rem; padding: 1rem 1.15rem; border-radius: var(--radius-sm); background: rgba(7, 13, 28, 0.72); border: 1px solid rgba(56, 189, 248, 0.3);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:0.6rem;">
+                        <strong style="color:#38bdf8; font-size:0.92rem;">📈 กราฟวิเคราะห์ผลการทดลองแบบเรียลไทม์ (จุดวัดจริง ● ทอง | เส้นทฤษฎี --- ฟ้า | เส้นแนวโน้ม — เขียว)</strong>
+                        <span id="liveChartMeta" style="font-family:var(--font-mono); font-size:0.78rem; color:#34d399;">กำลังรอข้อมูลตาราง...</span>
+                    </div>
+                    <canvas id="liveLabChart" width="760" height="240" style="width:100%; height:auto; max-height:240px; border-radius:8px; display:block;"></canvas>
                 </div>
 
                 <!-- Part 1: Conclusion -->
@@ -934,14 +1031,13 @@
             if (window.LabShell && window.LabShell.renderMath) {
                 window.LabShell.renderMath(container);
             }
+            recalc();
         }
 
         function refreshCalculations() {
             const data = LAB_DATA[currentLabId];
             if (!data.project) {
-                const vals = readVals();
-                const text = data.summary(data.rows, vals);
-                document.getElementById('avgErrorDisplay').innerText = text;
+                recalc();
             }
             if (window.QuantumAudio) QuantumAudio.playTick(400);
         }

@@ -288,20 +288,29 @@
                 <div class="stat-item"><span class="stat-number">CODATA 2026</span><span class="stat-label">Pure Physics Core Engine</span></div>
             </div>
 
-            <!-- Student Learning Progress Tracker -->
+            <!-- Student Learning Progress Tracker & Quick-Start Journey -->
             <div class="progress-strip" id="studentProgressStrip" aria-label="ความคืบหน้าการเรียนรู้">
                 <div class="progress-head">
-                    <span style="font-weight: 600; color: var(--text-primary);">📈 ความคืบหน้าการเรียนรู้ของคุณ (มคอ.3 • 15 สัปดาห์)</span>
+                    <span style="font-weight: 700; color: var(--text-primary);">📍 เส้นทางการเรียน 4 ขั้น &amp; ความคืบหน้าปฏิบัติการ (10 ปฏิบัติการบังคับ)</span>
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                         <span id="progressPercentLabel" style="font-family: var(--font-mono); color: var(--accent-cyan); font-weight: 700;">0%</span>
                         <button class="btn-tool" style="padding:3px 10px; font-size:0.78rem;" onclick="promptStudentSync()">🔗 ซิงก์รหัส นศ.</button>
                     </div>
                 </div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 10px; align-items:center; font-size:0.8rem;">
+                    <a href="assessment/prepost.html" class="btn-tool" style="padding:4px 10px; font-size:0.78rem;">1️⃣ ทำ Pre-Test (PIN 4 หลัก)</a>
+                    <span style="color:var(--text-muted);">→</span>
+                    <a href="slides/index.html" target="_blank" class="btn-tool" style="padding:4px 10px; font-size:0.78rem;">2️⃣ สไลด์สอน 57 หน้า + Simulator</a>
+                    <span style="color:var(--text-muted);">→</span>
+                    <a href="#requiredLabsSection" class="btn-tool" style="padding:4px 10px; font-size:0.78rem;">3️⃣ ทดลอง 10 แล็บ + 📡 Telemetry</a>
+                    <span style="color:var(--text-muted);">→</span>
+                    <a href="assessment/worksheets.html" class="btn-tool primary" style="padding:4px 10px; font-size:0.78rem;">4️⃣ ส่งใบงานกลุ่ม (แนบไฟล์)</a>
+                </div>
                 <div class="progress-track"><div class="progress-fill" id="progressBarFill" style="width: 0%;"></div></div>
                 <div class="progress-pills">
-                    <span class="progress-pill" id="pillWeeks">สัปดาห์ที่เรียนแล้ว: 0/12 หน่วย</span>
-                    <span class="progress-pill" id="pillLabs">ใบงาน/ควิซที่ส่งในระบบ: –</span>
-                    <span class="progress-pill" id="pillStudent">ผู้เรียน: โหมดผู้เยี่ยมชม</span>
+                    <span class="progress-pill" id="pillWeeks">สัปดาห์ที่เรียนแล้ว: 0/15 สัปดาห์</span>
+                    <span class="progress-pill" id="pillLabs" style="border-color:rgba(16,185,129,0.45); color:#6ee7b7;">ปฏิบัติการบังคับที่ส่งแล้ว: 0/10 แล็บ</span>
+                    <span class="progress-pill" id="pillStudent">ผู้เรียน: โหมดผู้เยี่ยมชม (กดซิงก์รหัส นศ.)</span>
                 </div>
             </div>
         </div>

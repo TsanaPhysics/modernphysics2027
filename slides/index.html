@@ -219,6 +219,42 @@
             .slide-body, .slide-body.sim-mode { grid-template-columns: 1fr; overflow-y: auto; }
             .slide-frame { aspect-ratio: auto; height: 100%; padding: 14px; }
         }
+
+        /* High-Contrast Classroom Projector Light Mode */
+        html[data-theme="projector"] body,
+        html[data-theme="projector"] .stage-wrap { background: #e2e8f0; color: #0f172a; }
+        html[data-theme="projector"] .topbar,
+        html[data-theme="projector"] .chap-strip,
+        html[data-theme="projector"] .bottombar { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
+        html[data-theme="projector"] .brand a { color: #0369a1; }
+        html[data-theme="projector"] .pill-btn,
+        html[data-theme="projector"] select.chap-select,
+        html[data-theme="projector"] .chap-chip { background: #f8fafc; color: #0f172a; border-color: #94a3b8; }
+        html[data-theme="projector"] .chap-chip.active { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+        html[data-theme="projector"] .slide-frame { background: #ffffff; border: 2px solid #0284c7; box-shadow: 0 12px 32px rgba(15,23,42,0.15); }
+        html[data-theme="projector"] .slide-title { color: #0f172a; }
+        html[data-theme="projector"] .slide-sub { color: #0369a1; font-weight: 600; }
+        html[data-theme="projector"] .key-points li { background: #f8fafc; color: #0f172a; border-left-width: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+        html[data-theme="projector"] .formula-strip { background: #fefce8; color: #713f12; border: 2px solid #ca8a04; font-weight: 700; }
+        html[data-theme="projector"] .visual-col { background: #f1f5f9; border-color: #94a3b8; }
+        html[data-theme="projector"] .visual-caption { color: #334155; }
+        html[data-theme="projector"] .badge-theory { background: #e0f2fe; color: #0369a1; border-color: #0284c7; }
+        html[data-theme="projector"] .badge-lab { background: #d1fae5; color: #047857; border-color: #059669; }
+        html[data-theme="projector"] .badge-sim { background: #f3e8ff; color: #6b21a8; border-color: #9333ea; }
+        html[data-theme="projector"] .badge-intro { background: #fef3c7; color: #92400e; border-color: #d97706; }
+
+        /* POE Concept Question Popover */
+        .poe-modal {
+            position: fixed; inset: 0; background: rgba(2, 6, 18, 0.86); backdrop-filter: blur(6px);
+            display: none; align-items: center; justify-content: center; padding: 20px; z-index: 9995;
+        }
+        .poe-modal.open { display: flex; }
+        .poe-box {
+            width: 100%; max-width: 680px; background: #0f172a; color: #f8fafc;
+            border: 2px solid #fbbf24; border-radius: 16px; padding: 24px 28px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+        }
+        html[data-theme="projector"] .poe-box { background: #ffffff; color: #0f172a; }
     </style>
 </head>
 <body>
@@ -231,6 +267,8 @@
         <div class="top-controls">
             <select id="chapSelect" class="chap-select" onchange="goToSlide(Number(this.value))"></select>
             <button class="timer-badge" id="timerBtn" onclick="toggleTimer()" title="เริ่ม/หยุด นาฬิกาจับเวลา 2 ชม.">⏱️ 120:00</button>
+            <button class="pill-btn" id="poeBtn" onclick="openPOE()" title="คำถามท้าทายความคิดก่อนทดลอง (Predict-Observe-Explain)">💡 คำถาม POE</button>
+            <button class="pill-btn" id="projBtn" onclick="toggleProjectorMode()" title="สลับโหมดโปรเจกเตอร์พื้นสว่างสำหรับห้องเรียนเปิดไฟ">☀️ โปรเจกเตอร์</button>
             <button class="pill-btn" onclick="openGrid()">🗂️ สารบัญ (G)</button>
             <a href="../downloads/slides/modern-physics-4012920-slides-16x9.pdf" target="_blank" class="pill-btn emerald">📥 PDF 16:9</a>
             <button class="pill-btn primary" onclick="toggleFullscreen()">⛶ เต็มจอ (F)</button>
@@ -257,6 +295,19 @@
 </div>
 
 <div class="lightbox" id="lightbox" onclick="closeLightbox()"><img id="lightboxImg" src="" alt=""></div>
+
+<div class="poe-modal" id="poeModal" onclick="if(event.target===this) closePOE()">
+    <div class="poe-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="badge badge-intro" style="font-size:0.85rem;">💡 Peer Instruction — Predict → Observe → Explain (POE)</span>
+            <button class="pill-btn" onclick="closePOE()">✕ ปิด</button>
+        </div>
+        <h3 id="poeTitle" style="margin:6px 0 10px; font-family:'Chakra Petch','Sarabun',sans-serif; font-size:1.25rem;"></h3>
+        <div id="poeQuestion" style="font-size:1.05rem; line-height:1.6; margin-bottom:16px;"></div>
+        <button class="pill-btn emerald" id="poeRevealBtn" onclick="revealPOE()">👁️ เปิดเฉลยแนวคิดฟิสิกส์</button>
+        <div id="poeAnswer" style="display:none; margin-top:14px; padding:12px 16px; border-radius:10px; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.45); line-height:1.6;"></div>
+    </div>
+</div>
 
 <div class="grid-modal" id="gridModal">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -405,6 +456,43 @@ function toggleFullscreen() {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
     else document.exitFullscreen().catch(() => {});
 }
+
+function toggleProjectorMode() {
+    const html = document.documentElement;
+    const isProj = html.getAttribute('data-theme') === 'projector';
+    html.setAttribute('data-theme', isProj ? 'dark' : 'projector');
+    document.getElementById('projBtn').textContent = isProj ? '☀️ โปรเจกเตอร์' : '🌙 โหมดมืด';
+}
+
+const POE_BANK = {
+    0: { q: 'ก่อนเริ่มเรียนฟิสิกส์ยุคใหม่: ในความคิดของนักศึกษา แสงเป็น "คลื่น" หรือ "อนุภาค" และความเร็วแสงเปลี่ยนไหมถ้าเราวิ่งเข้าหาแสง?', a: 'แสงแสดงได้ทั้งสมบัติคลื่นและอนุภาค (Wave-Particle Duality) และอัตราเร็วแสงในสุญญากาศคงตัว $c = 2.998\\times 10^8\\text{ m/s}$ เสมอในทุกกรอบเฉื่อย!' },
+    1: { q: 'บทที่ 1 (Predict): หากยานอวกาศบินผ่านโลกด้วยความเร็ว $0.8c$ นาฬิกาบนยานจะเดินช้าลงเมื่อเทียบกับโลก — แล้วนักบินบนยานจะรู้สึกว่านาฬิกาข้อมือตัวเองเดินช้าลงหรือไม่?', a: 'ไม่รู้สึก! นักบินบนยานวัดเวลาแท้จริง ($t_0$) ปกติทุกอย่าง การยืดเวลาเป็นผลสัมพัทธ์เมื่อผู้สังเกตต่างกรอบเฉื่อยเปรียบเทียบกัน' },
+    2: { q: 'บทที่ 2 (Predict): ในการทดลองโฟโตอิเล็กทริกที่ $\\lambda = 400\\text{ nm}$ หากเราเพิ่มความเข้มแสงเป็น 2 เท่า ศักย์หยุดยั้ง $V_s$ และกระแสอิ่มตัวจะเปลี่ยนอย่างไร?', a: 'กระแสอิ่มตัวเพิ่มขึ้น 2 เท่า (จำนวนโฟตอนเพิ่ม 2 เท่า) แต่ <strong>ศักย์หยุดยั้ง $V_s$ คงเดิม!</strong> เพราะพลังงานโฟตอนแต่ละตัว $E=hf$ ขึ้นกับความถี่เท่านั้น' },
+    3: { q: 'บทที่ 3 (Predict): เหตุใดตามนุษย์จึงมองเห็นเฉพาะอนุกรมบาลเมอร์ ($n_f=2$) แต่ไม่เห็นอนุกรมไลแมน ($n_f=1$) หรือพาสเชน ($n_f=3$)?', a: 'เพราะพลังงานของอนุกรมไลแมนสูงเกินไปอยู่ในย่าน UV ($<122\\text{ nm}$) ส่วนพาสเชนต่ำเกินไปอยู่ในย่าน IR ($>820\\text{ nm}$) มีเพียงบาลเมอร์ ($410\\text{--}656\\text{ nm}$) ที่ตรงช่วงแสงที่ตามองเห็น' },
+    4: { q: 'บทที่ 4 (Predict): ในบ่อศักย์อนันต์ 1 มิติ หากเราบีบความกว้างบ่อ $L$ ให้แคบลงครึ่งหนึ่ง พลังงานสถานะพื้น $E_1$ จะเปลี่ยนแปลงกี่เท่า?', a: 'เพิ่มขึ้น <strong>4 เท่า!</strong> เพราะ $E_1 = h^2 / (8 m_e L^2) \\propto 1/L^2$ สอดคล้องกับหลักความไม่แน่นอนของไฮเซนเบิร์ก' },
+    5: { q: 'บทที่ 5 (Predict): หากอิเล็กตรอนไม่มีสปิน ($s=0$) การทดลองสเติร์น–เกอร์ลัคที่ยิงอะตอมเงิน ($\\ell=0$) ผ่านสนามแม่เหล็กไม่สม่ำเสมอควรให้ผลบนฉากกี่จุด?', a: 'ควรได้เพียง <strong>1 จุดตรงกลาง</strong> เท่านั้น แต่ผลการทดลองแยกเป็น 2 จุดชัดเจน จึงเป็นหลักฐานสำคัญของสปิน $m_s = \\pm 1/2$' },
+    6: { q: 'บทที่ 6 (Predict): ระหว่างหลอด LED สีแดง ($630\\text{ nm}$) กับสีน้ำเงิน ($465\\text{ nm}$) หลอดใดต้องจ่ายแรงดัน $V_{\\text{on}}$ สูงกว่าจึงจะเริ่มเปล่งแสง?', a: '<strong>LED สีน้ำเงิน</strong> ใช้แรงดันสูงกว่า ($\\approx 2.67\\text{ V}$ เทียบกับสีแดง $1.97\\text{ V}$) เพราะแสงสีน้ำเงินมี $\\lambda$ สั้นกว่า โฟตอนพลังงานสูงกว่า จึงต้องใช้สารกึ่งตัวนำที่มี $E_g$ กว้างกว่า' },
+    7: { q: 'บทที่ 7 (Predict): หากมีธาตุกัมมันตรังสี $N_0 = 100$ นิวเคลียสที่มีครึ่งชีวิต $T_{1/2} = 4$ รอบ เมื่อผ่านไป 8 รอบ จะเหลือนิวเคลียสประมาณกี่ตัว?', a: 'ผ่านไป $8/4 = 2$ ครึ่งชีวิต จะเหลือประมาณ $100 \\times (1/2)^2 = \\mathbf{25}$ นิวเคลียส (อาจคลาดเคลื่อนเล็กน้อยเพราะเป็นกระบวนการสุ่มเชิงสถิติ)' },
+    8: { q: 'บทที่ 8 (Predict): โปรตอน ($uud$) และนิวตรอน ($udd$) ต่างกันแค่ควาร์กตัวเดียว เหตุใดโปรตอนมีประจุ $+1e$ แต่นิวตรอนเป็นกลาง ($0$)?', a: 'เพราะ $u$ มีประจุ $+\\frac{2}{3}e$ และ $d$ มีประจุ $-\\frac{1}{3}e$: โปรตอน $= +\\frac{2}{3}+\\frac{2}{3}-\\frac{1}{3}=+1e$ ส่วนนิวตรอน $= +\\frac{2}{3}-\\frac{1}{3}-\\frac{1}{3}=0$' }
+};
+
+function openPOE() {
+    const ch = (SLIDES[idx] && SLIDES[idx].ch !== undefined) ? SLIDES[idx].ch : 0;
+    const item = POE_BANK[ch] || POE_BANK[0];
+    document.getElementById('poeTitle').textContent = `คำถามชวนคิดก่อนทดลอง — ${ch === 0 ? 'ปฐมนิเทศ' : 'บทที่ ' + ch}`;
+    document.getElementById('poeQuestion').innerHTML = item.q;
+    document.getElementById('poeAnswer').innerHTML = '<strong>✅ แนวคิดเฉลย:</strong> ' + item.a;
+    document.getElementById('poeAnswer').style.display = 'none';
+    document.getElementById('poeRevealBtn').style.display = 'inline-flex';
+    document.getElementById('poeModal').classList.add('open');
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('poeModal')]).catch(() => {});
+}
+function revealPOE() {
+    document.getElementById('poeAnswer').style.display = 'block';
+    document.getElementById('poeRevealBtn').style.display = 'none';
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([document.getElementById('poeAnswer')]).catch(() => {});
+}
+function closePOE() { document.getElementById('poeModal').classList.remove('open'); }
 
 function toggleTimer() {
     if (timerRunning) { clearInterval(timerInterval); timerRunning = false; }
