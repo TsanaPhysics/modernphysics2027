@@ -108,8 +108,9 @@ try {
                 }
             }
 
-            // Upsert student record
-            db_upsert_student($pdo, $studentId, $fullName);
+            // Upsert student record (preserve PUBLIC learner isolation)
+            $sec = (stripos($studentId, 'PUB-') === 0) ? 'PUBLIC' : 'Sec.1';
+            db_upsert_student($pdo, $studentId, $fullName, $sec);
 
             // Execute AI Multi-Rubric Grading (Ollama LLM + Hybrid Fallback)
             $eval = ai_grade_worksheet($labId, $payload);
@@ -168,7 +169,8 @@ try {
                 json_out(['success' => false, 'error' => 'กรุณากรอกรหัสนักศึกษาและชื่อ-นามสกุล'], 400);
             }
 
-            db_upsert_student($pdo, $studentId, $fullName);
+            $sec = (stripos($studentId, 'PUB-') === 0) ? 'PUBLIC' : 'Sec.1';
+            db_upsert_student($pdo, $studentId, $fullName, $sec);
 
             // Normalized to 100%
             $normScore = $total > 0 ? round(($score / $total) * 100, 1) : 0;
