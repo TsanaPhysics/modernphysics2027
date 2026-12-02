@@ -418,6 +418,21 @@
       "actions": [{ "label": "เปิดแล็บ 3D ↗", "url": "labs/3d-lab/modules/blackbody/index.html", "style": "primary" }]
     },
     {
+      "id": "teaching-slides-16x9",
+      "category": "book",
+      "tag": "TEACHING SLIDES 16:9 • 2H THEORY + 2H LAB",
+      "tagClass": "tag-lab",
+      "accent": "cyan",
+      "featured": true,
+      "title": "🎞️ สไลด์การสอน 16:9 (ทฤษฎี 2 ชม. + ปฏิบัติการ 2 ชม.)",
+      "desc": "ชุดสไลด์การสอนครบทั้ง 8 บท (15 สัปดาห์) เน้นภาพอินโฟกราฟิกความละเอียดสูงและแก่นสมการ แบ่งช่วงทฤษฎี 2 ชม. และปฏิบัติการ 3D/AR/XR 2 ชม. พร้อมปุ่มเปิดแล็บสดจากสไลด์และไฟล์ PDF 16:9",
+      "meta": "✨ Interactive 16:9 + PDF ดาวน์โหลด",
+      "actions": [
+        { "label": "▶️ เปิดสไลด์สอนออนไลน์ 16:9 ↗", "url": "slides/index.html", "style": "blue", "target": "_blank" },
+        { "label": "📥 ดาวน์โหลด PDF 16:9 ↗", "url": "downloads/slides/modern-physics-4012920-slides-16x9.pdf", "style": "primary", "target": "_blank" }
+      ]
+    },
+    {
       "id": "book-flagship",
       "category": "book",
       "tag": "ASSOC. PROF. EXCELLENT • 202 PAGES A4 • ธ.ค. 2569",

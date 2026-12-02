@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สไลด์การสอน 16:9 (ทฤษฎี 2 ชม. + ปฏิบัติการ 2 ชม.) | 4012920 ฟิสิกส์ยุคใหม่</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+    <style>
+        :root {
+            --bg-void: #050a14;
+            --bg-stage: #0b1324;
+            --bg-card: rgba(15, 25, 46, 0.86);
+            --border: rgba(56, 189, 248, 0.25);
+            --cyan: #38bdf8;
+            --emerald: #34d399;
+            --amber: #fbbf24;
+            --rose: #fb7185;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0; padding: 0; height: 100%; overflow: hidden;
+            background: var(--bg-void); color: var(--text);
+            font-family: 'Sarabun', system-ui, sans-serif;
+        }
+        .deck-shell { display: flex; flex-direction: column; height: 100vh; }
+
+        /* Top Presenter Bar */
+        .topbar {
+            height: 54px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 0 16px;
+            background: rgba(7, 13, 28, 0.96);
+            border-bottom: 1px solid var(--border);
+            z-index: 30;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
+        .brand a { color: var(--cyan); text-decoration: none; }
+        .top-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .pill-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+            background: rgba(15, 23, 42, 0.9); color: var(--text);
+            font-family: inherit; font-size: 0.82rem; font-weight: 600;
+            cursor: pointer; text-decoration: none; transition: all 0.15s;
+        }
+        .pill-btn:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.16); }
+        .pill-btn.primary { background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #03131e; border-color: transparent; }
+        .pill-btn.emerald { background: linear-gradient(135deg, #10b981, #059669); color: #03150e; border-color: transparent; }
+        select.chap-select {
+            padding: 6px 10px; border-radius: 8px; background: #0f172a; color: var(--text);
+            border: 1px solid var(--border); font-family: inherit; font-size: 0.82rem; max-width: 260px;
+        }
+        .timer-badge {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 700;
+            padding: 5px 10px; border-radius: 8px;
+            background: rgba(251, 191, 36, 0.14); color: var(--amber);
+            border: 1px solid rgba(251, 191, 36, 0.4); cursor: pointer;
+        }
+
+        /* 16:9 Stage Container */
+        .stage-wrap {
+            flex: 1; display: flex; align-items: center; justify-content: center;
+            padding: 14px 20px; overflow: hidden; position: relative;
+            background: radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08), transparent 45%),
+                        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.07), transparent 45%),
+                        var(--bg-void);
+        }
+        .slide-frame {
+            width: min(100%, calc((100vh - 124px) * 16 / 9));
+            aspect-ratio: 16 / 9;
+            background: linear-gradient(145deg, #0a1428 0%, #0d1a33 55%, #081224 100%);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 16px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            padding: 26px 34px;
+            display: flex; flex-direction: column;
+            overflow: hidden; position: relative;
+        }
+
+        /* Slide Internal Layout */
+        .slide-top {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+            padding-bottom: 10px; margin-bottom: 16px; flex-shrink: 0;
+        }
+        .slide-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .badge {
+            padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+        .badge-theory { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+        .badge-lab { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+        .badge-intro { background: rgba(251, 191, 36, 0.18); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45); }
+        .slide-title {
+            font-family: 'Chakra Petch', 'Sarabun', sans-serif;
+            font-size: clamp(1.25rem, 2.2vw, 1.85rem);
+            font-weight: 700; margin: 0; color: #ffffff; line-height: 1.2;
+        }
+        .slide-sub { font-size: 0.88rem; color: var(--cyan); margin-top: 2px; }
+
+        .slide-body {
+            flex: 1; display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 22px;
+            min-height: 0; align-items: stretch;
+        }
+        .slide-body.single { grid-template-columns: 1fr; }
+        .slide-body.visual-heavy { grid-template-columns: 0.92fr 1.28fr; }
+
+        .text-col {
+            display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+            overflow-y: auto; padding-right: 4px;
+        }
+        .key-points { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+        .key-points li {
+            background: rgba(15, 23, 42, 0.72);
+            border-left: 3px solid var(--cyan);
+            padding: 9px 13px; border-radius: 0 10px 10px 0;
+            font-size: clamp(0.86rem, 1.15vw, 1.02rem); line-height: 1.48; color: #e2e8f0;
+        }
+        .key-points.lab-points li { border-left-color: var(--emerald); }
+        .formula-strip {
+            background: rgba(2, 6, 23, 0.85);
+            border: 1px solid rgba(251, 191, 36, 0.42);
+            border-radius: 12px; padding: 10px 14px;
+            text-align: center; color: #fde68a;
+            font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+        }
+        .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+        .visual-col {
+            display: flex; flex-direction: column; gap: 8px; min-height: 0;
+            background: rgba(2, 6, 23, 0.75);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 14px; padding: 10px; position: relative;
+        }
+        .visual-img-wrap {
+            flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; border-radius: 10px; cursor: zoom-in; background: #030712;
+        }
+        .visual-img-wrap img {
+            max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px;
+            transition: transform 0.2s;
+        }
+        .visual-img-wrap:hover img { transform: scale(1.02); }
+        .visual-caption {
+            font-size: 0.78rem; color: var(--muted); text-align: center;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        }
+        .mini-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 4px; }
+        .mini-table th, .mini-table td { border: 1px solid rgba(148,163,184,0.28); padding: 5px 8px; text-align: left; }
+        .mini-table th { background: rgba(56,189,248,0.14); color: #bae6fd; }
+
+        /* Bottom Nav Bar */
+        .bottombar {
+            height: 48px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px; background: rgba(7, 13, 28, 0.96);
+            border-top: 1px solid var(--border); font-size: 0.84rem;
+        }
+        .progress-track { flex: 1; max-width: 420px; height: 6px; background: rgba(148,163,184,0.2); border-radius: 99px; overflow: hidden; margin: 0 16px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); transition: width 0.25s; }
+
+        /* Lightbox Zoom */
+        .lightbox {
+            position: fixed; inset: 0; background: rgba(2, 6, 18, 0.94);
+            display: none; align-items: center; justify-content: center; padding: 24px; z-index: 9999; cursor: zoom-out;
+        }
+        .lightbox.open { display: flex; }
+        .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.8); }
+
+        /* Grid Overview Modal */
+        .grid-modal {
+            position: fixed; inset: 0; background: rgba(4, 9, 20, 0.95); z-index: 9990;
+            display: none; flex-direction: column; padding: 24px; overflow-y: auto;
+        }
+        .grid-modal.open { display: flex; }
+        .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 16px; }
+        .grid-card {
+            padding: 12px; border-radius: 12px; background: #0f172a; border: 1px solid var(--border);
+            cursor: pointer; transition: all 0.15s;
+        }
+        .grid-card:hover, .grid-card.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); }
+
+        @media (max-width: 900px) {
+            .slide-body, .slide-body.visual-heavy { grid-template-columns: 1fr; overflow-y: auto; }
+            .slide-frame { aspect-ratio: auto; height: 100%; padding: 16px; }
+        }
+        @media print {
+            .topbar, .bottombar, .lightbox, .grid-modal { display: none !important; }
+            html, body, .deck-shell, .stage-wrap { height: auto !important; overflow: visible !important; background: #0b1324 !important; }
+            .slide-frame { width: 100% !important; border: none !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="deck-shell">
+    <header class="topbar">
+        <div class="brand">
+            <a href="../index.html">⚛️ 4012920 MODERN PHYSICS</a>
+            <span style="color:var(--muted);">| สไลด์สอน 16:9 (ทฤษฎี 2 ชม. + ปฏิบัติการ 2 ชม.)</span>
+        </div>
+        <div class="top-controls">
+            <select id="chapSelect" class="chap-select" onchange="goToSlide(Number(this.value))"></select>
+            <button class="timer-badge" id="timerBtn" onclick="toggleTimer()" title="คลิกเพื่อเริ่ม/หยุด หรือสลับโหมดจับเวลา 2 ชม.">⏱️ 120:00</button>
+            <button class="pill-btn" onclick="openGrid()">🗂️ สารบัญสไลด์ (G)</button>
+            <a href="../downloads/slides/modern-physics-4012920-slides-16x9.pdf" target="_blank" class="pill-btn emerald">📥 PDF 16:9</a>
+            <button class="pill-btn primary" onclick="toggleFullscreen()">⛶ เต็มจอ (F)</button>
+        </div>
+    </header>
+
+    <main class="stage-wrap">
+        <section class="slide-frame" id="slideFrame"></section>
+    </main>
+
+    <footer class="bottombar">
+        <div>
+            <button class="pill-btn" onclick="prevSlide()">← ย้อนกลับ</button>
+            <button class="pill-btn primary" onclick="nextSlide()">ถัดไป →</button>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div style="display:flex; align-items:center; gap:12px;">
+            <span id="slideCounter" style="font-family:'JetBrains Mono',monospace; color:var(--cyan); font-weight:700;">1 / 19</span>
+            <span style="color:var(--muted); font-size:0.78rem;">ผศ.ดร.ชีวะ ทัศนา • มรภ.รำไพพรรณี</span>
+        </div>
+    </footer>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()"><img id="lightboxImg" src="" alt=""></div>
+
+<div class="grid-modal" id="gridModal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0; font-family:'Chakra Petch',sans-serif; color:var(--cyan);">🗂️ สารบัญสไลด์การสอนทั้งหมด (ทฤษฎี 2 ชม. + ปฏิบัติการ 2 ชม.)</h2>
+        <button class="pill-btn" onclick="closeGrid()">✕ ปิด (Esc)</button>
+    </div>
+    <div class="grid-cards" id="gridCards"></div>
+</div>
+
+<script>
+const IMG = '../assets/infographics/';
+const COV = '../assets/covers/';
+
+const SLIDES = [
+    {
+        phase: 'intro', badge: 'โครงสร้างรายวิชา • 3(2-2-5)', week: 'ปฐมนิเทศ',
+        title: 'รายวิชา 4012920 ฟิสิกส์ยุคใหม่ (Modern Physics 2027)',
+        sub: 'บรรยายทฤษฎี 2 ชม. + ปฏิบัติการเสมือน 3D/AR/XR 2 ชม. • ผศ.ดร.ชีวะ ทัศนา',
+        points: [
+            '<strong>โครงสร้างสื่อ 3 ระดับ (3-Tier Portal):</strong> ปฏิบัติการบังคับส่ง <strong>10 ปฏิบัติการ (20%)</strong> + สื่อประกอบบรรยาย 15 สัปดาห์ + สื่อเสริม 3D/AR/XR',
+            '<strong>ขั้นตอน OBE 4 ขั้น:</strong> ทำ Pre-Test → ทดลอง 3D & กดปุ่ม <strong>📡 บันทึกค่าเข้าใบงาน (Telemetry Auto-Sync)</strong> → ส่งรายงานกลุ่มพร้อม <strong>PIN 4 หลัก</strong> → ทำ Post-Test',
+            '<strong>สัดส่วนคะแนน 100%:</strong> ปฏิบัติการ 10 แล็บ 20% • Pre/Post & Quiz 15% • จิตพิสัย 10% • สอบกลางภาค 25% • สอบปลายภาค 30%',
+            '<strong>รหัสยืนยันตัวตน (Student PIN):</strong> ค่าเริ่มต้นคือเลขท้าย 4 หลักของรหัสนักศึกษา ใช้ป้องกันการส่งงานแทนกัน'
+        ],
+        formula: '$$\\text{Total} = \\text{Lab}_{10}(20\\%) + \\text{Quiz/Pre-Post}(15\\%) + \\text{Conduct}(10\\%) + \\text{Mid}(25\\%) + \\text{Final}(30\\%)$$',
+        image: IMG + 'อินโฟกราฟิกฟิสิกส์ยุคใหม่ PhARxAI.png',
+        caption: 'ภาพรวมระบบนิเวศการเรียนรู้ Modern Physics 2027 (คลิกที่ภาพเพื่อขยายเต็มจอ)',
+        actions: [
+            { label: '🏠 หน้าหลักรายวิชา', url: '../index.html', cls: 'primary' },
+            { label: '📘 คู่มือ 10 ปฏิบัติการ (PDF)', url: '../downloads/worksheets/lab-manual-4012920-10labs.pdf', cls: 'emerald' },
+            { label: '🧭 ทำ Pre-Test', url: '../assessment/prepost.html', cls: '' }
+        ]
+    },
+    // ===== CHAPTER 1 =====
+    {
+        phase: 'theory', badge: '📖 ทฤษฎี 2 ชม. • บทที่ 1', week: 'สัปดาห์ 1–3',
+        title: 'บทที่ 1: ทฤษฎีสัมพัทธภาพพิเศษและกาล-อวกาศ',
+        sub: 'Special Relativity — Einstein Postulates, Lorentz Transform & E = mc²',
+        points: [
+            '<strong>ความล้มเหลวของอีเทอร์:</strong> การทดลองไมเคิลสัน–มอร์เลย์ (1887) ไม่พบการเลื่อนริ้วแทรกสอด (Null Result) ยืนยันว่าแสงเดินทางด้วยอัตราเร็วคงตัว $c$',
+            '<strong>สมมติฐาน 2 ข้อของไอน์สไตน์ (1905):</strong> (1) กฎฟิสิกส์เหมือนกันทุกกรอบเฉื่อย (2) อัตราเร็วแสงในสุญญากาศ $c = 2.998\\times 10^8\\text{ m/s}$ คงตัวเสมอ',
+            '<strong>การยืดของเวลา & การหดสั้นของความยาว:</strong> นาฬิกาที่เคลื่อนที่เดินช้าลง ($t = \\gamma t_0$) และวัตถุหดสั้นตามแนวการเคลื่อนที่ ($L = L_0/\\gamma$)',
+            '<strong>ความสมมูลมวล–พลังงาน:</strong> พลังงานรวม $E = \\gamma mc^2$, พลังงานนิ่ง $E_0 = mc^2$ และความสัมพันธ์ $E^2 = (pc)^2 + (mc^2)^2$'
+        ],
+        formula: '$$\\gamma = \\frac{1}{\\sqrt{1 - v^2/c^2}}, \\quad t = \\gamma t_0, \\quad L = \\frac{L_0}{\\gamma}, \\quad E = \\gamma mc^2$$',
+        image: IMG + 'บทที่ 1_ทฤษฎีสัมพัทธภาพพิเศษ_ภาพรวม.jpg',
+        caption: 'อินโฟกราฟิกสรุปบทที่ 1: ทฤษฎีสัมพัทธภาพพิเศษและกาล-อวกาศ (คลิกขยาย)'
+    },
+    {
+        phase: 'lab', badge: '🧪 ปฏิบัติการ 2 ชม. • Lab 1/10', week: 'สัปดาห์ 1–3',
+        title: 'ปฏิบัติการที่ 1: การยืดเวลาและการหดสั้นของความยาว (3D Light Clock)',
+        sub: 'Core Graded Lab 1 • วัดค่า t (μs) และ L (m) ที่ v/c = 0.20 ถึง 0.95',
+        points: [
+            '<strong>ภารกิจการทดลอง:</strong> เปิดห้องแล็บ 3D Special Relativity สถานีที่ 3 (Light Clock & Starship) ตั้งค่า $t_0 = 1.00\\ \\mu\\text{s}, L_0 = 10.0\\text{ m}$',
+            '<strong>เก็บข้อมูล 5 ระดับอัตราเร็ว:</strong> ปรับแถบ $v/c = 0.20, 0.40, 0.60, 0.80, 0.95$ แล้วกดปุ่ม <strong>📡 บันทึกค่าเข้าใบงาน</strong> ทุกค่า',
+            '<strong>จุดอภิปรายสำคัญ:</strong> อธิบายเหตุใดอนุภาคมิวออนจากรังสีคอสมิก (อายุขัย $2.2\\ \\mu\\text{s}$) จึงเดินทางทะลุชั้นบรรยากาศมาถึงผิวโลกได้',
+            '<strong>การส่งงาน:</strong> ตรวจ % คลาดเคลื่อน ตอบคำถาม 3 ข้อ แนบไฟล์ (ถ้ามี) และกรอก PIN 4 หลักส่งในใบงานกลุ่ม'
+        ],
+        formula: '$$v = 0.60c \\Rightarrow \\gamma = 1.250,\\; t = 1.250\\ \\mu\\text{s},\\; L = 8.00\\text{ m} \\quad|\\quad v = 0.95c \\Rightarrow \\gamma = 3.203$$',
+        image: IMG + 'อินโฟกราฟิกสัมพัทธภาพพิเศษแห่งอนาคต.png',
+        caption: 'ภาพประกอบปฏิบัติการที่ 1: นาฬิกาแสงสัมพัทธภาพและการแปลงลอเรนตซ์',
+        actions: [
+            { label: '🚀 เปิดแล็บ 3D Special Relativity', url: '../labs/special-relativity/index.html', cls: 'primary' },
+            { label: '📋 เปิดใบงาน Lab 1', url: '../assessment/worksheets.html?lab=1', cls: 'emerald' }
+        ]
+    },
+    // ===== CHAPTER 2 (PART A: BLACKBODY + PHOTOELECTRIC) =====
+    {
+        phase: 'theory', badge: '📖 ทฤษฎี 2 ชม. • บทที่ 2 (ตอนที่ 1)', week: 'สัปดาห์ 4–5',
+        title: 'บทที่ 2: การแผ่รังสีวัตถุดำและปรากฏการณ์โฟโตอิเล็กทริก',
+        sub: 'Blackbody Radiation, Planck Quanta & Einstein Photoelectric Effect',
+        points: [
+            '<strong>หายนะอัลตราไวโอเลต (UV Catastrophe):</strong> ฟิสิกส์ดั้งเดิม (Rayleigh-Jeans) ทำนายความเข้มรังสีพุ่งสู่อนันต์ที่ $\\lambda$ สั้น',
+            '<strong>สมมติฐานควอนตัมของพลังค์ (1900):</strong> พลังงานถูกปลดปล่อยเป็นก้อนไม่ต่อเนื่อง $E_n = nhf$ และสอดคล้องกฎการกระจัดของวีน $\\lambda_{\\max} T = 2.898\\times 10^{-3}\\text{ m}\\cdot\\text{K}$',
+            '<strong>ปรากฏการณ์โฟโตอิเล็กทริก (ไอน์สไตน์ 1905):</strong> แสงประพฤติตัวเป็นโฟตอนพลังงาน $E = hf$ อิเล็กตรอนหลุดเมื่อ $f \\ge f_0$ โดยศักย์หยุดยั้งไม่ขึ้นกับความเข้มแสง',
+            '<strong>การหาค่าคงตัวพลังค์ $h$:</strong> กราฟ $V_s$ กับ $f$ เป็นเส้นตรงความชัน $h/e$ และจุดตัดแกนตั้ง $-\\Phi/e$'
+        ],
+        formula: '$$\\lambda_{\\max} T = 2.898\\times 10^{-3}\\text{ m}\\cdot\\text{K}, \\qquad eV_s = hf - \\Phi = \\frac{hc}{\\lambda} - \\Phi$$',
+        image: IMG + 'บทที่ 2_สมบัติเชิงอนุภาคและเชิงคลื่นของสสาร_ภาพรวม.jpg',
+        caption: 'อินโฟกราฟิกบทที่ 2: สมบัติเชิงอนุภาคและเชิงคลื่นของแสงและสสาร'
+    },
+    {
+        phase: 'lab', badge: '🧪 ปฏิบัติการ 2 ชม. • Lab 2 & 3/10', week: 'สัปดาห์ 4–5',
+        title: 'ปฏิบัติการที่ 2–3: เตาหลอมวัตถุดำ (วีน) & โฟโตอิเล็กทริก (หาค่า h)',
+        sub: 'Core Graded Labs 2 & 3 • Telemetry Sync วัด λ_max และ V_s',
+        points: [
+            '<strong>Lab 2 (วัตถุดำ):</strong> ปรับอุณหภูมิเตาหลอม $T = 3000, 4000, 5000, 6000, 7000\\text{ K}$ สังเกตสีที่เปลี่ยนจากแดง→ขาว→น้ำเงิน กด <strong>📡 บันทึกค่าเข้าใบงาน</strong>',
+            '<strong>Lab 3 (โฟโตอิเล็กทริก):</strong> ใช้โลหะโซเดียม ($\\Phi = 2.36\\text{ eV}$) ปรับ $\\lambda = 300, 350, 400, 450, 500\\text{ nm}$ วัดศักย์หยุดยั้ง $V_s$',
+            '<strong>วิเคราะห์กราฟเชิงเส้น:</strong> ระบบใบงานคำนวณความชัน $h/e$ และเปรียบเทียบกับค่ามาตรฐาน $h = 6.626\\times 10^{-34}\\text{ J}\\cdot\\text{s}$ อัตโนมัติ',
+            '<strong>ประเด็นอภิปราย:</strong> เหตุใดเพิ่มความเข้มแสงแล้วกระแสโฟโตอิเล็กทริกเพิ่ม แต่ $V_s$ คงที่?'
+        ],
+        formula: '$$h_{\\text{exp}} = \\text{slope}(V_s\\text{ vs }f) \\times e, \\qquad \\lambda_{\\max}(\\text{nm}) = \\frac{2.898\\times 10^6}{T(\\text{K})}$$',
+        image: IMG + 'อินโฟกราฟิกฟิสิกส์ยุคใหม่_ คู่คลื่น–อนุภาค.png',
+        caption: 'ภาพประกอบปฏิบัติการที่ 2–3: กฎของวีน โฟโตอิเล็กทริก และทวิภาวะคลื่น-อนุภาค',
+        actions: [
+            { label: '🔥 Lab 2: Blackbody 3D', url: '../labs/3d-lab/modules/blackbody/index.html', cls: 'primary' },
+            { label: '⚡ Lab 3: Photoelectric 3D', url: '../labs/3d-lab/modules/photoelectric/index.html', cls: 'primary' },
+            { label: '📋 ใบงาน Lab 2', url: '../assessment/worksheets.html?lab=2', cls: 'emerald' },
+            { label: '📋 ใบงาน Lab 3', url: '../assessment/worksheets.html?lab=3', cls: 'emerald' }
+        ]
+    },
+    // ===== CHAPTER 2 (PART B: X-RAY, COMPTON, DE BROGLIE) =====
+    {
+        phase: 'theory', badge: '📖 ทฤษฎี 2 ชม. • บทที่ 2 (ตอนที่ 2)', week: 'สัปดาห์ 5–6',
+        title: 'บทที่ 2 (ต่อ): รังสีเอกซ์ การกระเจิงคอมพ์ตัน และคลื่นสสารเดอบรอยล์',
+        sub: 'Bremsstrahlung X-Rays, Compton Scattering & de Broglie Matter Waves',
+        points: [
+            '<strong>การผลิตรังสีเอกซ์:</strong> อิเล็กตรอนพลังงาน $eV$ ชนเป้าโลหะเกิดรังสีเบรก (Bremsstrahlung) มีความยาวคลื่นสั้นสุด $\\lambda_{\\min} = hc/(eV)$ และรังสีเฉพาะตัว ($K_\\alpha, K_\\beta$)',
+            '<strong>การกระเจิงคอมพ์ตัน (1923):</strong> โฟตอนมีโมเมนตัม $p = h/\\lambda$ ชนอิเล็กตรอนแล้วความยาวคลื่นเพิ่มขึ้น $\\Delta\\lambda = \\lambda_C(1-\\cos\\theta)$ โดย $\\lambda_C = 2.426\\text{ pm}$',
+            '<strong>การผลิตคู่ & ประลัยคู่:</strong> โฟตอนพลังงาน $E \\ge 1.022\\text{ MeV}$ แปลงเป็น $e^- + e^+$ ใกล้นิวเคลียส',
+            '<strong>คลื่นสสารเดอบรอยล์ (1924):</strong> อนุภาคที่มีโมเมนตัม $p$ มีความยาวคลื่น $\\lambda = h/p = 1.226/\\sqrt{V}\\text{ nm}$ (ยืนยันด้วยการเลี้ยวเบนอิเล็กตรอน)'
+        ],
+        formula: '$$\\Delta\\lambda = \\frac{h}{m_e c}(1 - \\cos\\theta), \\qquad \\lambda_{\\text{de Broglie}} = \\frac{h}{p} = \\frac{1.226}{\\sqrt{V}}\\text{ nm}$$',
+        image: IMG + 'บทที่ 5.1_กลไกการเกิดรังสีเอ็กซ์.jpg',
+        caption: 'อินโฟกราฟิกกลไกการเกิดรังสีเอกซ์แบบต่อเนื่องและเฉพาะตัว (คลิกขยาย)'
+    },
+    {
+        phase: 'lab', badge: '🧪 ปฏิบัติการ 2 ชม. • Lab 4 & 5/10', week: 'สัปดาห์ 5–6',
+        title: 'ปฏิบัติการที่ 4–5: การกระเจิงคอมพ์ตัน & การเลี้ยวเบนอิเล็กตรอน',
+        sub: 'Core Graded Labs 4 & 5 • วัด Δλ ที่ 30°–180° และ λ เดอบรอยล์ที่ 50–150 V',
+        points: [
+            '<strong>Lab 4 (คอมพ์ตัน):</strong> เปิดชุดทดลอง Intro Quantum สถานี Compton ปรับมุมกระเจิง $\\theta = 30^\\circ, 60^\\circ, 90^\\circ, 120^\\circ, 180^\\circ$ แล้วกด <strong>📡 บันทึกค่าเข้าใบงาน</strong>',
+            '<strong>Lab 5 (เดอบรอยล์):</strong> เปิดแล็บ Wave-Particle Duality สังเกตการสะสมอิเล็กตรอนทีละตัวผ่านช่องแคบคู่ที่ $V = 50, 100, 150\\text{ V}$ แล้วบันทึก $\\lambda$',
+            '<strong>จุดเน้นเชิงมโนทัศน์:</strong> ที่มุม $\\theta = 180^\\circ$ โฟตอนสูญเสียพลังงานสูงสุด ($\\Delta\\lambda = 2\\lambda_C = 4.853\\text{ pm}$) และเมื่อติดตัวตรวจจับที่สลิต ริ้วแทรกสอดจะหายไป!'
+        ],
+        formula: '$$\\theta = 90^\\circ \\Rightarrow \\Delta\\lambda = 2.426\\text{ pm} \\quad|\\quad V = 100\\text{ V} \\Rightarrow \\lambda = 0.1226\\text{ nm}$$',
+        image: IMG + 'บทที่ 6.2_การผลิตคู่และการประลัยคู่.jpg',
+        caption: 'อินโฟกราฟิกอันตรกิริยาโฟตอน–สสาร การกระเจิงและการผลิตคู่',
+        actions: [
+            { label: '☢️ Lab 4: X-Ray & Compton', url: '../labs/intro-quantum/index.html', cls: 'primary' },
+            { label: '🌊 Lab 5: Duality 3D', url: '../labs/3d-lab/modules/duality/index.html', cls: 'primary' },
+            { label: '📋 ใบงาน Lab 4', url: '../assessment/worksheets.html?lab=4', cls: 'emerald' },
+            { label: '📋 ใบงาน Lab 5', url: '../assessment/worksheets.html?lab=5', cls: 'emerald' }
+        ]
+    },
+    // ===== CHAPTER 3 =====
+    {
+        phase: 'theory', badge: '📖 ทฤษฎี 2 ชม. • บทที่ 3', week: 'สัปดาห์ 7',
+        title: 'บทที่ 3: โครงสร้างอะตอม สเปกตรัมไฮโดรเจน และแบบจำลองโบร์',
+        sub: 'Rutherford Scattering, Bohr Atom, 5 Spectral Series & Franck-Hertz',
+        points: [
+            '<strong>การกระเจิงรัทเทอร์ฟอร์ด:</strong> พิสูจน์ว่าอะตอมมีนิวเคลียสประจุบวกขนาดเล็กมาก ($\\sim 10^{-15}\\text{ m}$) อยู่ตรงกลาง',
+            '<strong>สมมติฐานอะตอมของโบร์ (1913):</strong> โมเมนตัมเชิงมุมถูกควอนไทซ์ $L = n\\hbar$ ทำให้รัศมี $r_n = n^2 a_0$ และพลังงาน $E_n = -13.6/n^2\\text{ eV}$',
+            '<strong>5 อนุกรมสเปกตรัมไฮโดรเจน:</strong> Lyman ($n_f=1$, UV), <strong>Balmer ($n_f=2$, Visible)</strong>, Paschen ($n_f=3$, IR), Brackett ($n_f=4$), Pfund ($n_f=5$)',
+            '<strong>การทดลองฟรังก์–เฮิรตซ์ (1914):</strong> ยืนยันระดับพลังงานไม่ต่อเนื่องของอะตอมปรอทด้วยยอดกระแสตกทุกช่วง $4.9\\text{ V}$'
+        ],
+        formula: '$$E_n = -\\frac{13.6}{n^2}\\text{ eV}, \\qquad \\frac{1}{\\lambda} = R_H\\left(\\frac{1}{n_f^2} - \\frac{1}{n_i^2}\\right), \\quad R_H = 1.09678\\times 10^7\\text{ m}^{-1}$$',
+        image: IMG + 'บทที่ 4_ทฤษฎีอะตอมและสเปกตรัม_ภาพรวม.jpg',
+        caption: 'อินโฟกราฟิกบทที่ 3: โครงสร้างอะตอม แบบจำลองโบร์ และสเปกตรัมไฮโดรเจน'
+    },
+    {
+        phase: 'lab', badge: '🧪 ปฏิบัติการ 2 ชม. • Lab 6/10', week: 'สัปดาห์ 7',
+        title: 'ปฏิบัติการที่ 6: สเปกตรัมอะตอมไฮโดรเจน 5 อนุกรม & ค่าคงตัวริดเบิร์ก',
+        sub: 'Core Graded Lab 6 • วัด 4 เส้น Balmer (Hα, Hβ, Hγ, Hδ) คำนวณ R_H',
+        points: [
+            '<strong>ภารกิจในห้องแล็บ 3D:</strong> เปิดชุดทดลอง 3D Hydrogen Atom ทดลองกระตุ้นและปล่อยโฟตอนครบทั้ง 5 อนุกรม (Lyman–Pfund)',
+            '<strong>เก็บข้อมูลอนุกรมบาลเมอร์:</strong> บันทึก $\\lambda$ ของ $H_\\alpha (3\\to 2), H_\\beta (4\\to 2), H_\\gamma (5\\to 2), H_\\delta (6\\to 2)$ ด้วยปุ่ม <strong>📡 บันทึกค่าเข้าใบงาน</strong>',
+            '<strong>คำนวณค่า $R_H$:</strong> ระบบสร้างสมการถดถอย $1/\\lambda$ เทียบ $(1/4 - 1/n_i^2)$ เพื่อหา $R_H$ และ % คลาดเคลื่อนทันที',
+            '<strong>สื่อเสริมในห้อง:</strong> เปิดเดโม Franck-Hertz (สัปดาห์ที่ 7) เปรียบเทียบการชนไม่ยืดหยุ่นของอิเล็กตรอน'
+        ],
+        formula: '$$H_\\alpha = 656.5\\text{ nm}, \\quad H_\\beta = 486.3\\text{ nm}, \\quad H_\\gamma = 434.2\\text{ nm}, \\quad H_\\delta = 410.3\\text{ nm}$$',
+        image: IMG + 'อินโฟกราฟิกทฤษฎีอะตอมและสเปกตรัม.png',
+        caption: 'ภาพประกอบปฏิบัติการที่ 6: เส้นสเปกตรัมเปล่งแสงและการเปลี่ยนชั้นพลังงาน',
+        actions: [
+            { label: '⚛️ เปิดแล็บ 3D Hydrogen', url: '../labs/3d-lab/modules/hydrogen/index.html', cls: 'primary' },
+            { label: '⚡ เดโม Franck-Hertz', url: '../labs/weekly/week-07.html', cls: '' },
+            { label: '📋 เปิดใบงาน Lab 6', url: '../assessment/worksheets.html?lab=6', cls: 'emerald' }
+        ]
+    },
+    // ===== CHAPTER 4 =====
+    {
+        phase: 'theory', badge: '📖 ทฤษฎี 2 ชม. • บทที่ 4', week: 'สัปดาห์ 9–10',
+        title: 'บทที่ 4: กลศาสตร์ควอนตัมเบื้องต้นและสมการชเรอดิงเงอร์',
+        sub: 'Heisenberg Uncertainty, Wavefunction |ψ|², Infinite Well & Tunneling',
+        points: [
+            '<strong>หลักความไม่แน่นอนของไฮเซนเบิร์ก:</strong> ไม่สามารถวัดตำแหน่งและโมเมนตัมพร้อมกันอย่างแม่นยำสมบูรณ์ ($\\Delta x\\Delta p \\ge \\hbar/2$)',
+            '<strong>การตีความของบอร์น:</strong> $|\\psi(x)|^2 dx$ คือความน่าจะเป็นในการพบอนุภาคในช่วง $dx$ และต้อง Normalize $\\int_{-\\infty}^{\\infty}|\\psi|^2 dx = 1$',
+            '<strong>บ่อศักย์อนันต์ 1 มิติ:</strong> คลื่นนิ่ง $\\psi_n(x) = \\sqrt{2/L}\\sin(n\\pi x/L)$ พลังงานสถานะพื้น $E_1 > 0$ (Zero-Point Energy)',
+            '<strong>ปรากฏการณ์ทะลุผ่านกำแพงศักย์ (Quantum Tunneling):</strong> แม้ $E < U_0$ อนุภาคมีโอกาสทะลุผ่านด้วย $T \\approx e^{-2\\kappa L}$ (หัวใจของ STM & Flash Memory)'
+        ],
+        formula: '$$-\\frac{\\hbar^2}{2m}\\frac{d^2\\psi}{dx^2} + U(x)\\psi = E\\psi, \\qquad E_n = \\frac{n^2 h^2}{8 m_e L^2}, \\qquad T \\approx e^{-2\\kappa L}$$',
+        image: IMG + 'บทที่ 3_ฟิสิกส์ควอนตัมเบื้องต้น_ภาพรวม.jpg',
+        caption: 'อินโฟกราฟิกบทที่ 4: กลศาสตร์ควอนตัม สมการชเรอดิงเงอร์ และ Quantum Tunneling'
+    },
+    {
+        phase: 'lab', badge: '🧪 ปฏิบัติการ 2 ชม. • Lab 7/10', week: 'สัปดาห์ 9–10',
+        title: 'ปฏิบัติการที่ 7: คลื่นนิ่งในบ่อศักย์ & การทะลุผ่านกำแพงศักย์',
+        sub: 'Core Graded Lab 7 • วัดระดับพลังงาน E_n (n=1,2,3) และทดสอบ Tunneling',
+        points: [
+            '<strong>ภารกิจที่ 1 (บ่อศักย์อนันต์ $L = 0.500\\text{ nm}$):</strong> สังเกตจำนวนจุดบัพภายในบ่อ ($n-1$ จุด) และวัดพลังงาน $E_1, E_2, E_3$ ด้วย <strong>📡 บันทึกค่าเข้าใบงาน</strong>',
+            '<strong>ภารกิจที่ 2 (Quantum Tunneling):</strong> ปรับความกว้าง $L$ และความสูงกำแพง $U_0$ สังเกตการลดลงแบบเอกซ์โพเนนเชียลของสัมประสิทธิ์ $T$',
+            '<strong>ประเด็นอภิปราย:</strong> เหตุใด $E_1$ จึงไม่เป็นศูนย์ และเมื่อเพิ่มความกว้างกำแพงเป็น 2 เท่า ค่า $T$ เปลี่ยนอย่างไร?'
+        ],
+        formula: '$$L = 0.500\\text{ nm} \\Rightarrow E_1 = 1.504\\text{ eV}, \\quad E_2 = 6.016\\text{ eV}, \\quad E_3 = 13.536\\text{ eV}$$',
+        image: IMG + 'อินโฟกราฟิกสมการชเรอดิงเงอร์ยุคควอนตัม.png',
+        caption: 'ภาพประกอบปฏิบัติการที่ 7: ฟังก์ชันคลื่น ความหนาแน่นความน่าจะเป็น และทันเนลลิ่ง',
+        actions: [
+            { label: '🌊 เปิดแล็บ 3D Quantum Well', url: '../labs/3d-lab/modules/quantum/index.html', cls: 'primary' },
+            { label: '📋 เปิดใบงาน Lab 7', url: '../assessment/worksheets.html?lab=7', cls: 'emerald' }
+        ]
+    },
+    // ===== CHAPTER 5 =====
+    {
+        phase: 'theory', badge: '📖 ทฤษฎี 2 ชม. • บทที่ 5', week: 'สัปดาห์ 11',
+        title: 'บทที่ 5: อะตอมไฮโดรเจน 3 มิติ สปิน และปรากฏการณ์ซีมาน',
+        sub: '3D Orbitals (n, l, ml, ms), Stern-Gerlach, Zeeman Effect & Pauli Exclusion',
+        points: [
+            '<strong>เลขควอนตัม 4 ตัว:</strong> $n$ (พลังงาน/ขนาด), $\\ell = 0..n-1$ (รูปร่างออร์บิทัล $s,p,d,f$), $m_\\ell = -\\ell..+\\ell$ (ทิศทางในอวกาศ), $m_s = \\pm 1/2$ (สปิน)',
+            '<strong>การทดลองสเติร์น–เกอร์ลัค (1922):</strong> ลำอะตอมเงินแยกเป็น 2 ลำในสนามแม่เหล็กไม่สม่ำเสมอ พิสูจน์ Space Quantization และสปินของอิเล็กตรอน',
+            '<strong>ปรากฏการณ์ซีมาน (Zeeman Effect):</strong> เส้นสเปกตรัมแยกออกเป็นหลายเส้นในสนามแม่เหล็กภายนอก $\\Delta E = \\mu_B B$',
+            '<strong>หลักการกีดกันของเพาลี:</strong> อิเล็กตรอน 2 ตัวในอะตอมเดียวกันห้ามมีชุดเลขควอนตัม $(n,\\ell,m_\\ell,m_s)$ เหมือนกันทุกตัว → กำเนิดโครงสร้างตารางธาตุ'
+        ],
+        formula: '$$L = \\sqrt{\\ell(\\ell+1)}\\hbar, \\quad \\Delta E = \\mu_B B \\;(\\mu_B = 5.788\\times 10^{-5}\\text{ eV/T}), \\quad \\Delta\\lambda \\approx \\frac{\\lambda^2 \\Delta E}{hc}$$',
+        image: IMG + 'อินโฟกราฟิกทฤษฎีอะตอมและสเปกตรัม.png',
+        caption: 'ภาพประกอบบทที่ 5: เลขควอนตัม ออร์บิทัล 3 มิติ และการแยกชั้นพลังงานในสนามแม่เหล็ก'
+    },
+    {
+        phase: 'lab', badge: '🧪 ปฏิบัติการ 2 ชม. • Lab 8/10', week: 'สัปดาห์ 11',
+        title: 'ปฏิบัติการที่ 8: ออร์บิทัล 3 มิติ สปิน & ปรากฏการณ์ซีมาน (WebXR)',
+        sub: 'Core Graded Lab 8 • วัดการแยกเส้นสเปกตรัม Δλ ของ Hα ที่ B = 0.5, 1.0, 2.0 T',
+        points: [
+            '<strong>ภารกิจ WebXR 3D:</strong> เปิดห้องปฏิบัติการ XR Studio สำรวจกลุ่มหมอกความน่าจะเป็นออร์บิทัล $1s, 2p, 3d$ ในมุมมอง 360°',
+            '<strong>วัดปรากฏการณ์ซีมาน:</strong> ปรับสนามแม่เหล็ก $B = 0.5, 1.0, 2.0\\text{ T}$ สำหรับเส้น $H_\\alpha$ ($\\lambda = 656.1\\text{ nm}$) แล้วกด <strong>📡 บันทึกค่าเข้าใบงาน</strong>',
+            '<strong>ประเด็นอภิปราย:</strong> เชื่อมโยงหลักเพาลีกับการจัดเรียงอิเล็กตรอนและหลักฐานการมีอยู่ของสปินจากสเติร์น–เกอร์ลัค'
+        ],
+        formula: '$$B = 0.5\\text{ T} \\Rightarrow \\Delta\\lambda = 0.0100\\text{ nm} \\quad|\\quad B = 1.0\\text{ T} \\Rightarrow 0.0201\\text{ nm} \\quad|\\quad B = 2.0\\text{ T} \\Rightarrow 0.0402\\text{ nm}$$',
+        image: COV + 'lab_manual_10labs_cover_front.png',
+        caption: 'คู่มือปฏิบัติการ 10 แล็บ 3D/AR/XR และ WebXR Orbital Studio',
+        actions: [
+            { label: '🥽 เปิดแล็บ XR Studio (Lab 8)', url: '../labs/xr/index.html', cls: 'primary' },
+            { label: '🧲 เดโม Zeeman & Spin (W11)', url: '../labs/weekly/week-11.html', cls: '' },
+            { label: '📋 เปิดใบงาน Lab 8', url: '../assessment/worksheets.html?lab=8', cls: 'emerald' }
+        ]
+    },
+    // ===== CHAPTER 6 =====
+    {
+        phase: 'theory', badge: '📖 ทฤษฎี 2 ชม. • บทที่ 6', week: 'สัปดาห์ 12',
+        title: 'บทที่ 6: พันธะโมเลกุล ผลึกของแข็ง และสารกึ่งตัวนำ LED',
+        sub: 'Molecular Bonds, Bragg Diffraction, Band Theory & p-n Junction LED',
+        points: [
+            '<strong>การเลี้ยวเบนรังสีเอกซ์ตามกฎของแบรกก์:</strong> $2d\\sin\\theta = n\\lambda$ ใช้ตรวจสอบโครงสร้างผลึกบราเวส์ในสถานะของแข็ง',
+            '<strong>ทฤษฎีแถบพลังงาน (Band Theory):</strong> ตัวนำ (แถบซ้อนทับ $E_g = 0$), สารกึ่งตัวนำ ($E_g \\approx 0.7\\text{--}3.5\\text{ eV}$), ฉนวน ($E_g > 5\\text{ eV}$)',
+            '<strong>การเจือสารกึ่งตัวนำ:</strong> n-type (เจือหมู่ 5 มีอิเล็กตรอนอิสระ) และ p-type (เจือหมู่ 3 มีโฮล) เกิดรอยต่อ p-n',
+            '<strong>การเปล่งแสงของหลอด LED:</strong> เมื่อจ่ายแรงดัน $V_{\\text{on}}$ อิเล็กตรอนรวมกับโฮลปลดปล่อยโฟตอนพลังงาน $E_g \\approx eV_{\\text{on}} \\approx hc/\\lambda$'
+        ],
+        formula: '$$2d\\sin\\theta = n\\lambda, \\qquad e V_{\\text{on}} \\approx E_g \\approx \\frac{hc}{\\lambda}$$',
+        image: IMG + 'บทที่ 5.2_การเลี้ยวเบนรังสีเอ็กซ์ตามกฎของแบรกก์.jpg',
+        caption: 'อินโฟกราฟิกกฎของแบรกก์และโครงสร้างผลึกในฟิสิกส์สถานะของแข็ง'
+    },
+    {
+        phase: 'lab', badge: '🧪 ปฏิบัติการ 2 ชม. • Lab 9/10', week: 'สัปดาห์ 12',
+        title: 'ปฏิบัติการที่ 9: สารกึ่งตัวนำ LED และช่องว่างแถบพลังงาน (Band Gap)',
+        sub: 'Core Graded Lab 9 • วัด V_on ของ LED แดง เหลือง เขียว น้ำเงิน เพื่อหา E_g และ h',
+        points: [
+            '<strong>ภารกิจการทดลอง:</strong> เปิดชุดทดลองสัปดาห์ที่ 12 เลือกหลอด LED 4 สี: แดง ($630\\text{ nm}$), เหลือง ($590\\text{ nm}$), เขียว ($525\\text{ nm}$), น้ำเงิน ($465\\text{ nm}$)',
+            '<strong>เก็บข้อมูลด้วย Telemetry Sync:</strong> ค่อยๆ ปรับแรงดันไบแอสตรง $V_F$ จนหลอดเริ่มเปล่งแสง อ่านค่า $V_{\\text{on}}$ แล้วกด <strong>📡 บันทึกค่าเข้าใบงาน</strong>',
+            '<strong>วิเคราะห์ผล:</strong> กราฟ $V_{\\text{on}}$ กับ $1/\\lambda$ ให้ความชัน $hc/e$ คำนวณค่าคงตัวพลังค์ $h$ และอธิบายเหตุใด LED น้ำเงินใช้แรงดันสูงกว่าสีแดง'
+        ],
+        formula: '$$\\text{แดง }1.97\\text{ eV} < \\text{เหลือง }2.10\\text{ eV} < \\text{เขียว }2.36\\text{ eV} < \\text{น้ำเงิน }2.67\\text{ eV}$$',
+        image: IMG + 'อินโฟกราฟิกฟิสิกส์ยุคใหม่ PhARxAI.png',
+        caption: 'ภาพประกอบปฏิบัติการที่ 9: รอยต่อ p-n สารกึ่งตัวนำและการวัดช่องว่างพลังงาน LED',
+        actions: [
+            { label: '💡 เปิดแล็บ LED Band Gap (Lab 9)', url: '../labs/weekly/week-12.html', cls: 'primary' },
+            { label: '📋 เปิดใบงาน Lab 9', url: '../assessment/worksheets.html?lab=9', cls: 'emerald' }
+        ]
+    },
+    // ===== CHAPTER 7 =====
+    {
+        phase: 'theory', badge: '📖 ทฤษฎี 2 ชม. • บทที่ 7', week: 'สัปดาห์ 13–14',
+        title: 'บทที่ 7: โครงสร้างนิวเคลียส กัมมันตภาพรังสี และพลังงานนิวเคลียร์',
+        sub: 'Binding Energy, Radioactive Decay Law, Half-Life, Fission & Fusion',
+        points: [
+            '<strong>มวลพร่องและพลังงานยึดเหนี่ยว:</strong> มวลนิวเคลียสน้อยกว่าผลรวมนิวคลีออน ($\\Delta m$) เปลี่ยนเป็นพลังงานยึดเหนี่ยว $B = \\Delta m c^2$ (สูงสุดที่เหล็ก $^{56}\\text{Fe}$)',
+            '<strong>รังสี 3 ชนิด:</strong> แอลฟา ($^4_2\\text{He}$, อำนาจทะลุต่ำสุด), บีตา ($e^-/e^+$, ปานกลาง), แกมมา (โฟตอนพลังงานสูง, ทะลุสูงสุด)',
+            '<strong>กฎการสลายตัวและครึ่งชีวิต:</strong> กระบวนการสุ่มเชิงสถิติ $N(t) = N_0 e^{-\\lambda t}$ และ $T_{1/2} = \\ln 2 / \\lambda$',
+            '<strong>ฟิชชันและฟิวชัน:</strong> นิวเคลียสหนักแตกตัว ($^{235}\\text{U}$ ลูกโซ่) และนิวเคลียสเบาหลอมรวม ($^2\\text{H}+^3\\text{H}$ แหล่งพลังงานดาวฤกษ์)'
+        ],
+        formula: '$$B = \\Delta m c^2, \\qquad N(t) = N_0 e^{-\\lambda t} = N_0\\left(\\frac{1}{2}\\right)^{t/T_{1/2}}, \\qquad T_{1/2} = \\frac{\\ln 2}{\\lambda}$$',
+        image: IMG + 'บทที่ 5.4_กฎการสลายตัวและครึ่งชีวิต.jpg',
+        caption: 'อินโฟกราฟิกกฎการสลายตัวกัมมันตรังสีและครึ่งชีวิต (คลิกขยาย)'
+    },
+    {
+        phase: 'lab', badge: '🧪 ปฏิบัติการ 2 ชม. • Lab 10/10', week: 'สัปดาห์ 13–14',
+        title: 'ปฏิบัติการที่ 10: การจำลองมอนติคาร์โลกัมมันตภาพรังสี & ครึ่งชีวิต',
+        sub: 'Core Graded Lab 10 • เริ่ม N₀ = 100 นิวเคลียส ทอย 10 รอบ หา λ และ T½',
+        points: [
+            '<strong>ภารกิจ 3D Nuclear Decay:</strong> เปิดแล็บ Nuclear Physics เริ่มต้น $N_0 = 100$ นิวเคลียส จำลองการสลายตัวมอนติคาร์โล 10 รอบ (ทฤษฎี $\\lambda = 0.182$, $T_{1/2} = 3.80$ รอบ)',
+            '<strong>บันทึกค่าอัตโนมัติ:</strong> กดปุ่ม <strong>📡 บันทึกค่าเข้าใบงาน</strong> ในแต่ละรอบ (รอบ 0–10) เพื่อส่งค่า $N$ เข้าตารางใบงาน',
+            '<strong>วิเคราะห์กราฟ $\\ln N$ vs รอบที่ $k$:</strong> ความชันเส้นตรงเท่ากับ $-\\lambda$ คำนวณครึ่งชีวิต $T_{1/2} = 0.693/\\lambda$ และเปรียบเทียบทฤษฎี'
+        ],
+        formula: '$$\\ln N(k) = \\ln N_0 - \\lambda k \\quad\\Longrightarrow\\quad \\lambda_{\\text{th}} = -\\ln(5/6) = 0.182, \\; T_{1/2} = 3.80\\text{ รอบ}$$',
+        image: IMG + 'บทที่ 5.5_ปฏิกิริยานิวเคลียร์ฟิชชันและปฏิกิริยาลูกโซ่.jpg',
+        caption: 'อินโฟกราฟิกปฏิกิริยานิวเคลียร์และการสลายตัวของนิวเคลียส',
+        actions: [
+            { label: '☢️ เปิดแล็บ 3D Nuclear (Lab 10)', url: '../labs/3d-lab/modules/nuclear/index.html', cls: 'primary' },
+            { label: '📋 เปิดใบงาน Lab 10', url: '../assessment/worksheets.html?lab=10', cls: 'emerald' }
+        ]
+    },
+    // ===== CHAPTER 8 =====
+    {
+        phase: 'theory', badge: '📖 ทฤษฎี 2 ชม. • บทที่ 8', week: 'สัปดาห์ 14–15',
+        title: 'บทที่ 8: ฟิสิกส์อนุภาคมูลฐาน แบบจำลองมาตรฐาน และจักรวาลวิทยา',
+        sub: '4 Fundamental Forces, 6 Quarks, Standard Model, Higgs & Big Bang',
+        points: [
+            '<strong>อันตรกิริยามูลฐาน 4 ชนิด:</strong> แรงนิวเคลียร์อย่างเข้ม (Gluon), แม่เหล็กไฟฟ้า (Photon), นิวเคลียร์อย่างอ่อน ($W^\\pm, Z^0$), โน้มถ่วง (Graviton)',
+            '<strong>อนุภาคมูลฐาน (Fermions):</strong> ควาร์ก 6 ชนิด ($u, d, c, s, t, b$) + เลปตอน 6 ชนิด ($e, \\mu, \\tau$ และนิวทริโน) พร้อมอนุภาคฮิกส์โบซอนให้มวลแก่อนุภาค',
+            '<strong>โครงสร้างแฮดรอน (Hadrons):</strong> โปรตอน = $uud$ ($+2/3+2/3-1/3 = +1e$) และ นิวตรอน = $udd$ ($+2/3-1/3-1/3 = 0$)',
+            '<strong>จักรวาลวิทยายุคใหม่:</strong> การขยายตัวของเอกภพ (กฎฮับเบิล $v = H_0 d$), รังสีไมโครเวฟพื้นหลัง (CMB), สสารมืด และพลังงานมืด'
+        ],
+        formula: '$$p = uud \\;\\left(+\\tfrac{2}{3}+\\tfrac{2}{3}-\\tfrac{1}{3}=+1e\\right), \\quad n = udd \\;\\left(+\\tfrac{2}{3}-\\tfrac{1}{3}-\\tfrac{1}{3}=0\\right), \\quad v = H_0 d$$',
+        image: IMG + 'บทที่ 6.5_แบบจำลองมาตรฐานของฟิสิกส์อนุภาค.jpg',
+        caption: 'อินโฟกราฟิกแบบจำลองมาตรฐานของฟิสิกส์อนุภาค (Standard Model)'
+    },
+    {
+        phase: 'lab', badge: '🧪 กิจกรรมปิดคอร์ส 2 ชม. • สรุป & Post-Test', week: 'สัปดาห์ 15',
+        title: 'ปฏิบัติการบูรณาการ: Quark Builder, Post-Test & สรุปผล มคอ.5',
+        sub: 'ประกอบอนุภาคจากควาร์ก • สอบ Post-Test วัด Hake’s Gain • ตรวจสอบใบเกียรติบัตร',
+        points: [
+            '<strong>กิจกรรม Quark Builder:</strong> ทดลองประกอบแบริออน (โปรตอน นิวตรอน $\\Delta^{++}$) และมีซอน ($\\pi^+, K^-$) ตรวจสอบการอนุรักษ์ประจุและเลขแบริออน',
+            '<strong>ตรวจสอบครบ 10 ปฏิบัติการบังคับ:</strong> เช็กสถานะคะแนนปฏิบัติการที่ 1–10 และคะแนน AI + อาจารย์ในหน้า Gradebook',
+            '<strong>ทำแบบทดสอบหลังเรียน (Post-Test):</strong> กรอกรหัสนักศึกษา + <strong>PIN 4 หลัก</strong> เพื่อวัดค่าพัฒนาการ Hake’s Normalized Gain $\\langle g \\rangle$',
+            '<strong>เตรียมสอบปลายภาค (สัปดาห์ 16):</strong> ทบทวนผ่าน Quiz 6 บท และคู่มือ 10 ปฏิบัติการฉบับสมบูรณ์'
+        ],
+        formula: '$$\\langle g \\rangle = \\frac{\\text{Post\\%} - \\text{Pre\\%}}{100 - \\text{Pre\\%}} \\quad (\\ge 0.7:\\text{ สูง},\\; 0.3\\text{--}0.69:\\text{ ปานกลาง})$$',
+        image: IMG + 'บทที่ 6.4_ควาร์กทั้งหกชนิด.jpg',
+        caption: 'อินโฟกราฟิกควาร์กทั้งหกชนิดและการประกอบเป็นโปรตอน/นิวตรอน',
+        actions: [
+            { label: '🧬 เปิด Quark Builder', url: '../labs/standalone/Sim_Ch6_Quark_Builder.html', cls: 'primary' },
+            { label: '🧭 ทำ Post-Test (PIN)', url: '../assessment/prepost.html', cls: 'emerald' },
+            { label: '📊 ตรวจคะแนน Gradebook', url: '../assessment/gradebook.html', cls: '' }
+        ]
+    }
+];
+
+let idx = 0;
+let timerSec = 120 * 60;
+let timerRunning = false;
+let timerInterval = null;
+
+function initNav() {
+    const sel = document.getElementById('chapSelect');
+    sel.innerHTML = SLIDES.map((s, i) => `<option value="${i}">${i + 1}. [${s.week}] ${s.title.slice(0, 38)}</option>`).join('');
+    document.getElementById('gridCards').innerHTML = SLIDES.map((s, i) => `
+        <div class="grid-card" id="gcard_${i}" onclick="goToSlide(${i}); closeGrid();">
+            <div style="font-size:0.75rem; color:${s.phase==='lab'?'#34d399':(s.phase==='theory'?'#38bdf8':'#fbbf24')}; font-weight:700;">#${i+1} • ${s.badge}</div>
+            <div style="font-weight:700; margin-top:4px; font-size:0.9rem; line-height:1.35;">${s.title}</div>
+            <div style="font-size:0.76rem; color:var(--muted); margin-top:4px;">${s.week}</div>
+        </div>
+    `).join('');
+}
+
+function renderSlide() {
+    const s = SLIDES[idx];
+    const badgeCls = s.phase === 'lab' ? 'badge-lab' : (s.phase === 'theory' ? 'badge-theory' : 'badge-intro');
+    const ptCls = s.phase === 'lab' ? 'key-points lab-points' : 'key-points';
+    const actHtml = (s.actions && s.actions.length)
+        ? `<div class="action-row">${s.actions.map(a => `<a href="${a.url}" target="_blank" class="pill-btn ${a.cls || ''}">${a.label} ↗</a>`).join('')}</div>`
+        : '';
+
+    document.getElementById('slideFrame').innerHTML = `
+        <div class="slide-top">
+            <div>
+                <div class="slide-badges">
+                    <span class="badge ${badgeCls}">${s.badge}</span>
+                    <span class="badge" style="background:rgba(148,163,184,0.16); color:#cbd5e1;">📅 ${s.week}</span>
+                </div>
+                <h1 class="slide-title" style="margin-top:6px;">${s.title}</h1>
+                <div class="slide-sub">${s.sub}</div>
+            </div>
+        </div>
+        <div class="slide-body visual-heavy">
+            <div class="text-col">
+                <ul class="${ptCls}">
+                    ${s.points.map(p => `<li>${p}</li>`).join('')}
+                </ul>
+                <div class="formula-strip">${s.formula}</div>
+                ${actHtml}
+            </div>
+            <div class="visual-col">
+                <div class="visual-img-wrap" onclick="openLightbox('${encodeURI(s.image)}')">
+                    <img src="${encodeURI(s.image)}" alt="${s.title}">
+                </div>
+                <div class="visual-caption">
+                    <span>🖼️ ${s.caption}</span>
+                    <span style="color:var(--cyan); white-space:nowrap;">🔍 คลิกขยาย</span>
+                </div>
+            </div>
+        </div>
+    `;
+    document.getElementById('chapSelect').value = String(idx);
+    document.getElementById('slideCounter').textContent = `${idx + 1} / ${SLIDES.length}`;
+    document.getElementById('progressFill').style.width = `${((idx + 1) / SLIDES.length) * 100}%`;
+    document.querySelectorAll('.grid-card').forEach((el, i) => el.classList.toggle('active', i === idx));
+
+    if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise([document.getElementById('slideFrame')]).catch(() => {});
+    }
+}
+
+function nextSlide() { if (idx < SLIDES.length - 1) { idx++; renderSlide(); } }
+function prevSlide() { if (idx > 0) { idx--; renderSlide(); } }
+function goToSlide(n) { idx = Math.max(0, Math.min(SLIDES.length - 1, n)); renderSlide(); }
+
+function openLightbox(src) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+function openGrid() { document.getElementById('gridModal').classList.add('open'); }
+function closeGrid() { document.getElementById('gridModal').classList.remove('open'); }
+
+function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
+}
+
+function toggleTimer() {
+    if (timerRunning) {
+        clearInterval(timerInterval); timerRunning = false;
+    } else {
+        timerRunning = true;
+        timerInterval = setInterval(() => {
+            if (timerSec > 0) timerSec--;
+            const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+            const s = String(timerSec % 60).padStart(2, '0');
+            document.getElementById('timerBtn').textContent = `⏱️ ${m}:${s}`;
+        }, 1000);
+    }
+}
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+    else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+    else if (e.key.toLowerCase() === 'g') openGrid();
+    else if (e.key === 'Escape') { closeLightbox(); closeGrid(); }
+});
+
+initNav();
+renderSlide();
+</script>
+</body>
+</html>
