@@ -101,13 +101,14 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #475569;
         }
+            mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
     </style>
     <!-- MathJax 3 for Scientific Typography -->
     <script>
         window.MathJax = {
             tex: {
-                inlineMath: [['$', '$'], ['\(', '\)']],
-                displayMath: [['$$', '$$'], ['\[', '\]']],
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
                 processEscapes: true
             },
             options: {
@@ -334,7 +335,7 @@
                                 โมดูล 1: หลอดรังสีเอกซ์สุญญากาศ & ผลึกเลี้ยวเบนแบรกก์ 3 มิติ
                             </span>
                             <span id="badge3DFormula" class="font-mono-sci px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-950/90 text-amber-300 border border-slate-700 backdrop-blur-md">
-                                V = 35.0 kV | λ_min = 35.4 pm
+                                V = 35.0 kV | λ<sub>min</sub> = 35.4 pm
                             </span>
                         </div>
 
@@ -400,7 +401,7 @@
                                 สเปกตรัมรังสีเอกซ์ต่อเนื่องและรังสีเอกซ์เฉพาะตัว $I(\lambda)$
                             </h3>
                             <span id="badgeXrayCutoff" class="font-mono-sci text-xs px-2 py-0.5 rounded bg-slate-950 text-cyan-300 border border-cyan-500/30">
-                                λ_min = 35.42 pm
+                                λ<sub>min</sub> = 35.42 pm
                             </span>
                         </div>
                         <div class="w-full h-56 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
@@ -533,7 +534,7 @@
                         <div>
                             <div class="flex justify-between items-center mb-1.5">
                                 <label class="text-xs sm:text-sm font-heading font-bold text-white">1. ชนิดโลหะเป้าแอโนด (Target Anode Material)</label>
-                                <span id="m1TargetBadge" class="text-xs font-heading font-semibold text-amber-300">โมลิบดีนัม (Mo, Z=42, V_K = 20.0 kV)</span>
+                                <span id="m1TargetBadge" class="text-xs font-heading font-semibold text-amber-300">โมลิบดีนัม (Mo, Z=42, V<sub>K</sub> = 20.0 kV)</span>
                             </div>
                             <div class="grid grid-cols-4 gap-1.5">
                                 <button id="btnAnodeMo" onclick="selectAnodeMetal('Mo')" class="py-1.5 px-2 rounded-xl text-xs font-heading border bg-cyan-500/20 border-cyan-400 text-white shadow transition">
@@ -585,7 +586,7 @@
                             <div class="flex justify-between items-center">
                                 <label for="sliderM1Bragg" class="text-xs sm:text-sm font-heading font-bold text-white">4. มุมผลึกแบรกก์ $\text{LiF}$ ($d = 201.4\text{ pm}, \theta_B$)</label>
                                 <span class="font-mono-sci text-xs sm:text-sm font-bold text-emerald-300 bg-slate-950 px-2.5 py-0.5 rounded-lg border border-emerald-500/40">
-                                    θ_B = <span id="dispM1Bragg">10.17</span>°
+                                    θ<sub>B</sub> = <span id="dispM1Bragg">10.17</span>°
                                 </span>
                             </div>
                             <input id="sliderM1Bragg" type="range" min="4.00" max="50.00" step="0.05" value="10.17" oninput="onMod1Input()" class="w-full">
@@ -2667,5 +2668,6 @@
             animateLoop();
         };
     </script>
+    <script src="../../core/js/lab-submit-bar.js" defer></script>
 </body>
 </html>

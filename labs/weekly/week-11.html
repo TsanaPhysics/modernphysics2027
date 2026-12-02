@@ -101,13 +101,14 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #475569;
         }
+            mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
     </style>
     <!-- MathJax 3 for Scientific Typography -->
     <script>
         window.MathJax = {
             tex: {
-                inlineMath: [['$', '$'], ['\(', '\)']],
-                displayMath: [['$$', '$$'], ['\[', '\]']],
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
                 processEscapes: true
             },
             options: {
@@ -2596,5 +2597,6 @@
             animateLoop();
         };
     </script>
+    <script src="../../core/js/lab-submit-bar.js" defer></script>
 </body>
 </html>

@@ -113,13 +113,14 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #475569;
         }
+            mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
     </style>
     <!-- MathJax 3 for Scientific Typography -->
     <script>
         window.MathJax = {
             tex: {
-                inlineMath: [['$', '$'], ['\(', '\)']],
-                displayMath: [['$$', '$$'], ['\[', '\]']],
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
                 processEscapes: true
             },
             options: {
@@ -805,7 +806,7 @@
                             <div class="flex justify-between items-center">
                                 <label for="sliderM3Theta" class="text-xs sm:text-sm font-heading font-bold text-white">3. มุมสังเกตการณ์ในกรอบผู้สังเกต ($\theta_{\text{obs}}$)</label>
                                 <span class="font-mono-sci text-xs sm:text-sm font-bold text-amber-300 bg-slate-950 px-2.5 py-0.5 rounded-lg border border-amber-500/40">
-                                    θ_obs = <span id="dispM3Theta">0</span>°
+                                    θ<sub>obs</sub> = <span id="dispM3Theta">0</span>°
                                 </span>
                             </div>
                             <input id="sliderM3Theta" type="range" min="0" max="180" step="1" value="0" oninput="onMod3Input()" class="w-full">
@@ -2029,7 +2030,7 @@
             ctx.fillRect(0, 0, w, h);
 
             const p3 = getMod3Physics();
-            const padL = 88, padR = 26;
+            const padL = 122, padR = 24;
             const trackW = w - padL - padR;
             const minW = 150.0, maxW = 1400.0; // รองรับตั้งแต่ UV ลึก ถึง IR ไกล (เมื่อ β = 0.90)
             const wlToPx = wl => padL + ((Math.min(maxW, Math.max(minW, wl)) - minW) / (maxW - minW)) * trackW;
@@ -2061,8 +2062,8 @@
                 ctx.fillText(labelTxt, padL - 10, topY + boxH / 2 + 4);
             };
 
-            renderBandBox(28, 48, 'อ้างอิง (λ₀)');
-            renderBandBox(108, 52, 'สังเกตได้ (λ_obs)');
+            renderBandBox(26, 44, 'อ้างอิง (λ₀)');
+            renderBandBox(112, 46, 'สังเกตได้ (λ_obs)'.replace('_obs', 'ₒᵦₛ'));
 
             // เส้นแบ่งย่าน UV / Visible / IR
             [200, 380, 550, 750, 1000, 1300].forEach(mark => {
@@ -2071,31 +2072,31 @@
                 ctx.setLineDash([3, 3]);
                 ctx.beginPath();
                 ctx.moveTo(px, 24);
-                ctx.lineTo(px, 164);
+                ctx.lineTo(px, 162);
                 ctx.stroke();
                 ctx.setLineDash([]);
 
                 ctx.fillStyle = '#64748b';
                 ctx.font = '10px JetBrains Mono';
                 ctx.textAlign = 'center';
-                ctx.fillText(`${mark}`, px, h - 10);
+                ctx.fillText(`${mark}`, px, h - 8);
             });
 
             ctx.font = '10px Prompt';
             ctx.fillStyle = '#c084fc';
-            ctx.fillText('UV (<380 nm)', (padL + wlToPx(380)) / 2, 18);
+            ctx.fillText('UV (<380 nm)', (padL + wlToPx(380)) / 2, 17);
             ctx.fillStyle = '#f1f5f9';
-            ctx.fillText('Visible (380–750 nm)', (wlToPx(380) + wlToPx(750)) / 2, 18);
+            ctx.fillText('Visible (380–750 nm)', (wlToPx(380) + wlToPx(750)) / 2, 17);
             ctx.fillStyle = '#f87171';
-            ctx.fillText('Infrared IR (>750 nm)', (wlToPx(750) + w - padR) / 2, 18);
+            ctx.fillText('Infrared IR (>750 nm)', (wlToPx(750) + w - padR) / 2, 17);
 
             // เส้นสเปกตรัมอ้างอิง λ_0
             const x0 = wlToPx(p3.lambda0);
             ctx.strokeStyle = p3.refSpec.css;
             ctx.lineWidth = 3.5;
             ctx.beginPath();
-            ctx.moveTo(x0, 28);
-            ctx.lineTo(x0, 76);
+            ctx.moveTo(x0, 26);
+            ctx.lineTo(x0, 70);
             ctx.stroke();
 
             // เส้นสเปกตรัมที่สังเกตได้จริง λ_obs
@@ -2103,23 +2104,37 @@
             ctx.strokeStyle = p3.obsSpec.css;
             ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.moveTo(xObs, 108);
-            ctx.lineTo(xObs, 160);
+            ctx.moveTo(xObs, 112);
+            ctx.lineTo(xObs, 158);
             ctx.stroke();
 
             // ลูกศรชี้การเลื่อนสเปกตรัม
             ctx.strokeStyle = '#fbbf24';
             ctx.lineWidth = 1.6;
             ctx.beginPath();
-            ctx.moveTo(x0, 81);
-            ctx.lineTo(xObs, 102);
+            ctx.moveTo(x0, 73);
+            ctx.lineTo(xObs, 108);
+            ctx.stroke();
+
+            // ป้ายแสดงค่า λ_obs พร้อมพื้นหลังทึบป้องกันเส้นลูกศรทับตัวอักษร
+            const labelText = `λₒᵦₛ = ${p3.lambdaObs.toFixed(1)} nm (z = ${p3.z >= 0 ? '+' : ''}${p3.z.toFixed(4)})`;
+            ctx.font = '11px JetBrains Mono';
+            const textW = ctx.measureText(labelText).width;
+            const pillW = textW + 16;
+            const pillH = 20;
+            const clampedLabelX = Math.min(w - padR - pillW / 2, Math.max(padL + pillW / 2, xObs));
+            const pillY = 81;
+            ctx.fillStyle = 'rgba(3, 8, 22, 0.94)';
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(clampedLabelX - pillW / 2, pillY, pillW, pillH, 6);
+            ctx.fill();
             ctx.stroke();
 
             ctx.fillStyle = '#fde047';
-            ctx.font = '11px JetBrains Mono';
             ctx.textAlign = 'center';
-            const clampedLabelX = Math.min(w - 135, Math.max(padL + 115, xObs));
-            ctx.fillText(`λ_obs = ${p3.lambdaObs.toFixed(1)} nm (z = ${p3.z >= 0 ? '+' : ''}${p3.z.toFixed(4)})`, clampedLabelX, 97);
+            ctx.fillText(labelText, clampedLabelX, pillY + 14);
         }
 
         // =========================================================================
@@ -2931,5 +2946,6 @@
             animateFrame();
         };
     </script>
+    <script src="../../core/js/lab-submit-bar.js" defer></script>
 </body>
 </html>

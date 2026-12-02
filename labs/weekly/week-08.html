@@ -101,13 +101,14 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #475569;
         }
+            mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
     </style>
     <!-- MathJax 3 for Scientific Typography -->
     <script>
         window.MathJax = {
             tex: {
-                inlineMath: [['$', '$'], ['\(', '\)']],
-                displayMath: [['$$', '$$'], ['\[', '\]']],
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
                 processEscapes: true
             },
             options: {
@@ -233,13 +234,13 @@
                                 <tr>
                                     <td class="py-2 px-3 font-heading font-semibold text-white">สัปดาห์ที่ 4: วัตถุดำ & โฟโตอิเล็กทริก</td>
                                     <td class="py-2 px-3">เรย์ลี-จีนส์ $R \propto T/\lambda^4$ (ภัยพิบัติ UV)</td>
-                                    <td class="py-2 px-3 font-mono-sci text-amber-300">E = hf = hc/λ, K_max = eV_s = hf - ϕ</td>
+                                    <td class="py-2 px-3 font-mono-sci text-amber-300">E = hf = hc/λ, K<sub>max</sub> = eV_s = hf - ϕ</td>
                                     <td class="py-2 px-3">เมื่อพลังงานโฟตอน $hf \gtrsim k_B T$ หรือ $hf > \phi$</td>
                                 </tr>
                                 <tr>
                                     <td class="py-2 px-3 font-heading font-semibold text-white">สัปดาห์ที่ 5: รังสีเอกซ์ & คอมพ์ตัน</td>
                                     <td class="py-2 px-3">การกระเจิงทอมสัน $\lambda' = \lambda_0$</td>
-                                    <td class="py-2 px-3 font-mono-sci text-purple-300">λ_min = hc/(eV), Δλ = (h/mₑc)(1-cosθ)</td>
+                                    <td class="py-2 px-3 font-mono-sci text-purple-300">λ<sub>min</sub> = hc/(eV), Δλ = (h/mₑc)(1-cosθ)</td>
                                     <td class="py-2 px-3">โฟตอนพลังงานสูงระดับรังสีเอกซ์และรังสีแกมมา ($E_\gamma \ge 1.022\text{ MeV}$ เกิดคู่อนุภาค)</td>
                                 </tr>
                                 <tr>
@@ -2408,5 +2409,6 @@
             animateLoop();
         };
     </script>
+    <script src="../../core/js/lab-submit-bar.js" defer></script>
 </body>
 </html>

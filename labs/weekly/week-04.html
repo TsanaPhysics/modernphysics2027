@@ -124,13 +124,14 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #475569;
         }
+            mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
     </style>
     <!-- MathJax 3 for Scientific Typography -->
     <script>
         window.MathJax = {
             tex: {
-                inlineMath: [['$', '$'], ['\(', '\)']],
-                displayMath: [['$$', '$$'], ['\[', '\]']],
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
                 processEscapes: true
             },
             options: {
@@ -347,7 +348,7 @@
                                 โมดูล 1: โพรงวัตถุดำผ่าซีก & คลื่นนิ่งแม่เหล็กไฟฟ้า 3 มิติ
                             </span>
                             <span id="badge3DFormula" class="font-mono-sci px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-950/90 text-sky-300 border border-slate-700 backdrop-blur-md">
-                                T = 5,800 K | λ_max = 500 nm
+                                T = 5,800 K | λ<sub>max</sub> = 500 nm
                             </span>
                         </div>
 
@@ -399,7 +400,7 @@
                                 กราฟความเข้มสเปกตรัม $R(\lambda, T)$ เทียบกับความยาวคลื่น $\lambda$
                             </h3>
                             <span id="badgeWienPeak" class="font-mono-sci text-xs px-2 py-0.5 rounded bg-slate-950 text-amber-300 border border-amber-500/30">
-                                λ_max = 500 nm
+                                λ<sub>max</sub> = 500 nm
                             </span>
                         </div>
                         <div class="w-full h-56 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
@@ -2363,5 +2364,6 @@
             animateLoop();
         };
     </script>
+    <script src="../../core/js/lab-submit-bar.js" defer></script>
 </body>
 </html>

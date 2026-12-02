@@ -101,13 +101,14 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #475569;
         }
+            mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
     </style>
     <!-- MathJax 3 for Scientific Typography -->
     <script>
         window.MathJax = {
             tex: {
-                inlineMath: [['$', '$'], ['\(', '\)']],
-                displayMath: [['$$', '$$'], ['\[', '\]']],
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
                 processEscapes: true
             },
             options: {
@@ -757,7 +758,7 @@
                         <div class="bg-slate-900 rounded-xl border border-amber-500/40 p-3">
                             <div class="text-[11px] text-amber-300">ความต่างศักย์เร่ง ($V_G$)</div>
                             <div id="m3ValVG" class="font-mono-sci text-base font-bold text-amber-200 mt-0.5">14.70 V</div>
-                            <div id="m3SubVG" class="text-[10px] text-slate-400">ศักย์หน่วง $V_R = 1.50\text{ V}$</div>
+                            <div id="m3SubVG" class="text-[10px] text-slate-400">ศักย์หน่วง $V<sub>R</sub> = 1.50\text{ V}$</div>
                         </div>
                         <div class="bg-slate-900 rounded-xl border border-cyan-500/40 p-3">
                             <div class="text-[11px] text-cyan-300">กระแสแอโนด ($I_A$)</div>
@@ -801,12 +802,12 @@
                                 </div>
                             </div>
                             <input id="sliderM3VG" type="range" min="0.00" max="26.00" step="0.05" value="14.70" oninput="onMod3Input()" class="w-full">
-                            <div id="m3QuickButtons" class="grid grid-cols-5 gap-1.5 font-mono-sci pt-0.5">
-                                <button onclick="setQuickM3VG(4.89)" class="py-1 rounded text-xs bg-rose-950/70 border border-rose-500/40 text-rose-200">4.89 V (ต่ำสุด 1)</button>
-                                <button onclick="setQuickM3VG(9.78)" class="py-1 rounded text-xs bg-rose-950/70 border border-rose-500/40 text-rose-200">9.78 V (ต่ำสุด 2)</button>
-                                <button onclick="setQuickM3VG(14.67)" class="py-1 rounded text-xs bg-rose-950/70 border border-rose-500/40 text-rose-200">14.67 V (ต่ำสุด 3)</button>
-                                <button onclick="setQuickM3VG(19.56)" class="py-1 rounded text-xs bg-rose-950/70 border border-rose-500/40 text-rose-200">19.56 V (ต่ำสุด 4)</button>
-                                <button onclick="setQuickM3VG(24.45)" class="py-1 rounded text-xs bg-rose-950/70 border border-rose-500/40 text-rose-200">24.45 V (ต่ำสุด 5)</button>
+                            <div id="m3QuickButtons" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 font-mono-sci pt-0.5">
+                                <button onclick="setQuickM3VG(4.89)" class="py-1.5 px-1 rounded text-xs bg-rose-950/70 border border-rose-500/40 text-rose-200 leading-tight">4.89 V<span class="block text-[10px] opacity-80">ต่ำสุด 1</span></button>
+                                <button onclick="setQuickM3VG(9.78)" class="py-1.5 px-1 rounded text-xs bg-rose-950/70 border border-rose-500/40 text-rose-200 leading-tight">9.78 V<span class="block text-[10px] opacity-80">ต่ำสุด 2</span></button>
+                                <button onclick="setQuickM3VG(14.67)" class="py-1.5 px-1 rounded text-xs bg-rose-950/70 border border-rose-500/40 text-rose-200 leading-tight">14.67 V<span class="block text-[10px] opacity-80">ต่ำสุด 3</span></button>
+                                <button onclick="setQuickM3VG(19.56)" class="py-1.5 px-1 rounded text-xs bg-rose-950/70 border border-rose-500/40 text-rose-200 leading-tight">19.56 V<span class="block text-[10px] opacity-80">ต่ำสุด 4</span></button>
+                                <button onclick="setQuickM3VG(24.45)" class="py-1.5 px-1 rounded text-xs bg-rose-950/70 border border-rose-500/40 text-rose-200 leading-tight">24.45 V<span class="block text-[10px] opacity-80">ต่ำสุด 5</span></button>
                             </div>
                         </div>
 
@@ -815,7 +816,7 @@
                             <div class="flex justify-between items-center">
                                 <label for="sliderM3VR" class="text-xs sm:text-sm font-heading font-bold text-white">2. ความต่างศักย์หน่วงหน้าแอโนด ($V_R$)</label>
                                 <span class="font-mono-sci text-xs sm:text-sm font-bold text-pink-300 bg-slate-950 px-2.5 py-0.5 rounded-lg border border-pink-500/40">
-                                    V_R = <span id="dispM3VR">1.50</span> V
+                                    V<sub>R</sub> = <span id="dispM3VR">1.50</span> V
                                 </span>
                             </div>
                             <input id="sliderM3VR" type="range" min="0.50" max="3.00" step="0.10" value="1.50" oninput="onMod3Input()" class="w-full">
@@ -2699,5 +2700,6 @@
             animateLoop();
         };
     </script>
+    <script src="../../core/js/lab-submit-bar.js" defer></script>
 </body>
 </html>

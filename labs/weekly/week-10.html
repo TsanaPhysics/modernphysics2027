@@ -101,13 +101,14 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #475569;
         }
+            mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
     </style>
     <!-- MathJax 3 for Scientific Typography -->
     <script>
         window.MathJax = {
             tex: {
-                inlineMath: [['$', '$'], ['\(', '\)']],
-                displayMath: [['$$', '$$'], ['\[', '\]']],
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
                 processEscapes: true
             },
             options: {
@@ -578,7 +579,7 @@
                                 โมดูล 1A: บ่อศักย์จำกัด 3 มิติ & หางคลื่นเอวาเนสเซนต์
                             </span>
                             <span id="badge3DTelemetry" class="font-mono-sci px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-950/90 text-amber-300 border border-slate-700 backdrop-blur-md">
-                                E₁ = 0.684 eV | P_wall = 6.2%
+                                E₁ = 0.684 eV | P<sub>wall</sub> = 6.2%
                             </span>
                         </div>
 
@@ -686,7 +687,7 @@
                             ความหนาแน่น $|\psi_n(x)|^2$ & หางคลื่นในกำแพง
                         </h3>
                         <span id="badgeGraphBottom" class="font-mono-sci text-[11px] px-2 py-0.5 rounded bg-slate-950 text-amber-300 border border-slate-800">
-                            P_wall = 6.2%
+                            P<sub>wall</sub> = 6.2%
                         </span>
                     </div>
                     <div class="w-full h-44 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
@@ -2362,5 +2363,6 @@
             animateLoop();
         };
     </script>
+    <script src="../../core/js/lab-submit-bar.js" defer></script>
 </body>
 </html>

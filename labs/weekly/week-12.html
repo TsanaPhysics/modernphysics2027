@@ -101,13 +101,14 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #475569;
         }
+            mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
     </style>
     <!-- MathJax 3 for Scientific Typography -->
     <script>
         window.MathJax = {
             tex: {
-                inlineMath: [['$', '$'], ['\(', '\)']],
-                displayMath: [['$$', '$$'], ['\[', '\]']],
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
                 processEscapes: true
             },
             options: {
@@ -230,7 +231,7 @@
                         <h4 class="font-heading font-bold text-xs sm:text-sm text-white">"สีของแสงจากหลอด LED เกิดจากสีของพลาสติกครอบหลอด และถ้าเพิ่มโวลต์สีของแสงจะเปลี่ยนเป็นความถี่สูงขึ้น"</h4>
                         <div class="text-xs font-heading font-semibold text-emerald-400 pt-1">✅ แนวคิดกลศาสตร์ควอนตัมที่ถูกต้อง</div>
                         <p class="text-xs text-slate-300">
-                            ความยาวคลื่นและสีของโฟตอนที่เปล่งออกมาถูกกำหนดโดย<strong>ช่องว่างแถบพลังงานของวัสดุสารกึ่งตัวนำ ($E_g \approx hf = hc/\lambda$)</strong> เช่น $\text{InGaN}$ ให้แสงสีน้ำเงิน ($E_g = 2.67\text{ eV}$) ส่วนการเพิ่มความต่างศักย์เหนือ $V_{\text{th}}$ จะเพิ่มกระแสและความสว่าง ไม่ได้เปลี่ยนขนาด $E_g$
+                            ความยาวคลื่นและสีของโฟตอนที่เปล่งออกมาถูกกำหนดโดย<strong>ช่องว่างแถบพลังงานของวัสดุสารกึ่งตัวนำ ($E_g \approx hf = hc/\lambda$)</strong> เช่น $\text{InGaN}$ ให้แสงสีน้ำเงิน ($E<sub>g</sub> = 2.67\text{ eV}$) ส่วนการเพิ่มความต่างศักย์เหนือ $V_{\text{th}}$ จะเพิ่มกระแสและความสว่าง ไม่ได้เปลี่ยนขนาด $E_g$
                         </p>
                     </div>
                 </div>
@@ -243,7 +244,7 @@
                             <strong>การสร้างชุดทดลองจริงราคาประหยัด (สอดคล้อง Phy_PLO 3):</strong> นักศึกษาครูฟิสิกส์สามารถใช้งบประมาณไม่เกิน 150 บาท ประกอบด้วยถ่านไฟฉาย 9V ตัวต้านทานปรับค่าได้ (Potentiometer $1\text{ k}\Omega$) ตัวต้านทานจำกัดกระแส $220\ \Omega$ และหลอด LED ใส (Clear Lens) 4–5 สี เพื่อให้นักเรียนมัธยมปลายวัดค่า $V_{\text{th}}$ และหาค่าคงตัวของพลังค์ $h$ ด้วยตนเองในห้องเรียน
                         </li>
                         <li>
-                            <strong>การเปรียบเทียบกระบวนการผกผัน (โฟโตอิเล็กทริก บทที่ 4 vs LED บทที่ 12):</strong> ชี้ให้นักเรียนเห็นว่าในบทที่ 4 โฟตอนเปลี่ยนเป็นพลังงานอิเล็กตรอน ($hf \to eV_s + \phi$) ส่วนในบทที่ 12 พลังงานศักย์ไฟฟ้าของอิเล็กตรอนที่ข้ามรอยต่อ p-n เปลี่ยนกลับเป็นโฟตอนแสง ($eV_{\text{th}} \approx E_g = hf$) โดยกราฟทั้งสองให้<strong>ความชันเท่ากับ $h/e \approx 4.136 \times 10^{-15}\text{ V}\cdot\text{s}$ เหมือนกัน!</strong>
+                            <strong>การเปรียบเทียบกระบวนการผกผัน (โฟโตอิเล็กทริก บทที่ 4 vs LED บทที่ 12):</strong> ชี้ให้นักเรียนเห็นว่าในบทที่ 4 โฟตอนเปลี่ยนเป็นพลังงานอิเล็กตรอน ($hf \to eV_s + \phi$) ส่วนในบทที่ 12 พลังงานศักย์ไฟฟ้าของอิเล็กตรอนที่ข้ามรอยต่อ p-n เปลี่ยนกลับเป็นโฟตอนแสง ($eV_{\text{th}} \approx E<sub>g</sub> = hf$) โดยกราฟทั้งสองให้<strong>ความชันเท่ากับ $h/e \approx 4.136 \times 10^{-15}\text{ V}\cdot\text{s}$ เหมือนกัน!</strong>
                         </li>
                     </ol>
                 </div>
@@ -486,11 +487,11 @@
                             <div class="grid grid-cols-2 gap-2 text-xs font-heading">
                                 <button id="btnSC_YBCO" onclick="selectSuperconductor('YBCO')" class="p-2.5 rounded-xl border text-left transition bg-purple-500/20 border-purple-400 text-white shadow">
                                     <div class="font-bold text-purple-300">YBCO (อุณหภูมิสูง)</div>
-                                    <div class="text-[10px] font-mono-sci text-slate-300">T_c = 92.0 K (ไนโตรเจนเหลว)</div>
+                                    <div class="text-[10px] font-mono-sci text-slate-300">T<sub>c</sub> = 92.0 K (ไนโตรเจนเหลว)</div>
                                 </button>
                                 <button id="btnSC_Nb" onclick="selectSuperconductor('Nb')" class="p-2.5 rounded-xl border text-left transition bg-slate-950 border-slate-800 text-slate-400 hover:text-white">
                                     <div class="font-bold text-cyan-300">ไนโอเบียม Nb (โลหะ)</div>
-                                    <div class="text-[10px] font-mono-sci">T_c = 9.2 K (ฮีเลียมเหลว)</div>
+                                    <div class="text-[10px] font-mono-sci">T<sub>c</sub> = 9.2 K (ฮีเลียมเหลว)</div>
                                 </button>
                             </div>
                         </div>
@@ -2474,5 +2475,6 @@
             });
         }
     </script>
+    <script src="../../core/js/lab-submit-bar.js" defer></script>
 </body>
 </html>

@@ -101,13 +101,14 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #475569;
         }
+            mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
     </style>
     <!-- MathJax 3 for Scientific Typography -->
     <script>
         window.MathJax = {
             tex: {
-                inlineMath: [['$', '$'], ['\(', '\)']],
-                displayMath: [['$$', '$$'], ['\[', '\]']],
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
                 processEscapes: true
             },
             options: {
@@ -391,7 +392,7 @@
                         <div class="flex justify-between items-center border-b border-slate-800 pb-2">
                             <span class="text-xs font-heading font-bold text-amber-300">การควบคุมปฏิกิริยาลูกโซ่ฟิชชัน ($^{235}_{92}\text{U} + n_{\text{th}}$)</span>
                             <span id="badgeKeff" class="font-mono-sci text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                                k_eff = 1.00 (วิกฤตพอดี)
+                                k<sub>eff</sub> = 1.00 (วิกฤตพอดี)
                             </span>
                         </div>
 
@@ -688,7 +689,7 @@
                             การทวีคูณนิวตรอน $N(g) = N_0 (k_{\text{eff}})^g$
                         </h3>
                         <span id="badgeGraphBottom" class="font-mono-sci text-[11px] px-2 py-0.5 rounded bg-slate-950 text-amber-300 border border-slate-800">
-                            k_eff = 1.00
+                            k<sub>eff</sub> = 1.00
                         </span>
                     </div>
                     <div class="w-full h-44 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
@@ -2140,5 +2141,6 @@
             animateLoop();
         };
     </script>
+    <script src="../../core/js/lab-submit-bar.js" defer></script>
 </body>
 </html>
