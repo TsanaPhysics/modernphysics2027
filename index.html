@@ -9,6 +9,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="core/css/theme.css">
     <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ModernPhysics2027">
     <meta name="theme-color" content="#07090e">
     <style>
         .hub-hero { max-width: 1400px; margin: 2rem auto 1rem auto; padding: 0 1.5rem; }
@@ -34,8 +38,14 @@
             background: linear-gradient(135deg, #ffffff, #f0f9ff);
         }
         @media (max-width: 768px) {
-            .hub-banner { padding: 1.5rem; }
-            .hub-title { font-size: 1.75rem; }
+            html, body { max-width: 100%; overflow-x: hidden; }
+            .lab-header { flex-wrap: wrap; gap: 0.5rem; padding: 0.65rem 0.9rem; }
+            .lab-breadcrumb { flex-wrap: wrap; max-width: 100%; }
+            .header-tools { flex-wrap: wrap; width: 100%; gap: 0.4rem; }
+            .hub-hero, .wk-plan, .hub-container, .core-labs-section { padding-left: 0.9rem; padding-right: 0.9rem; }
+            .hub-banner { padding: 1.25rem; }
+            .hub-title { font-size: 1.55rem; }
+            .quick-filter { min-width: 0; width: 100%; }
             .resource-grid { grid-template-columns: 1fr; }
         }
         .hub-banner::after {
@@ -253,6 +263,37 @@
             color: var(--text-muted);
             font-size: 0.88rem;
         }
+
+        /* PWA Install Modal */
+        .pwa-modal-backdrop {
+            position: fixed; inset: 0; z-index: 9999;
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            display: none; align-items: center; justify-content: center; padding: 1rem;
+        }
+        .pwa-modal-backdrop.open { display: flex; }
+        .pwa-modal-card {
+            max-width: 440px; width: 100%;
+            background: var(--bg-card, #0f172a);
+            border: 1px solid var(--border-glow, rgba(56, 189, 248, 0.45));
+            border-radius: var(--radius-lg, 18px);
+            padding: 1.4rem;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            color: var(--text-primary, #f8fafc);
+        }
+        .pwa-modal-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle);
+        }
+        .pwa-app-badge { display: flex; align-items: center; gap: 12px; }
+        .pwa-app-badge img { width: 52px; height: 52px; border-radius: 12px; border: 1px solid var(--border-glow); object-fit: cover; }
+        .pwa-steps { list-style: none; padding: 0; margin: 0 0 1rem 0; display: flex; flex-direction: column; gap: 0.65rem; }
+        .pwa-steps li {
+            background: rgba(56, 189, 248, 0.08); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm, 10px); padding: 0.65rem 0.8rem;
+            font-size: 0.88rem; line-height: 1.5; color: var(--text-secondary);
+        }
+        .pwa-steps li strong { color: var(--accent-cyan); }
     </style>
 </head>
 <body>
@@ -268,6 +309,7 @@
                 <span>🔍 ค้นหาด่วน</span>
                 <span class="kbd-badge">⌘K</span>
             </button>
+            <button id="pwaInstallBtn" type="button" class="btn-tool" style="background:rgba(16,185,129,0.16); border-color:rgba(16,185,129,0.5); color:#6ee7b7;" onclick="triggerPWAInstall()" title="ติดตั้ง Modern Physics 2027 เป็นแอปบนมือถือหรือเดสก์ท็อป">📲 ติดตั้งเป็นแอป (Install App)</button>
             <a href="https://notebook.google.com/notebook/0d9d0e0c-e7ae-4dff-ba94-bfb4c02bc8e0" target="_blank" rel="noopener noreferrer" class="btn-tool" style="background:rgba(168,85,247,0.16); border-color:rgba(192,132,252,0.5); color:#e9d5ff;" title="เปิด NotebookLM AI ผู้ช่วยสรุปตำราและถาม-ตอบรายวิชา 4012920">🧠 NotebookLM AI ↗</a>
             <button class="btn-tool" onclick="LabShell.toggleTheme()">🌓 สลับโหมด</button>
             <button class="btn-tool primary" onclick="LabShell.toggleFullscreen()">⛶ เต็มจอ</button>
@@ -402,6 +444,38 @@
         <p style="margin-top: 0.4rem; opacity: 0.7;">ผู้ออกแบบและพัฒนา: ผศ.ดร.ชีวะ ทัศนา | สถาปัตยกรรม Quantum Obsidian (Data-Driven Modular v2027.2)</p>
     </footer>
 
+    <!-- PWA Install / iOS Safari Add to Home Screen Modal -->
+    <div id="pwaInstallModal" class="pwa-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pwaModalTitle" onclick="if(event.target===this)closePWAModal()">
+        <div class="pwa-modal-card">
+            <div class="pwa-modal-head">
+                <div class="pwa-app-badge">
+                    <img src="assets/icons/icon-192.png" alt="Modern Physics 2027 Icon">
+                    <div>
+                        <div id="pwaModalTitle" style="font-family:var(--font-heading); font-weight:700; font-size:1.02rem;">ติดตั้งแอป Modern Physics 2027</div>
+                        <div style="font-size:0.8rem; color:var(--text-muted);">ใช้งานแบบเต็มจอและรองรับออฟไลน์ (PWA)</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-tool" style="padding:4px 10px;" onclick="closePWAModal()" aria-label="ปิดหน้าต่าง">✕</button>
+            </div>
+            <div id="pwaModalBody">
+                <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:0.75rem;">
+                    สำหรับ <strong>iPhone / iPad (iOS Safari)</strong> สามารถเพิ่มแอปไว้ที่หน้าจอโฮมได้ดังนี้:
+                </p>
+                <ol class="pwa-steps">
+                    <li><strong>1. แตะปุ่ม แชร์ (Share ⎙)</strong> ที่แถบเมนูด้านล่าง (หรือมุมขวาบนบน iPad) ของ Safari</li>
+                    <li><strong>2. เลือก "เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong></li>
+                    <li><strong>3. แตะ "เพิ่ม" (Add)</strong> เพื่อสร้างไอคอน ModernPhysics2027 สำหรับเปิดเข้าห้องแล็บทันที</li>
+                </ol>
+                <p id="pwaDesktopHint" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.9rem;">
+                    💡 บน Android Chrome / Edge / Chrome เดสก์ท็อป: สามารถกดปุ่มติดตั้งจากแถบ Address Bar (⊕) หรือเมนูเบราว์เซอร์ "ติดตั้งแอป (Install App)" ได้เช่นกัน
+                </p>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button type="button" class="btn-tool primary" onclick="closePWAModal()">เข้าใจแล้ว</button>
+            </div>
+        </div>
+    </div>
+
     <script src="core/engine/constants.js"></script>
     <script src="core/engine/sound-fx.js"></script>
     <script src="core/js/lab-shell.js"></script>
@@ -414,6 +488,68 @@
                 navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW error:', err));
             });
         }
+
+        let deferredInstallPrompt = null;
+        const pwaInstallBtn = document.getElementById('pwaInstallBtn');
+
+        function isStandaloneApp() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function updatePWAInstallButton() {
+            if (!pwaInstallBtn) return;
+            if (isStandaloneApp()) {
+                pwaInstallBtn.textContent = '✅ เปิดในโหมดแอปแล้ว';
+                pwaInstallBtn.disabled = true;
+                pwaInstallBtn.style.opacity = '0.75';
+            } else if (deferredInstallPrompt) {
+                pwaInstallBtn.textContent = '📲 ติดตั้งเป็นแอป (พร้อมติดตั้ง)';
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            updatePWAInstallButton();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            if (pwaInstallBtn) {
+                pwaInstallBtn.textContent = '✅ ติดตั้งแอปแล้ว';
+            }
+            closePWAModal();
+        });
+
+        function openPWAModal() {
+            const modal = document.getElementById('pwaInstallModal');
+            if (modal) modal.classList.add('open');
+        }
+
+        function closePWAModal() {
+            const modal = document.getElementById('pwaInstallModal');
+            if (modal) modal.classList.remove('open');
+        }
+
+        async function triggerPWAInstall() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                try {
+                    const choice = await deferredInstallPrompt.userChoice;
+                    if (choice && choice.outcome === 'accepted') {
+                        deferredInstallPrompt = null;
+                    }
+                } catch (e) {}
+                updatePWAInstallButton();
+                return;
+            }
+            openPWAModal();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closePWAModal();
+        });
+        updatePWAInstallButton();
 
         LabShell.init({ title: 'Modern Physics 2027 Hub', moduleCode: '4012920' });
 

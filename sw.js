@@ -3,9 +3,13 @@
  * Offline Classroom Cache & Rapid Asset Loading
  */
 
-const CACHE_NAME = 'mp-core-v2027.3';
+const CACHE_NAME = 'mp-core-v2027.5';
 const ASSETS_TO_CACHE = [
   'index.html',
+  'manifest.json',
+  'assets/icons/icon-192.png',
+  'assets/icons/icon-512.png',
+  'assets/icons/apple-touch-icon.png',
   'core/css/theme.css',
   'core/engine/constants.js',
   'core/engine/sound-fx.js',
@@ -18,7 +22,16 @@ const ASSETS_TO_CACHE = [
   'assessment/quizzes.html',
   'assessment/gradebook.html',
   'data/catalog.json',
-  'labs/xr/index.html'
+  'labs/xr/index.html',
+  'labs/webar-book/index.html',
+  'targets/ch01/target_ch01_fig01_michelson_morley.png',
+  'targets/ch02/target_ch02_fig01_blackbody_curves.png',
+  'targets/ch03/target_ch03_fig01_rutherford_scattering.png',
+  'targets/ch04/target_ch04_fig01_quantum_tunneling.png',
+  'targets/ch05/target_ch05_fig01_stern_gerlach.png',
+  'targets/ch06/target_ch06_fig01_band_theory.png',
+  'targets/ch07/target_ch07_fig01_binding_energy_curve.png',
+  'targets/ch08/target_ch08_fig01_bloch_sphere.png'
 ];
 
 self.addEventListener('install', (e) => {
@@ -50,4 +63,3 @@ self.addEventListener('fetch', (e) => {
     })
   );
 });
-

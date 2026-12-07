@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Modern Physics 2027 — WebAR Textbook Optical Tracking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; max-width: 100%; height: 100%; overflow: hidden;
+      background: #030712; color: #f8fafc;
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+    }
+
+    #camera-video {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; z-index: 0; display: none; background: #000;
+    }
+    #webgl-canvas-container {
+      position: absolute; inset: 0; z-index: 2;
+      background: radial-gradient(circle at 50% 35%, #0f1d38 0%, #030712 90%);
+      transition: background 0.25s ease;
+    }
+    body.ar-active, body.ar-active #webgl-canvas-container {
+      background: transparent !important;
+    }
+
+    /* Top Header & Quick-Selector Carousel */
+    #topHud {
+      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 40;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .hud-brand-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      flex-wrap: wrap; pointer-events: auto;
+    }
+    .brand-pill {
+      display: flex; align-items: center; gap: 6px; max-width: 100%;
+      padding: 5px 10px; border-radius: 999px;
+      background: rgba(2, 6, 23, 0.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 11px; font-weight: 600; color: #e2e8f0;
+    }
+    .brand-pill .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+    .brand-pill.locked .dot { background: #10b981; box-shadow: 0 0 10px #10b981; }
+    .back-btn {
+      text-decoration: none; color: #e2e8f0; font-size: 12px; font-weight: 500;
+      padding: 6px 12px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.16);
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    #targetCarousel {
+      display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px;
+      scrollbar-width: none; pointer-events: auto;
+    }
+    #targetCarousel::-webkit-scrollbar { display: none; }
+    .target-pill {
+      flex: 0 0 auto; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(2, 6, 23, 0.42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      color: #cbd5e1; padding: 6px 11px; border-radius: 999px;
+      font-size: 11px; font-weight: 500; cursor: pointer;
+      display: flex; align-items: center; gap: 5px; transition: all 0.2s ease;
+    }
+    .target-pill.active {
+      background: rgba(14, 165, 233, 0.32); border-color: #38bdf8; color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    /* AR Reticle */
+    #ar-reticle {
+      position: absolute; top: 47%; left: 50%; transform: translate(-50%, -50%);
+      width: min(320px, 74vw); height: min(260px, 56vw);
+      border: 2px dashed rgba(0, 240, 255, 0.65); border-radius: 18px;
+      z-index: 30; display: none; pointer-events: auto; cursor: pointer;
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.22); overflow: hidden;
+    }
+    .reticle-corner { position: absolute; width: 22px; height: 22px; border: 3px solid #00f0ff; }
+    .rc-tl { top: -1px; left: -1px; border-right: none; border-bottom: none; border-radius: 14px 0 0 0; }
+    .rc-tr { top: -1px; right: -1px; border-left: none; border-bottom: none; border-radius: 0 14px 0 0; }
+    .rc-bl { bottom: -1px; left: -1px; border-right: none; border-top: none; border-radius: 0 0 0 14px; }
+    .rc-br { bottom: -1px; right: -1px; border-left: none; border-top: none; border-radius: 0 0 14px 0; }
+    .reticle-scan-line {
+      position: absolute; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, #00f0ff, #ffffff, #00f0ff, transparent);
+      box-shadow: 0 0 14px #00f0ff;
+      animation: scanLaser 2.2s infinite ease-in-out;
+    }
+    @keyframes scanLaser {
+      0% { top: 4%; opacity: 0.25; }
+      50% { top: 94%; opacity: 1; }
+      100% { top: 4%; opacity: 0.25; }
+    }
+    .reticle-tag {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      white-space: nowrap; font-size: 11px; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(2, 6, 23, 0.7); color: #67e8f9;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+    }
+    #ar-reticle.locked {
+      border-color: #10b981 !important;
+      box-shadow: 0 0 40px rgba(16, 185, 129, 0.65) !important;
+    }
+    #ar-reticle.locked .reticle-corner { border-color: #10b981 !important; }
+    #ar-reticle.locked .reticle-scan-line { display: none; }
+    #ar-reticle.locked .reticle-tag { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.6); }
+
+    /* Ultra-Translucent Dark Glassmorphism Sidebars (DATA Left, CTRL Right) */
+    .glass-drawer {
+      position: fixed; top: 98px; bottom: 92px; width: min(290px, 78vw);
+      z-index: 35; padding: 12px; border-radius: 16px;
+      background: rgba(2, 6, 23, 0.18);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex; flex-direction: column; gap: 10px;
+      overflow-y: auto; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #drawerLeft { left: 10px; transform: translateX(-115%); }
+    #drawerLeft.open { transform: translateX(0); }
+    #drawerRight { right: 10px; transform: translateX(115%); }
+    #drawerRight.open { transform: translateX(0); }
+
+    .drawer-title {
+      font-size: 13px; font-weight: 700; color: #38bdf8;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 6px;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px; padding: 10px;
+    }
+    .metric-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 12px; padding: 4px 0; border-bottom: 1px dashed rgba(255,255,255,0.08);
+    }
+    .metric-row:last-child { border-bottom: none; }
+    .metric-lbl { color: #cbd5e1; }
+    .metric-val { font-weight: 700; color: #22d3ee; font-variant-numeric: tabular-nums; }
+
+    .ctrl-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+    .ctrl-head { display: flex; justify-content: space-between; font-size: 12px; color: #e2e8f0; }
+    .ctrl-head span.val { color: #fbbf24; font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: #00f0ff; cursor: pointer; }
+
+    /* Dock Slide Cue */
+    .dock-slide-cue {
+      position: fixed; top: 50%; z-index: 34; transform: translateY(-50%);
+      padding: 8px 5px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.16); color: #38bdf8; font-size: 11px;
+      cursor: pointer; animation: pulseCue 2s infinite;
+    }
+    #cueLeft { left: 4px; }
+    #cueRight { right: 4px; }
+    .dock-slide-cue.hidden { opacity: 0; pointer-events: none; }
+    @keyframes pulseCue { 0%,100%{opacity:0.55;} 50%{opacity:1;} }
+
+    /* Target Preview Modal */
+    #targetPreviewModal {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    #targetPreviewModal.open { display: flex; }
+    .modal-box {
+      max-width: 520px; width: 100%; background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 18px; padding: 16px;
+      text-align: center;
+    }
+    .modal-box img {
+      max-width: 100%; max-height: 55vh; border-radius: 10px; background: #fff;
+      margin: 10px 0;
+    }
+
+    /* Bangchak-Style Curved Scoop Bottom Navigation Bar */
+    #mobileBottomNav {
+      position: fixed; bottom: 0; left: 0; right: 0; width: 100%; height: 82px;
+      z-index: 50; pointer-events: none;
+    }
+    .scoop-svg {
+      position: absolute; bottom: 0; left: 0; width: 100%; height: 68px;
+      filter: drop-shadow(0 -4px 18px rgba(0, 0, 0, 0.65));
+      pointer-events: auto;
+    }
+    .nav-tabs-row {
+      position: absolute; bottom: 6px; left: 0; right: 0; height: 56px;
+      display: grid; grid-template-columns: 1fr 1fr 78px 1fr 1fr;
+      align-items: center; padding: 0 6px; pointer-events: none;
+    }
+    .clay-tab {
+      pointer-events: auto; margin: 0 auto;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.22), 0 4px 10px rgba(0,0,0,0.45);
+      color: #cbd5e1; border-radius: 14px; padding: 6px 8px; min-width: 54px;
+      font-size: 10px; font-weight: 600; cursor: pointer; position: relative;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    .clay-tab.active {
+      color: #38bdf8; border-color: rgba(56, 189, 248, 0.55);
+    }
+    .clay-tab.active::after {
+      content: ""; position: absolute; top: 4px; right: 6px;
+      width: 5px; height: 5px; border-radius: 50%;
+      background: #00f0ff; box-shadow: 0 0 6px #00f0ff;
+    }
+    #centerGemBtn {
+      pointer-events: auto; position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%);
+      width: 58px; height: 58px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.45);
+      background: radial-gradient(circle at 32% 28%, #67e8f9 0%, #0284c7 48%, #0f172a 100%);
+      box-shadow: 0 8px 24px rgba(0, 240, 255, 0.48), inset 0 2px 5px rgba(255,255,255,0.65);
+      color: #ffffff; font-size: 20px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #centerGemBtn.ar-on {
+      background: radial-gradient(circle at 32% 28%, #6ee7b7 0%, #059669 52%, #064e3b 100%);
+      box-shadow: 0 8px 26px rgba(16, 185, 129, 0.65), inset 0 2px 5px rgba(255,255,255,0.65);
+    }
+    #centerGemBtn:active { transform: translateX(-50%) scale(0.94); }
+
+    /* Dual-Server Mirror Switcher */
+    .mirror-switch-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px;
+    }
+    .mirror-btn {
+      padding: 6px 8px; border-radius: 9px; font-size: 11px; font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(2,6,23,0.45);
+      color: #cbd5e1; cursor: pointer; text-align: left; transition: all 0.18s ease;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .mirror-btn .m-host { font-size: 9.5px; color: #94a3b8; font-weight: 400; word-break: break-all; }
+    .mirror-btn.active {
+      background: rgba(14, 165, 233, 0.24); border-color: #38bdf8; color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+    .mirror-btn.active .m-host { color: #bae6fd; }
+    .hud-actions-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+  <video id="camera-video" autoplay playsinline webkit-playsinline muted></video>
+  <div id="webgl-canvas-container"></div>
+
+  <!-- Top HUD & Quick-Selector Carousel -->
+  <div id="topHud">
+    <div class="hud-brand-row">
+      <div class="brand-pill" id="statusPill">
+        <span class="dot"></span>
+        <span id="statusText">โหมดสตูดิโอ 3D • พร้อมสแกน AR 8 บท</span>
+      </div>
+      <div class="hud-actions-right">
+        <button type="button" id="mirrorHudBtn" class="back-btn" onclick="toggleDrawer('left', true)" title="สลับเซิร์ฟเวอร์ RBRU / GitHub Mirror">
+          <i class="fa-solid fa-server" style="color:#38bdf8;"></i>
+          <span id="mirrorHudLabel">RBRU</span>
+        </button>
+        <a href="../../index.html" class="back-btn"><i class="fa-solid fa-book"></i> หน้าหลักตำรา</a>
+      </div>
+    </div>
+    <div id="targetCarousel"></div>
+  </div>
+
+  <!-- AR Reticle -->
+  <div id="ar-reticle" title="แตะเพื่อทดสอบล็อกเป้าหมายทันทีเมื่ออยู่ในสภาพแสงน้อย">
+    <div class="reticle-corner rc-tl"></div><div class="reticle-corner rc-tr"></div>
+    <div class="reticle-corner rc-bl"></div><div class="reticle-corner rc-br"></div>
+    <div class="reticle-scan-line"></div>
+    <div class="reticle-tag" id="reticleTag">🎯 ส่องกล้องไปที่ภาพเป้าหมายในตำรา</div>
+  </div>
+
+  <!-- Slide Cues -->
+  <button class="dock-slide-cue" id="cueLeft" title="สไลด์ขวาหรือแตะเพื่อเปิด DATA"><i class="fa-solid fa-chevron-right"></i></button>
+  <button class="dock-slide-cue" id="cueRight" title="สไลด์ซ้ายหรือแตะเพื่อเปิด CTRL"><i class="fa-solid fa-chevron-left"></i></button>
+
+  <!-- Left Glassmorphism Drawer: DATA Telemetry -->
+  <aside class="glass-drawer" id="drawerLeft">
+    <div class="drawer-title">
+      <span><i class="fa-solid fa-wave-square"></i> DATA Telemetry</span>
+      <button onclick="toggleDrawer('left', false)" style="background:none;border:none;color:#94a3b8;cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="glass-card" id="targetMetaCard"></div>
+    <div class="glass-card" id="telemetryPanel"></div>
+    <div class="glass-card" id="mirrorSwitcherCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:#38bdf8;">
+        <span><i class="fa-solid fa-network-wired"></i> Dual-Server Mirror</span>
+        <span id="mirrorActiveBadge" style="font-size:10px;color:#6ee7b7;">Primary</span>
+      </div>
+      <div class="mirror-switch-grid">
+        <button type="button" class="mirror-btn" id="btnMirrorRbru" onclick="switchMirror('rbru')">
+          <span>🏛️ RBRU Primary</span>
+          <span class="m-host">chewa.rbru.ac.th</span>
+        </button>
+        <button type="button" class="mirror-btn" id="btnMirrorGithub" onclick="switchMirror('github')">
+          <span>🐙 GitHub Mirror</span>
+          <span class="m-host">tsanaphysics.github.io</span>
+        </button>
+      </div>
+      <div id="mirrorSwitchHint" style="margin-top:6px;font-size:10px;color:#94a3b8;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <span id="mirrorHostText">chewa.rbru.ac.th</span>
+        <a id="mirrorDirectLink" href="https://chewa.rbru.ac.th/modernphysics2027/labs/webar-book/index.html" target="_blank" rel="noopener noreferrer" style="color:#67e8f9;text-decoration:none;white-space:nowrap;">เปิดลิงก์ ↗</a>
+      </div>
+    </div>
+    <div class="glass-card" style="font-size:11px;color:#94a3b8;line-height:1.45;">
+      <strong style="color:#38bdf8;"><i class="fa-solid fa-compass"></i> Gyroscope 6-DOF:</strong>
+      <span id="gyroInfo">พร้อมชดเชยความเอียงบนสมาร์ทโฟน (หรือหมุนด้วยนิ้ว/เมาส์)</span>
+    </div>
+  </aside>
+
+  <!-- Right Glassmorphism Drawer: CTRL Parameters -->
+  <aside class="glass-drawer" id="drawerRight">
+    <div class="drawer-title">
+      <span><i class="fa-solid fa-sliders"></i> CTRL พารามิเตอร์</span>
+      <button onclick="toggleDrawer('right', false)" style="background:none;border:none;color:#94a3b8;cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="glass-card" id="paramControls"></div>
+    <div class="glass-card" style="display:flex;flex-direction:column;gap:6px;">
+      <button onclick="forceManualLock()" style="padding:8px;border-radius:10px;border:1px solid #10b981;background:rgba(16,185,129,0.2);color:#6ee7b7;font-weight:600;font-size:12px;cursor:pointer;">
+        <i class="fa-solid fa-crosshairs"></i> ล็อกแสดงโมเดล 3D ทันที
+      </button>
+      <button onclick="openTargetPreview()" style="padding:8px;border-radius:10px;border:1px solid #38bdf8;background:rgba(56,189,248,0.18);color:#bae6fd;font-weight:600;font-size:12px;cursor:pointer;">
+        <i class="fa-solid fa-image"></i> ดูภาพเป้าหมาย 300 DPI ในตำรา
+      </button>
+    </div>
+  </aside>
+
+  <!-- Target Image Preview Modal -->
+  <div id="targetPreviewModal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong id="modalTitle" style="color:#38bdf8;font-size:14px;">ภาพเป้าหมายในหนังสือ</strong>
+        <button onclick="document.getElementById('targetPreviewModal').classList.remove('open')" style="background:none;border:none;color:#cbd5e1;font-size:16px;cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <img id="modalImg" src="" alt="AR Target Image">
+      <p style="font-size:12px;color:#cbd5e1;">เปิดหน้าหนังสือที่มีภาพนี้หรือพิมพ์ <code style="color:#fbbf24;">targets/ar_markers_sheet_all.png</code> แล้วส่องกล้องผ่านโหมด AR</p>
+    </div>
+  </div>
+
+  <!-- Bangchak-Style Curved Scoop Bottom Navigation -->
+  <nav id="mobileBottomNav">
+    <svg class="scoop-svg" viewBox="0 0 400 68" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="navGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0f172a" stop-opacity="0.94"/>
+          <stop offset="100%" stop-color="#020617" stop-opacity="0.98"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,14 L144,14 C160,14 166,46 200,46 C234,46 240,14 256,14 L400,14 L400,68 L0,68 Z" fill="url(#navGrad)" stroke="rgba(56,189,248,0.28)" stroke-width="1"/>
+    </svg>
+    <button id="centerGemBtn" onclick="toggleARMode()" title="เปิด/ปิดกล้อง AR">
+      <i class="fa-solid fa-camera"></i>
+    </button>
+    <div class="nav-tabs-row">
+      <button class="clay-tab" id="btnDockTabLeft" onclick="toggleDrawer('left')">
+        <i class="fa-solid fa-chart-line"></i><span>DATA</span>
+      </button>
+      <button class="clay-tab" onclick="openTargetPreview()">
+        <i class="fa-solid fa-book-open"></i><span>รูปตำรา</span>
+      </button>
+      <div></div>
+      <button class="clay-tab" onclick="cycleTarget()">
+        <i class="fa-solid fa-layer-group"></i><span>สลับบท</span>
+      </button>
+      <button class="clay-tab" id="btnDockTabRight" onclick="toggleDrawer('right')">
+        <i class="fa-solid fa-sliders"></i><span>CTRL</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. TARGET_CATALOG — 8 Chapters Optical Tracking Dictionary
+    // =========================================================================
+    const state = {
+      autoScan: true,
+      activeId: 'fig1_1',
+      arMode: false,
+      isTargetLocked: false,
+      lockFrames: 0,
+      lastCandidate: null,
+      simParams: {
+        fig1_1: { beta: 0.65 },
+        fig2_1: { tempK: 5500 },
+        fig3_1: { energyMeV: 5.0 },
+        fig4_1: { barrierRatio: 1.4 },
+        fig5_1: { gradB: 1.2 },
+        fig6_1: { bandgapEv: 2.2 },
+        fig7_1: { bFieldT: 5.3 },
+        fig8_1: { thetaDeg: 55 }
+      },
+      gyro: { beta: 0, gamma: 0 }
+    };
+
+    const TARGET_CATALOG = {
+      fig1_1: {
+        id: 'fig1_1', ch: 'บทที่ 1', short: '1.1 ไมเคิลสัน',
+        title: 'ภาพที่ 1.1 เครื่องแทรกสอดไมเคิลสัน-มอร์เลย์',
+        subtitle: 'Michelson-Morley & 4D Light Wave',
+        icon: 'fa-wave-square', color: '#38bdf8',
+        image: '../../targets/ch01/target_ch01_fig01_michelson_morley.png',
+        labUrl: '../ar-relativity/index.html',
+        signature: { vBias: 0.05, hBias: -0.02, radial: 0.35 }
+      },
+      fig2_1: {
+        id: 'fig2_1', ch: 'บทที่ 2', short: '2.1 วัตถุดำ',
+        title: 'ภาพที่ 2.1 สเปกตรัมการแผ่รังสีวัตถุดำ',
+        subtitle: 'Planck Cavity & Wien Displacement',
+        icon: 'fa-fire', color: '#f59e0b',
+        image: '../../targets/ch02/target_ch02_fig01_blackbody_curves.png',
+        labUrl: '../3d-lab/modules/blackbody/index.html',
+        signature: { vBias: -0.10, hBias: 0.08, radial: 0.65 }
+      },
+      fig3_1: {
+        id: 'fig3_1', ch: 'บทที่ 3', short: '3.1 รัทเทอร์ฟอร์ด',
+        title: 'ภาพที่ 3.1 การกระเจิงรัทเทอร์ฟอร์ด',
+        subtitle: 'Nuclear Scattering & Bohr Orbits',
+        icon: 'fa-atom', color: '#a855f7',
+        image: '../../targets/ch03/target_ch03_fig01_rutherford_scattering.png',
+        labUrl: '../3d-lab/modules/hydrogen/index.html',
+        signature: { vBias: 0.02, hBias: 0.14, radial: 0.55 }
+      },
+      fig4_1: {
+        id: 'fig4_1', ch: 'บทที่ 4', short: '4.1 ทะลุกำแพง',
+        title: 'ภาพที่ 4.1 ปรากฏการณ์การทะลุผ่านกำแพงศักย์',
+        subtitle: 'Quantum Tunneling & Evanescent Wave',
+        icon: 'fa-water', color: '#06b6d4',
+        image: '../../targets/ch04/target_ch04_fig01_quantum_tunneling.png',
+        labUrl: '../3d-lab/modules/quantum/index.html',
+        signature: { vBias: 0.08, hBias: -0.12, radial: 0.28 }
+      },
+      fig5_1: {
+        id: 'fig5_1', ch: 'บทที่ 5', short: '5.1 สเติร์น-เกอร์ลัค',
+        title: 'ภาพที่ 5.1 การทดลองสเติร์น-เกอร์ลัค',
+        subtitle: 'Spin Quantization & Magnet Split',
+        icon: 'fa-magnet', color: '#ec4899',
+        image: '../../targets/ch05/target_ch05_fig01_stern_gerlach.png',
+        labUrl: '../xr/index.html',
+        signature: { vBias: -0.06, hBias: -0.15, radial: 0.30 }
+      },
+      fig6_1: {
+        id: 'fig6_1', ch: 'บทที่ 6', short: '6.1 แถบพลังงาน',
+        title: 'ภาพที่ 6.1 โครงสร้างแถบพลังงานของแข็ง',
+        subtitle: 'Crystal Lattice & Bandgap Exciton',
+        icon: 'fa-cubes', color: '#10b981',
+        image: '../../targets/ch06/target_ch06_fig01_band_theory.png',
+        labUrl: '../weekly/week-12.html',
+        signature: { vBias: -0.12, hBias: 0.02, radial: 0.25 }
+      },
+      fig7_1: {
+        id: 'fig7_1', ch: 'บทที่ 7', short: '7.1 นิวเคลียร์',
+        title: 'ภาพที่ 7.1 พลังงานยึดเหนี่ยวนิวเคลียร์ & โทคาแมก',
+        subtitle: 'Binding Energy & Fusion Tokamak',
+        icon: 'fa-radiation', color: '#f97316',
+        image: '../../targets/ch07/target_ch07_fig01_binding_energy_curve.png',
+        labUrl: '../3d-lab/modules/nuclear/index.html',
+        signature: { vBias: 0.12, hBias: 0.10, radial: 0.42 }
+      },
+      fig8_1: {
+        id: 'fig8_1', ch: 'บทที่ 8', short: '8.1 บล็อคสเฟียร์',
+        title: 'ภาพที่ 8.1 ทรงกลมบล็อคและควาร์กมูลฐาน',
+        subtitle: 'Quantum Bloch Sphere & Hadron Core',
+        icon: 'fa-globe', color: '#6366f1',
+        image: '../../targets/ch08/target_ch08_fig01_bloch_sphere.png',
+        labUrl: '../standalone/Sim_Ch6_Quark_Builder.html',
+        signature: { vBias: 0.01, hBias: 0.01, radial: 0.80 }
+      }
+    };
+    const TARGET_IDS = Object.keys(TARGET_CATALOG);
+
+    // =========================================================================
+    // 2. Web Audio Cyber Lock Chime
+    // =========================================================================
+    let audioCtx = null;
+    function playLockChime() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        [587.33, 880, 1174.66].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.06 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.22);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.06); osc.stop(now + idx * 0.06 + 0.24);
+        });
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. Three.js PBR Studio Setup (alpha: true, ACESFilmic, Dual Rim)
+    // =========================================================================
+    const container = document.getElementById('webgl-canvas-container');
+    const hasTHREE = typeof THREE !== 'undefined';
+    const scene = hasTHREE ? new THREE.Scene() : null;
+    const camera = hasTHREE ? new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100) : null;
+    if (camera) camera.position.set(0, 1.5, 4.4);
+
+    let renderer = null;
+    let controls = null;
+    if (hasTHREE) {
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
+        container.appendChild(renderer.domElement);
+        if (typeof THREE.OrbitControls === 'function') {
+          controls = new THREE.OrbitControls(camera, renderer.domElement);
+          controls.enableDamping = true;
+          controls.dampingFactor = 0.06;
+        }
+      } catch (webglErr) {
+        console.warn('WebGL fallback mode:', webglErr && webglErr.message);
+      }
+    }
+
+    const masterGroup = hasTHREE ? new THREE.Group() : { scale: { x: 1, setScalar: () => {}, lerp: () => {} }, rotation: { x: 0, z: 0 } };
+    if (hasTHREE && scene) {
+      // Three-Point Studio Lighting + Dual Rim Backlights
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.55));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
+      keyLight.position.set(3, 5, 4);
+      scene.add(keyLight);
+      const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
+      fillLight.position.set(-4, 2, 3);
+      scene.add(fillLight);
+      const rimCyan = new THREE.PointLight(0x00f0ff, 2.2, 12);
+      rimCyan.position.set(-3, 2.5, -3);
+      scene.add(rimCyan);
+      const rimPink = new THREE.PointLight(0xec4899, 1.9, 12);
+      rimPink.position.set(3, -1.5, -3);
+      scene.add(rimPink);
+      scene.add(masterGroup);
+    }
+
+    const modelGroups = {};
+    const animators = {};
+
+    function makePBR(color, metal = 0.35, rough = 0.25, emissive = 0x000000, ei = 0.3) {
+      return new THREE.MeshStandardMaterial({ color, metalness: metal, roughness: rough, emissive, emissiveIntensity: ei });
+    }
+
+    // Build all 8 models once for Zero-GC Scene Swapping
+    function buildAllModels() {
+      if (!hasTHREE || !scene) return;
+      // Fig 1.1: Michelson-Morley Interferometer
+      const g1 = new THREE.Group();
+      const bs = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.65), makePBR(0x38bdf8, 0.1, 0.08, 0x0284c7, 0.25));
+      bs.material.transparent = true; bs.material.opacity = 0.72; bs.rotation.y = Math.PI / 4;
+      const m1 = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.9, 0.9), makePBR(0xe2e8f0, 0.9, 0.12));
+      m1.position.set(1.65, 0, 0);
+      const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.15, 0.9), makePBR(0xe2e8f0, 0.9, 0.12));
+      m2.position.set(0, 1.45, 0);
+      const beamX = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 3.1, 16), makePBR(0xef4444, 0, 0.2, 0xef4444, 1.2));
+      beamX.rotation.z = Math.PI / 2; beamX.position.set(0.1, 0, 0);
+      const beamY = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.7, 16), makePBR(0x00f0ff, 0, 0.2, 0x00f0ff, 1.2));
+      beamY.position.set(0, 0.1, 0);
+      const pulse = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), makePBR(0xfbbf24, 0, 0.1, 0xf59e0b, 1.8));
+      g1.add(bs, m1, m2, beamX, beamY, pulse);
+      animators.fig1_1 = (t) => {
+        const beta = state.simParams.fig1_1.beta;
+        const speed = 2.4 * (1 - 0.35 * beta * beta);
+        pulse.position.x = Math.sin(t * speed) * 1.45;
+        g1.rotation.y = Math.sin(t * 0.4) * 0.25;
+      };
+      modelGroups.fig1_1 = g1;
+
+      // Fig 2.1: Blackbody Thermal Cavity
+      const g2 = new THREE.Group();
+      const cavityMat = makePBR(0xf97316, 0.25, 0.35, 0xea580c, 1.1);
+      const cavity = new THREE.Mesh(new THREE.SphereGeometry(0.95, 36, 36, 0, Math.PI * 1.65), cavityMat);
+      cavity.material.side = THREE.DoubleSide;
+      const photons = [];
+      for (let i = 0; i < 24; i++) {
+        const p = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), makePBR(0xfef08a, 0, 0.1, 0xfbbf24, 1.8));
+        p.userData = { a: Math.random() * 6.28, b: Math.random() * 6.28, r: 0.35 + Math.random() * 0.45 };
+        photons.push(p); g2.add(p);
+      }
+      g2.add(cavity);
+      animators.fig2_1 = (t) => {
+        const T = state.simParams.fig2_1.tempK;
+        const ratio = (T - 2500) / 5500;
+        cavityMat.emissive.setHSL(0.04 + ratio * 0.52, 0.95, 0.42);
+        cavityMat.emissiveIntensity = 0.7 + ratio * 1.1;
+        photons.forEach((p, idx) => {
+          const spd = 1.5 + ratio * 3.0 + (idx % 3) * 0.3;
+          p.position.set(
+            Math.sin(t * spd + p.userData.a) * p.userData.r,
+            Math.cos(t * spd * 1.1 + p.userData.b) * p.userData.r,
+            Math.sin(t * spd * 0.8 + p.userData.b) * p.userData.r
+          );
+        });
+        g2.rotation.y = t * 0.35;
+      };
+      modelGroups.fig2_1 = g2;
+
+      // Fig 3.1: Rutherford Scattering & Bohr Orbits
+      const g3 = new THREE.Group();
+      const nuc = new THREE.Mesh(new THREE.SphereGeometry(0.28, 28, 28), makePBR(0xf59e0b, 0.5, 0.2, 0xd97706, 1.2));
+      g3.add(nuc);
+      [0.75, 1.15, 1.55].forEach((rad, i) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.018, 12, 64), makePBR(0x38bdf8, 0.4, 0.2, 0x0284c7, 0.7));
+        ring.rotation.x = Math.PI / 2 + i * 0.38;
+        g3.add(ring);
+      });
+      const alphas = [];
+      for (let i = 0; i < 10; i++) {
+        const a = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 12), makePBR(0xec4899, 0.2, 0.2, 0xec4899, 1.4));
+        a.userData = { offset: i * 0.45, b: (i - 4.5) * 0.22 };
+        alphas.push(a); g3.add(a);
+      }
+      animators.fig3_1 = (t) => {
+        const E = state.simParams.fig3_1.energyMeV;
+        alphas.forEach((a) => {
+          const x = ((t * (1.2 + E * 0.15) + a.userData.offset) % 3.8) - 1.9;
+          const b = a.userData.b;
+          const defl = Math.exp(-x * x * 1.8) * (1.8 / (Math.abs(b) + 0.35)) * (5.0 / E) * Math.sign(b || 1);
+          a.position.set(x, b + defl * 0.25, 0.2 * Math.sin(x * 2));
+        });
+        g3.rotation.y = Math.sin(t * 0.3) * 0.3;
+      };
+      modelGroups.fig3_1 = g3;
+
+      // Fig 4.1: Quantum Tunneling Barrier
+      const g4 = new THREE.Group();
+      const barrierMat = makePBR(0x6366f1, 0.2, 0.15, 0x4f46e5, 0.7);
+      barrierMat.transparent = true; barrierMat.opacity = 0.55;
+      const barrier = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.5, 1.2), barrierMat);
+      g4.add(barrier);
+      const pts = [];
+      for (let i = 0; i < 42; i++) {
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 10), makePBR(0x00f0ff, 0.1, 0.2, 0x06b6d4, 1.3));
+        pts.push(dot); g4.add(dot);
+      }
+      animators.fig4_1 = (t) => {
+        const ratio = state.simParams.fig4_1.barrierRatio;
+        pts.forEach((d, i) => {
+          const x = -1.9 + (i / 41) * 3.8;
+          let amp = 0.55;
+          if (x > -0.275 && x < 0.275) amp = 0.55 * Math.exp(-ratio * (x + 0.275) * 2.2);
+          else if (x >= 0.275) amp = 0.55 * Math.exp(-ratio * 0.55 * 2.2);
+          d.position.set(x, amp * Math.sin(x * 7.5 - t * 4.5), 0);
+        });
+        g4.rotation.y = Math.sin(t * 0.3) * 0.25;
+      };
+      modelGroups.fig4_1 = g4;
+
+      // Fig 5.1: Stern-Gerlach Spin Splitter
+      const g5 = new THREE.Group();
+      const poleN = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.9, 4), makePBR(0xef4444, 0.6, 0.25, 0x991b1b, 0.4));
+      poleN.position.set(0, 0.72, 0); poleN.rotation.z = Math.PI;
+      const poleS = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.45, 0.9), makePBR(0x3b82f6, 0.6, 0.25, 0x1e40af, 0.4));
+      poleS.position.set(0, -0.72, 0);
+      const screen = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.5, 1.1), makePBR(0x0f172a, 0.3, 0.4));
+      screen.position.set(1.65, 0, 0);
+      g5.add(poleN, poleS, screen);
+      const spins = [];
+      for (let i = 0; i < 16; i++) {
+        const up = i % 2 === 0;
+        const sp = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), makePBR(up ? 0x00f0ff : 0xec4899, 0.2, 0.2, up ? 0x00f0ff : 0xec4899, 1.5));
+        sp.userData = { sign: up ? 1 : -1, phase: i * 0.22 };
+        spins.push(sp); g5.add(sp);
+      }
+      animators.fig5_1 = (t) => {
+        const grad = state.simParams.fig5_1.gradB;
+        spins.forEach((s) => {
+          const x = ((t * 1.5 + s.userData.phase) % 3.2) - 1.6;
+          const y = x > -0.3 ? s.userData.sign * grad * 0.28 * (x + 0.3) : 0;
+          s.position.set(x, y, 0);
+        });
+        g5.rotation.y = Math.sin(t * 0.35) * 0.28;
+      };
+      modelGroups.fig5_1 = g5;
+
+      // Fig 6.1: Solid-State Crystal Lattice & Bandgap
+      const g6 = new THREE.Group();
+      for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+        const atom = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), makePBR((x + y + z) % 2 === 0 ? 0x10b981 : 0x38bdf8, 0.5, 0.2, 0x059669, 0.5));
+        atom.position.set(x * 0.58, y * 0.58, z * 0.58);
+        g6.add(atom);
+      }
+      const boxWire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.25, 1.25, 1.25)), new THREE.LineBasicMaterial({ color: 0x34d399 }));
+      g6.add(boxWire);
+      animators.fig6_1 = (t) => {
+        const eg = state.simParams.fig6_1.bandgapEv;
+        g6.rotation.y = t * 0.45;
+        g6.rotation.x = Math.sin(t * 0.3) * 0.25;
+        g6.scale.setScalar(0.95 + 0.05 * Math.sin(t * eg));
+      };
+      modelGroups.fig6_1 = g6;
+
+      // Fig 7.1: Nuclear Tokamak Plasma Torus
+      const g7 = new THREE.Group();
+      const plasma = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.28, 24, 64), makePBR(0xf97316, 0.1, 0.2, 0xec4899, 1.35));
+      plasma.material.transparent = true; plasma.material.opacity = 0.85;
+      g7.add(plasma);
+      for (let i = 0; i < 10; i++) {
+        const ang = (i / 10) * Math.PI * 2;
+        const coil = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.035, 12, 32), makePBR(0x94a3b8, 0.85, 0.18));
+        coil.position.set(Math.cos(ang) * 1.05, Math.sin(ang) * 1.05, 0);
+        coil.rotation.z = ang + Math.PI / 2;
+        coil.rotation.y = Math.PI / 2;
+        g7.add(coil);
+      }
+      animators.fig7_1 = (t) => {
+        const B = state.simParams.fig7_1.bFieldT;
+        g7.rotation.x = 0.55;
+        g7.rotation.z = t * (0.25 + B * 0.06);
+      };
+      modelGroups.fig7_1 = g7;
+
+      // Fig 8.1: Quantum Bloch Sphere & Quark Trio
+      const g8 = new THREE.Group();
+      const sphereWire = new THREE.Mesh(new THREE.SphereGeometry(1.1, 20, 14), new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.28 }));
+      const equator = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.015, 10, 64), makePBR(0x6366f1, 0.3, 0.2, 0x818cf8, 0.9));
+      equator.rotation.x = Math.PI / 2;
+      const vecPivot = new THREE.Group();
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.0, 14), makePBR(0xfbbf24, 0.4, 0.2, 0xf59e0b, 1.4));
+      shaft.position.y = 0.5;
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 16), makePBR(0xec4899, 0.4, 0.2, 0xec4899, 1.5));
+      tip.position.y = 1.02;
+      vecPivot.add(shaft, tip);
+      const qColors = [0xef4444, 0x10b981, 0x3b82f6];
+      const quarks = qColors.map((c) => {
+        const q = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), makePBR(c, 0.3, 0.2, c, 1.2));
+        g8.add(q); return q;
+      });
+      g8.add(sphereWire, equator, vecPivot);
+      animators.fig8_1 = (t) => {
+        const th = (state.simParams.fig8_1.thetaDeg * Math.PI) / 180;
+        vecPivot.rotation.z = -th;
+        vecPivot.rotation.y = t * 1.4;
+        quarks.forEach((q, idx) => {
+          const a = t * 2.5 + (idx * Math.PI * 2) / 3;
+          q.position.set(Math.cos(a) * 0.28, Math.sin(a * 1.3) * 0.14, Math.sin(a) * 0.28);
+        });
+        g8.rotation.y = Math.sin(t * 0.25) * 0.2;
+      };
+      modelGroups.fig8_1 = g8;
+
+      TARGET_IDS.forEach((id) => {
+        modelGroups[id].visible = (id === state.activeId && !state.arMode);
+        masterGroup.add(modelGroups[id]);
+      });
+    }
+
+    // =========================================================================
+    // 4. Optical Feature Classification + Template NCC Matching
+    // =========================================================================
+    const procCanvas = document.createElement('canvas');
+    procCanvas.width = 120; procCanvas.height = 120;
+    const procCtx = procCanvas.getContext('2d', { willReadFrequently: true });
+    const loadedTemplates = {};
+
+    function preloadTemplates() {
+      TARGET_IDS.forEach((id) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const c = document.createElement('canvas'); c.width = 48; c.height = 48;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, 48, 48);
+          const data = ctx.getImageData(0, 0, 48, 48).data;
+          const lum = new Float32Array(48 * 48);
+          let sum = 0;
+          for (let i = 0; i < lum.length; i++) {
+            lum[i] = 0.299 * data[i*4] + 0.587 * data[i*4+1] + 0.114 * data[i*4+2];
+            sum += lum[i];
+          }
+          const mean = sum / lum.length;
+          let norm = 0;
+          for (let i = 0; i < lum.length; i++) { lum[i] -= mean; norm += lum[i] * lum[i]; }
+          loadedTemplates[id] = { lum, std: Math.sqrt(norm) || 1 };
+        };
+        img.src = TARGET_CATALOG[id].image;
+      });
+    }
+
+    function analyzeVideoFrame() {
+      if (!state.arMode || state.isTargetLocked) return;
+      const video = document.getElementById('camera-video');
+      if (!video || video.readyState < 2) return;
+
+      const vw = video.videoWidth || 640, vh = video.videoHeight || 480;
+      const crop = Math.min(vw, vh) * 0.55;
+      procCtx.drawImage(video, (vw - crop) / 2, (vh - crop) / 2, crop, crop, 0, 0, 120, 120);
+      const px = procCtx.getImageData(0, 0, 120, 120).data;
+
+      let outSum = 0, outN = 0, inSum = 0, inN = 0;
+      let topS = 0, botS = 0, leftS = 0, rightS = 0;
+      const small = new Float32Array(48 * 48);
+
+      for (let y = 0; y < 120; y++) {
+        for (let x = 0; x < 120; x++) {
+          const idx = (y * 120 + x) * 4;
+          const lum = 0.299 * px[idx] + 0.587 * px[idx+1] + 0.114 * px[idx+2];
+          const dx = x - 60, dy = y - 60, r = Math.sqrt(dx * dx + dy * dy);
+          if (r > 46) { outSum += lum; outN++; }
+          else if (r < 34) { inSum += lum; inN++; }
+          if (y < 60) topS += lum; else botS += lum;
+          if (x < 60) leftS += lum; else rightS += lum;
+        }
+      }
+
+      const L_out = outSum / (outN || 1);
+      const L_in = inSum / (inN || 1);
+      // Paper-contrast gate: white textbook margin surrounding dark diagram lines
+      if (L_out > 50 && (L_out - L_in) > 10) {
+        let bestId = state.activeId;
+        if (state.autoScan) {
+          // Downsample 120x120 -> 48x48 for Normalized Cross-Correlation (NCC)
+          let sMean = 0;
+          for (let sy = 0; sy < 48; sy++) {
+            for (let sx = 0; sx < 48; sx++) {
+              const ox = Math.floor(sx * 2.5), oy = Math.floor(sy * 2.5);
+              const idx = (oy * 120 + ox) * 4;
+              const v = 0.299 * px[idx] + 0.587 * px[idx+1] + 0.114 * px[idx+2];
+              small[sy * 48 + sx] = v; sMean += v;
+            }
+          }
+          sMean /= (48 * 48);
+          let sNorm = 0;
+          for (let i = 0; i < small.length; i++) { small[i] -= sMean; sNorm += small[i] * small[i]; }
+          const sStd = Math.sqrt(sNorm) || 1;
+          let bestScore = -1;
+          TARGET_IDS.forEach((id) => {
+            const tpl = loadedTemplates[id];
+            if (!tpl) return;
+            let dot = 0;
+            for (let i = 0; i < small.length; i++) dot += small[i] * tpl.lum[i];
+            const ncc = dot / (sStd * tpl.std);
+            if (ncc > bestScore) { bestScore = ncc; bestId = id; }
+          });
+        }
+        if (state.lastCandidate === bestId) state.lockFrames++;
+        else { state.lastCandidate = bestId; state.lockFrames = 1; }
+
+        if (state.lockFrames >= 3) {
+          lockTarget(bestId);
+        }
+      } else {
+        state.lockFrames = 0;
+      }
+    }
+
+    function lockTarget(targetId) {
+      state.activeId = targetId;
+      state.isTargetLocked = true;
+      masterGroup.scale.setScalar(0.05);
+      updateActiveVisuals();
+      playLockChime();
+    }
+
+    function forceManualLock() {
+      lockTarget(state.activeId);
+    }
+
+    // =========================================================================
+    // 5. Camera & AR Mode Toggle (iOS Safari Safe + Multi-level Fallback)
+    // =========================================================================
+    let mediaStream = null;
+    async function toggleARMode(forceOn = null) {
+      const wantOn = forceOn !== null ? forceOn : !state.arMode;
+      const video = document.getElementById('camera-video');
+      const reticle = document.getElementById('ar-reticle');
+      const gem = document.getElementById('centerGemBtn');
+
+      if (!wantOn) {
+        if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+        video.style.display = 'none';
+        reticle.style.display = 'none';
+        document.body.classList.remove('ar-active');
+        gem.classList.remove('ar-on');
+        state.arMode = false;
+        state.isTargetLocked = true;
+        updateActiveVisuals();
+        return;
+      }
+
+      // iOS 13+ requires DeviceOrientationEvent.requestPermission() directly inside user gesture
+      await requestIOSGyroPermission();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('โปรดเปิดผ่านลิงก์ HTTPS เพื่อใช้งานกล้อง AR บนสมาร์ทโฟน');
+        return;
+      }
+      try {
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+          });
+        } catch (e1) {
+          try {
+            mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          } catch (e2) {
+            mediaStream = await navigator.mediaDevices.getUserMedia({ video: true });
+          }
+        }
+        video.srcObject = mediaStream;
+        video.style.display = 'block';
+        await video.play();
+        document.body.classList.add('ar-active');
+        gem.classList.add('ar-on');
+        reticle.style.display = 'block';
+        state.arMode = true;
+        state.isTargetLocked = false; // Hidden Until Tracked!
+        state.lockFrames = 0;
+        updateActiveVisuals();
+      } catch (err) {
+        alert('ไม่สามารถเข้าถึงกล้องได้: ' + err.message);
+      }
+    }
+
+    // =========================================================================
+    // 6. Dynamic UI Binding (Carousel, DATA Telemetry, CTRL Sliders, Drawers)
+    // =========================================================================
+    function buildCarousel() {
+      const box = document.getElementById('targetCarousel');
+      box.innerHTML = '';
+      const autoBtn = document.createElement('button');
+      autoBtn.className = 'target-pill' + (state.autoScan ? ' active' : '');
+      autoBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> สแกนอัตโนมัติ (AI Auto)';
+      autoBtn.onclick = () => { state.autoScan = true; buildCarousel(); };
+      box.appendChild(autoBtn);
+
+      TARGET_IDS.forEach((id) => {
+        const t = TARGET_CATALOG[id];
+        const btn = document.createElement('button');
+        btn.className = 'target-pill' + (state.activeId === id ? ' active' : '');
+        btn.innerHTML = `<i class="fa-solid ${t.icon}" style="color:${t.color}"></i> ${t.short}`;
+        btn.onclick = () => {
+          state.autoScan = false;
+          state.activeId = id;
+          if (!state.arMode) state.isTargetLocked = true;
+          updateActiveVisuals();
+          buildCarousel();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function updateActiveVisuals() {
+      TARGET_IDS.forEach((id) => {
+        if (modelGroups[id]) {
+          modelGroups[id].visible = (id === state.activeId) && (!state.arMode || state.isTargetLocked);
+        }
+      });
+      const t = TARGET_CATALOG[state.activeId];
+      const pill = document.getElementById('statusPill');
+      const txt = document.getElementById('statusText');
+      const reticle = document.getElementById('ar-reticle');
+      const rTag = document.getElementById('reticleTag');
+
+      if (!state.arMode) {
+        pill.classList.remove('locked');
+        txt.textContent = `โหมดสตูดิโอ 3D • ${t.ch} (${t.short})`;
+      } else if (state.isTargetLocked) {
+        pill.classList.add('locked');
+        reticle.classList.add('locked');
+        txt.textContent = `ล็อกเป้าหมายแล้ว • ${t.title}`;
+        rTag.textContent = `✅ ล็อกเป้า ${t.short} สำเร็จ!`;
+      } else {
+        pill.classList.remove('locked');
+        reticle.classList.remove('locked');
+        txt.textContent = `กำลังสแกนภาพตำรา (${state.autoScan ? 'AI Auto' : t.short})`;
+        rTag.textContent = `🎯 ส่องกล้องไปที่ ${t.title}`;
+      }
+
+      document.getElementById('targetMetaCard').innerHTML = `
+        <div style="font-size:13px;font-weight:700;color:${t.color};">${t.title}</div>
+        <div style="font-size:11px;color:#94a3b8;margin:2px 0 8px;">${t.subtitle}</div>
+        <a href="${t.labUrl}" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#67e8f9;text-decoration:none;border:1px solid rgba(56,189,248,0.35);padding:4px 8px;border-radius:8px;">
+          <i class="fa-solid fa-flask"></i> เปิดห้องแล็บเต็มรูปแบบ (${t.ch})
+        </a>
+      `;
+      renderParamControls(state.activeId);
+      renderTelemetry(state.activeId);
+      renderMirrorUI();
+      buildCarousel();
+    }
+
+    function renderParamControls(targetId) {
+      const panel = document.getElementById('paramControls');
+      const p = state.simParams[targetId];
+      const defs = {
+        fig1_1: [{ k: 'beta', label: 'อัตราเร็วสัมพัทธ์ v/c', min: 0.1, max: 0.98, step: 0.02, unit: 'c' }],
+        fig2_1: [{ k: 'tempK', label: 'อุณหภูมิวัตถุดำ T', min: 2500, max: 8000, step: 100, unit: ' K' }],
+        fig3_1: [{ k: 'energyMeV', label: 'พลังงานแอลฟา E', min: 2.0, max: 10.0, step: 0.2, unit: ' MeV' }],
+        fig4_1: [{ k: 'barrierRatio', label: 'อัตราส่วนกำแพง V₀/E', min: 1.05, max: 2.5, step: 0.05, unit: '' }],
+        fig5_1: [{ k: 'gradB', label: 'เกรเดียนต์สนามแม่เหล็ก', min: 0.4, max: 2.2, step: 0.1, unit: ' T/cm' }],
+        fig6_1: [{ k: 'bandgapEv', label: 'ช่องว่างพลังงาน Eg', min: 0.7, max: 3.4, step: 0.1, unit: ' eV' }],
+        fig7_1: [{ k: 'bFieldT', label: 'สนามแม่เหล็กโทคาแมก B', min: 2.0, max: 12.0, step: 0.3, unit: ' T' }],
+        fig8_1: [{ k: 'thetaDeg', label: 'มุมเชิงขั้วบล็อค θ', min: 0, max: 180, step: 5, unit: '°' }]
+      }[targetId] || [];
+
+      panel.innerHTML = defs.map(d => `
+        <div class="ctrl-group">
+          <div class="ctrl-head">
+            <span>${d.label}</span>
+            <span class="val" id="val_${d.k}">${p[d.k]}${d.unit}</span>
+          </div>
+          <input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${p[d.k]}"
+                 oninput="state.simParams['${targetId}']['${d.k}']=parseFloat(this.value); document.getElementById('val_${d.k}').textContent=this.value+'${d.unit}'; renderTelemetry('${targetId}')">
+        </div>
+      `).join('');
+    }
+
+    function renderTelemetry(targetId) {
+      const p = state.simParams[targetId];
+      let rows = [];
+      if (targetId === 'fig1_1') {
+        const gamma = 1 / Math.sqrt(1 - p.beta * p.beta);
+        rows = [
+          ['ตัวคูณลอเรนซ์ (γ)', gamma.toFixed(3)],
+          ['การยืดเวลา (Δt/Δt₀)', gamma.toFixed(3) + '×'],
+          ['การหดความยาว (L/L₀)', (1 / gamma).toFixed(3)]
+        ];
+      } else if (targetId === 'fig2_1') {
+        const lPeak = 2897771.955 / p.tempK;
+        rows = [
+          ['ความยาวคลื่นยอด (λ_max)', lPeak.toFixed(0) + ' nm'],
+          ['กฎสเตฟาน-โบลต์ซมันน์', (5.67e-8 * Math.pow(p.tempK, 4) / 1e6).toFixed(2) + ' MW/m²']
+        ];
+      } else if (targetId === 'fig3_1') {
+        const dMin = (1.44 * 79 * 2) / p.energyMeV;
+        rows = [
+          ['ระยะเข้าใกล้สุด (d_min)', dMin.toFixed(1) + ' fm'],
+          ['สถานะนิวเคลียสทองคำ', 'Z = 79']
+        ];
+      } else if (targetId === 'fig4_1') {
+        const Tprob = Math.exp(-2.1 * (p.barrierRatio - 1));
+        rows = [
+          ['ความน่าจะเป็นทะลุผ่าน (T)', (Tprob * 100).toFixed(1) + ' %'],
+          ['ความน่าจะเป็นสะท้อน (R)', ((1 - Tprob) * 100).toFixed(1) + ' %']
+        ];
+      } else if (targetId === 'fig5_1') {
+        rows = [
+          ['สถานะสปินที่แยกออก', 'ms = ±1/2'],
+          ['แรงเบี่ยงเบน F_z', '±' + (p.gradB * 9.27).toFixed(2) + '×10⁻²⁴ N']
+        ];
+      } else if (targetId === 'fig6_1') {
+        const lam = 1239.84 / p.bandgapEv;
+        rows = [
+          ['ความยาวคลื่น LED (λ)', lam.toFixed(0) + ' nm'],
+          ['ประเภทแถบพลังงาน', p.bandgapEv > 3.0 ? 'ฉนวน/UV' : 'สารกึ่งตัวนำ']
+        ];
+      } else if (targetId === 'fig7_1') {
+        rows = [
+          ['ความดันแม่เหล็ก B²/2μ₀', ((p.bFieldT * p.bFieldT) / (2 * 4e-7 * Math.PI) / 1e6).toFixed(1) + ' MPa'],
+          ['ปฏิกิริยาอ้างอิง', 'D + T → ⁴He + n (17.6 MeV)']
+        ];
+      } else if (targetId === 'fig8_1') {
+        const rad = (p.thetaDeg * Math.PI) / 180;
+        rows = [
+          ['โอกาสวัดได้ |0⟩', (Math.pow(Math.cos(rad / 2), 2) * 100).toFixed(1) + ' %'],
+          ['โอกาสวัดได้ |1⟩', (Math.pow(Math.sin(rad / 2), 2) * 100).toFixed(1) + ' %']
+        ];
+      }
+      document.getElementById('telemetryPanel').innerHTML = rows.map(r => `
+        <div class="metric-row"><span class="metric-lbl">${r[0]}</span><span class="metric-val">${r[1]}</span></div>
+      `).join('');
+    }
+
+    // Drawer toggle + Touch & Slide Gestures (>= 35px threshold)
+    function toggleDrawer(side, force = null) {
+      const el = document.getElementById(side === 'left' ? 'drawerLeft' : 'drawerRight');
+      const tab = document.getElementById(side === 'left' ? 'btnDockTabLeft' : 'btnDockTabRight');
+      const cue = document.getElementById(side === 'left' ? 'cueLeft' : 'cueRight');
+      const next = force !== null ? force : !el.classList.contains('open');
+      el.classList.toggle('open', next);
+      tab.classList.toggle('active', next);
+      cue.classList.toggle('hidden', next);
+    }
+
+    function bindSwipe(btnId, side) {
+      const btn = document.getElementById(btnId);
+      let startX = 0;
+      btn.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+      btn.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - startX;
+        if (side === 'left') {
+          if (dx >= 35) toggleDrawer('left', true);
+          else if (dx <= -35) toggleDrawer('left', false);
+        } else {
+          if (dx <= -35) toggleDrawer('right', true);
+          else if (dx >= 35) toggleDrawer('right', false);
+        }
+      }, { passive: true });
+    }
+    bindSwipe('btnDockTabLeft', 'left');
+    bindSwipe('btnDockTabRight', 'right');
+    document.getElementById('cueLeft').onclick = () => toggleDrawer('left', true);
+    document.getElementById('cueRight').onclick = () => toggleDrawer('right', true);
+    document.getElementById('ar-reticle').onclick = () => forceManualLock();
+
+    function cycleTarget() {
+      const idx = (TARGET_IDS.indexOf(state.activeId) + 1) % TARGET_IDS.length;
+      state.autoScan = false;
+      state.activeId = TARGET_IDS[idx];
+      if (!state.arMode) state.isTargetLocked = true;
+      updateActiveVisuals();
+    }
+
+    function openTargetPreview() {
+      const t = TARGET_CATALOG[state.activeId];
+      document.getElementById('modalTitle').textContent = t.title;
+      document.getElementById('modalImg').src = t.image;
+      document.getElementById('targetPreviewModal').classList.add('open');
+    }
+
+    // Dual-Server Mirror Switcher (chewa.rbru.ac.th Primary vs tsanaphysics.github.io Mirror)
+    const SERVER_MIRRORS = {
+      rbru: {
+        key: 'rbru',
+        short: 'RBRU',
+        badge: 'Primary',
+        host: 'chewa.rbru.ac.th',
+        baseUrl: 'https://chewa.rbru.ac.th/modernphysics2027'
+      },
+      github: {
+        key: 'github',
+        short: 'GitHub',
+        badge: 'Mirror',
+        host: 'tsanaphysics.github.io',
+        baseUrl: 'https://tsanaphysics.github.io/modernphysics2027'
+      }
+    };
+
+    function detectInitialMirror() {
+      const host = (window.location.hostname || '').toLowerCase();
+      if (host.includes('tsanaphysics.github.io')) return 'github';
+      if (host.includes('chewa.rbru.ac.th')) return 'rbru';
+      try {
+        const saved = localStorage.getItem('mp2027_webar_mirror');
+        if (saved && SERVER_MIRRORS[saved]) return saved;
+      } catch (e) {}
+      return 'rbru';
+    }
+    state.activeMirror = detectInitialMirror();
+
+    function renderMirrorUI() {
+      const m = SERVER_MIRRORS[state.activeMirror] || SERVER_MIRRORS.rbru;
+      const btnR = document.getElementById('btnMirrorRbru');
+      const btnG = document.getElementById('btnMirrorGithub');
+      const hudLbl = document.getElementById('mirrorHudLabel');
+      const badge = document.getElementById('mirrorActiveBadge');
+      const hostTxt = document.getElementById('mirrorHostText');
+      const directLink = document.getElementById('mirrorDirectLink');
+      if (btnR) btnR.classList.toggle('active', m.key === 'rbru');
+      if (btnG) btnG.classList.toggle('active', m.key === 'github');
+      if (hudLbl) hudLbl.textContent = m.short;
+      if (badge) badge.textContent = m.badge;
+      if (hostTxt) hostTxt.textContent = m.host;
+      if (directLink) {
+        const q = '?target=' + encodeURIComponent(state.activeId) + (state.arMode ? '&ar=1' : '');
+        directLink.href = m.baseUrl + '/labs/webar-book/index.html' + q;
+      }
+    }
+
+    function switchMirror(mirrorKey) {
+      if (!SERVER_MIRRORS[mirrorKey]) return;
+      state.activeMirror = mirrorKey;
+      try { localStorage.setItem('mp2027_webar_mirror', mirrorKey); } catch (e) {}
+      renderMirrorUI();
+
+      const m = SERVER_MIRRORS[mirrorKey];
+      const host = (window.location.hostname || '').toLowerCase();
+      const targetUrl = m.baseUrl + '/labs/webar-book/index.html?target=' + encodeURIComponent(state.activeId) + (state.arMode ? '&ar=1' : '');
+      const isRemoteHost = host.includes('chewa.rbru.ac.th') || host.includes('tsanaphysics.github.io');
+      if (isRemoteHost && !host.includes(m.host)) {
+        window.location.href = targetUrl;
+      }
+    }
+
+    // Gyroscope 6-DOF Sensor Fusion + iOS 13+ Permission Request
+    let gyroListenerAttached = false;
+    function attachGyroListener() {
+      if (gyroListenerAttached) return;
+      gyroListenerAttached = true;
+      window.addEventListener('deviceorientation', (e) => {
+        if (e.beta !== null && e.gamma !== null) {
+          state.gyro.beta = THREE.MathUtils.clamp((e.beta - 45) * 0.01, -0.5, 0.5);
+          state.gyro.gamma = THREE.MathUtils.clamp(e.gamma * 0.01, -0.5, 0.5);
+          const gEl = document.getElementById('gyroInfo');
+          if (gEl) gEl.textContent = `β=${e.beta.toFixed(1)}°, γ=${e.gamma.toFixed(1)}°`;
+        }
+      });
+    }
+
+    async function requestIOSGyroPermission() {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          const gEl = document.getElementById('gyroInfo');
+          if (perm === 'granted') {
+            attachGyroListener();
+            if (gEl) gEl.textContent = 'อนุญาต Gyroscope 6-DOF (iOS) แล้ว';
+          } else if (gEl) {
+            gEl.textContent = 'ไม่ได้รับสิทธิ์ Gyroscope (ใช้การหมุนด้วยนิ้วแทนได้)';
+          }
+        } catch (err) {
+          const gEl = document.getElementById('gyroInfo');
+          if (gEl) gEl.textContent = 'แตะปุ่มกล้อง AR เพื่ออนุญาต Gyroscope iOS';
+        }
+      } else {
+        attachGyroListener();
+      }
+    }
+
+    if (typeof DeviceOrientationEvent === 'undefined' || typeof DeviceOrientationEvent.requestPermission !== 'function') {
+      attachGyroListener();
+    }
+
+    window.addEventListener('resize', () => {
+      if (!camera || !renderer) return;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Animation Loop (60 FPS)
+    const clock = hasTHREE ? new THREE.Clock() : { getElapsedTime: () => performance.now() * 0.001 };
+    let frameCount = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      frameCount++;
+
+      if (state.arMode && !state.isTargetLocked && frameCount % 6 === 0) {
+        analyzeVideoFrame();
+      }
+      if (masterGroup.scale.x < 0.999) {
+        masterGroup.scale.lerp(new THREE.Vector3(1, 1, 1), 0.14);
+      }
+      if (state.arMode && state.isTargetLocked) {
+        masterGroup.rotation.x = THREE.MathUtils.lerp(masterGroup.rotation.x, state.gyro.beta, 0.1);
+        masterGroup.rotation.z = THREE.MathUtils.lerp(masterGroup.rotation.z, -state.gyro.gamma, 0.1);
+      }
+      if (animators[state.activeId]) animators[state.activeId](t);
+      if (controls) controls.update();
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    }
+
+    // Init from URL query (?target=figX_1&ar=1)
+    buildAllModels();
+    preloadTemplates();
+    const params = new URLSearchParams(window.location.search);
+    const reqTarget = params.get('target');
+    if (reqTarget && TARGET_CATALOG[reqTarget]) {
+      state.activeId = reqTarget;
+      state.autoScan = false;
+    }
+    updateActiveVisuals();
+    if (params.get('ar') === '1') {
+      toggleARMode(true);
+    }
+    animate();
+  </script>
+</body>
+</html>

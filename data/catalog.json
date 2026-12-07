@@ -83,10 +83,21 @@
       "week": "1",
       "topic": "ปฐมนิเทศ ข้อจำกัดฟิสิกส์คลาสสิก ไมเคิลสัน-มอร์เลย์",
       "activity": "ปฏิบัติการที่ 1: สัมพัทธภาพพิเศษ & ไมเคิลสัน-มอร์เลย์",
-      "weeklyLabs": [{ "label": "สัปดาห์ 1", "url": "labs/weekly/week-01.html" }],
+      "weeklyLabs": [
+        {
+          "label": "สัปดาห์ 1",
+          "url": "labs/weekly/week-01.html"
+        }
+      ],
       "extraSims": [
-        { "label": "AR Lab", "url": "labs/ar-relativity/index.html" },
-        { "label": "📋 ส่งใบงาน 1", "url": "assessment/worksheets.html?lab=1" }
+        {
+          "label": "AR Lab",
+          "url": "labs/ar-relativity/index.html"
+        },
+        {
+          "label": "📋 ส่งใบงาน 1",
+          "url": "assessment/worksheets.html?lab=1"
+        }
       ]
     },
     {
@@ -94,14 +105,32 @@
       "topic": "ทฤษฎีสัมพัทธภาพพิเศษ",
       "activity": "ปฏิบัติการที่ 1: การยืดเวลา การหดสั้นของความยาว & ดอปเพลอร์",
       "weeklyLabs": [
-        { "label": "สัปดาห์ 2", "url": "labs/weekly/week-02.html" },
-        { "label": "สัปดาห์ 3", "url": "labs/weekly/week-03.html" }
+        {
+          "label": "สัปดาห์ 2",
+          "url": "labs/weekly/week-02.html"
+        },
+        {
+          "label": "สัปดาห์ 3",
+          "url": "labs/weekly/week-03.html"
+        }
       ],
       "extraSims": [
-        { "label": "Sim", "url": "labs/standalone/Sim_Ch1_Special_Relativity.html" },
-        { "label": "3D", "url": "labs/3d-lab/modules/relativity/index.html" },
-        { "label": "Suite", "url": "labs/special-relativity/index.html" },
-        { "label": "📋 ส่งใบงาน 1", "url": "assessment/worksheets.html?lab=1" }
+        {
+          "label": "Sim",
+          "url": "labs/standalone/Sim_Ch1_Special_Relativity.html"
+        },
+        {
+          "label": "3D",
+          "url": "labs/3d-lab/modules/relativity/index.html"
+        },
+        {
+          "label": "Suite",
+          "url": "labs/special-relativity/index.html"
+        },
+        {
+          "label": "📋 ส่งใบงาน 1",
+          "url": "assessment/worksheets.html?lab=1"
+        }
       ]
     },
     {
@@ -109,44 +138,98 @@
       "topic": "ทฤษฎีควอนตัมของแสงและรังสีเอกซ์",
       "activity": "ปฏิบัติการที่ 2 วัตถุดำ • ปฏิบัติการที่ 3 โฟโตอิเล็กทริก • ปฏิบัติการที่ 4 รังสีเอกซ์ & คอมพ์ตัน",
       "weeklyLabs": [
-        { "label": "สัปดาห์ 4", "url": "labs/weekly/week-04.html" },
-        { "label": "สัปดาห์ 5", "url": "labs/weekly/week-05.html" }
+        {
+          "label": "สัปดาห์ 4",
+          "url": "labs/weekly/week-04.html"
+        },
+        {
+          "label": "สัปดาห์ 5",
+          "url": "labs/weekly/week-05.html"
+        }
       ],
       "extraSims": [
-        { "label": "Sim", "url": "labs/standalone/Sim_Ch2_Photoelectric_deBroglie.html" },
-        { "label": "วัตถุดำ", "url": "labs/3d-lab/modules/blackbody/index.html" },
-        { "label": "โฟโตอิเล็กทริก", "url": "labs/3d-lab/modules/photoelectric/index.html" },
-        { "label": "📋 ใบงาน 2", "url": "assessment/worksheets.html?lab=2" },
-        { "label": "📋 ใบงาน 3", "url": "assessment/worksheets.html?lab=3" },
-        { "label": "📋 ใบงาน 4", "url": "assessment/worksheets.html?lab=4" }
+        {
+          "label": "Sim",
+          "url": "labs/standalone/Sim_Ch2_Photoelectric_deBroglie.html"
+        },
+        {
+          "label": "วัตถุดำ",
+          "url": "labs/3d-lab/modules/blackbody/index.html"
+        },
+        {
+          "label": "โฟโตอิเล็กทริก",
+          "url": "labs/3d-lab/modules/photoelectric/index.html"
+        },
+        {
+          "label": "📋 ใบงาน 2",
+          "url": "assessment/worksheets.html?lab=2"
+        },
+        {
+          "label": "📋 ใบงาน 3",
+          "url": "assessment/worksheets.html?lab=3"
+        },
+        {
+          "label": "📋 ใบงาน 4",
+          "url": "assessment/worksheets.html?lab=4"
+        }
       ]
     },
     {
       "week": "6",
       "topic": "สมบัติความเป็นคลื่นของอนุภาค",
       "activity": "ปฏิบัติการที่ 5: การเลี้ยวเบนอิเล็กตรอน & คลื่นสสารเดอบรอยล์",
-      "weeklyLabs": [{ "label": "สัปดาห์ 6", "url": "labs/weekly/week-06.html" }],
+      "weeklyLabs": [
+        {
+          "label": "สัปดาห์ 6",
+          "url": "labs/weekly/week-06.html"
+        }
+      ],
       "extraSims": [
-        { "label": "3D", "url": "labs/3d-lab/modules/duality/index.html" },
-        { "label": "📋 ส่งใบงาน 5", "url": "assessment/worksheets.html?lab=5" }
+        {
+          "label": "3D",
+          "url": "labs/3d-lab/modules/duality/index.html"
+        },
+        {
+          "label": "📋 ส่งใบงาน 5",
+          "url": "assessment/worksheets.html?lab=5"
+        }
       ]
     },
     {
       "week": "7",
       "topic": "โครงสร้างอะตอมและแบบจำลองอะตอม",
       "activity": "ปฏิบัติการที่ 6: สเปกตรัมไฮโดรเจน 5 อนุกรม & ฟรังก์-เฮิรตซ์",
-      "weeklyLabs": [{ "label": "สัปดาห์ 7", "url": "labs/weekly/week-07.html" }],
+      "weeklyLabs": [
+        {
+          "label": "สัปดาห์ 7",
+          "url": "labs/weekly/week-07.html"
+        }
+      ],
       "extraSims": [
-        { "label": "Sim", "url": "labs/standalone/Sim_Ch4_Bohr_Atom_Spectra.html" },
-        { "label": "3D", "url": "labs/3d-lab/modules/hydrogen/index.html" },
-        { "label": "📋 ส่งใบงาน 6", "url": "assessment/worksheets.html?lab=6" }
+        {
+          "label": "Sim",
+          "url": "labs/standalone/Sim_Ch4_Bohr_Atom_Spectra.html"
+        },
+        {
+          "label": "3D",
+          "url": "labs/3d-lab/modules/hydrogen/index.html"
+        },
+        {
+          "label": "📋 ส่งใบงาน 6",
+          "url": "assessment/worksheets.html?lab=6"
+        }
       ]
     },
     {
       "week": "8",
       "topic": "ทบทวนและสอบกลางภาค",
       "activity": "สถานีสอบปฏิบัติการกลางภาค (บทที่ 1–6)",
-      "weeklyLabs": [{ "label": "สัปดาห์ 8", "url": "labs/weekly/week-08.html" }],
+      "weeklyLabs": [
+        {
+          "label": "สัปดาห์ 8",
+          "url": "labs/weekly/week-08.html"
+        }
+      ],
       "extraSims": []
     },
     {
@@ -154,57 +237,120 @@
       "topic": "กลศาสตร์ควอนตัมเบื้องต้น",
       "activity": "ปฏิบัติการที่ 7: บ่อศักย์ชเรอดิงเงอร์ & Quantum Tunneling",
       "weeklyLabs": [
-        { "label": "สัปดาห์ 9", "url": "labs/weekly/week-09.html" },
-        { "label": "สัปดาห์ 10", "url": "labs/weekly/week-10.html" }
+        {
+          "label": "สัปดาห์ 9",
+          "url": "labs/weekly/week-09.html"
+        },
+        {
+          "label": "สัปดาห์ 10",
+          "url": "labs/weekly/week-10.html"
+        }
       ],
       "extraSims": [
-        { "label": "Sim", "url": "labs/standalone/Sim_Ch3_Schrodinger_Potential_Well.html" },
-        { "label": "3D", "url": "labs/3d-lab/modules/quantum/index.html" },
-        { "label": "📋 ส่งใบงาน 7", "url": "assessment/worksheets.html?lab=7" }
+        {
+          "label": "Sim",
+          "url": "labs/standalone/Sim_Ch3_Schrodinger_Potential_Well.html"
+        },
+        {
+          "label": "3D",
+          "url": "labs/3d-lab/modules/quantum/index.html"
+        },
+        {
+          "label": "📋 ส่งใบงาน 7",
+          "url": "assessment/worksheets.html?lab=7"
+        }
       ]
     },
     {
       "week": "11",
       "topic": "อะตอมไฮโดรเจนเชิงควอนตัมและอะตอมหลายอิเล็กตรอน",
       "activity": "ปฏิบัติการที่ 8: ออร์บิทัล 3 มิติ สปิน & ปรากฏการณ์ซีมาน",
-      "weeklyLabs": [{ "label": "สัปดาห์ 11", "url": "labs/weekly/week-11.html" }],
+      "weeklyLabs": [
+        {
+          "label": "สัปดาห์ 11",
+          "url": "labs/weekly/week-11.html"
+        }
+      ],
       "extraSims": [
-        { "label": "XR", "url": "labs/xr/index.html" },
-        { "label": "📋 ส่งใบงาน 8", "url": "assessment/worksheets.html?lab=8" }
+        {
+          "label": "XR",
+          "url": "labs/xr/index.html"
+        },
+        {
+          "label": "📋 ส่งใบงาน 8",
+          "url": "assessment/worksheets.html?lab=8"
+        }
       ]
     },
     {
       "week": "12",
       "topic": "โมเลกุลและฟิสิกส์สถานะของแข็ง",
       "activity": "ปฏิบัติการที่ 9: สารกึ่งตัวนำ LED และช่องว่างแถบพลังงาน",
-      "weeklyLabs": [{ "label": "สัปดาห์ 12", "url": "labs/weekly/week-12.html" }],
+      "weeklyLabs": [
+        {
+          "label": "สัปดาห์ 12",
+          "url": "labs/weekly/week-12.html"
+        }
+      ],
       "extraSims": [
-        { "label": "📋 ส่งใบงาน 9", "url": "assessment/worksheets.html?lab=9" }
+        {
+          "label": "📋 ส่งใบงาน 9",
+          "url": "assessment/worksheets.html?lab=9"
+        }
       ]
     },
     {
       "week": "13",
       "topic": "โครงสร้างนิวเคลียสและกัมมันตภาพรังสี",
       "activity": "ปฏิบัติการที่ 10: กัมมันตภาพรังสี ครึ่งชีวิต และแบบจำลองควาร์ก",
-      "weeklyLabs": [{ "label": "สัปดาห์ 13", "url": "labs/weekly/week-13.html" }],
+      "weeklyLabs": [
+        {
+          "label": "สัปดาห์ 13",
+          "url": "labs/weekly/week-13.html"
+        }
+      ],
       "extraSims": [
-        { "label": "Sim", "url": "labs/standalone/Sim_Ch5_Radioactive_Decay.html" },
-        { "label": "3D", "url": "labs/3d-lab/modules/nuclear/index.html" },
-        { "label": "📋 ส่งใบงาน 10", "url": "assessment/worksheets.html?lab=10" }
+        {
+          "label": "Sim",
+          "url": "labs/standalone/Sim_Ch5_Radioactive_Decay.html"
+        },
+        {
+          "label": "3D",
+          "url": "labs/3d-lab/modules/nuclear/index.html"
+        },
+        {
+          "label": "📋 ส่งใบงาน 10",
+          "url": "assessment/worksheets.html?lab=10"
+        }
       ]
     },
     {
       "week": "14",
       "topic": "ปฏิกิริยานิวเคลียร์และฟิสิกส์อนุภาค",
       "activity": "พัฒนาต้นแบบสื่อ",
-      "weeklyLabs": [{ "label": "สัปดาห์ 14", "url": "labs/weekly/week-14.html" }],
-      "extraSims": [{ "label": "Sim", "url": "labs/standalone/Sim_Ch6_Quark_Builder.html" }]
+      "weeklyLabs": [
+        {
+          "label": "สัปดาห์ 14",
+          "url": "labs/weekly/week-14.html"
+        }
+      ],
+      "extraSims": [
+        {
+          "label": "Sim",
+          "url": "labs/standalone/Sim_Ch6_Quark_Builder.html"
+        }
+      ]
     },
     {
       "week": "15",
       "topic": "นำเสนอผลงานสื่อและสรุปรายวิชา",
       "activity": "นำเสนอโครงงาน",
-      "weeklyLabs": [{ "label": "สัปดาห์ 15", "url": "labs/weekly/week-15.html" }],
+      "weeklyLabs": [
+        {
+          "label": "สัปดาห์ 15",
+          "url": "labs/weekly/week-15.html"
+        }
+      ],
       "extraSims": []
     }
   ],
@@ -218,7 +364,13 @@
       "title": "📋 ใบงานปฏิบัติการเสมือนจริง (AI Graded Worksheets)",
       "desc": "ระบบบันทึกผลครบ 10 ปฏิบัติการเสมือนจริง พร้อมสรุปผล วิเคราะห์ อภิปราย และตอบคำถามท้ายการทดลอง 3 ข้อ เชื่อมต่อฐานข้อมูล Dual-Engine (SQLite/MySQL) พร้อมเอนจิน AI ตรวจประเมิน 3 มิติ (Data Mastery 40, Method 35, Scientific Reasoning 25) สรุปผลเรียลไทม์",
       "meta": "20% ตาม มคอ.3 • CLO 1, 2, 3",
-      "actions": [{ "label": "เปิดใบงานดิจิทัล ↗", "url": "assessment/worksheets.html", "style": "primary" }]
+      "actions": [
+        {
+          "label": "เปิดใบงานดิจิทัล ↗",
+          "url": "assessment/worksheets.html",
+          "style": "primary"
+        }
+      ]
     },
     {
       "id": "quizzes",
@@ -229,7 +381,13 @@
       "title": "📝 ชุดแบบทดสอบย่อย 8 บท (Online Quizzes)",
       "desc": "แบบทดสอบย่อย 8 บทเรียนตาม มคอ.3 ตรวจคะแนนอัตโนมัติ บันทึกผลสอบเข้าฐานข้อมูลกลางทันที พร้อมแสดงเฉลยวิธีทำเชิงวิเคราะห์ (CLO 1, 2)",
       "meta": "15% ตาม มคอ.3 • บันทึกฐานข้อมูล",
-      "actions": [{ "label": "ทำแบบทดสอบ ↗", "url": "assessment/quizzes.html", "style": "purple" }]
+      "actions": [
+        {
+          "label": "ทำแบบทดสอบ ↗",
+          "url": "assessment/quizzes.html",
+          "style": "purple"
+        }
+      ]
     },
     {
       "id": "prepost-test",
@@ -240,7 +398,13 @@
       "title": "📈 แบบทดสอบก่อนเรียน–หลังเรียน (Pre/Post-Test 15 ข้อ)",
       "desc": "วัดมโนทัศน์ฟิสิกส์ยุคใหม่ก่อนและหลังเรียนครบทั้ง 10 ปฏิบัติการ คำนวณค่าพัฒนาการ Normalized Learning Gain (Hake's g) และนำคะแนนร่วมประเมินผลตาม มคอ.3",
       "meta": "Pre/Post • Hake's ⟨g⟩ • วิจัย CAR",
-      "actions": [{ "label": "ทำแบบทดสอบ Pre/Post ↗", "url": "assessment/prepost.html", "style": "primary" }]
+      "actions": [
+        {
+          "label": "ทำแบบทดสอบ Pre/Post ↗",
+          "url": "assessment/prepost.html",
+          "style": "primary"
+        }
+      ]
     },
     {
       "id": "instructor-admin",
@@ -251,7 +415,13 @@
       "title": "🔐 ระบบหลังบ้านอาจารย์ (เพิ่ม/แก้ไข/ลบ & ตรวจร่วมกับ AI)",
       "desc": "ศูนย์ควบคุมสำหรับผู้สอน: เพิ่ม/แก้ไข/ลบรายชื่อ นศ., กรอกคะแนนกลางภาค-ปลายภาค, ตรวจรายงานร่วมกับ AI (Human-in-the-Loop), ดูค่า Hake's g และ Export CSV",
       "meta": "เฉพาะอาจารย์ผู้สอน • ล็อกรหัสผ่าน",
-      "actions": [{ "label": "เข้าสู่ระบบหลังบ้าน ↗", "url": "assessment/admin.html", "style": "purple" }]
+      "actions": [
+        {
+          "label": "เข้าสู่ระบบหลังบ้าน ↗",
+          "url": "assessment/admin.html",
+          "style": "purple"
+        }
+      ]
     },
     {
       "id": "gradebook",
@@ -262,7 +432,13 @@
       "title": "📊 ระบบประมวลผลคะแนนและรายงาน มคอ.5 (Gradebook)",
       "desc": "แดชบอร์ดตัดเกรด A–F อัตโนมัติ ซิงก์ฐานข้อมูลสด พร้อมฟังก์ชันสร้างบทวิเคราะห์ผู้บริหาร AI Executive Academic Narrative สำหรับประกอบ มคอ.5 และวิจัยในชั้นเรียน (CAR)",
       "meta": "เกณฑ์ มคอ.3 • รายงาน มคอ.5",
-      "actions": [{ "label": "เปิดแดชบอร์ดเกรด ↗", "url": "assessment/gradebook.html", "style": "amber" }]
+      "actions": [
+        {
+          "label": "เปิดแดชบอร์ดเกรด ↗",
+          "url": "assessment/gradebook.html",
+          "style": "amber"
+        }
+      ]
     },
     {
       "id": "certificate-hub",
@@ -274,7 +450,13 @@
       "title": "🏅 ใบเกียรติบัตรดิจิทัลมาตรฐานสากล (Verifiable Certificate)",
       "desc": "ระบบออกใบเกียรติบัตรสองภาษา (ไทย/อังกฤษ) พร้อม QR Code ตรวจสอบย้อนกลับได้จริง และปุ่มแชร์ LinkedIn รองรับทั้งนักศึกษาในชั้นเรียนและผู้เรียนบุคคลทั่วไป (Open Learner)",
       "meta": "30 ชม. • QR Verify • A4 PDF",
-      "actions": [{ "label": "ตรวจสอบสิทธิ์ / รับเกียรติบัตร ↗", "url": "assessment/certificate.html", "style": "primary" }]
+      "actions": [
+        {
+          "label": "ตรวจสอบสิทธิ์ / รับเกียรติบัตร ↗",
+          "url": "assessment/certificate.html",
+          "style": "primary"
+        }
+      ]
     },
     {
       "id": "xr-studio",
@@ -286,7 +468,13 @@
       "title": "🥽 Quantum XR Spatial Studio",
       "desc": "สตูดิโอเสมือนจริง 3 มิติ (WebXR, Three.js & MediaPipe Hands): 5 สถานีจำลอง — กาลอวกาศและหลุมดำเคอร์, หมอกความน่าจะเป็นออร์บิทัล 3D ไฮโดรเจน, ท่อฟลักซ์กลูออนและควาร์ก, รางแสงโฟโตอิเล็กทริก, และผลึกนาโนวิจัย ผศ.ดร.ชีวะ ทัศนา",
       "meta": "WebXR • OrbitControls • 5 สถานี",
-      "actions": [{ "label": "เข้าสู่ XR Studio ↗", "url": "labs/xr/index.html", "style": "xr" }]
+      "actions": [
+        {
+          "label": "เข้าสู่ XR Studio ↗",
+          "url": "labs/xr/index.html",
+          "style": "xr"
+        }
+      ]
     },
     {
       "id": "3d-lab-hub",
@@ -298,7 +486,13 @@
       "title": "🔬 Modern Physics 3D Lab (ศูนย์รวม 8 โมดูล 3 มิติ)",
       "desc": "ห้องปฏิบัติการเสมือนจริง 3 มิติเต็มรูปแบบ (WebGL PBR Materials & OrbitControls): วัตถุดำลุมเมอร์-พริงส์ไฮม์, หลอดมิลลิแกน, เกลียวคลื่นควอนตัม 3D, นิวเคลียร์มอนติคาร์โล, ดอปเปลอร์สัมพัทธ์, และการขยายตัวเอกภพ",
       "meta": "Three.js PBR • 8 โมดูล",
-      "actions": [{ "label": "เปิด 3D Lab Hub ↗", "url": "labs/3d-lab/index.html", "style": "primary" }]
+      "actions": [
+        {
+          "label": "เปิด 3D Lab Hub ↗",
+          "url": "labs/3d-lab/index.html",
+          "style": "primary"
+        }
+      ]
     },
     {
       "id": "special-relativity",
@@ -310,7 +504,13 @@
       "title": "🚀 ทฤษฎีสัมพัทธภาพพิเศษ (Special Relativity 3D Suite)",
       "desc": "ชุดจำลองการทดลอง 3 มิติครบวงจร 6 หัวข้อใหญ่: สมมติฐานไอน์สไตน์และไมเคิลสัน-มอร์เลย์, การแปลงกาลิเลียน vs ลอเรนตซ์และกรวยแสง 3D, การยืดของเวลาและหดความยาว, ดอปเพลอร์สัมพัทธ์, โมเมนตัมซินโครตรอน และ E=mc²",
       "meta": "Three.js PBR • 6 สถานีย่อย",
-      "actions": [{ "label": "เปิดห้องทดลองสัมพัทธภาพ ↗", "url": "labs/special-relativity/index.html", "style": "blue" }]
+      "actions": [
+        {
+          "label": "เปิดห้องทดลองสัมพัทธภาพ ↗",
+          "url": "labs/special-relativity/index.html",
+          "style": "blue"
+        }
+      ]
     },
     {
       "id": "intro-quantum",
@@ -322,7 +522,13 @@
       "title": "💡 ทฤษฎีควอนตัมของแสง (Quantum Theory of Light 3D Suite)",
       "desc": "ชุดจำลองการทดลอง 3 มิติ 5 สถานีควอนตัม: เตาหลอมโพรงวัตถุดำและกฎพลังค์, หลอดโฟโตอิเล็กทริกมิลลิแกน, หลอดรังสีเอกซ์คูลิดจ์และกฎดวน-ฮันต์, การกระเจิงคอมพ์ตัน และการผลิตคู่/ประลัยคู่อนุภาค e⁻ + e⁺ ↔ 2γ",
       "meta": "Three.js PBR • 5 สถานีควอนตัม",
-      "actions": [{ "label": "เปิดห้องทดลองควอนตัมแสง ↗", "url": "labs/intro-quantum/index.html", "style": "amber" }]
+      "actions": [
+        {
+          "label": "เปิดห้องทดลองควอนตัมแสง ↗",
+          "url": "labs/intro-quantum/index.html",
+          "style": "amber"
+        }
+      ]
     },
     {
       "id": "standalone-hub",
@@ -333,7 +539,13 @@
       "title": "⚡ Standalone Chapter Simulations (คลังแบบจำลองรายบท 1-7)",
       "desc": "ชุดจำลองการคำนวณฟิสิกส์ 2D/3D รายบท 7 บทเรียน อิงค่าคงที่สากล CODATA 2026: นาฬิกาแสง, โฟโตอิเล็กทริก, บ่อศักย์ชเรอดิงเงอร์, อะตอมของโบร์, กัมมันตรังสี, ควาร์ก และกฎของฮับเบิล",
       "meta": "Interactive 60 FPS • ครบ 7 บท",
-      "actions": [{ "label": "เปิดคลังรายบท (Ch 1-7) ↗", "url": "labs/standalone/index.html", "style": "amber" }]
+      "actions": [
+        {
+          "label": "เปิดคลังรายบท (Ch 1-7) ↗",
+          "url": "labs/standalone/index.html",
+          "style": "amber"
+        }
+      ]
     },
     {
       "id": "relativity-chapters",
@@ -343,7 +555,13 @@
       "title": "🌌 Special Relativity 3D Series (บทที่ 1–10)",
       "desc": "ชุดจำลอง 3 มิติรายบทสำหรับทฤษฎีสัมพัทธภาพพิเศษครบ 10 บท ตั้งแต่ Galilean, Michelson-Morley, Lorentz Transformation ไปจนถึง Relativistic Mechanics",
       "meta": "10 บทย่อย • Interactive 3D",
-      "actions": [{ "label": "เปิดชุดจำลองหลัก ↗", "url": "labs/relativity-chapters/Special_Relativity_3D_Simulation.html", "style": "primary" }]
+      "actions": [
+        {
+          "label": "เปิดชุดจำลองหลัก ↗",
+          "url": "labs/relativity-chapters/Special_Relativity_3D_Simulation.html",
+          "style": "primary"
+        }
+      ]
     },
     {
       "id": "ar-relativity",
@@ -353,7 +571,35 @@
       "title": "🖐️ Relativity AR MediaPipe Station",
       "desc": "แล็บสัมพัทธภาพตรวจจับมือ AR ผ่านกล้องเว็บแคม (MediaPipe) พร้อมเชื่อมต่อออสซิลโลสโคปแบบเรียลไทม์ และระบบเสียงสังเคราะห์ Web Audio",
       "meta": "AR Station • WebXR Ready",
-      "actions": [{ "label": "เปิด AR Lab ↗", "url": "labs/ar-relativity/index.html", "style": "purple" }]
+      "actions": [
+        {
+          "label": "เปิด AR Lab ↗",
+          "url": "labs/ar-relativity/index.html",
+          "style": "purple"
+        }
+      ]
+    },
+    {
+      "id": "webar-book",
+      "category": "lab",
+      "tag": "WEBAR OPTICAL TRACKING • 8 CHAPTERS",
+      "tagClass": "tag-ar",
+      "accent": "cyan",
+      "title": "📱 WebAR ส่องภาพประกอบหน้าหนังสือ (8 บท)",
+      "desc": "ส่องกล้องสมาร์ทโฟนไปยังภาพประกอบในตำราเรียนทั้ง 8 บท (Hidden Until Tracked) เพื่อแสดงแบบจำลองฟิสิกส์ 3 มิติ PBR พร้อม Gyroscope 6-DOF, แถบสไลด์ DATA/CTRL และ AI Auto Scanner",
+      "meta": "Optical Image Tracking • RBRU + GitHub Mirror",
+      "actions": [
+        {
+          "label": "เปิดกล้อง WebAR ส่องตำรา ↗",
+          "url": "labs/webar-book/index.html?ar=1",
+          "style": "xr"
+        },
+        {
+          "label": "แผ่นมาร์กเกอร์ A4 ↗",
+          "url": "targets/ar_markers_sheet_all.png",
+          "target": "_blank"
+        }
+      ]
     },
     {
       "id": "mod-photoelectric",
@@ -363,7 +609,13 @@
       "title": "💡 Photoelectric Effect 3D",
       "desc": "สถานีทดลองปรากฏการณ์โฟโตอิเล็กทริก ปรับความยาวคลื่นแสงแบบเรียลไทม์พร้อมการเปลี่ยนสีสเปกตรัม คำนวณค่ายับยั้ง V₀ และพลอตกราฟเทียบความถี่",
       "meta": "โมดูล 1 • ควอนตัมโฟตอน",
-      "actions": [{ "label": "เปิดแล็บ 3D ↗", "url": "labs/3d-lab/modules/photoelectric/index.html", "style": "primary" }]
+      "actions": [
+        {
+          "label": "เปิดแล็บ 3D ↗",
+          "url": "labs/3d-lab/modules/photoelectric/index.html",
+          "style": "primary"
+        }
+      ]
     },
     {
       "id": "mod-hydrogen",
@@ -374,7 +626,13 @@
       "title": "🌈 Hydrogen Spectrum 5 อนุกรม & Bohr Model (Lab 3)",
       "desc": "เครื่องสเปกโตรมิเตอร์ 3 มิติครบ 5 อนุกรม: Lyman (UV), Balmer (H-α, H-β, H-γ, H-δ), Paschen, Brackett และ Pfund พร้อมแถบสเปกตรัมเปล่งแสง/ดูดกลืนสีจริง และปุ่มส่งค่าเข้าใบงาน Lab 3",
       "meta": "โมดูล 2 • 5 อนุกรมสเปกตรัม",
-      "actions": [{ "label": "เปิดเครื่องสเปกโตรมิเตอร์ 3D ↗", "url": "labs/3d-lab/modules/hydrogen/index.html", "style": "primary" }]
+      "actions": [
+        {
+          "label": "เปิดเครื่องสเปกโตรมิเตอร์ 3D ↗",
+          "url": "labs/3d-lab/modules/hydrogen/index.html",
+          "style": "primary"
+        }
+      ]
     },
     {
       "id": "mod-led-bandgap",
@@ -385,7 +643,13 @@
       "title": "💡 สารกึ่งตัวนำ LED & ช่องว่างแถบพลังงาน Eg (Lab 5)",
       "desc": "ห้องปฏิบัติการ 3 มิติประจำสัปดาห์ที่ 12 ตาม มคอ.3: ทดลองวัดแรงดันเริ่มเปล่งแสง V_on ของ LED แดง เหลือง เขียว น้ำเงิน คำนวณค่าคงตัวพลังค์และช่องว่างแถบพลังงาน E_g พร้อมส่งค่าเข้าใบงาน Lab 5",
       "meta": "ปฏิบัติการที่ 5 • ฟิสิกส์สถานะของแข็ง",
-      "actions": [{ "label": "เปิดแล็บ LED 3D ↗", "url": "labs/weekly/week-12.html", "style": "primary" }]
+      "actions": [
+        {
+          "label": "เปิดแล็บ LED 3D ↗",
+          "url": "labs/weekly/week-12.html",
+          "style": "primary"
+        }
+      ]
     },
     {
       "id": "mod-relativity",
@@ -395,7 +659,13 @@
       "title": "🚀 Special Relativity 3D",
       "desc": "การจำลองทฤษฎีสัมพัทธภาพพิเศษของไอน์สไตน์ คำนวณ Lorentz Factor (γ) การยืดออกของเวลา และการหดสั้นของความยาวเมื่อเข้าใกล้ความเร็วแสง",
       "meta": "โมดูล 3 • สัมพัทธภาพ",
-      "actions": [{ "label": "เปิดแล็บ 3D ↗", "url": "labs/3d-lab/modules/relativity/index.html", "style": "primary" }]
+      "actions": [
+        {
+          "label": "เปิดแล็บ 3D ↗",
+          "url": "labs/3d-lab/modules/relativity/index.html",
+          "style": "primary"
+        }
+      ]
     },
     {
       "id": "mod-quantum",
@@ -405,7 +675,13 @@
       "title": "⚛️ Quantum Mechanics Potential Well",
       "desc": "แบบจำลองสมการชเรอดิงเงอร์ 1 มิติ อนุภาคในกล่องศักย์ลึกอนันต์ (Particle in a Box) แสดงฟังก์ชันคลื่น Ψ(x) และความหนาแน่นความน่าจะเป็น |Ψ(x)|²",
       "meta": "โมดูล 4 • ชเรอดิงเงอร์",
-      "actions": [{ "label": "เปิดแล็บ 3D ↗", "url": "labs/3d-lab/modules/quantum/index.html", "style": "primary" }]
+      "actions": [
+        {
+          "label": "เปิดแล็บ 3D ↗",
+          "url": "labs/3d-lab/modules/quantum/index.html",
+          "style": "primary"
+        }
+      ]
     },
     {
       "id": "mod-blackbody",
@@ -415,7 +691,13 @@
       "title": "☀️ Blackbody Radiation Spectrum",
       "desc": "การแผ่รังสีของวัตถุดำตามกฎของแพลงก์ (Planck's Law) และการเลื่อนของวีน (Wien's Displacement Law) ปรับอุณหภูมิ 2,000K ถึง 10,000K",
       "meta": "โมดูล 5 • วัตถุดำ",
-      "actions": [{ "label": "เปิดแล็บ 3D ↗", "url": "labs/3d-lab/modules/blackbody/index.html", "style": "primary" }]
+      "actions": [
+        {
+          "label": "เปิดแล็บ 3D ↗",
+          "url": "labs/3d-lab/modules/blackbody/index.html",
+          "style": "primary"
+        }
+      ]
     },
     {
       "id": "notebooklm-ai-tutor",
@@ -428,7 +710,12 @@
       "desc": "เชื่อมโยงตรงสู่ห้องสมุด Google NotebookLM ประจำรายวิชาฟิสิกส์ยุคใหม่ ใช้ถาม-ตอบเจาะลึกจากเอกสารคำสอน 8 บท สร้างสรุปประเด็นสำคัญ แผนผังความคิด และพอดแคสต์ทบทวนก่อนสอบ",
       "meta": "✨ Google NotebookLM • เปิดใช้งานทันที",
       "actions": [
-        { "label": "🧠 เปิด NotebookLM AI Tutor ↗", "url": "https://notebook.google.com/notebook/0d9d0e0c-e7ae-4dff-ba94-bfb4c02bc8e0", "style": "blue", "target": "_blank" }
+        {
+          "label": "🧠 เปิด NotebookLM AI Tutor ↗",
+          "url": "https://notebook.google.com/notebook/0d9d0e0c-e7ae-4dff-ba94-bfb4c02bc8e0",
+          "style": "blue",
+          "target": "_blank"
+        }
       ]
     },
     {
@@ -442,7 +729,11 @@
       "desc": "ฝึกแก้โจทย์คำนวณฟิสิกส์ยุคใหม่ครบทั้ง 8 บท (บทละ 5 ข้อ) ปรับตัวเลขและเงื่อนไขด้วยแถบเลื่อนได้อิสระ สุ่มโจทย์ใหม่ ตรวจคำตอบอัตโนมัติ และซ่อน/แสดงเฉลยวิธีทำ P-S-C-T ที่คำนวณสดทันที",
       "meta": "✨ 40 ข้อ • ซ่อน/แสดงเฉลย Real-Time",
       "actions": [
-        { "label": "🧮 เปิดคลังโจทย์คำนวณ 40 ข้อ ↗", "url": "assessment/problems.html", "style": "primary" }
+        {
+          "label": "🧮 เปิดคลังโจทย์คำนวณ 40 ข้อ ↗",
+          "url": "assessment/problems.html",
+          "style": "primary"
+        }
       ]
     },
     {
@@ -456,21 +747,38 @@
       "desc": "ชุดสไลด์การสอนครบทั้ง 8 บท (65 สไลด์) สอดคล้องกับตำรา 202 หน้าและแผนการสอน 15 สัปดาห์ทุกหัวข้อย่อย พร้อมแผนภาพฟิสิกส์ 18 ภาพ อินโฟกราฟิก 25 ภาพ ฝัง Live 3D AR Simulator 11 ชุด และไฟล์ PDF 16:9 ครบ 66 หน้า",
       "meta": "✨ 65 สไลด์ + 11 Live Simulators + PDF 66 หน้า",
       "actions": [
-        { "label": "▶️ เปิดสไลด์สอนออนไลน์ 16:9 ↗", "url": "slides/index.html", "style": "blue", "target": "_blank" },
-        { "label": "📥 ดาวน์โหลด PDF 16:9 ↗", "url": "downloads/slides/modern-physics-4012920-slides-16x9.pdf", "style": "primary", "target": "_blank" }
+        {
+          "label": "▶️ เปิดสไลด์สอนออนไลน์ 16:9 ↗",
+          "url": "slides/index.html",
+          "style": "blue",
+          "target": "_blank"
+        },
+        {
+          "label": "📥 ดาวน์โหลด PDF 16:9 ↗",
+          "url": "downloads/slides/modern-physics-4012920-slides-16x9.pdf",
+          "style": "primary",
+          "target": "_blank"
+        }
       ]
     },
     {
       "id": "book-flagship",
       "category": "book",
-      "tag": "ASSOC. PROF. EXCELLENT • 202 PAGES A4 • ธ.ค. 2569",
+      "tag": "ASSOC. PROF. EXCELLENT • CHAIYAPRUEK MODEL • 237 PAGES A4 • WEBAR + DUAL QR",
       "tagClass": "tag-lab",
       "accent": "cyan",
       "featured": true,
-      "title": "📕 เอกสารคำสอนวิชาฟิสิกส์ยุคใหม่ (ฉบับสมบูรณ์ 8 บท 202 หน้า)",
-      "desc": "ฉบับปรับปรุง ธ.ค. 2569 จัดทำตามเกณฑ์ ก.พ.อ. ๐๓ ระดับ \"ดีมาก\" มรภ.รำไพพรรณี ครอบคลุม 8 บทเรียน 202 หน้า A4 เต็ม อัปเดตแผนการสอน 10 ปฏิบัติการบังคับ, ระบบ 3-Tier Portal, Student PIN, Telemetry Sync และดัชนีสองภาษา 291 คำ",
-      "meta": "✨ XeLaTeX ฉบับสมบูรณ์ 202 หน้า",
-      "actions": [{ "label": "เปิดอ่าน PDF ฉบับสมบูรณ์ ↗", "url": "downloads/textbooks/textbook-4012920-complete.pdf", "style": "blue", "target": "_blank" }]
+      "title": "📕 เอกสารคำสอนวิชาฟิสิกส์ยุคใหม่ (ฉบับชัยพฤกษ์โมเดล + WebAR + Dual QR 237 หน้า)",
+      "desc": "ฉบับบูรณาการชัยพฤกษ์โมเดล (Chaiyapruek Model + KDA + WebXR/Python) ปรับปรุง ธ.ค. 2569 ครอบคลุม 8 บทเรียน 237 หน้า A4 พร้อม Dual QR Code (RBRU หลัก + GitHub สำรอง) ในทุกกล่อง arbox และป้าย WebAR Optical Tracking ส่องภาพประกอบ 3 มิติทั้ง 8 บท",
+      "meta": "✨ XeLaTeX ชัยพฤกษ์โมเดล + Dual QR & WebAR 237 หน้า",
+      "actions": [
+        {
+          "label": "เปิดอ่าน PDF ฉบับสมบูรณ์ ↗",
+          "url": "downloads/textbooks/textbook-4012920-complete.pdf",
+          "style": "blue",
+          "target": "_blank"
+        }
+      ]
     },
     {
       "id": "book-lab-manual-10",
@@ -483,8 +791,16 @@
       "desc": "คู่มือปฏิบัติการฉบับสมบูรณ์ 13 หน้า A4 ครอบคลุมปฏิบัติการบังคับทั้ง 10 ปฏิบัติการ พร้อมทฤษฎี สมการ LaTeX ตารางบันทึกผล คำถามท้ายการทดลอง 3 ข้อ และวิธีใช้ Telemetry Auto-Sync + Student PIN 4 หลัก",
       "meta": "✨ XeLaTeX PDF • 10 ปฏิบัติการครบ",
       "actions": [
-        { "label": "เปิดอ่านคู่มือแล็บ 10 ปฏิบัติการ (PDF) ↗", "url": "downloads/worksheets/lab-manual-4012920-10labs.pdf", "style": "primary", "target": "_blank" },
-        { "label": "ส่งใบงานออนไลน์ ↗", "url": "assessment/worksheets.html" }
+        {
+          "label": "เปิดอ่านคู่มือแล็บ 10 ปฏิบัติการ (PDF) ↗",
+          "url": "downloads/worksheets/lab-manual-4012920-10labs.pdf",
+          "style": "primary",
+          "target": "_blank"
+        },
+        {
+          "label": "ส่งใบงานออนไลน์ ↗",
+          "url": "assessment/worksheets.html"
+        }
       ]
     },
     {
@@ -495,7 +811,13 @@
       "title": "📕 ฟิสิกส์ยุคใหม่: จากควอนตัมสู่เอกภพ",
       "desc": "ตำราฟิสิกส์ยุคใหม่ฉบับสมบูรณ์พร้อมปกมาตรฐานวิชาการ โดย ผศ.ดร.ชีวะ ทัศนา ครอบคลุม 7 บทเรียนหลัก เหมาะสำหรับปริญญาตรีวิทยาศาสตร์และครุศาสตร์",
       "meta": "PDF ฉบับพิมพ์ • พร้อมปก",
-      "actions": [{ "label": "อ่าน PDF ฉบับเต็ม ↗", "url": "downloads/textbooks/modern-physics-quantum-to-cosmos.pdf", "target": "_blank" }]
+      "actions": [
+        {
+          "label": "อ่าน PDF ฉบับเต็ม ↗",
+          "url": "downloads/textbooks/modern-physics-quantum-to-cosmos.pdf",
+          "target": "_blank"
+        }
+      ]
     },
     {
       "id": "book-arxr",
@@ -505,7 +827,13 @@
       "title": "📘 Computational Modern Physics (AR/XR)",
       "desc": "ตำราฟิสิกส์แผนใหม่เชิงคำนวณและการจำลองเสมือนจริงด้วย Python และเทคโนโลยี WebAR/XR มาตรฐานมหาวิทยาลัยราชภัฏรำไพพรรณี",
       "meta": "Vol. 1 • Python Engine",
-      "actions": [{ "label": "อ่าน PDF (Vol.1) ↗", "url": "downloads/textbooks/modern-physics-ar-xr-python.pdf", "target": "_blank" }]
+      "actions": [
+        {
+          "label": "อ่าน PDF (Vol.1) ↗",
+          "url": "downloads/textbooks/modern-physics-ar-xr-python.pdf",
+          "target": "_blank"
+        }
+      ]
     },
     {
       "id": "book-manual-docx",
@@ -516,8 +844,14 @@
       "desc": "ไฟล์เอกสารคำสอนฟิสิกส์ยุคใหม่ฉบับปรับปรุงตาม มคอ.3 และฉบับมาตรฐาน สำหรับอ่านประกอบการเรียนการสอน",
       "meta": "Microsoft Word (.docx)",
       "actions": [
-        { "label": "ฉบับ มคอ.3 ↗", "url": "downloads/textbooks/teaching-manual-4012920-tqf3.docx" },
-        { "label": "ฉบับเต็ม ↗", "url": "downloads/textbooks/teaching-manual-4012920.docx" }
+        {
+          "label": "ฉบับ มคอ.3 ↗",
+          "url": "downloads/textbooks/teaching-manual-4012920-tqf3.docx"
+        },
+        {
+          "label": "ฉบับเต็ม ↗",
+          "url": "downloads/textbooks/teaching-manual-4012920.docx"
+        }
       ]
     },
     {
@@ -530,10 +864,24 @@
       "desc": "เอกสารฉบับเผยแพร่สำหรับนักศึกษา: คู่มือปฏิบัติการ 10 ปฏิบัติการ (PDF), ใบงานปฏิบัติการ (.docx), แบบทดสอบย่อยรายหน่วย และเอกสารคำสอนปรับตาม มคอ.3",
       "meta": "ดาวน์โหลด PDF / .docx",
       "actions": [
-        { "label": "คู่มือ 10 แล็บ (PDF) ↗", "url": "downloads/worksheets/lab-manual-4012920-10labs.pdf", "style": "primary", "target": "_blank" },
-        { "label": "ใบงาน 1–6 (.docx)", "url": "downloads/worksheets/lab-worksheets-1-6-tqf3.docx" },
-        { "label": "แบบฝึกหัดย่อย", "url": "downloads/worksheets/unit-quizzes-tqf3.docx" },
-        { "label": "เอกสารคำสอน", "url": "downloads/textbooks/teaching-manual-4012920-tqf3.docx" }
+        {
+          "label": "คู่มือ 10 แล็บ (PDF) ↗",
+          "url": "downloads/worksheets/lab-manual-4012920-10labs.pdf",
+          "style": "primary",
+          "target": "_blank"
+        },
+        {
+          "label": "ใบงาน 1–6 (.docx)",
+          "url": "downloads/worksheets/lab-worksheets-1-6-tqf3.docx"
+        },
+        {
+          "label": "แบบฝึกหัดย่อย",
+          "url": "downloads/worksheets/unit-quizzes-tqf3.docx"
+        },
+        {
+          "label": "เอกสารคำสอน",
+          "url": "downloads/textbooks/teaching-manual-4012920-tqf3.docx"
+        }
       ]
     },
     {
@@ -544,7 +892,12 @@
       "title": "📄 มคอ. 3 รายละเอียดของรายวิชา",
       "desc": "ประมวลการสอนรายวิชา 4012920 ฟิสิกส์ยุคใหม่ แผนการจัดการเรียนรู้ 16 สัปดาห์ การวัดประเมินผลตามกรอบมาตรฐานคุณวุฒิระดับอุดมศึกษา",
       "meta": "ปีการศึกษา 2568-2569",
-      "actions": [{ "label": "ดาวน์โหลด มคอ.3 ↗", "url": "downloads/tqf/tqf3-4012920.docx" }]
+      "actions": [
+        {
+          "label": "ดาวน์โหลด มคอ.3 ↗",
+          "url": "downloads/tqf/tqf3-4012920.docx"
+        }
+      ]
     },
     {
       "id": "tqf-5",
@@ -554,7 +907,12 @@
       "title": "📊 มคอ. 5 รายงานผลการดำเนินการ",
       "desc": "แบบประเมินผลการดำเนินการของรายวิชา การทวนสอบผลสัมฤทธิ์มาตรฐานการเรียนรู้ และรายงานการตัดเกรดประจำภาคเรียน",
       "meta": "รายงานผลการศึกษา",
-      "actions": [{ "label": "ดาวน์โหลด มคอ.5 ↗", "url": "downloads/tqf/tqf5-4012920.docx" }]
+      "actions": [
+        {
+          "label": "ดาวน์โหลด มคอ.5 ↗",
+          "url": "downloads/tqf/tqf5-4012920.docx"
+        }
+      ]
     },
     {
       "id": "infographics",
@@ -564,7 +922,13 @@
       "title": "🖼️ คลังอินโฟกราฟิกความละเอียดสูง (25 ภาพ)",
       "desc": "ชุดภาพสรุปสาระสำคัญทางฟิสิกส์: ควาร์กทั้งหกชนิด, แฮดรอน, การผลิตคู่และการประลัยคู่, รังสีเอกซ์, สัมพัทธภาพ และบ่อศักย์ชเรอดิงเงอร์ พร้อมแกลเลอรีเปิดดูทันที",
       "meta": "25 ไฟล์ภาพ • Lightbox Gallery",
-      "actions": [{ "label": "เปิดคลังภาพ ↗", "url": "assets/infographics/index.html", "style": "primary" }]
+      "actions": [
+        {
+          "label": "เปิดคลังภาพ ↗",
+          "url": "assets/infographics/index.html",
+          "style": "primary"
+        }
+      ]
     },
     {
       "id": "walkthrough-video",
@@ -575,7 +939,14 @@
       "title": "🎬 วิดีโอแนะนำการใช้งาน Modern Physics 2027 (84 วินาที)",
       "desc": "วิดีโอสาธิตภาพรวมระบบพร้อมเสียงบรรยายภาษาไทย: แนะนำหน้าพอร์ทัล, ห้องแล็บ 3D ครบ 8 โมดูล, ระบบส่งค่าเข้าใบงานอัตโนมัติ, PhARxAI Copilot (Ollama) และแดชบอร์ด มคอ.5",
       "meta": "1080p MP4 • Thai Narration",
-      "actions": [{ "label": "เปิดดูวิดีโอสาธิต ↗", "url": "assets/demo/modernphysics2027-walkthrough.mp4", "style": "primary", "target": "_blank" }]
+      "actions": [
+        {
+          "label": "เปิดดูวิดีโอสาธิต ↗",
+          "url": "assets/demo/modernphysics2027-walkthrough.mp4",
+          "style": "primary",
+          "target": "_blank"
+        }
+      ]
     }
   ]
 }
